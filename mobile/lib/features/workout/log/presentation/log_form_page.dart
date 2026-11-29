@@ -4,22 +4,36 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/format/date_format.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/ui/gym_ui.dart';
-import '../../../dashboard/application/dashboard_providers.dart';
-import '../../schedule/application/schedule_providers.dart';
+import '../../../exercise/data/exercise_models.dart';
+import '../../program/presentation/exercise_picker_page.dart';
+import '../../progress/presentation/record_widgets.dart';
 import '../../schedule/data/schedule_api.dart';
 import '../../schedule/data/schedule_models.dart';
 import '../../workout_widgets.dart';
 import '../application/log_draft.dart';
-import '../application/log_providers.dart';
+import '../application/log_refresh.dart';
 import '../data/log_api.dart';
 import '../data/log_models.dart';
 import 'log_detail_page.dart';
 
-/// Ghi kết quả thực tế của một lịch (UC06). Kế hoạch chỉ hiện làm gợi ý; ô trống không phải 0.
+/// Ghi kết quả thực tế (UC06). Ba chế độ cùng một form (docs/42 §5):
+/// - theo lịch: kế hoạch chỉ hiện làm gợi ý; ô trống không phải 0;
+/// - [LogFormPage.free]: tập tự do, không gắn lịch;
+/// - [LogFormPage.edit]: sửa buổi đã ghi, gửi PUT kèm `revision`; pop `true` khi đã lưu.
 class LogFormPage extends ConsumerStatefulWidget {
-  const LogFormPage({super.key, required this.schedule, this.clock});
+  const LogFormPage({super.key, required this.schedule, this.clock})
+    : editing = null;
 
-  final ScheduleDetail schedule;
+  const LogFormPage.free({super.key, this.clock})
+    : schedule = null,
+      editing = null;
+
+  const LogFormPage.edit({super.key, required LogDetail log, this.clock})
+    : schedule = null,
+      editing = log;
+
+  final ScheduleDetail? schedule;
+  final LogDetail? editing;
   final DateTime Function()? clock;
 
   @override
@@ -30,6 +44,7 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
   late final LogDraft _draft;
   final _controllers = <int, TextEditingController>{};
   late final TextEditingController _note;
+  late final TextEditingController _name;
   Map<String, String> _errors = {};
   bool _busy = false;
   bool _dirty = false;
@@ -40,8 +55,15 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
   @override
   void initState() {
     super.initState();
-    _draft = LogDraft.fromSchedule(widget.schedule, now: _now());
-    _note = TextEditingController();
+    final editing = widget.editing;
+    final schedule = widget.schedule;
+    _draft = editing != null
+        ? LogDraft.fromLog(editing, now: _now())
+        : schedule != null
+        ? LogDraft.fromSchedule(schedule, now: _now())
+        : LogDraft.free(now: _now());
+    _note = TextEditingController(text: _draft.note);
+    _name = TextEditingController(text: _draft.workoutName);
   }
 
   @override
@@ -50,6 +72,7 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
       c.dispose();
     }
     _note.dispose();
+    _name.dispose();
     super.dispose();
   }
 
@@ -95,24 +118,68 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
 
   String? _err(String path) => _errors[path];
 
+  Future<void> _pickDate() async {
+    final today = dateOnly(_now());
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _draft.workoutDate ?? today,
+      firstDate: addDays(today, -LogLimits.freeBackDays),
+      lastDate: today,
+      helpText: 'Ngày tập',
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _draft.setWorkoutDate(picked);
+      _errors = {};
+      _dirty = true;
+    });
+  }
+
+  Future<void> _addExercise() async {
+    final picked = await Navigator.of(context).push<ExerciseSummary>(
+      MaterialPageRoute(
+        builder: (_) => ExercisePickerPage(
+          alreadyInDay: {for (final e in _draft.exercises) e.exerciseId},
+        ),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _draft.addExercise(picked.id, picked.name);
+      _errors = {};
+      _dirty = true;
+    });
+  }
+
   Future<void> _submit() async {
     _draft.note = _note.text;
+    _draft.workoutName = _name.text;
     final errors = _draft.validate();
     setState(() {
       _errors = errors;
       _banner = null;
     });
     if (errors.isNotEmpty) {
-      showSnack(context, errors['exercises'] ?? 'Kiểm tra lại các ô báo đỏ');
+      showSnack(
+        context,
+        errors['exercises'] ??
+            errors['workoutName'] ??
+            errors['workoutDate'] ??
+            'Kiểm tra lại các ô báo đỏ',
+      );
       return;
     }
+    final isEdit = _draft.isEdit;
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Hoàn thành buổi tập?'),
+        title: Text(isEdit ? 'Lưu thay đổi?' : 'Hoàn thành buổi tập?'),
         content: Text(
-          'Lưu ${_draft.included.length} bài, ${_draft.setCount} hiệp. '
-          'Sau khi lưu không sửa được kết quả.',
+          isEdit
+              ? 'Thay toàn bộ kết quả cũ bằng ${_draft.included.length} bài, '
+                    '${_draft.setCount} hiệp đang nhập. Kỷ lục cá nhân sẽ được tính lại.'
+              : 'Lưu ${_draft.included.length} bài, ${_draft.setCount} hiệp. '
+                    'Bạn có thể sửa hoặc xóa buổi này sau khi lưu.',
         ),
         actions: [
           TextButton(
@@ -131,10 +198,15 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
 
     setState(() => _busy = true);
     try {
-      final log = await ref
-          .read(logApiProvider)
-          .create(_draft.toPayload(_now()));
-      _saved(log.id);
+      final api = ref.read(logApiProvider);
+      final payload = _draft.toPayload(_now());
+      if (isEdit) {
+        final log = await api.update(_draft.editingId!, payload);
+        await _savedEdit(log);
+      } else {
+        final log = await api.create(payload);
+        await _saved(log.id, records: log.records);
+      }
     } on ApiException catch (e) {
       await _handleApiError(e);
     } on NetworkException {
@@ -146,33 +218,56 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
     }
   }
 
-  void _refreshLists() {
-    ref.invalidate(weekSchedulesProvider);
-    ref.invalidate(dashboardProvider);
-    ref.invalidate(scheduleDetailProvider(_draft.scheduleId));
-    ref.read(logHistoryVersionProvider.notifier).bump();
-  }
+  void _refreshLists() => refreshAfterLogChange(
+    ref,
+    scheduleId: _draft.scheduleId,
+    logId: _draft.editingId,
+  );
 
-  void _saved(String logId) {
+  Future<void> _saved(
+    String logId, {
+    List<LogRecord> records = const [],
+    String message = 'Đã lưu buổi tập',
+  }) async {
     _refreshLists();
     if (!mounted) return;
     _dirty = false;
-    showSnack(context, 'Đã lưu buổi tập');
-    Navigator.of(context).pushReplacement(
+    showSnack(context, message);
+    await showNewRecordsDialog(context, records);
+    if (!mounted) return;
+    await Navigator.of(context).pushReplacement(
       MaterialPageRoute(builder: (_) => LogDetailPage(id: logId)),
     );
+  }
+
+  Future<void> _savedEdit(LogDetail log) async {
+    _refreshLists();
+    if (!mounted) return;
+    _dirty = false;
+    showSnack(context, 'Đã lưu thay đổi');
+    await showNewRecordsDialog(context, log.records);
+    if (mounted) Navigator.of(context).pop(true);
   }
 
   Future<void> _handleApiError(ApiException e) async {
     if (e.code == 'WORKOUT_ALREADY_LOGGED') {
       _refreshLists();
       final logId = e.data['workoutLogId'] as String?;
+      // Tập tự do: cùng clientRequestId = chính lần gửi trước đã lưu → coi là xong, mở log.
+      if (_draft.isNewFree && logId != null) {
+        await _saved(logId, message: 'Buổi tập đã được lưu trước đó');
+        return;
+      }
       setState(() {
         _busy = false;
         _banner =
             'Buổi này đã được ghi nhận trước đó. Kết quả đã lưu không bị thay đổi.';
       });
       if (logId != null) await _offerExisting(logId);
+      return;
+    }
+    if (e.code == 'VERSION_CONFLICT') {
+      await _handleConflict();
       return;
     }
     if (e.code == 'VALIDATION_ERROR' || e.code == 'EXERCISE_INACTIVE') {
@@ -186,6 +281,31 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
     }
     if (e.statusCode == 409 || e.statusCode == 404) _refreshLists();
     setState(() => _banner = e.message);
+  }
+
+  /// Log đã bị sửa ở nơi khác: tải lại bản mới, bỏ phần đang nhập.
+  Future<void> _handleConflict() async {
+    _refreshLists();
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Buổi tập đã được sửa ở nơi khác'),
+        content: const Text(
+          'Dữ liệu mới nhất sẽ được tải lại. Phần bạn đang nhập chưa được lưu.',
+        ),
+        actions: [
+          FilledButton(
+            key: const Key('log-conflict-ok'),
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Tải lại'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    _dirty = false;
+    Navigator.of(context).pop(false);
   }
 
   Future<void> _offerExisting(String logId) async {
@@ -218,13 +338,26 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
   }
 
   Future<void> _verifyAfterNetworkError() async {
+    final scheduleId = _draft.scheduleId;
+    // Tập tự do / sửa không có chỗ tra cứu riêng: gửi lại an toàn nhờ clientRequestId
+    // (đã lưu → 409 mở log cũ) hoặc revision (đã lưu → 409 VERSION_CONFLICT).
+    if (_draft.isEdit || scheduleId == null) {
+      if (mounted) {
+        setState(
+          () => _banner = _draft.isEdit
+              ? 'Chưa xác nhận được thay đổi đã lưu hay chưa (mất kết nối). '
+                    'Dữ liệu vẫn còn; khi có mạng hãy bấm "Lưu thay đổi" lại — nếu đã lưu, app sẽ báo và tải lại.'
+              : 'Chưa xác nhận được buổi tập đã lưu hay chưa (mất kết nối). '
+                    'Dữ liệu vẫn còn; khi có mạng hãy bấm "Hoàn thành" — nếu đã lưu, app sẽ mở kết quả cũ.',
+        );
+      }
+      return;
+    }
     try {
-      final detail = await ref
-          .read(scheduleApiProvider)
-          .detail(_draft.scheduleId);
+      final detail = await ref.read(scheduleApiProvider).detail(scheduleId);
       final logId = detail.item.workoutLogId;
       if (logId != null) {
-        _saved(logId);
+        await _saved(logId);
         return;
       }
       if (mounted) {
@@ -269,7 +402,6 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
 
   @override
   Widget build(BuildContext context) {
-    final s = widget.schedule.item;
     final scheme = Theme.of(context).colorScheme;
     final includedKeys = [for (final e in _draft.included) e.key];
 
@@ -285,46 +417,21 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
       },
       child: GymScaffold(
         appBar: GymAppBar(
-          eyebrow: 'GHI NHẬN BUỔI TẬP',
-          title: 'Ghi buổi: ${s.workoutDay.name}',
+          eyebrow: _draft.isEdit
+              ? 'SỬA BUỔI TẬP'
+              : _draft.isNewFree
+              ? 'TẬP TỰ DO'
+              : 'GHI NHẬN BUỔI TẬP',
+          title: _draft.isEdit
+              ? 'Sửa: ${widget.editing!.summary.workoutName}'
+              : _draft.isNewFree
+              ? 'Ghi buổi tự do'
+              : 'Ghi buổi: ${widget.schedule!.item.workoutDay.name}',
         ),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
           children: [
-            GymCard(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${viWeekday(s.date)}, ${viDate(s.date)} · ${s.workoutDay.programName}',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 15,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    _draft.startedAt != null
-                        ? 'Bắt đầu lúc ${hhmm(_draft.startedAt!.hour, _draft.startedAt!.minute)}; '
-                              'kết thúc tính lúc bấm lưu.'
-                        : 'Ghi muộn cho ngày đã qua: lưu theo ngày của lịch, không ghi giờ.',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: GymColors.heroMid,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Nhập số lần và mức tạ thực tế (kg, tạ ngoài; 0 nếu không dùng tạ). '
-                    'Bỏ chọn bài chưa tập.',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            _header(),
             if (_banner != null)
               Card(
                 key: const Key('log-banner'),
@@ -354,6 +461,26 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
               ),
             for (final e in _draft.exercises)
               _exerciseCard(e, includedKeys.indexOf(e.key)),
+            if (_draft.isNewFree || _draft.isEdit) ...[
+              if (_draft.exercises.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Text(
+                    'Chưa có bài nào. Bấm "Thêm bài" để chọn từ thư viện.',
+                    key: const Key('log-empty-hint'),
+                    style: TextStyle(color: scheme.onSurfaceVariant),
+                  ),
+                ),
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: OutlinedButton.icon(
+                  key: const Key('log-add-exercise'),
+                  onPressed: _busy ? null : _addExercise,
+                  icon: const Icon(Icons.add_rounded),
+                  label: const Text('Thêm bài'),
+                ),
+              ),
+            ],
             const SizedBox(height: 14),
             GymCard(
               padding: const EdgeInsets.all(16),
@@ -376,10 +503,107 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
               key: const Key('log-submit'),
               busy: _busy,
               onPressed: _submit,
-              label: 'Hoàn thành buổi tập',
+              label: _draft.isEdit ? 'Lưu thay đổi' : 'Hoàn thành buổi tập',
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _header() {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final hint = theme.textTheme.bodySmall?.copyWith(
+      color: GymColors.heroMid,
+      fontWeight: FontWeight.w600,
+    );
+    final startedAt = _draft.startedAt;
+    final schedule = widget.schedule?.item;
+
+    final String title;
+    final String timeHint;
+    if (_draft.isEdit) {
+      final d = _draft.workoutDate!;
+      title =
+          '${viWeekday(d)}, ${viDate(d)}'
+          '${_draft.isFreeLog ? ' · Tự do' : ' · ${widget.editing!.summary.programName ?? ''}'}';
+      timeHint = 'Ngày tập và giờ đã ghi được giữ nguyên.';
+    } else if (_draft.isNewFree) {
+      title = 'Buổi tự do, không gắn lịch';
+      timeHint = startedAt != null
+          ? 'Bắt đầu lúc ${hhmm(startedAt.hour, startedAt.minute)}; '
+                'kết thúc tính lúc bấm lưu.'
+          : 'Ghi muộn cho ngày đã qua: lưu theo ngày đã chọn, không ghi giờ.';
+    } else {
+      title =
+          '${viWeekday(schedule!.date)}, ${viDate(schedule.date)} · ${schedule.workoutDay.programName}';
+      timeHint = startedAt != null
+          ? 'Bắt đầu lúc ${hhmm(startedAt.hour, startedAt.minute)}; '
+                'kết thúc tính lúc bấm lưu.'
+          : 'Ghi muộn cho ngày đã qua: lưu theo ngày của lịch, không ghi giờ.';
+    }
+
+    return GymCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+          ),
+          const SizedBox(height: 6),
+          Text(timeHint, style: hint),
+          const SizedBox(height: 4),
+          Text(
+            _draft.isEdit
+                ? 'Sửa sẽ thay toàn bộ bài và hiệp cũ. Bỏ chọn bài để xóa khỏi buổi.'
+                : 'Nhập số lần và mức tạ thực tế (kg, tạ ngoài; 0 nếu không dùng tạ). '
+                      'Bỏ chọn bài chưa tập.',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+          if (_draft.hasName) ...[
+            const SizedBox(height: 14),
+            TextField(
+              key: const Key('log-name'),
+              controller: _name,
+              enabled: !_busy,
+              maxLength: LogLimits.workoutNameMax,
+              onChanged: (v) {
+                _draft.workoutName = v;
+                _changed();
+              },
+              decoration: gymInputDecoration(
+                context,
+                labelText: 'Tên buổi tập',
+                prefixIcon: Icons.edit_rounded,
+              ).copyWith(errorText: _err('workoutName')),
+            ),
+          ],
+          if (_draft.isNewFree) ...[
+            const SizedBox(height: 4),
+            OutlinedButton.icon(
+              key: const Key('log-date'),
+              onPressed: _busy ? null : _pickDate,
+              icon: const Icon(Icons.event_rounded),
+              label: Text(
+                'Ngày tập: ${viDate(_draft.workoutDate!)}'
+                '${_draft.workoutDate == dateOnly(_now()) ? ' (hôm nay)' : ''}',
+              ),
+            ),
+            if (_err('workoutDate') != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  _err('workoutDate')!,
+                  style: TextStyle(color: scheme.error),
+                ),
+              ),
+          ],
+        ],
       ),
     );
   }
@@ -422,7 +646,10 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
               ),
               subtitle: Text(
                 e.included
-                    ? (plan ?? 'Ngoài kế hoạch')
+                    ? (plan ??
+                          (_draft.isNewFree || _draft.isEdit
+                              ? 'Bỏ chọn để không lưu bài này'
+                              : 'Ngoài kế hoạch'))
                     : 'Chưa tập — không lưu',
                 style: TextStyle(
                   color: e.included

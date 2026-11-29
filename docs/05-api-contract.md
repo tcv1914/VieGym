@@ -387,6 +387,8 @@ Khi `CANCELLED` chỉ đổi trạng thái, ngày/giờ/ghi chú trong body bị
 
 ## 8. Workout log
 
+[v1.1, docs/42] Thêm tập tự do, sửa/xóa log, kỷ lục cá nhân (PR) và tiến bộ theo bài. Mọi API chỉ thấy dữ liệu của user trong token; của người khác → `404`.
+
 ### `POST /workout-logs` — User
 
 ```json
@@ -417,6 +419,17 @@ Lỗi:
 - `409 WORKOUT_ALREADY_LOGGED` — kèm `"workoutLogId": "uuid"` ở cấp gốc body lỗi để app mở log hiện có. Áp dụng cho **mọi** lần gửi lặp, dù nội dung giống hay khác; log đã lưu không bị đổi
 - `422 EXERCISE_INACTIVE` — bài ngoài buổi đã bị ẩn (bài trong buổi đã ẩn vẫn ghi được)
 
+**Tập tự do** [v1.1, BR-W10]: gửi `scheduleId = null` (hoặc bỏ trường) kèm
+
+```json
+{ "clientRequestId": "uuid", "workoutName": "Tập tự do", "workoutDate": "2026-11-28",
+  "startedAt": null, "endedAt": null, "note": null, "exercises": [ … như trên … ] }
+```
+
+- `clientRequestId` bắt buộc (sinh một lần khi mở form, giữ khi gửi lại); `workoutName` bắt buộc, 1–100 ký tự sau khi cắt khoảng trắng; `workoutDate` tùy chọn, mặc định hôm nay theo múi giờ user, từ hôm nay − 30 ngày đến hôm nay. Ba trường này bị bỏ qua khi có `scheduleId`.
+- **201**: `scheduleId = null`, `free = true`, `programName = null`. Không tạo/đổi lịch nào.
+- Lỗi: `400` (`fieldErrors.clientRequestId` / `workoutName` / `workoutDate`); `409 WORKOUT_ALREADY_LOGGED` + `workoutLogId` khi cùng user đã có log với `clientRequestId` đó (mọi lần gửi lặp, nội dung giống hay khác); `422 EXERCISE_INACTIVE` khi có bài đã ẩn (tập tự do không có "bài trong buổi").
+
 Sau khi mất mạng, app xác minh bằng `GET /workout-schedules/{id}`: `workoutLogId` khác null nghĩa là đã lưu. [Ngày 8]
 
 ### `GET /workout-logs?from=&to=&page=&size=` — User
@@ -424,10 +437,12 @@ Sau khi mất mạng, app xác minh bằng `GET /workout-schedules/{id}`: `worko
 `from`/`to`: khoảng đóng theo `workoutDate`, mỗi đầu tùy chọn; gửi cả hai thì tối đa 366 ngày, `from > to` → 400. Phân trang §1.2. Sắp xếp `workoutDate` giảm dần (rồi thời điểm ghi). **200**: trang các phần tử
 
 ```json
-{ "id": "uuid", "scheduleId": "uuid", "workoutDate": "2026-10-20", "workoutName": "Buổi A", "programName": "Full Body cơ bản",
-  "startedAt": "2026-10-20T11:00:00Z", "endedAt": "2026-10-20T11:50:00Z",
+{ "id": "uuid", "scheduleId": "uuid", "free": false, "workoutDate": "2026-10-20", "workoutName": "Buổi A", "programName": "Full Body cơ bản",
+  "startedAt": "2026-10-20T11:00:00Z", "endedAt": "2026-10-20T11:50:00Z", "revision": 1, "updatedAt": "2026-10-20T11:51:02Z",
   "exerciseCount": 4, "setCount": 12, "totalReps": 120, "totalVolumeKg": 1180.00 }
 ```
+
+[v1.1] `free`, `revision`, `updatedAt` mới; log tự do có `scheduleId = null`, `programName = null`.
 
 `totalVolumeKg = Σ reps × weightKg` — chỉ tạ ngoài; bài không tạ góp 0 vào volume nhưng vẫn tính trong `totalReps`.
 
@@ -445,7 +460,10 @@ Sau khi mất mạng, app xác minh bằng `GET /workout-schedules/{id}`: `worko
   "startedAt": "2026-10-20T11:00:00Z",
   "endedAt": "2026-10-20T11:50:00Z",
   "note": "Hoàn thành buổi tập đầu tiên",
+  "free": false,
+  "revision": 1,
   "createdAt": "2026-10-20T11:51:02Z",
+  "updatedAt": "2026-10-20T11:51:02Z",
   "exerciseCount": 1, "setCount": 1, "totalReps": 10, "totalVolumeKg": 100.00,
   "exercises": [
     {
@@ -454,11 +472,60 @@ Sau khi mất mạng, app xác minh bằng `GET /workout-schedules/{id}`: `worko
       "exerciseName": "Squat với tạ đơn",
       "sets": [ { "setNo": 1, "reps": 10, "weightKg": 10.0 } ]
     }
+  ],
+  "records": [
+    { "exerciseId": "uuid", "exerciseName": "Squat với tạ đơn", "type": "MAX_WEIGHT", "value": 22.50, "previousValue": 20.00 }
   ]
 }
 ```
 
+[v1.1] `records`: kỷ lục mà **log này** lập được (BR-W13), rỗng nếu không có; sắp theo thứ tự bài trong log rồi `MAX_WEIGHT`, `EST_1RM`, `MAX_REPS`. `value`/`previousValue` là kg (2 số lẻ) với `MAX_WEIGHT`/`EST_1RM`, số lần (số nguyên) với `MAX_REPS`. `POST`/`PUT` cũng trả `records` nên app chúc mừng ngay sau khi lưu.
+
 Lỗi: `404`.
+
+### `PUT /workout-logs/{id}` — User [v1.1, BR-W11]
+
+```json
+{ "revision": 1, "workoutName": "Tay ngực", "startedAt": null, "endedAt": null, "note": "Đã sửa",
+  "exercises": [ { "exerciseId": "uuid", "sets": [ { "reps": 10, "weightKg": 20 } ] } ] }
+```
+
+Thay **toàn bộ** bài/hiệp theo thứ tự mảng (validation `exercises`, thời gian, ghi chú như `POST`). `startedAt`/`endedAt`/`note` null = xóa giá trị. `workoutName` chỉ áp dụng cho log tự do (null/bỏ trường = giữ tên cũ; rỗng hoặc > 100 ký tự → 400); log theo lịch bỏ qua trường này. Không đổi được `workoutDate`; lịch vẫn `COMPLETED`. Bài đã có trong log cũ giữ tên snapshot cũ và ghi được kể cả khi đã bị ẩn; bài mới thêm phải còn hoạt động.
+**200**: như `GET /workout-logs/{id}`, `revision` tăng 1, `updatedAt` mới.
+Lỗi: `400` (thiếu `revision` → `fieldErrors.revision`), `404`, `409 VERSION_CONFLICT` + `"currentRevision"` ở cấp gốc (revision cũ; app báo "Buổi tập đã được sửa ở nơi khác", tải lại), `422 EXERCISE_INACTIVE`.
+
+### `DELETE /workout-logs/{id}?revision=N` — User [v1.1, BR-W12]
+
+**204**. Xóa cứng log + bài + hiệp. Log theo lịch: lịch quay về `SCHEDULED` (`workoutLogId` của lịch thành null) và ghi lại được nếu ngày ≤ hôm nay. Kỷ lục tự tính lại.
+Lỗi: `400` (thiếu `revision`), `404` (không có/không thuộc user/đã xóa), `409 VERSION_CONFLICT` + `currentRevision`.
+Sửa và xóa cùng lúc một log chạy tuần tự (khóa users → log → lịch): bên sau nhận `409` hoặc `404`.
+
+### `GET /workout-records` — User [v1.1, BR-W13]
+
+**200**: kỷ lục hiện tại, mỗi (bài, loại) một dòng; `exerciseName` là tên hiện tại trong thư viện; sắp theo tên bài rồi loại. Hòa → log sớm nhất. Chưa có log → `items` rỗng.
+
+```json
+{ "items": [
+  { "exerciseId": "uuid", "exerciseName": "Squat ôm tạ đơn (Goblet Squat)", "type": "MAX_WEIGHT", "value": 22.50,
+    "achievedOn": "2026-11-28", "workoutLogId": "uuid" }
+] }
+```
+
+### `GET /exercises/{exerciseId}/progress?from=&to=` — User [v1.1, BR-W14]
+
+Mặc định `to` = hôm nay (múi giờ user), `from` = `to − 89` ngày (chỉ gửi `from` → `to = from + 89`); tối đa 366 ngày. Bài đã ẩn vẫn xem được. **200**: mỗi log có bài này một điểm, ngày tăng dần.
+
+```json
+{ "exerciseId": "uuid", "exerciseName": "Squat ôm tạ đơn (Goblet Squat)", "from": "2026-09-01", "to": "2026-11-29",
+  "weighted": true,
+  "points": [
+    { "workoutDate": "2026-11-26", "workoutLogId": "uuid", "maxWeightKg": 20.00, "est1RmKg": 26.67,
+      "volumeKg": 200.00, "totalReps": 10, "setCount": 1 }
+  ] }
+```
+
+`weighted`: có hiệp nào `weightKg > 0` trong khoảng. `est1RmKg` null nếu log không có hiệp có tạ với reps ≤ 12. `maxWeightKg` = 0 với buổi không tạ.
+Lỗi: `400` (`from > to`, quá 366 ngày, ngày sai định dạng), `404` bài không tồn tại.
 
 ---
 

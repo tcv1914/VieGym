@@ -86,6 +86,12 @@ public class WorkoutSchedule {
         this.updatedAt = now;
     }
 
+    /** Chỉ gọi từ xóa log theo lịch (docs/42 F3): buổi quay về "chưa tập", ghi lại được. */
+    public void reopen(Instant now) {
+        this.status = ScheduleStatus.SCHEDULED;
+        this.updatedAt = now;
+    }
+
     public UUID getUserId() {
         return userId;
     }

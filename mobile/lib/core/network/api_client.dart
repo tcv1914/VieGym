@@ -69,6 +69,23 @@ class ApiClient {
     Object? body,
     String? accessToken,
     Duration timeout = apiTimeout,
+  }) async =>
+      await requestJson(
+            method,
+            path,
+            body: body,
+            accessToken: accessToken,
+            timeout: timeout,
+          )
+          as Map<String, dynamic>?;
+
+  /// Như [request] nhưng không ép kiểu body: dùng cho endpoint trả mảng JSON trần.
+  Future<Object?> requestJson(
+    String method,
+    String path, {
+    Object? body,
+    String? accessToken,
+    Duration timeout = apiTimeout,
   }) async {
     final req = http.Request(method, Uri.parse('$apiBaseUrl$path'))
       ..headers['Accept'] = 'application/json';
@@ -97,7 +114,7 @@ class ApiClient {
     final text = utf8.decode(response.bodyBytes);
     final Object? json = text.isEmpty ? null : jsonDecode(text);
     if (response.statusCode >= 200 && response.statusCode < 300) {
-      return json as Map<String, dynamic>?;
+      return json;
     }
     throw ApiException.fromResponse(response.statusCode, json);
   }

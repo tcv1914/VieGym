@@ -152,6 +152,13 @@ class _FakeLogApi implements LogApi {
   }
 
   @override
+  Future<LogDetail> update(String id, Map<String, dynamic> payload) async =>
+      _log(id: id);
+
+  @override
+  Future<void> delete(String id, int revision) async {}
+
+  @override
   Future<LogDetail> detail(String id) async => _log(id: id);
 
   @override

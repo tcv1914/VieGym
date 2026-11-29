@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/ui/gym_ui.dart';
+import '../../workout/progress/presentation/progress_section.dart';
 import '../application/exercise_list_controller.dart';
 import '../data/exercise_models.dart';
 import 'exercise_media.dart';
@@ -199,6 +200,8 @@ class _Content extends StatelessWidget {
             ),
           ),
         ],
+        const SizedBox(height: 14),
+        ProgressSection(exerciseId: s.id),
         const SizedBox(height: 14),
         Container(
           padding: const EdgeInsets.all(14),

@@ -3,25 +3,131 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/format/date_format.dart';
 import '../../../../core/format/number_format.dart';
+import '../../../../core/network/api_client.dart';
 import '../../../../core/ui/gym_ui.dart';
+import '../../progress/presentation/record_widgets.dart';
 import '../../workout_widgets.dart';
 import '../application/log_providers.dart';
+import '../application/log_refresh.dart';
+import '../data/log_api.dart';
 import '../data/log_models.dart';
+import 'log_form_page.dart';
 import 'log_format.dart';
 
-/// Kết quả đã lưu, đọc từ server. Không có sửa/xóa (MVP chưa hỗ trợ).
-class LogDetailPage extends ConsumerWidget {
+/// Kết quả đã lưu, đọc từ server. Menu "Sửa" / "Xóa" (docs/42 §5).
+class LogDetailPage extends ConsumerStatefulWidget {
   const LogDetailPage({super.key, required this.id});
 
   final String id;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LogDetailPage> createState() => _LogDetailPageState();
+}
+
+class _LogDetailPageState extends ConsumerState<LogDetailPage> {
+  bool _busy = false;
+
+  String get id => widget.id;
+
+  Future<void> _edit(LogDetail log) async {
+    // Form tự làm mới dữ liệu khi lưu; ở đây chỉ chờ nó đóng.
+    await Navigator.of(
+      context,
+    ).push<bool>(MaterialPageRoute(builder: (_) => LogFormPage.edit(log: log)));
+  }
+
+  Future<void> _delete(LogDetail log) async {
+    final s = log.summary;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Xóa buổi tập?'),
+        content: Text(
+          s.free
+              ? 'Buổi tập tự do "${s.workoutName}" sẽ bị xóa vĩnh viễn. '
+                    'Kỷ lục cá nhân sẽ được tính lại.'
+              : 'Buổi này thuộc lịch "${s.workoutName}". Xóa xong, lịch sẽ quay về '
+                    '"chưa tập" và bạn có thể ghi lại. Kỷ lục cá nhân sẽ được tính lại.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Giữ lại'),
+          ),
+          FilledButton(
+            key: const Key('log-delete-confirm'),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Xóa'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+
+    setState(() => _busy = true);
+    try {
+      await ref.read(logApiProvider).delete(id, s.revision);
+      // Không invalidate chính log này: màn đang đóng, tải lại sẽ chỉ ra 404.
+      refreshAfterLogChange(ref, scheduleId: s.scheduleId);
+      if (!mounted) return;
+      showSnack(context, 'Đã xóa buổi tập');
+      Navigator.of(context).pop();
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      if (e.code == 'VERSION_CONFLICT') {
+        refreshAfterLogChange(ref, scheduleId: s.scheduleId, logId: id);
+        showSnack(context, 'Buổi tập đã được sửa ở nơi khác, đã tải lại');
+      } else if (e.statusCode == 404) {
+        // Đã bị xóa ở nơi khác: kết quả đúng như người dùng muốn.
+        refreshAfterLogChange(ref, scheduleId: s.scheduleId);
+        showSnack(context, 'Buổi tập này không còn tồn tại');
+        Navigator.of(context).pop();
+      } else {
+        showSnack(context, e.message);
+      }
+    } on NetworkException catch (e) {
+      if (mounted) showSnack(context, e.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final log = ref.watch(logDetailProvider(id));
+    final loaded = log.value;
     return GymScaffold(
-      appBar: const GymAppBar(
+      appBar: GymAppBar(
         eyebrow: 'TỔNG KẾT BUỔI TẬP',
         title: 'Kết quả buổi tập',
+        actions: [
+          if (loaded != null)
+            GymGlassAction(
+              child: PopupMenuButton<String>(
+                key: const Key('log-menu'),
+                enabled: !_busy,
+                icon: const Icon(Icons.more_vert_rounded),
+                tooltip: 'Tùy chọn',
+                onSelected: (v) =>
+                    v == 'edit' ? _edit(loaded) : _delete(loaded),
+                itemBuilder: (_) => const [
+                  PopupMenuItem(
+                    key: Key('log-edit'),
+                    value: 'edit',
+                    child: Text('Sửa'),
+                  ),
+                  PopupMenuItem(
+                    key: Key('log-delete'),
+                    value: 'delete',
+                    child: Text('Xóa'),
+                  ),
+                ],
+              ),
+            ),
+        ],
       ),
       body: log.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -83,7 +189,8 @@ class _LogDetailView extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          s.programName,
+                          s.sourceLabel,
+                          key: const Key('log-source'),
                           style: TextStyle(
                             color: scheme.onSurfaceVariant,
                             fontWeight: FontWeight.w600,
@@ -171,6 +278,13 @@ class _LogDetailView extends StatelessWidget {
                       fontWeight: FontWeight.w800,
                     ),
                   ),
+                  for (final r in log.records.where(
+                    (r) => r.exerciseId == e.exerciseId,
+                  ))
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: RecordBadge(record: r),
+                    ),
                   const SizedBox(height: 10),
                   Table(
                     columnWidths: const {0: FlexColumnWidth(1)},

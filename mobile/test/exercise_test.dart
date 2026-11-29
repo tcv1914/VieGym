@@ -16,6 +16,26 @@ import 'package:mobile/features/exercise/application/exercise_list_controller.da
 import 'package:mobile/features/exercise/data/exercise_api.dart';
 import 'package:mobile/features/exercise/data/exercise_models.dart';
 import 'package:mobile/features/exercise/presentation/exercise_list_page.dart';
+import 'package:mobile/features/workout/progress/data/progress_api.dart';
+import 'package:mobile/features/workout/progress/data/progress_models.dart';
+
+/// Chi tiết bài có mục "Tiến bộ của bạn" gọi API riêng; ở đây chỉ cần chưa có dữ liệu.
+class _NoProgressApi implements ProgressApi {
+  @override
+  Future<List<WorkoutRecord>> records() async => const [];
+
+  @override
+  Future<ExerciseProgress> progress(
+    String exerciseId, {
+    required DateTime from,
+    required DateTime to,
+  }) async => ExerciseProgress(
+    exerciseId: exerciseId,
+    exerciseName: exerciseId,
+    weighted: false,
+    points: const [],
+  );
+}
 
 class _MemoryTokenStore implements TokenStore {
   String? refresh;
@@ -258,6 +278,7 @@ void main() {
       overrides: [
         authControllerProvider.overrideWith(_SignedIn.new),
         exerciseApiProvider.overrideWithValue(api),
+        progressApiProvider.overrideWithValue(_NoProgressApi()),
       ],
       child: const MaterialApp(home: ExerciseListPage()),
     );

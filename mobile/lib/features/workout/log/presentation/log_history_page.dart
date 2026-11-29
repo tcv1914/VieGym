@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/format/date_format.dart';
 import '../../../../core/ui/gym_ui.dart';
+import '../../progress/presentation/records_page.dart';
 import '../../workout_widgets.dart';
 import '../application/log_providers.dart';
 import '../data/log_api.dart';
@@ -106,6 +107,17 @@ class _LogHistoryPageState extends ConsumerState<LogHistoryPage> {
         eyebrow: 'NHẬT KÝ HOÀN THÀNH',
         title: 'Lịch sử tập',
         actions: [
+          GymGlassAction(
+            child: IconButton(
+              key: const Key('open-records'),
+              tooltip: 'Kỷ lục cá nhân',
+              visualDensity: VisualDensity.compact,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const RecordsPage()),
+              ),
+              icon: const Icon(Icons.emoji_events_rounded),
+            ),
+          ),
           GymGlassAction(
             child: IconButton(
               key: const Key('history-filter'),
@@ -284,7 +296,7 @@ class _LogTile extends StatelessWidget {
             padding: const EdgeInsets.only(top: 3),
             child: Text(
               [
-                log.programName,
+                log.sourceLabel,
                 totalsText(log),
                 if (duration != null) '$duration phút',
               ].join(' · '),

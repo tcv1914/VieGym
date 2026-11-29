@@ -5,6 +5,7 @@ import '../../../../core/format/date_format.dart';
 import '../../../../core/ui/gym_ui.dart';
 import '../../../auth/presentation/logout_button.dart';
 import '../../../dashboard/application/dashboard_providers.dart';
+import '../../log/presentation/log_form_page.dart';
 import '../../log/presentation/log_history_page.dart';
 import '../../workout_widgets.dart';
 import '../application/schedule_providers.dart';
@@ -40,6 +41,11 @@ class _ScheduleWeekPageState extends ConsumerState<ScheduleWeekPage> {
     setState(() => _monday = weekStart(created.item.date));
   }
 
+  /// Form tự làm mới lịch tuần/Tổng quan khi lưu; về lại đây thì không cần làm gì thêm.
+  Future<void> _freeWorkout() => Navigator.of(
+    context,
+  ).push(MaterialPageRoute(builder: (_) => const LogFormPage.free()));
+
   Future<void> _open(ScheduleItem item) async {
     await Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => ScheduleDetailPage(id: item.id)),
@@ -59,6 +65,22 @@ class _ScheduleWeekPageState extends ConsumerState<ScheduleWeekPage> {
         eyebrow: 'KẾ HOẠCH TUẦN',
         title: 'Lịch tập',
         actions: [
+          GymGlassAction(
+            child: TextButton.icon(
+              key: const Key('open-free-workout'),
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.white,
+                visualDensity: VisualDensity.compact,
+                textStyle: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              onPressed: _freeWorkout,
+              icon: const Icon(Icons.bolt_rounded),
+              label: const Text('Tập tự do'),
+            ),
+          ),
           GymGlassAction(
             child: IconButton(
               key: const Key('open-history'),
