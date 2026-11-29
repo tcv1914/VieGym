@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/ui/gym_ui.dart';
 import '../../../dashboard/application/dashboard_providers.dart';
 import '../../../exercise/presentation/exercise_media.dart';
+import '../../calendar/application/calendar_providers.dart';
 import '../../schedule/application/schedule_providers.dart';
 import '../../workout_widgets.dart';
 import '../application/program_providers.dart';
@@ -68,6 +69,7 @@ class _ProgramDetailPageState extends ConsumerState<ProgramDetailPage> {
       // Lịch của buổi bị gỡ đổi trạng thái archived; tên buổi có thể đổi.
       ref.invalidate(weekSchedulesProvider);
       ref.invalidate(dashboardProvider);
+      ref.invalidate(calendarMonthProvider);
     }
   }
 

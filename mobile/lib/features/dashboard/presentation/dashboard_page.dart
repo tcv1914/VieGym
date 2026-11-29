@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/home_tab.dart';
 import '../../../core/format/date_format.dart';
 import '../../../core/format/number_format.dart';
+import '../../../core/ui/gym_ui.dart';
 import '../../ai/presentation/conversation_list_page.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../auth/presentation/auth_widgets.dart';
@@ -923,6 +924,18 @@ class _TrainingCard extends ConsumerWidget {
               ),
             ),
           ),
+        if (training.streak != null && training.streak!.current > 0) ...[
+          const SizedBox(height: 10),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: GymPill(
+              key: const Key('dashboard-streak'),
+              label: '${training.streak!.current} ngày liên tiếp',
+              color: GymColors.flameOrange,
+              icon: Icons.local_fire_department_rounded,
+            ),
+          ),
+        ],
         const SizedBox(height: 10),
         Container(
           padding: const EdgeInsets.all(12),

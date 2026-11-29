@@ -5,6 +5,8 @@ import '../../../../core/format/date_format.dart';
 import '../../../../core/ui/gym_ui.dart';
 import '../../../auth/presentation/logout_button.dart';
 import '../../../dashboard/application/dashboard_providers.dart';
+import '../../calendar/application/calendar_providers.dart';
+import '../../calendar/presentation/month_calendar_page.dart';
 import '../../log/presentation/log_form_page.dart';
 import '../../log/presentation/log_history_page.dart';
 import '../../workout_widgets.dart';
@@ -38,6 +40,7 @@ class _ScheduleWeekPageState extends ConsumerState<ScheduleWeekPage> {
     if (created == null || !mounted) return;
     ref.invalidate(weekSchedulesProvider);
     ref.invalidate(dashboardProvider);
+    ref.invalidate(calendarMonthProvider);
     setState(() => _monday = weekStart(created.item.date));
   }
 
@@ -52,6 +55,7 @@ class _ScheduleWeekPageState extends ConsumerState<ScheduleWeekPage> {
     );
     ref.invalidate(weekSchedulesProvider);
     ref.invalidate(dashboardProvider);
+    ref.invalidate(calendarMonthProvider);
   }
 
   @override
@@ -79,6 +83,17 @@ class _ScheduleWeekPageState extends ConsumerState<ScheduleWeekPage> {
               onPressed: _freeWorkout,
               icon: const Icon(Icons.bolt_rounded),
               label: const Text('Tập tự do'),
+            ),
+          ),
+          GymGlassAction(
+            child: IconButton(
+              key: const Key('open-month'),
+              tooltip: 'Lịch tháng',
+              visualDensity: VisualDensity.compact,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const MonthCalendarPage()),
+              ),
+              icon: const Icon(Icons.calendar_month_rounded),
             ),
           ),
           GymGlassAction(

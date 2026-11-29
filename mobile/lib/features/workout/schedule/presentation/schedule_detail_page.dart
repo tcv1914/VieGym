@@ -5,6 +5,7 @@ import '../../../../core/format/date_format.dart';
 import '../../../../core/ui/gym_ui.dart';
 import '../../../auth/presentation/auth_widgets.dart';
 import '../../../dashboard/application/dashboard_providers.dart';
+import '../../calendar/application/calendar_providers.dart';
 import '../../log/presentation/log_detail_page.dart';
 import '../../log/presentation/log_form_page.dart';
 import '../../program/data/program_models.dart';
@@ -38,6 +39,7 @@ class _ScheduleDetailPageState extends ConsumerState<ScheduleDetailPage> {
       ref.invalidate(scheduleDetailProvider(widget.id));
       ref.invalidate(weekSchedulesProvider);
       ref.invalidate(dashboardProvider);
+      ref.invalidate(calendarMonthProvider);
     }
   }
 
@@ -89,6 +91,7 @@ class _ScheduleDetailPageState extends ConsumerState<ScheduleDetailPage> {
           );
       ref.invalidate(weekSchedulesProvider);
       ref.invalidate(dashboardProvider);
+      ref.invalidate(calendarMonthProvider);
       ref.invalidate(scheduleDetailProvider(widget.id));
       if (mounted) showSnack(context, 'Đã hủy lịch');
     } catch (e) {

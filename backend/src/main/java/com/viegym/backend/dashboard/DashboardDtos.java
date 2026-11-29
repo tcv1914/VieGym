@@ -3,6 +3,7 @@ package com.viegym.backend.dashboard;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.viegym.backend.health.entity.Goal;
 import com.viegym.backend.meal.dto.MealDtos.Nutrients;
+import com.viegym.backend.workout.dto.CalendarDtos.Streak;
 import com.viegym.backend.workout.entity.ScheduleStatus;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -42,9 +43,10 @@ public final class DashboardDtos {
     /**
      * {@code today}: lịch của {@code date} (kể cả đã hủy). {@code week}: tuần thứ Hai–Chủ nhật chứa
      * {@code date}. {@code next}: buổi SCHEDULED sớm nhất từ hôm nay <b>thực</b> trong 30 ngày, không
-     * phụ thuộc {@code date}.
+     * phụ thuộc {@code date}. {@code streak}: chuỗi ngày tập (BR-W16) theo hôm nay thực, cũng không phụ
+     * thuộc {@code date}.
      */
-    public record Training(List<ScheduleRef> today, WeekStats week, ScheduleRef next) {
+    public record Training(List<ScheduleRef> today, WeekStats week, ScheduleRef next, Streak streak) {
     }
 
     public record ScheduleRef(UUID scheduleId, LocalDate scheduledDate,

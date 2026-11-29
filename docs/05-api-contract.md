@@ -527,6 +527,24 @@ Mặc định `to` = hôm nay (múi giờ user), `from` = `to − 89` ngày (ch�
 `weighted`: có hiệp nào `weightKg > 0` trong khoảng. `est1RmKg` null nếu log không có hiệp có tạ với reps ≤ 12. `maxWeightKg` = 0 với buổi không tạ.
 Lỗi: `400` (`from > to`, quá 366 ngày, ngày sai định dạng), `404` bài không tồn tại.
 
+### `GET /workout-calendar?month=` — User [v1.2, BR-W15/16]
+
+`month` dạng `YYYY-MM`, tùy chọn (mặc định tháng chứa hôm nay theo `users.timezone`); ngoài `2000-01`…`2099-12` hoặc sai định dạng → `400 VALIDATION_ERROR`, `fieldErrors.month`. **200**:
+
+```json
+{
+  "month": "2026-11", "from": "2026-11-01", "to": "2026-11-30", "today": "2026-11-29",
+  "days": [
+    { "date": "2026-11-03", "logCount": 1, "freeLogCount": 0, "scheduledCount": 0, "completedCount": 1, "cancelledCount": 0 },
+    { "date": "2026-11-30", "logCount": 0, "freeLogCount": 0, "scheduledCount": 1, "completedCount": 0, "cancelledCount": 0 }
+  ],
+  "summary": { "workoutDays": 1, "logCount": 1, "freeLogCount": 0, "scheduledCount": 1, "completedCount": 1, "cancelledCount": 0 },
+  "streak": { "current": 0, "longest": 1, "lastWorkoutDate": "2026-11-03", "activeToday": false }
+}
+```
+
+`days` chỉ gồm ngày có ít nhất một số đếm > 0, tăng dần. `logCount` đếm theo `workout_date` (cả log theo lịch và tự do; `freeLogCount` là số log tự do); `scheduledCount`/`completedCount`/`cancelledCount` đếm lịch theo `scheduled_date` và `status`. `streak` (BR-W16) luôn tính theo hôm nay thực, không phụ thuộc `month`; `lastWorkoutDate` null khi chưa có log. Lỗi: `400` (`month`), `401`.
+
 ---
 
 ## 9. Món ăn
@@ -668,7 +686,8 @@ Cả hai field tùy chọn, ít nhất một. Tính lại từ snapshot, không 
   "training": {
     "today": [ { "scheduleId": "uuid", "scheduledDate": "2026-10-20", "startTime": "18:00", "name": "Buổi A", "programName": "Full Body", "status": "COMPLETED", "workoutLogId": "uuid" } ],
     "week": { "from": "2026-10-19", "to": "2026-10-25", "scheduled": 3, "completed": 1, "cancelled": 0 },
-    "next": null
+    "next": null,
+    "streak": { "current": 2, "longest": 5, "lastWorkoutDate": "2026-10-20", "activeToday": true }
   },
   "generatedAt": "2026-10-20T05:00:00.000Z"
 }
@@ -679,6 +698,7 @@ Tuần = thứ Hai–Chủ nhật chứa `date`. Không có dữ liệu → giá
 - `nutrition` = kết quả `GET /meal-plans?date=` (mục tiêu **hiện tại**, NUT-BR09); chưa hồ sơ → `targets`/`remaining` = `null`; `remaining` âm = vượt.
 - `week.scheduled` = số lịch **không hủy** (mẫu số tiến độ); `cancelled` chỉ để hiển thị.
 - `today` gồm cả lịch đã hủy. `next` = lịch SCHEDULED sớm nhất trong 30 ngày tính từ **hôm nay thực**, không theo `date`.
+- [v1.2, BR-W16] `training.streak` luôn có mặt, cùng shape với `streak` của `GET /workout-calendar`; luôn tính theo hôm nay thực, không theo `date`. Chưa có log → `current = 0`, `longest = 0`, `lastWorkoutDate = null`, `activeToday = false`.
 - `health.hasProfile=false` → các trường khác `null`. `latestWeightLog` = `{ "logDate", "weightKg" }` của bản ghi có ngày đo mới nhất, `null` khi chưa ghi; có thể khác `weightKg` (cân nặng hồ sơ, BR-H02).
 
 ---
@@ -805,7 +825,7 @@ Lỗi: `400 VALIDATION_ERROR` (gồm kcal lệch > 15% khi `active = true` → `
 | UC03 | `/exercises`, `/exercise-filters` |
 | UC04 | `/workout-programs` |
 | UC05 | `/workout-schedules` |
-| UC06 | `/workout-logs` |
+| UC06 | `/workout-logs`, `/workout-records`, `/exercises/{id}/progress`, `/workout-calendar` |
 | UC07 | `/foods`, `/meal-plans`, `/meal-plans/entries` |
 | UC08 | `/weight-logs` |
 | UC09 | `/dashboard` |

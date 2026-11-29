@@ -17,6 +17,7 @@ import com.viegym.backend.health.repository.NutritionTargetRepository;
 import com.viegym.backend.meal.MealPlanService;
 import com.viegym.backend.meal.dto.MealDtos.MealPlanView;
 import com.viegym.backend.weight.WeightLogService;
+import com.viegym.backend.workout.WorkoutCalendarService;
 import com.viegym.backend.workout.WorkoutScheduleService;
 import com.viegym.backend.workout.dto.ScheduleDtos.ScheduleItem;
 import com.viegym.backend.workout.entity.ScheduleStatus;
@@ -51,18 +52,20 @@ public class DashboardService {
     private final NutritionTargetRepository targetRepository;
     private final MealPlanService mealPlanService;
     private final WorkoutScheduleService scheduleService;
+    private final WorkoutCalendarService calendarService;
     private final WeightLogService weightLogService;
     private final Clock clock;
 
     public DashboardService(UserRepository userRepository, HealthProfileRepository profileRepository,
                             NutritionTargetRepository targetRepository, MealPlanService mealPlanService,
-                            WorkoutScheduleService scheduleService, WeightLogService weightLogService,
-                            Clock clock) {
+                            WorkoutScheduleService scheduleService, WorkoutCalendarService calendarService,
+                            WeightLogService weightLogService, Clock clock) {
         this.userRepository = userRepository;
         this.profileRepository = profileRepository;
         this.targetRepository = targetRepository;
         this.mealPlanService = mealPlanService;
         this.scheduleService = scheduleService;
+        this.calendarService = calendarService;
         this.weightLogService = weightLogService;
         this.clock = clock;
     }
@@ -118,7 +121,8 @@ public class DashboardService {
             .list(userId, today, today.plusDays(NEXT_WINDOW_DAYS - 1), ScheduleStatus.SCHEDULED).items().stream()
             .findFirst().map(DashboardService::ref).orElse(null);
         return new Training(onDate,
-            new WeekStats(from, from.plusDays(6), week.size() - cancelled, completed, cancelled), next);
+            new WeekStats(from, from.plusDays(6), week.size() - cancelled, completed, cancelled), next,
+            calendarService.streak(userId));
     }
 
     private static ScheduleRef ref(ScheduleItem s) {
