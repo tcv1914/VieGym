@@ -1,26 +1,82 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
 import type { Page } from '../api/types';
 import { IconAlertCircle, IconCheckCircle } from './icons';
 
+/** Các trang cần hiện: đầu, cuối, quanh trang hiện tại; null = dấu "…". */
+export function pageWindow(current: number, total: number, radius = 1): (number | null)[] {
+  if (total <= 0) return [];
+  const pages = new Set<number>([0, total - 1]);
+  for (let p = current - radius; p <= current + radius; p++) if (p >= 0 && p < total) pages.add(p);
+  const sorted = [...pages].sort((a, b) => a - b);
+  const out: (number | null)[] = [];
+  sorted.forEach((p, i) => {
+    if (i > 0) {
+      const gap = p - sorted[i - 1];
+      if (gap === 2) out.push(p - 1);
+      else if (gap > 2) out.push(null);
+    }
+    out.push(p);
+  });
+  return out;
+}
+
 export function Pagination<T>({ page, onPage }: { page: Page<T> | null; onPage: (p: number) => void }) {
   if (!page) return null;
+  const from = page.totalItems === 0 ? 0 : page.page * page.size + 1;
+  const to = Math.min((page.page + 1) * page.size, page.totalItems);
   return (
-    <div className="pagination">
+    <nav className="pagination" aria-label="Phân trang">
       <span className="pagination-meta">
-        Tổng <strong>{page.totalItems.toLocaleString('vi-VN')}</strong> bản ghi
+        {page.totalItems === 0 ? (
+          'Không có bản ghi'
+        ) : (
+          <>
+            Hiển thị <strong>{from.toLocaleString('vi-VN')}–{to.toLocaleString('vi-VN')}</strong> trên{' '}
+            <strong>{page.totalItems.toLocaleString('vi-VN')}</strong> bản ghi
+          </>
+        )}
       </span>
-      <div className="pagination-controls">
-        <button type="button" className="btn-subtle" disabled={page.page === 0} onClick={() => onPage(page.page - 1)}>
-          ‹ Trước
-        </button>
-        <span className="pagination-page">
-          Trang {page.totalPages === 0 ? 0 : page.page + 1} / {page.totalPages}
-        </span>
-        <button type="button" className="btn-subtle" disabled={!page.hasNext} onClick={() => onPage(page.page + 1)}>
-          Sau ›
-        </button>
-      </div>
-    </div>
+      {page.totalPages > 1 && (
+        <div className="pagination-controls">
+          <button
+            type="button"
+            className="btn-subtle"
+            aria-label="Trang trước"
+            disabled={page.page === 0}
+            onClick={() => onPage(page.page - 1)}
+          >
+            ‹
+          </button>
+          {pageWindow(page.page, page.totalPages).map((p, i) =>
+            p === null ? (
+              <span key={`gap-${i}`} className="pagination-gap" aria-hidden="true">
+                …
+              </span>
+            ) : (
+              <button
+                key={p}
+                type="button"
+                className={`btn-subtle pagination-num${p === page.page ? ' is-current' : ''}`}
+                aria-label={`Trang ${p + 1}`}
+                aria-current={p === page.page ? 'page' : undefined}
+                onClick={() => p !== page.page && onPage(p)}
+              >
+                {p + 1}
+              </button>
+            ),
+          )}
+          <button
+            type="button"
+            className="btn-subtle"
+            aria-label="Trang sau"
+            disabled={!page.hasNext}
+            onClick={() => onPage(page.page + 1)}
+          >
+            ›
+          </button>
+        </div>
+      )}
+    </nav>
   );
 }
 
@@ -78,6 +134,39 @@ export function Field({
   );
 }
 
+interface ModalGuard {
+  dirtyRef: MutableRefObject<boolean>;
+  requestClose: () => void;
+}
+
+const ModalGuardContext = createContext<ModalGuard | null>(null);
+
+/** Form trong Modal gọi hook này để báo "có thay đổi chưa lưu"; Modal sẽ hỏi lại trước khi đóng. */
+export function useModalDirty(dirty: boolean): void {
+  const guard = useContext(ModalGuardContext);
+  useEffect(() => {
+    if (!guard) return;
+    guard.dirtyRef.current = dirty;
+    return () => {
+      guard.dirtyRef.current = false;
+    };
+  }, [guard, dirty]);
+  useEffect(() => {
+    if (!dirty) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [dirty]);
+}
+
+/** Hàm đóng có kiểm tra thay đổi chưa lưu; null nếu không nằm trong Modal (form tự gọi onCancel). */
+export function useModalClose(): (() => void) | null {
+  return useContext(ModalGuardContext)?.requestClose ?? null;
+}
+
 /** Hộp thoại tự vẽ (không dùng window.confirm/prompt). */
 export function Modal({
   title,
@@ -93,25 +182,67 @@ export function Modal({
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const dirtyRef = useRef(false);
+  const confirmingRef = useRef(false);
+  const [confirming, setConfirmingState] = useState(false);
+  const setConfirming = (v: boolean) => {
+    confirmingRef.current = v;
+    setConfirmingState(v);
+  };
+  // onClose của trang thường là arrow mới mỗi lần render: giữ qua ref để requestClose ổn định.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const requestClose = useCallback(() => {
+    if (dirtyRef.current) {
+      confirmingRef.current = true;
+      setConfirmingState(true);
+    } else onCloseRef.current();
+  }, []);
+  // Chỉ đặt focus khi mở; trang cha render lại không giật focus khỏi ô đang gõ.
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    document.addEventListener('keydown', onKey);
     ref.current?.querySelector<HTMLElement>('input, textarea, select, button')?.focus();
+  }, []);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (confirmingRef.current) {
+        confirmingRef.current = false;
+        setConfirmingState(false);
+      } else requestClose();
+    };
+    document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, [requestClose]);
+  const guard = useRef<ModalGuard>({ dirtyRef, requestClose });
+  guard.current.requestClose = requestClose;
   return (
-    <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && requestClose()}>
       <div className={`modal modal-${size}`} role="dialog" aria-modal="true" aria-label={title} ref={ref}>
         <div className="modal-header">
           <div>
             <h2>{title}</h2>
             {subtitle && <p className="modal-subtitle">{subtitle}</p>}
           </div>
-          <button type="button" className="icon-button" aria-label="Đóng" onClick={onClose}>
+          <button type="button" className="icon-button" aria-label="Đóng" onClick={requestClose}>
             ×
           </button>
         </div>
-        <div className="modal-body">{children}</div>
+        {confirming && (
+          <div className="modal-confirm" role="alert">
+            <p>Bạn có thay đổi chưa lưu. Đóng và bỏ các thay đổi này?</p>
+            <div className="modal-confirm-actions">
+              <button type="button" autoFocus onClick={() => setConfirming(false)}>
+                Tiếp tục sửa
+              </button>
+              <button type="button" className="danger" onClick={onClose}>
+                Bỏ thay đổi
+              </button>
+            </div>
+          </div>
+        )}
+        <ModalGuardContext.Provider value={guard.current}>
+          <div className="modal-body">{children}</div>
+        </ModalGuardContext.Provider>
       </div>
     </div>
   );

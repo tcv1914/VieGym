@@ -1342,7 +1342,28 @@ tr:last-child td {
 .pagination-controls {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.pagination-num {
+  min-width: 34px;
+  padding: 6px 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pagination-num.is-current {
+  background: var(--forest-800);
+  border-color: var(--forest-800);
+  color: #ffffff;
+  font-weight: 700;
+  cursor: default;
+}
+
+.pagination-gap {
+  min-width: 22px;
+  text-align: center;
+  color: var(--muted);
 }
 
 .pagination-page {
@@ -1842,4 +1863,29 @@ legend {
   .bar-row {
     grid-template-columns: 96px 1fr 84px;
   }
+}
+
+/* ==================== MODAL: XÁC NHẬN BỎ THAY ĐỔI ==================== */
+
+.modal-confirm {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin-bottom: 14px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: var(--danger-text);
+  font-size: 13.5px;
+}
+
+.modal-confirm p {
+  margin: 0 0 10px;
+}
+
+.modal-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
 }

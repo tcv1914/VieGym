@@ -4,15 +4,16 @@ import { api, describeError } from '../api/client';
 import { DATA_QUALITY_LABELS, type AdminFoodDetail, type AdminFoodItem, type FoodOptions } from '../api/types';
 import { Alert, Modal, Pagination, StatusBadge, formatNumber } from '../components/common';
 import { IconBowl, IconEdit, IconPlus, IconSearch } from '../components/icons';
+import { useListParams } from '../components/useListParams';
 import { useDebounced, usePagedList } from '../components/usePagedList';
 import { FoodForm } from './FoodForm';
 
+const FILTER_KEYS = ['keyword', 'category', 'active'] as const;
+
 export function FoodsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [keyword, setKeyword] = useState('');
-  const [category, setCategory] = useState(() => searchParams.get('category') ?? '');
-  const [active, setActive] = useState('');
-  const [page, setPage] = useState(0);
+  const { values, page, update, setPage, reset: resetFilters, hasFilters } = useListParams(FILTER_KEYS);
+  const { keyword, category, active } = values;
   const [options, setOptions] = useState<FoodOptions | null>(null);
   const [optionsError, setOptionsError] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null | undefined>(undefined); // undefined = đóng, null = thêm mới
@@ -27,7 +28,6 @@ export function FoodsPage() {
     return q;
   }, [debouncedKeyword, category, active]);
 
-  useEffect(() => setPage(0), [query]);
   const { data, loading, error, reload } = usePagedList<AdminFoodItem>('/api/v1/admin/foods', query, page);
 
   useEffect(() => {
@@ -49,17 +49,6 @@ export function FoodsPage() {
     void reload();
   };
 
-  const hasFilters = Boolean(keyword.trim() || category || active);
-  const resetFilters = () => {
-    setKeyword('');
-    setCategory('');
-    setActive('');
-    if (searchParams.has('category')) {
-      const next = new URLSearchParams(searchParams);
-      next.delete('category');
-      setSearchParams(next, { replace: true });
-    }
-  };
 
   return (
     <section className="page-section">
@@ -106,10 +95,10 @@ export function FoodsPage() {
               placeholder="Tìm theo tên món (có dấu / không dấu) hoặc mã…"
               value={keyword}
               maxLength={100}
-              onChange={(e) => setKeyword(e.target.value)}
+              onChange={(e) => update({ keyword: e.target.value })}
             />
           </div>
-          <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Danh mục">
+          <select value={category} onChange={(e) => update({ category: e.target.value })} aria-label="Danh mục">
             <option value="">Mọi danh mục</option>
             {options?.categories.map((c) => (
               <option key={c.code} value={c.code}>
@@ -117,7 +106,7 @@ export function FoodsPage() {
               </option>
             ))}
           </select>
-          <select value={active} onChange={(e) => setActive(e.target.value)} aria-label="Trạng thái">
+          <select value={active} onChange={(e) => update({ active: e.target.value })} aria-label="Trạng thái">
             <option value="">Mọi trạng thái</option>
             <option value="true">Đang hiển thị</option>
             <option value="false">Đã ẩn</option>
@@ -183,6 +172,13 @@ export function FoodsPage() {
                 </td>
               </tr>
             ))}
+            {!data && loading && (
+              <tr>
+                <td colSpan={7} className="empty-cell">
+                  Đang tải danh sách món ăn…
+                </td>
+              </tr>
+            )}
             {data && data.items.length === 0 && (
               <tr>
                 <td colSpan={7} className="empty-cell">

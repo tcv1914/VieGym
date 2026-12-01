@@ -9,7 +9,7 @@ import type {
   MediaType,
   MuscleGroup,
 } from '../api/types';
-import { Alert, Field, blankToNull } from '../components/common';
+import { Alert, Field, blankToNull, useModalClose, useModalDirty } from '../components/common';
 
 interface FormState {
   name: string;
@@ -78,6 +78,7 @@ export function ExerciseForm({
   onCancel: () => void;
 }) {
   const [form, setForm] = useState<FormState>(EMPTY);
+  const [baseline, setBaseline] = useState<FormState>(EMPTY);
   const [detail, setDetail] = useState<AdminExerciseDetail | null>(null);
   const [loading, setLoading] = useState(id !== null);
   const [busy, setBusy] = useState(false);
@@ -95,6 +96,7 @@ export function ExerciseForm({
       const d = await api.get<AdminExerciseDetail>(`/api/v1/admin/exercises/${id}`);
       setDetail(d);
       setForm(fromDetail(d));
+      setBaseline(fromDetail(d));
     } catch (e) {
       setError(describeError(e));
     } finally {
@@ -105,6 +107,9 @@ export function ExerciseForm({
   useEffect(() => {
     void load();
   }, [load]);
+
+  useModalDirty(!loading && JSON.stringify(form) !== JSON.stringify(baseline));
+  const requestClose = useModalClose();
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((f) => ({ ...f, [key]: value }));
 
@@ -295,7 +300,7 @@ export function ExerciseForm({
       </label>
 
       <div className="form-actions">
-        <button type="button" onClick={onCancel} disabled={busy}>
+        <button type="button" onClick={requestClose ?? onCancel} disabled={busy}>
           Hủy
         </button>
         <button type="submit" className="primary" disabled={busy || conflict}>

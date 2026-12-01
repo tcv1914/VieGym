@@ -4,6 +4,7 @@ import { api, describeError } from '../api/client';
 import type { AdminExerciseDetail, AdminExerciseItem, Difficulty, ExerciseFilters } from '../api/types';
 import { Alert, Modal, Pagination, StatusBadge } from '../components/common';
 import { IconDumbbell, IconEdit, IconPlus, IconSearch } from '../components/icons';
+import { useListParams } from '../components/useListParams';
 import { useDebounced, usePagedList } from '../components/usePagedList';
 import { ExerciseForm } from './ExerciseForm';
 
@@ -13,12 +14,12 @@ function difficultyClass(d: Difficulty): string {
   return 'tag-diff-advanced';
 }
 
+const FILTER_KEYS = ['keyword', 'muscleGroup', 'active'] as const;
+
 export function ExercisesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [keyword, setKeyword] = useState('');
-  const [muscleGroup, setMuscleGroup] = useState(() => searchParams.get('muscleGroup') ?? '');
-  const [active, setActive] = useState('');
-  const [page, setPage] = useState(0);
+  const { values, page, update, setPage, reset: resetFilters, hasFilters } = useListParams(FILTER_KEYS);
+  const { keyword, muscleGroup, active } = values;
   const [filters, setFilters] = useState<ExerciseFilters | null>(null);
   const [filtersError, setFiltersError] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null | undefined>(undefined);
@@ -33,7 +34,6 @@ export function ExercisesPage() {
     return q;
   }, [debouncedKeyword, muscleGroup, active]);
 
-  useEffect(() => setPage(0), [query]);
   const { data, loading, error, reload } = usePagedList<AdminExerciseItem>('/api/v1/admin/exercises', query, page);
 
   useEffect(() => {
@@ -59,17 +59,6 @@ export function ExercisesPage() {
     void reload();
   };
 
-  const hasFilters = Boolean(keyword.trim() || muscleGroup || active);
-  const resetFilters = () => {
-    setKeyword('');
-    setMuscleGroup('');
-    setActive('');
-    if (searchParams.has('muscleGroup')) {
-      const next = new URLSearchParams(searchParams);
-      next.delete('muscleGroup');
-      setSearchParams(next, { replace: true });
-    }
-  };
 
   return (
     <section className="page-section">
@@ -116,10 +105,10 @@ export function ExercisesPage() {
               placeholder="Tìm theo tên bài tập (có dấu / không dấu) hoặc mã…"
               value={keyword}
               maxLength={100}
-              onChange={(e) => setKeyword(e.target.value)}
+              onChange={(e) => update({ keyword: e.target.value })}
             />
           </div>
-          <select value={muscleGroup} onChange={(e) => setMuscleGroup(e.target.value)} aria-label="Nhóm cơ">
+          <select value={muscleGroup} onChange={(e) => update({ muscleGroup: e.target.value })} aria-label="Nhóm cơ">
             <option value="">Mọi nhóm cơ</option>
             {filters?.muscleGroups.map((o) => (
               <option key={o.code} value={o.code}>
@@ -127,7 +116,7 @@ export function ExercisesPage() {
               </option>
             ))}
           </select>
-          <select value={active} onChange={(e) => setActive(e.target.value)} aria-label="Trạng thái">
+          <select value={active} onChange={(e) => update({ active: e.target.value })} aria-label="Trạng thái">
             <option value="">Mọi trạng thái</option>
             <option value="true">Đang hiển thị</option>
             <option value="false">Đã ẩn</option>
@@ -201,6 +190,13 @@ export function ExercisesPage() {
                 </td>
               </tr>
             ))}
+            {!data && loading && (
+              <tr>
+                <td colSpan={7} className="empty-cell">
+                  Đang tải thư viện bài tập…
+                </td>
+              </tr>
+            )}
             {data && data.items.length === 0 && (
               <tr>
                 <td colSpan={7} className="empty-cell">

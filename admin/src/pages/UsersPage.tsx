@@ -1,16 +1,18 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { api, ApiError, describeError } from '../api/client';
 import type { AdminUserItem, UserStatus } from '../api/types';
 import { useCurrentUser } from '../auth/AuthContext';
 import { Alert, Field, Modal, Pagination, StatusBadge, getInitials } from '../components/common';
 import { IconLock, IconSearch, IconShield, IconUnlock, IconUsers } from '../components/icons';
+import { useListParams } from '../components/useListParams';
 import { useDebounced, usePagedList } from '../components/usePagedList';
+
+const FILTER_KEYS = ['keyword', 'status'] as const;
 
 export function UsersPage() {
   const me = useCurrentUser();
-  const [keyword, setKeyword] = useState('');
-  const [status, setStatus] = useState('');
-  const [page, setPage] = useState(0);
+  const { values, page, update, setPage, reset, hasFilters } = useListParams(FILTER_KEYS);
+  const { keyword, status } = values;
   const [target, setTarget] = useState<AdminUserItem | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const debouncedKeyword = useDebounced(keyword);
@@ -22,7 +24,6 @@ export function UsersPage() {
     return q;
   }, [debouncedKeyword, status]);
 
-  useEffect(() => setPage(0), [query]);
   const { data, loading, error, reload } = usePagedList<AdminUserItem>('/api/v1/admin/users', query, page);
 
   const done = (user: AdminUserItem) => {
@@ -35,7 +36,6 @@ export function UsersPage() {
     void reload();
   };
 
-  const hasFilters = Boolean(keyword.trim() || status);
 
   return (
     <section className="page-section">
@@ -70,10 +70,10 @@ export function UsersPage() {
               placeholder="Tìm theo địa chỉ email hoặc họ tên…"
               value={keyword}
               maxLength={100}
-              onChange={(e) => setKeyword(e.target.value)}
+              onChange={(e) => update({ keyword: e.target.value })}
             />
           </div>
-          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Trạng thái">
+          <select value={status} onChange={(e) => update({ status: e.target.value })} aria-label="Trạng thái">
             <option value="">Mọi trạng thái</option>
             <option value="ACTIVE">Hoạt động</option>
             <option value="LOCKED">Đã khóa</option>
@@ -82,10 +82,7 @@ export function UsersPage() {
             <button
               type="button"
               className="btn-ghost"
-              onClick={() => {
-                setKeyword('');
-                setStatus('');
-              }}
+              onClick={reset}
             >
               Xóa lọc
             </button>
@@ -156,6 +153,13 @@ export function UsersPage() {
                 </tr>
               );
             })}
+            {!data && loading && (
+              <tr>
+                <td colSpan={6} className="empty-cell">
+                  Đang tải danh sách tài khoản…
+                </td>
+              </tr>
+            )}
             {data && data.items.length === 0 && (
               <tr>
                 <td colSpan={6} className="empty-cell">
