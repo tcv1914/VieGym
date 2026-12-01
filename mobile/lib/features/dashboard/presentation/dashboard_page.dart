@@ -5,7 +5,6 @@ import '../../../app/home_tab.dart';
 import '../../../core/format/date_format.dart';
 import '../../../core/format/number_format.dart';
 import '../../../core/ui/gym_ui.dart';
-import '../../ai/presentation/conversation_list_page.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../auth/presentation/auth_widgets.dart';
 import '../../auth/presentation/logout_button.dart';
@@ -99,7 +98,7 @@ class DashboardPage extends ConsumerWidget {
 }
 
 /// Header thể thao xanh đậm kết hợp lời chào, nút AI Coach, đăng xuất và thanh chọn ngày.
-class _DashboardHeroHeader extends StatelessWidget {
+class _DashboardHeroHeader extends ConsumerWidget {
   const _DashboardHeroHeader({required this.fullName, required this.date});
 
   final String fullName;
@@ -113,7 +112,7 @@ class _DashboardHeroHeader extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Container(
       width: double.infinity,
       decoration: const BoxDecoration(
@@ -223,7 +222,7 @@ class _DashboardHeroHeader extends StatelessWidget {
                           key: const Key('dashboard-ai'),
                           tooltip: 'AI Coach',
                           visualDensity: VisualDensity.compact,
-                          onPressed: () => _openAi(context),
+                          onPressed: () => _openAi(ref),
                           icon: const Icon(
                             Icons.auto_awesome_rounded,
                             color: AuthGymColors.accentLime,
@@ -510,7 +509,8 @@ class _SectionCard extends StatelessWidget {
 
 /// Chuyển sang tab Thực đơn ở đúng ngày đang xem.
 void _openMealPlan(WidgetRef ref, DateTime date) {
-  ref.read(homeTabProvider.notifier).select(HomeTab.mealPlan);
+  ref.read(nutritionTabProvider.notifier).select(NutritionTab.mealPlan);
+  ref.read(homeTabProvider.notifier).select(HomeTab.nutrition);
   // Đợi tab dựng xong (lần mở đầu tiên) rồi mới đổi ngày.
   WidgetsBinding.instance.addPostFrameCallback(
     (_) => ref.read(mealPlanProvider.notifier).setDate(date),
@@ -1229,16 +1229,15 @@ class _BodyCard extends ConsumerWidget {
   }
 }
 
-void _openAi(BuildContext context) => Navigator.of(
-  context,
-).push(MaterialPageRoute<void>(builder: (_) => const ConversationListPage()));
+void _openAi(WidgetRef ref) =>
+    ref.read(homeTabProvider.notifier).select(HomeTab.coach);
 
 /// Lối vào AI Coach (ngày 12): chỉ mở màn chat, không hiển thị gợi ý tự sinh trên Tổng quan.
-class _AiCard extends StatelessWidget {
+class _AiCard extends ConsumerWidget {
   const _AiCard();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Card(
       key: const Key('dashboard-ai-card'),
       elevation: 0,
@@ -1254,7 +1253,7 @@ class _AiCard extends StatelessWidget {
           ),
         ),
         child: InkWell(
-          onTap: () => _openAi(context),
+          onTap: () => _openAi(ref),
           child: Padding(
             padding: const EdgeInsets.all(18),
             child: Row(

@@ -67,6 +67,7 @@ class GymAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.eyebrow,
     this.actions,
     this.bottom,
+    this.sectionTabs,
     this.bottomRadius = 24,
   });
 
@@ -74,12 +75,30 @@ class GymAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String? eyebrow;
   final List<Widget>? actions;
   final PreferredSizeWidget? bottom;
+
+  /// Thanh chuyển mục con (vd. Lịch tập | Giáo án | Bài tập) khi màn là gốc của một tab gộp.
+  /// Nằm ngay dưới tiêu đề, phía trên [bottom].
+  final PreferredSizeWidget? sectionTabs;
   final double bottomRadius;
+
+  double get _bottomHeight =>
+      (sectionTabs?.preferredSize.height ?? 0) +
+      (bottom?.preferredSize.height ?? 0);
+
+  PreferredSizeWidget? get _combinedBottom {
+    final tabs = sectionTabs;
+    final rest = bottom;
+    if (tabs == null) return rest;
+    if (rest == null) return tabs;
+    return PreferredSize(
+      preferredSize: Size.fromHeight(_bottomHeight),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [tabs, rest]),
+    );
+  }
 
   @override
   Size get preferredSize => Size.fromHeight(
-    (eyebrow != null ? 64.0 : kToolbarHeight) +
-        (bottom?.preferredSize.height ?? 0),
+    (eyebrow != null ? 64.0 : kToolbarHeight) + _bottomHeight,
   );
 
   @override
@@ -179,7 +198,90 @@ class GymAppBar extends StatelessWidget implements PreferredSizeWidget {
               ...actions!,
               const SizedBox(width: 8),
             ],
-      bottom: bottom,
+      bottom: _combinedBottom,
+    );
+  }
+}
+
+/// Một mục trong [GymSegmentBar].
+class GymSegment {
+  const GymSegment({required this.key, required this.label, required this.icon});
+
+  final Key key;
+  final String label;
+  final IconData icon;
+}
+
+/// Thanh chọn mục con dạng viên thuốc trên nền gradient của [GymAppBar].
+class GymSegmentBar extends StatelessWidget {
+  const GymSegmentBar({
+    super.key,
+    required this.segments,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  static const height = 52.0;
+
+  final List<GymSegment> segments;
+  final int selected;
+  final ValueChanged<int> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      child: Container(
+        height: 42,
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.22),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+        ),
+        child: Row(
+          children: [
+            for (var i = 0; i < segments.length; i++)
+              Expanded(child: _segment(segments[i], i == selected, i)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _segment(GymSegment s, bool active, int index) {
+    final fg = active ? GymColors.heroDark : Colors.white;
+    return Semantics(
+      selected: active,
+      button: true,
+      child: Material(
+        key: s.key,
+        color: active ? Colors.white : Colors.transparent,
+        borderRadius: BorderRadius.circular(11),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(11),
+          onTap: active ? null : () => onSelected(index),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(s.icon, size: 16, color: active ? GymColors.vibrantGreen : fg),
+              const SizedBox(width: 5),
+              Flexible(
+                child: Text(
+                  s.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: fg,
+                    fontSize: 13,
+                    fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

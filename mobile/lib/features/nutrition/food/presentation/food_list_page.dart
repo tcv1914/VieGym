@@ -14,7 +14,15 @@ import 'food_widgets.dart';
 /// Tab "Món ăn": tìm không dấu, lọc danh mục/vùng, tải thêm khi cuộn.
 /// Có [onPick] (thực đơn ngày 10): chạm món → trả món đã chọn thay vì mở chi tiết.
 class FoodListPage extends ConsumerStatefulWidget {
-  const FoodListPage({super.key, this.onPick, this.title = 'Món ăn'});
+  const FoodListPage({
+    super.key,
+    this.onPick,
+    this.title = 'Món ăn',
+    this.sectionTabs,
+  });
+
+  /// Thanh mục con khi màn là gốc của tab gộp (HomeShell); null khi mở riêng.
+  final PreferredSizeWidget? sectionTabs;
 
   final ValueChanged<FoodSummary>? onPick;
   final String title;
@@ -93,6 +101,7 @@ class _FoodListPageState extends ConsumerState<FoodListPage> {
 
     return GymScaffold(
       appBar: GymAppBar(
+        sectionTabs: widget.sectionTabs,
         eyebrow: 'ẨM THỰC & DINH DƯỠNG VIỆT',
         title: widget.title,
         actions: [

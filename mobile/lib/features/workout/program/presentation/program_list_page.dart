@@ -11,7 +11,10 @@ import 'program_form_page.dart';
 
 /// Tab "Giáo án": giáo án của mình, badge "Đang dùng" theo server.
 class ProgramListPage extends ConsumerWidget {
-  const ProgramListPage({super.key});
+  const ProgramListPage({super.key, this.sectionTabs});
+
+  /// Thanh mục con khi màn là gốc của tab gộp (HomeShell); null khi mở riêng.
+  final PreferredSizeWidget? sectionTabs;
 
   static Future<void> openTemplates(BuildContext context) => Navigator.of(
     context,
@@ -33,6 +36,7 @@ class ProgramListPage extends ConsumerWidget {
     final programs = ref.watch(myProgramsProvider);
     return GymScaffold(
       appBar: GymAppBar(
+        sectionTabs: sectionTabs,
         eyebrow: 'CHƯƠNG TRÌNH LUYỆN TẬP',
         title: 'Giáo án của tôi',
         actions: [

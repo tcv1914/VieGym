@@ -17,7 +17,10 @@ import 'schedule_form_page.dart';
 
 /// Tab "Lịch tập": 7 ngày thứ Hai–Chủ nhật, nhóm theo `scheduledDate` (ngày theo múi giờ user).
 class ScheduleWeekPage extends ConsumerStatefulWidget {
-  const ScheduleWeekPage({super.key});
+  const ScheduleWeekPage({super.key, this.sectionTabs});
+
+  /// Thanh mục con khi màn là gốc của tab gộp (HomeShell); null khi mở riêng.
+  final PreferredSizeWidget? sectionTabs;
 
   @override
   ConsumerState<ScheduleWeekPage> createState() => _ScheduleWeekPageState();
@@ -66,6 +69,7 @@ class _ScheduleWeekPageState extends ConsumerState<ScheduleWeekPage> {
 
     return GymScaffold(
       appBar: GymAppBar(
+        sectionTabs: widget.sectionTabs,
         eyebrow: 'KẾ HOẠCH TUẦN',
         title: 'Lịch tập',
         actions: [

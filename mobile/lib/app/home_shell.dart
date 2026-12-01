@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../features/auth/presentation/auth_widgets.dart';
+import '../core/ui/gym_ui.dart';
+import '../features/ai/presentation/conversation_list_page.dart';
 import '../features/dashboard/application/dashboard_providers.dart';
 import '../features/dashboard/presentation/dashboard_page.dart';
 import '../features/exercise/presentation/exercise_list_page.dart';
@@ -11,45 +12,40 @@ import '../features/nutrition/meal/presentation/meal_plan_page.dart';
 import '../features/workout/program/presentation/program_list_page.dart';
 import '../features/workout/schedule/presentation/schedule_week_page.dart';
 import 'home_tab.dart';
+import 'section_tabs.dart';
 
-/// Các tab sau đăng nhập. IndexedStack giữ trạng thái từng tab (từ khóa, bộ lọc, vị trí cuộn)
-/// khi chuyển qua lại. Tab chỉ được dựng ở lần mở đầu tiên, tránh gọi API khi chưa xem.
-class HomeShell extends ConsumerStatefulWidget {
+/// Các tab sau đăng nhập (5 tab theo khuyến nghị Material 3 cho thanh điều hướng đáy).
+/// IndexedStack giữ trạng thái từng tab/mục con (từ khóa, bộ lọc, vị trí cuộn) khi chuyển
+/// qua lại. Mỗi màn chỉ được dựng ở lần mở đầu tiên, tránh gọi API khi chưa xem.
+class HomeShell extends ConsumerWidget {
   const HomeShell({super.key});
 
-  @override
-  ConsumerState<HomeShell> createState() => _HomeShellState();
-}
-
-class _HomeShellState extends ConsumerState<HomeShell> {
-  final _opened = {HomeTab.dashboard};
-
-  static const _pages = <HomeTab, Widget>{
-    HomeTab.dashboard: DashboardPage(),
-    HomeTab.health: HealthHomePage(),
-    HomeTab.exercises: ExerciseListPage(),
-    HomeTab.programs: ProgramListPage(),
-    HomeTab.schedule: ScheduleWeekPage(),
-    HomeTab.mealPlan: MealPlanPage(),
-    HomeTab.foods: FoodListPage(),
-  };
+  static const _destinations = <(IconData, IconData, String)>[
+    (Icons.home_outlined, Icons.home_rounded, 'Tổng quan'),
+    (Icons.fitness_center_outlined, Icons.fitness_center_rounded, 'Tập luyện'),
+    (Icons.restaurant_outlined, Icons.restaurant_rounded, 'Dinh dưỡng'),
+    (Icons.monitor_heart_outlined, Icons.monitor_heart_rounded, 'Sức khỏe'),
+    (Icons.auto_awesome_outlined, Icons.auto_awesome_rounded, 'AI Coach'),
+  ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final current = ref.watch(homeTabProvider);
-    _opened.add(current);
     return Scaffold(
-      body: IndexedStack(
+      body: _LazyStack(
         index: current.index,
-        children: [
-          for (final tab in HomeTab.values)
-            _opened.contains(tab) ? _pages[tab]! : const SizedBox.shrink(),
+        builders: [
+          (_) => const DashboardPage(),
+          (_) => const _TrainingSection(),
+          (_) => const _NutritionSection(),
+          (_) => const HealthHomePage(),
+          (_) => const ConversationListPage(),
         ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: current.index,
-        indicatorColor: AuthGymColors.vibrantGreen.withValues(alpha: 0.16),
-        labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
+        indicatorColor: GymColors.vibrantGreen.withValues(alpha: 0.16),
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         onDestinationSelected: (i) {
           final tab = HomeTab.values[i];
           // Quay lại Tổng quan luôn tải lại: lưới an toàn nếu một màn ghi nào đó quên báo.
@@ -58,65 +54,75 @@ class _HomeShellState extends ConsumerState<HomeShell> {
           }
           ref.read(homeTabProvider.notifier).select(tab);
         },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(
-              Icons.home_rounded,
-              color: AuthGymColors.heroMid,
+        destinations: [
+          for (final (icon, selectedIcon, label) in _destinations)
+            NavigationDestination(
+              icon: Icon(icon),
+              selectedIcon: Icon(selectedIcon, color: GymColors.heroMid),
+              label: label,
             ),
-            label: 'Tổng quan',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.monitor_heart_outlined),
-            selectedIcon: Icon(
-              Icons.monitor_heart_rounded,
-              color: AuthGymColors.heroMid,
-            ),
-            label: 'Sức khỏe',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.fitness_center_outlined),
-            selectedIcon: Icon(
-              Icons.fitness_center_rounded,
-              color: AuthGymColors.heroMid,
-            ),
-            label: 'Bài tập',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.event_note_outlined),
-            selectedIcon: Icon(
-              Icons.event_note_rounded,
-              color: AuthGymColors.heroMid,
-            ),
-            label: 'Giáo án',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.calendar_month_outlined),
-            selectedIcon: Icon(
-              Icons.calendar_month_rounded,
-              color: AuthGymColors.heroMid,
-            ),
-            label: 'Lịch tập',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.dinner_dining_outlined),
-            selectedIcon: Icon(
-              Icons.dinner_dining_rounded,
-              color: AuthGymColors.heroMid,
-            ),
-            label: 'Thực đơn',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.restaurant_menu_outlined),
-            selectedIcon: Icon(
-              Icons.restaurant_menu_rounded,
-              color: AuthGymColors.heroMid,
-            ),
-            label: 'Món ăn',
-          ),
         ],
       ),
+    );
+  }
+}
+
+class _TrainingSection extends ConsumerWidget {
+  const _TrainingSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return _LazyStack(
+      index: ref.watch(trainingTabProvider).index,
+      builders: [
+        (_) => const ScheduleWeekPage(sectionTabs: TrainingSectionTabs()),
+        (_) => const ProgramListPage(sectionTabs: TrainingSectionTabs()),
+        (_) => const ExerciseListPage(sectionTabs: TrainingSectionTabs()),
+      ],
+    );
+  }
+}
+
+class _NutritionSection extends ConsumerWidget {
+  const _NutritionSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return _LazyStack(
+      index: ref.watch(nutritionTabProvider).index,
+      builders: [
+        (_) => const MealPlanPage(sectionTabs: NutritionSectionTabs()),
+        (_) => const FoodListPage(sectionTabs: NutritionSectionTabs()),
+      ],
+    );
+  }
+}
+
+/// IndexedStack chỉ dựng con khi được mở lần đầu, sau đó giữ nguyên trạng thái.
+class _LazyStack extends StatefulWidget {
+  const _LazyStack({required this.index, required this.builders});
+
+  final int index;
+  final List<WidgetBuilder> builders;
+
+  @override
+  State<_LazyStack> createState() => _LazyStackState();
+}
+
+class _LazyStackState extends State<_LazyStack> {
+  final _opened = <int>{};
+
+  @override
+  Widget build(BuildContext context) {
+    _opened.add(widget.index);
+    return IndexedStack(
+      index: widget.index,
+      children: [
+        for (var i = 0; i < widget.builders.length; i++)
+          _opened.contains(i)
+              ? widget.builders[i](context)
+              : const SizedBox.shrink(),
+      ],
     );
   }
 }

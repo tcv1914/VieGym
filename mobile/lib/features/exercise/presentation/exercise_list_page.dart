@@ -12,7 +12,10 @@ import 'exercise_filter_sheet.dart';
 import 'exercise_media.dart';
 
 class ExerciseListPage extends ConsumerStatefulWidget {
-  const ExerciseListPage({super.key});
+  const ExerciseListPage({super.key, this.sectionTabs});
+
+  /// Thanh mục con khi màn là gốc của tab gộp (HomeShell); null khi mở riêng.
+  final PreferredSizeWidget? sectionTabs;
 
   /// Chờ người dùng ngừng gõ rồi mới gọi API.
   static const searchDebounce = Duration(milliseconds: 400);
@@ -97,6 +100,7 @@ class _ExerciseListPageState extends ConsumerState<ExerciseListPage> {
 
     return GymScaffold(
       appBar: GymAppBar(
+        sectionTabs: widget.sectionTabs,
         eyebrow: 'KHO ĐỘNG TÁC TẬP LUYỆN',
         title: 'Thư viện bài tập',
         actions: [

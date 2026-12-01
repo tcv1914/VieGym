@@ -376,6 +376,7 @@ void main() {
       final meal = _FakeMealApi();
       final c = _container(api, meal);
       c.listen(homeTabProvider, (_, _) {});
+      c.listen(nutritionTabProvider, (_, _) {});
       c.listen(mealPlanProvider, (_, _) {});
       await _pumpPage(tester, c);
 
@@ -386,7 +387,8 @@ void main() {
 
       await tester.tap(find.byKey(const Key('dashboard-add-meal')));
       await tester.pumpAndSettle();
-      expect(c.read(homeTabProvider), HomeTab.mealPlan);
+      expect(c.read(homeTabProvider), HomeTab.nutrition);
+      expect(c.read(nutritionTabProvider), NutritionTab.mealPlan);
       expect(c.read(mealPlanProvider).date, yesterday);
     });
 
@@ -398,6 +400,16 @@ void main() {
       await tester.tap(find.byKey(const Key('dashboard-complete-profile')));
       await tester.pump();
       expect(c.read(homeTabProvider), HomeTab.health);
+    });
+
+    testWidgets('Nút AI Coach: sang tab AI Coach', (tester) async {
+      final api = _FakeDashboardApi();
+      final c = _container(api);
+      c.listen(homeTabProvider, (_, _) {});
+      await _pumpPage(tester, c);
+      await tester.tap(find.byKey(const Key('dashboard-ai')));
+      await tester.pump();
+      expect(c.read(homeTabProvider), HomeTab.coach);
     });
   });
 

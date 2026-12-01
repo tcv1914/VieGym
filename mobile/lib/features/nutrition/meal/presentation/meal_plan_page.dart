@@ -17,7 +17,10 @@ import 'meal_entry_sheet.dart';
 
 /// Tab "Thực đơn" (UC07): chọn ngày, bốn bữa, tổng kcal/macro so với mục tiêu hiện tại.
 class MealPlanPage extends ConsumerWidget {
-  const MealPlanPage({super.key});
+  const MealPlanPage({super.key, this.sectionTabs});
+
+  /// Thanh mục con khi màn là gốc của tab gộp (HomeShell); null khi mở riêng.
+  final PreferredSizeWidget? sectionTabs;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -25,6 +28,7 @@ class MealPlanPage extends ConsumerWidget {
     final controller = ref.read(mealPlanProvider.notifier);
     return GymScaffold(
       appBar: GymAppBar(
+        sectionTabs: sectionTabs,
         eyebrow: 'NHẬT KÝ DINH DƯỠNG',
         title: 'Thực đơn',
         actions: const [GymGlassAction(child: LogoutButton())],
