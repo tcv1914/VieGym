@@ -18,6 +18,25 @@ class LogApi {
         (await _auth.authorizedRequest('POST', _base, body: payload))!,
       );
 
+  /// PUT thay toàn bộ bài/hiệp; `revision` trong [payload] phải là bản đang xem
+  /// (lệch → 409 VERSION_CONFLICT).
+  Future<LogDetail> update(String id, Map<String, dynamic> payload) async =>
+      LogDetail.fromJson(
+        (await _auth.authorizedRequest(
+          'PUT',
+          '$_base/${Uri.encodeComponent(id)}',
+          body: payload,
+        ))!,
+      );
+
+  /// Xóa cứng; log theo lịch thì lịch về SCHEDULED. 204, lệch revision → 409.
+  Future<void> delete(String id, int revision) async {
+    await _auth.authorizedRequest(
+      'DELETE',
+      '$_base/${Uri.encodeComponent(id)}?revision=$revision',
+    );
+  }
+
   Future<LogDetail> detail(String id) async => LogDetail.fromJson(
     (await _auth.authorizedRequest(
       'GET',

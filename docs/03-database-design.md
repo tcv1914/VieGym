@@ -280,15 +280,18 @@ Index: (`user_id`, `scheduled_date`).
 |---|---|---|
 | `id` | UUID | PK |
 | `user_id` | UUID | FK → `users`, bắt buộc |
-| `schedule_id` | UUID | FK → `workout_schedules`; **UNIQUE** — chống tạo trùng log cho một lịch. NULL dành cho tập tự do (ngoài MVP) |
-| `workout_date` | DATE | Bắt buộc; lấy từ `scheduled_date` |
-| `workout_name_snapshot` | VARCHAR(100) | Tên buổi lúc hoàn thành |
-| `program_name_snapshot` | VARCHAR(100) | Tên giáo án lúc hoàn thành [Ngày 8] |
+| `schedule_id` | UUID | FK → `workout_schedules`; **UNIQUE** — chống tạo trùng log cho một lịch. NULL = tập tự do [v1.1] |
+| `client_request_id` | UUID | NULL; UNIQUE (`user_id`, `client_request_id`) — chống gửi lặp tập tự do. CHECK `schedule_id IS NOT NULL OR client_request_id IS NOT NULL` [v1.1, V15] |
+| `workout_date` | DATE | Bắt buộc; lấy từ `scheduled_date` (tập tự do: ngày user chọn) |
+| `workout_name_snapshot` | VARCHAR(100) | Tên buổi lúc hoàn thành (tập tự do: tên user đặt, sửa được) |
+| `program_name_snapshot` | VARCHAR(100) | Tên giáo án lúc hoàn thành [Ngày 8]; NULL với tập tự do [v1.1, V15] |
 | `started_at`, `ended_at` | TIMESTAMPTZ | NULL; CHECK `ended_at >= started_at` khi cả hai có giá trị |
 | `note` | VARCHAR(1000) | NULL |
+| `revision` | INTEGER | Bắt buộc, mặc định 1, CHECK ≥ 1; tăng mỗi lần sửa (khóa lạc quan) [v1.1, V15] |
 | `created_at` | TIMESTAMPTZ | Bắt buộc |
+| `updated_at` | TIMESTAMPTZ | Bắt buộc; log cũ = `created_at` [v1.1, V15] |
 
-Index: (`user_id`, `workout_date` DESC, `created_at` DESC). Ngày 8: thêm UNIQUE (`workout_log_id`, `exercise_id`) ở `workout_log_exercises` (một bài một lần trong log). Thiết kế: `18-workout-log-design.md`.
+Index: (`user_id`, `workout_date` DESC, `created_at` DESC). v1.1 (V15): index (`exercise_id`, `workout_log_id`) ở `workout_log_exercises` cho truy vấn kỷ lục/tiến bộ; thiết kế `42-workout-progress-design.md`. Ngày 8: thêm UNIQUE (`workout_log_id`, `exercise_id`) ở `workout_log_exercises` (một bài một lần trong log). Thiết kế: `18-workout-log-design.md`.
 
 ### `workout_log_exercises`
 
@@ -455,6 +458,7 @@ Chỉ thêm; ghi trong cùng giao dịch với thay đổi. Index (`entity_type`
 | Một thực đơn/user/ngày | UNIQUE (`meal_plans.user_id`, `plan_date`) |
 | Một cân nặng/user/ngày | UNIQUE (`weight_logs.user_id`, `log_date`) |
 | Một workout log/lịch | UNIQUE `workout_logs.schedule_id` |
+| Gửi lặp tập tự do | UNIQUE (`workout_logs.user_id`, `client_request_id`) [v1.1] |
 | Một giáo án active/user | Partial UNIQUE `workout_programs(user_id) WHERE is_active` |
 | Mã đặt lại mật khẩu | Không UNIQUE; giới hạn 5 lần sai/mã (`attempt_count`) |
 | Gửi lặp câu hỏi AI | UNIQUE (`ai_chat_requests.user_id`, `client_request_id`) |
@@ -467,6 +471,8 @@ Chỉ thêm; ghi trong cùng giao dịch với thay đổi. Index (`entity_type`
 2. INSERT `workout_logs` (UNIQUE `schedule_id` chặn trùng nếu có request song song).
 3. INSERT `workout_log_exercises` (kèm `exercise_name_snapshot`) và `workout_set_logs`.
 4. UPDATE `workout_schedules.status = COMPLETED`.
+
+**Sửa / xóa buổi tập** [v1.1] (`PUT`/`DELETE /workout-logs/{id}`), trong một giao dịch: khóa `users` → `workout_logs` (`FOR UPDATE`, so `revision`) → (xóa log theo lịch) `workout_schedules`. Sửa: DELETE bài/hiệp cũ, INSERT lại, `revision + 1`, `updated_at = now()`. Xóa: DELETE `workout_logs` (bài/hiệp đi theo `ON DELETE CASCADE`), lịch về `SCHEDULED`. Kỷ lục/tiến bộ không có bảng riêng, tính lúc đọc (docs/42).
 
 **Thêm món** (`POST /meal-plans/entries`), trong một giao dịch:
 1. Khóa hàng `users` (`SELECT ... FOR UPDATE`); đọc `foods` theo `foodId`, kiểm tra `is_active`.

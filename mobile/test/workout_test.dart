@@ -476,8 +476,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(api.ranges, ['${isoDate(monday)}..${isoDate(addDays(monday, 6))}']);
-      expect(find.text('Hôm nay'), findsOneWidget);
       final todaySection = find.byKey(Key('day-${isoDate(now)}'));
+      // Ngày cuối tuần nằm ngoài màn hình test, ListView chưa dựng → cuộn tới trước.
+      await tester.scrollUntilVisible(todaySection, 200);
+      expect(find.text('Hôm nay'), findsOneWidget);
       expect(
         find.descendant(of: todaySection, matching: find.text('18:00')),
         findsOneWidget,

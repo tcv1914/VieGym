@@ -1,6 +1,7 @@
 import '../../../core/format/date_format.dart';
 import '../../health/data/health_models.dart';
 import '../../nutrition/meal/data/meal_models.dart';
+import '../../workout/calendar/data/calendar_models.dart';
 import '../../workout/schedule/data/schedule_models.dart';
 
 double? _numOrNull(Object? v) => v == null ? null : (v as num).toDouble();
@@ -175,6 +176,7 @@ class DashboardTraining {
     required this.today,
     required this.week,
     this.next,
+    this.streak,
   });
 
   factory DashboardTraining.fromJson(Map<String, dynamic> json) =>
@@ -186,9 +188,13 @@ class DashboardTraining {
         next: json['next'] == null
             ? null
             : DashboardSchedule.fromJson(json['next'] as Map<String, dynamic>),
+        streak: Streak.tryFromJson(json['streak']),
       );
 
   final List<DashboardSchedule> today;
   final WeekStats week;
   final DashboardSchedule? next;
+
+  /// null khi backend cũ chưa trả `streak`.
+  final Streak? streak;
 }

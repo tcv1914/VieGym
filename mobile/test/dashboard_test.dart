@@ -67,6 +67,7 @@ Map<String, dynamic> _json(
   int scheduled = 3,
   int completed = 1,
   int cancelled = 0,
+  Map<String, dynamic>? streak,
 }) {
   final monday = weekStart(date);
   return {
@@ -97,6 +98,7 @@ Map<String, dynamic> _json(
         'cancelled': cancelled,
       },
       'next': next,
+      'streak': ?streak,
     },
     'generatedAt': '2026-11-09T03:15:00Z',
   };
@@ -214,7 +216,64 @@ void main() {
     });
   });
 
+  group('Chuỗi ngày tập', () {
+    test('Backend cũ không có streak → null; có thì parse', () {
+      expect(Dashboard.fromJson(_json(today())).training.streak, isNull);
+      final d = Dashboard.fromJson(
+        _json(
+          today(),
+          streak: {
+            'current': 4,
+            'longest': 9,
+            'lastWorkoutDate': '2026-11-28',
+            'activeToday': false,
+          },
+        ),
+      );
+      expect(d.training.streak!.current, 4);
+      expect(d.training.streak!.longest, 9);
+      expect(d.training.streak!.activeToday, isFalse);
+      expect(d.training.streak!.lastWorkoutDate, DateTime.utc(2026, 11, 28));
+    });
+  });
+
   group('Màn Tổng quan', () {
+    testWidgets('Chip chuỗi chỉ hiện khi current > 0', (tester) async {
+      final api = _FakeDashboardApi()
+        ..respond = (d) => _json(
+          d,
+          streak: {
+            'current': 3,
+            'longest': 5,
+            'lastWorkoutDate': isoDate(d),
+            'activeToday': true,
+          },
+        );
+      await _pumpPage(tester, _container(api));
+      expect(find.byKey(const Key('dashboard-streak')), findsOneWidget);
+      expect(find.text('3 ngày liên tiếp'), findsOneWidget);
+    });
+
+    testWidgets('Chuỗi 0 hoặc thiếu → không có chip', (tester) async {
+      final api = _FakeDashboardApi()
+        ..respond = (d) => _json(
+          d,
+          streak: {
+            'current': 0,
+            'longest': 5,
+            'lastWorkoutDate': null,
+            'activeToday': false,
+          },
+        );
+      await _pumpPage(tester, _container(api));
+      expect(find.byKey(const Key('dashboard-streak')), findsNothing);
+    });
+
+    testWidgets('Backend cũ không có streak → không có chip', (tester) async {
+      await _pumpPage(tester, _container(_FakeDashboardApi()));
+      expect(find.byKey(const Key('dashboard-streak')), findsNothing);
+    });
+
     testWidgets('D01: user mới có CTA từng thẻ, không mục tiêu 0 giả', (
       tester,
     ) async {
@@ -317,6 +376,7 @@ void main() {
       final meal = _FakeMealApi();
       final c = _container(api, meal);
       c.listen(homeTabProvider, (_, _) {});
+      c.listen(nutritionTabProvider, (_, _) {});
       c.listen(mealPlanProvider, (_, _) {});
       await _pumpPage(tester, c);
 
@@ -327,7 +387,8 @@ void main() {
 
       await tester.tap(find.byKey(const Key('dashboard-add-meal')));
       await tester.pumpAndSettle();
-      expect(c.read(homeTabProvider), HomeTab.mealPlan);
+      expect(c.read(homeTabProvider), HomeTab.nutrition);
+      expect(c.read(nutritionTabProvider), NutritionTab.mealPlan);
       expect(c.read(mealPlanProvider).date, yesterday);
     });
 
@@ -339,6 +400,16 @@ void main() {
       await tester.tap(find.byKey(const Key('dashboard-complete-profile')));
       await tester.pump();
       expect(c.read(homeTabProvider), HomeTab.health);
+    });
+
+    testWidgets('Nút AI Coach: sang tab AI Coach', (tester) async {
+      final api = _FakeDashboardApi();
+      final c = _container(api);
+      c.listen(homeTabProvider, (_, _) {});
+      await _pumpPage(tester, c);
+      await tester.tap(find.byKey(const Key('dashboard-ai')));
+      await tester.pump();
+      expect(c.read(homeTabProvider), HomeTab.coach);
     });
   });
 

@@ -50,11 +50,21 @@ class AuthRepository {
     String path, {
     Object? body,
     Duration timeout = apiTimeout,
+  }) async =>
+      await authorizedRequestJson(method, path, body: body, timeout: timeout)
+          as Map<String, dynamic>?;
+
+  /// Như [authorizedRequest] nhưng body có thể là mảng JSON trần.
+  Future<Object?> authorizedRequestJson(
+    String method,
+    String path, {
+    Object? body,
+    Duration timeout = apiTimeout,
   }) async {
     if (_accessToken == null) await _refreshShared();
     final usedToken = _accessToken;
     try {
-      return await _api.request(method, path,
+      return await _api.requestJson(method, path,
           body: body, accessToken: usedToken, timeout: timeout);
     } on ApiException catch (e) {
       if (e.statusCode != 401) rethrow;
@@ -62,7 +72,7 @@ class AuthRepository {
     // Request khác có thể đã refresh xong trong lúc chờ; khi đó dùng luôn token mới.
     if (_accessToken == usedToken) await _refreshShared();
     try {
-      return await _api.request(method, path,
+      return await _api.requestJson(method, path,
           body: body, accessToken: _accessToken, timeout: timeout);
     } on ApiException catch (e) {
       if (e.statusCode == 401) {
