@@ -1,0 +1,564 @@
+{
+  "$meta": {
+    "source_name": "VieGym - quy tắc an toàn khi đau khớp (tự soạn, thận trọng)",
+    "source_url": "https://www.nhs.uk/conditions/",
+    "description": "Gợi ý tránh/điều chỉnh bài theo khớp đang đau. Nguyên tắc: không tập xuyên đau; avoid = tạm ngừng; modify = chỉ làm nếu hoàn toàn không đau theo cách ghi; safer = ít tải khớp đó nhưng vẫn dừng nếu đau. Có red flag → dừng tập, khuyên đi khám, AI Coach không gợi ý bài. Không chẩn đoán, không nêu thuốc/liều, không hứa phục hồi (BR-AI09).",
+    "license": "Tự soạn (VieGym). Diễn giải, không chép nguyên văn; dấu hiệu cảnh báo đối chiếu NHS website (Open Government Licence v3.0) và MedlinePlus (bài bách khoa A.D.A.M. có bản quyền - chỉ diễn giải, ghi nguồn).",
+    "retrieved_at": "2026-11-30",
+    "evidence": "CURATED",
+    "review_status": "DRAFT",
+    "language": "vi",
+    "sources_checked": [
+      "https://medlineplus.gov/ency/article/007425.htm",
+      "https://www.nhs.uk/conditions/back-pain/",
+      "https://www.nhs.uk/conditions/chest-pain/",
+      "https://www.nhs.uk/conditions/hand-pain/wrist-pain/",
+      "https://www.nhs.uk/conditions/hip-pain/",
+      "https://www.nhs.uk/conditions/knee-pain/",
+      "https://www.nhs.uk/conditions/neck-pain/",
+      "https://www.nhs.uk/conditions/shoulder-pain/",
+      "https://www.nhs.uk/conditions/sprains-and-strains/",
+      "https://www.nhs.uk/pregnancy/keeping-well/exercise/",
+      "https://www.nhs.uk/symptoms/elbow-and-arm-pain/",
+      "https://www.nhs.uk/symptoms/foot-pain/ankle-pain/"
+    ]
+  },
+  "items": [
+    {
+      "joint": "shoulder",
+      "avoid_patterns": [
+        "horizontal_push",
+        "vertical_push",
+        "vertical_pull",
+        "shoulder_raise"
+      ],
+      "modify_patterns": [
+        {
+          "pattern": "horizontal_pull",
+          "how_vi": "Kéo ngang tạ nhẹ, tay sát thân, chỉ kéo trong tầm không đau; không kéo tay ra sau quá mức."
+        },
+        {
+          "pattern": "carry",
+          "how_vi": "Tạ nhẹ hơn, quãng ngắn; bỏ nếu vai đau khi cầm."
+        },
+        {
+          "pattern": "core_anti_extension",
+          "how_vi": "Đổi plank chống tay sang plank cẳng tay hoặc tựa tường; dừng nếu vai đau."
+        },
+        {
+          "pattern": "core_rotation",
+          "how_vi": "Bỏ biến thể dùng cáp/tạ cầm tay qua đầu; xoay nhẹ không tải."
+        },
+        {
+          "pattern": "elbow_flexion",
+          "how_vi": "Tạ nhẹ, khuỷu sát thân, không đưa khuỷu ra trước hay lên cao."
+        },
+        {
+          "pattern": "elbow_extension",
+          "how_vi": "Chỉ làm biến thể tay để thấp (pushdown dây cáp), tránh bản qua đầu."
+        },
+        {
+          "pattern": "shoulder_shrug",
+          "how_vi": "Tạ nhẹ, nhún thẳng lên xuống, không xoay vai."
+        },
+        {
+          "pattern": "squat",
+          "how_vi": "Không đặt tạ đòn sau gáy; dùng máy, goblet tạ nhẹ hoặc squat không tạ."
+        }
+      ],
+      "safer_patterns": [
+        "knee_extension",
+        "knee_flexion",
+        "calf_raise",
+        "hip_abduction",
+        "hip_adduction",
+        "hip_extension_isolation",
+        "core_flexion"
+      ],
+      "red_flags_vi": [
+        "Đau vai đột ngột hoặc rất dữ dội",
+        "Không nhấc hoặc cử động được cánh tay",
+        "Vai/cánh tay biến dạng hoặc sưng to",
+        "Tê, kim châm kéo dài hoặc mất cảm giác ở tay/vai",
+        "Vai hoặc cánh tay nóng hay lạnh bất thường khi sờ",
+        "Đau bắt đầu sau chấn thương hoặc ngã",
+        "Đau dữ dội cả hai vai",
+        "Sốt hoặc cảm thấy không khỏe kèm đau vai",
+        "Đau vai/cánh tay trái kèm đau tức ngực, khó thở, vã mồ hôi (gọi cấp cứu 115)"
+      ],
+      "advice_vi": "Ngừng các bài làm đau vai; vẫn có thể giữ vận động nhẹ nhàng thay vì bất động hoàn toàn và tránh tạ nặng, bài gắng sức cho vai. Có thể tiếp tục tập chân và cardio không dùng tay nếu không gây đau. Đau không đỡ sau khoảng 2 tuần, nặng dần, hoặc có dấu hiệu cảnh báo thì gặp bác sĩ hoặc chuyên viên vật lý trị liệu.",
+      "sources": [
+        "https://www.nhs.uk/conditions/shoulder-pain/",
+        "https://www.nhs.uk/conditions/chest-pain/"
+      ]
+    },
+    {
+      "joint": "elbow",
+      "avoid_patterns": [
+        "elbow_flexion",
+        "elbow_extension"
+      ],
+      "modify_patterns": [
+        {
+          "pattern": "horizontal_push",
+          "how_vi": "Giảm tạ, giới hạn độ sâu; dừng nếu đau khuỷu."
+        },
+        {
+          "pattern": "vertical_push",
+          "how_vi": "Giảm tạ hoặc tạm bỏ; không khóa khuỷu mạnh ở đỉnh."
+        },
+        {
+          "pattern": "horizontal_pull",
+          "how_vi": "Giảm tạ, cầm nhẹ tay (có thể dùng dây quấn cổ tay khi được hướng dẫn), dừng nếu đau."
+        },
+        {
+          "pattern": "vertical_pull",
+          "how_vi": "Đổi kéo xà sang lat pulldown tạ nhẹ, không treo người lâu."
+        },
+        {
+          "pattern": "wrist_forearm",
+          "how_vi": "Tạm bỏ bài bóp tay/cuốn cổ tay nặng; chỉ làm nếu hoàn toàn không đau."
+        },
+        {
+          "pattern": "carry",
+          "how_vi": "Tạ nhẹ, quãng ngắn, hoặc tạm bỏ."
+        }
+      ],
+      "safer_patterns": [
+        "knee_extension",
+        "knee_flexion",
+        "calf_raise",
+        "hip_abduction",
+        "hip_adduction",
+        "hip_extension_isolation",
+        "core_flexion",
+        "cardio"
+      ],
+      "red_flags_vi": [
+        "Đau sau va chạm mạnh, ngã hoặc nghe tiếng rắc",
+        "Khuỷu biến dạng hoặc sưng to",
+        "Tê, kim châm ở cánh tay hoặc ngón tay",
+        "Đau dữ dội",
+        "Khớp sưng nóng đỏ kèm sốt hoặc mệt mỏi",
+        "Không duỗi hoặc gập được khuỷu"
+      ],
+      "advice_vi": "Ngừng bài làm đau khuỷu, giảm việc cầm nắm nặng; vẫn có thể giữ cánh tay vận động nhẹ và tập phần thân dưới nếu không đau. Đau không đỡ sau vài tuần hoặc có dấu hiệu cảnh báo thì gặp bác sĩ hoặc chuyên viên vật lý trị liệu.",
+      "sources": [
+        "https://www.nhs.uk/symptoms/elbow-and-arm-pain/",
+        "https://www.nhs.uk/conditions/sprains-and-strains/"
+      ]
+    },
+    {
+      "joint": "wrist",
+      "avoid_patterns": [
+        "wrist_forearm"
+      ],
+      "modify_patterns": [
+        {
+          "pattern": "horizontal_push",
+          "how_vi": "Hít đất trên tay cầm hoặc nắm đấm để cổ tay thẳng, hoặc dùng máy; giảm tạ."
+        },
+        {
+          "pattern": "vertical_push",
+          "how_vi": "Giảm tạ, giữ cổ tay thẳng, hoặc tạm bỏ."
+        },
+        {
+          "pattern": "vertical_pull",
+          "how_vi": "Giảm tạ, không treo người lâu; dừng nếu đau cổ tay."
+        },
+        {
+          "pattern": "carry",
+          "how_vi": "Tạ nhẹ hoặc tạm bỏ."
+        },
+        {
+          "pattern": "core_anti_extension",
+          "how_vi": "Đổi sang plank cẳng tay để không chống lên cổ tay."
+        },
+        {
+          "pattern": "elbow_flexion",
+          "how_vi": "Tạ nhẹ, cổ tay giữ thẳng; có thể dùng máy hoặc dây cáp."
+        },
+        {
+          "pattern": "elbow_extension",
+          "how_vi": "Dùng dây cáp tay cầm dây thừng, cổ tay thẳng, tạ nhẹ."
+        }
+      ],
+      "safer_patterns": [
+        "knee_extension",
+        "knee_flexion",
+        "hip_abduction",
+        "hip_adduction",
+        "hip_extension_isolation",
+        "calf_raise",
+        "cardio"
+      ],
+      "red_flags_vi": [
+        "Đau cổ tay dữ dội",
+        "Nghe tiếng rắc, lạo xạo hoặc bật lúc chấn thương",
+        "Không cử động được cổ tay hoặc không cầm nắm được sau ngã/chấn thương",
+        "Biến dạng hoặc sưng nhiều",
+        "Tê, kim châm ở bàn tay hoặc cổ tay",
+        "Sưng nóng đỏ kèm sốt, ớn lạnh, cảm thấy không khỏe",
+        "Đau làm choáng, chóng mặt hoặc buồn nôn",
+        "Bàn tay đổi màu đột ngột"
+      ],
+      "advice_vi": "Ngừng bài làm đau cổ tay và tránh chống tay/cầm tạ nặng; vẫn có thể tập thân dưới và cardio không chống tay nếu không đau. Đau không đỡ sau khoảng 2 tuần, nặng dần, hoặc có dấu hiệu cảnh báo thì gặp bác sĩ hoặc chuyên viên vật lý trị liệu.",
+      "sources": [
+        "https://www.nhs.uk/conditions/hand-pain/wrist-pain/",
+        "https://www.nhs.uk/conditions/sprains-and-strains/"
+      ]
+    },
+    {
+      "joint": "neck",
+      "avoid_patterns": [
+        "neck"
+      ],
+      "modify_patterns": [
+        {
+          "pattern": "shoulder_raise",
+          "how_vi": "Tạ nhẹ, không nhún vai lên tai; dừng nếu cổ đau."
+        },
+        {
+          "pattern": "shoulder_shrug",
+          "how_vi": "Tạm bỏ hoặc tạ rất nhẹ."
+        },
+        {
+          "pattern": "core_flexion",
+          "how_vi": "Không đan tay kéo đầu; giữ cổ thẳng, hoặc đổi sang plank/dead bug."
+        },
+        {
+          "pattern": "squat",
+          "how_vi": "Không đặt tạ đòn lên cổ/vai sau; dùng máy hoặc squat không tạ."
+        },
+        {
+          "pattern": "carry",
+          "how_vi": "Tạ nhẹ, vai hạ thấp, không nhún vai."
+        }
+      ],
+      "safer_patterns": [
+        "knee_extension",
+        "knee_flexion",
+        "hip_abduction",
+        "hip_adduction",
+        "cardio"
+      ],
+      "red_flags_vi": [
+        "Tê, kim châm, yếu hoặc lạnh ở cánh tay",
+        "Đau cổ sau ngã, va đập hoặc tai nạn",
+        "Đau cổ kèm sốt, đau đầu dữ dội hoặc cứng cổ không cúi được",
+        "Đau cổ kèm đau ngực, khó thở hoặc lan xuống hàm/tay (gọi cấp cứu 115)",
+        "Đau không đỡ sau vài tuần"
+      ],
+      "advice_vi": "Ngừng bài tải trực tiếp lên cổ, tránh giữ một tư thế cổ quá lâu; giữ cổ vận động nhẹ nhàng trong phạm vi không đau. Đau kéo dài quá vài tuần, có tê/yếu tay hoặc dấu hiệu cảnh báo thì gặp bác sĩ hoặc chuyên viên vật lý trị liệu.",
+      "sources": [
+        "https://www.nhs.uk/conditions/neck-pain/",
+        "https://www.nhs.uk/conditions/chest-pain/"
+      ]
+    },
+    {
+      "joint": "upper_back",
+      "avoid_patterns": [
+        "horizontal_pull"
+      ],
+      "modify_patterns": [
+        {
+          "pattern": "vertical_push",
+          "how_vi": "Ngồi tựa lưng, tạ nhẹ, hoặc tạm bỏ."
+        },
+        {
+          "pattern": "vertical_pull",
+          "how_vi": "Lat pulldown tạ nhẹ, không kéo ra sau gáy."
+        },
+        {
+          "pattern": "carry",
+          "how_vi": "Tạ nhẹ, quãng ngắn, hoặc tạm bỏ."
+        },
+        {
+          "pattern": "core_rotation",
+          "how_vi": "Tạm bỏ xoay có tải; chỉ xoay nhẹ không tải nếu không đau."
+        },
+        {
+          "pattern": "shoulder_raise",
+          "how_vi": "Tạ nhẹ, ngồi tựa lưng."
+        },
+        {
+          "pattern": "shoulder_shrug",
+          "how_vi": "Tạ nhẹ hoặc tạm bỏ."
+        },
+        {
+          "pattern": "neck",
+          "how_vi": "Tạm bỏ bài cổ có tải."
+        }
+      ],
+      "safer_patterns": [
+        "knee_extension",
+        "knee_flexion",
+        "hip_abduction",
+        "hip_adduction",
+        "calf_raise",
+        "cardio"
+      ],
+      "red_flags_vi": [
+        "Đau giữa hai bả vai (không phải lưng dưới) - cần được khám",
+        "Đau ngực, khó thở, đau lan ra tay/hàm (gọi cấp cứu 115)",
+        "Đau sau tai nạn hoặc ngã",
+        "Đau tăng về đêm, không đỡ khi nghỉ",
+        "Sốt, ớn lạnh, sụt cân không rõ lý do kèm đau lưng",
+        "Có khối u, sưng hoặc thay đổi hình dáng lưng"
+      ],
+      "advice_vi": "Ngừng bài làm đau lưng trên; giữ vận động nhẹ như đi bộ nếu không đau. Đau giữa hai bả vai nên được bác sĩ khám; đau kèm đau ngực hay khó thở là tình huống cấp cứu.",
+      "sources": [
+        "https://www.nhs.uk/conditions/back-pain/",
+        "https://www.nhs.uk/conditions/chest-pain/"
+      ]
+    },
+    {
+      "joint": "lower_back",
+      "avoid_patterns": [
+        "hinge",
+        "core_rotation",
+        "squat",
+        "carry"
+      ],
+      "modify_patterns": [
+        {
+          "pattern": "vertical_push",
+          "how_vi": "Ngồi có tựa lưng, tạ nhẹ; không ưỡn lưng khi đẩy."
+        },
+        {
+          "pattern": "horizontal_pull",
+          "how_vi": "Đổi row cúi người sang row ngồi máy có tựa ngực, tạ nhẹ."
+        },
+        {
+          "pattern": "core_flexion",
+          "how_vi": "Tạm bỏ sit-up/crunch; nếu không đau có thể làm bài giữ thân nhẹ như dead bug."
+        },
+        {
+          "pattern": "core_anti_extension",
+          "how_vi": "Plank ngắn, trên gối hoặc tựa tường; dừng nếu đau lưng."
+        },
+        {
+          "pattern": "hip_abduction",
+          "how_vi": "Nằm nghiêng hoặc máy ngồi có tựa, tạ nhẹ."
+        },
+        {
+          "pattern": "hip_extension_isolation",
+          "how_vi": "Glute bridge không tạ, không ưỡn lưng ở đỉnh; dừng nếu đau."
+        },
+        {
+          "pattern": "lunge",
+          "how_vi": "Tạm bỏ hoặc làm không tạ, biên độ ngắn, có chỗ vịn."
+        }
+      ],
+      "safer_patterns": [
+        "cardio",
+        "knee_extension",
+        "calf_raise"
+      ],
+      "red_flags_vi": [
+        "Tê, yếu, kim châm ở một hoặc cả hai chân",
+        "Mất cảm giác vùng quanh hậu môn/bộ phận sinh dục",
+        "Bí tiểu, khó tiểu hoặc mất kiểm soát tiểu tiện/đại tiện",
+        "Đau sau tai nạn, ngã hoặc va đập mạnh",
+        "Đau tăng khi nằm hoặc làm thức giấc về đêm",
+        "Sốt, ớn lạnh hoặc người mệt mỏi kèm đau lưng",
+        "Đau dữ dội đột ngột hoặc nặng nhanh",
+        "Đau lan xuống chân quá gối",
+        "Sụt cân không rõ lý do, tiền sử ung thư",
+        "Khó đi lại hoặc giữ thăng bằng",
+        "Đau lưng kèm đau ngực"
+      ],
+      "advice_vi": "Ngừng bài nâng nặng và xoay thân có tải; tránh nằm nghỉ lâu, giữ vận động nhẹ như đi bộ, bơi trong phạm vi không đau. Bài tăng sức mạnh và kéo giãn chỉ nên bắt đầu lại khi đỡ đau, tốt nhất theo hướng dẫn chuyên viên vật lý trị liệu. Đau trên 4 tuần, nặng dần hoặc có dấu hiệu cảnh báo thì gặp bác sĩ; tê/yếu chân, rối loạn tiểu tiện là cấp cứu.",
+      "sources": [
+        "https://www.nhs.uk/conditions/back-pain/",
+        "https://medlineplus.gov/ency/article/007425.htm"
+      ]
+    },
+    {
+      "joint": "hip",
+      "avoid_patterns": [
+        "squat",
+        "hinge",
+        "lunge",
+        "hip_abduction",
+        "hip_adduction",
+        "hip_extension_isolation"
+      ],
+      "modify_patterns": [
+        {
+          "pattern": "carry",
+          "how_vi": "Tạ nhẹ, quãng ngắn, hoặc tạm bỏ (tránh mang vác nặng)."
+        },
+        {
+          "pattern": "core_flexion",
+          "how_vi": "Tránh sit-up nâng cả thân (dùng cơ gập hông); crunch biên độ nhỏ nếu không đau."
+        },
+        {
+          "pattern": "core_rotation",
+          "how_vi": "Tạm bỏ xoay có tải."
+        },
+        {
+          "pattern": "knee_flexion",
+          "how_vi": "Leg curl ngồi tạ nhẹ thay vì nằm sấp; dừng nếu đau hông."
+        },
+        {
+          "pattern": "cardio",
+          "how_vi": "Ưu tiên xe đạp tại chỗ yên cao, bơi hoặc đi bộ chậm; tránh chạy nhảy."
+        }
+      ],
+      "safer_patterns": [
+        "horizontal_push",
+        "vertical_pull",
+        "elbow_flexion",
+        "elbow_extension",
+        "shoulder_raise",
+        "wrist_forearm"
+      ],
+      "red_flags_vi": [
+        "Đau dữ dội sau ngã hoặc chấn thương",
+        "Không đi được hoặc không chịu được sức nặng lên chân",
+        "Tê, kim châm ở hông hoặc chân sau chấn thương",
+        "Đau dữ dội đột ngột không rõ nguyên nhân",
+        "Hông sưng nóng, da đổi màu",
+        "Sốt, ớn lạnh, cảm thấy không khỏe kèm đau hông"
+      ],
+      "advice_vi": "Ngừng bài làm đau hông; vẫn vận động nhẹ nhàng nhưng không quá sức, tránh mang vác nặng. Có thể tập thân trên ở tư thế ngồi nếu không đau. Đau không đỡ sau khoảng 2 tuần, ảnh hưởng sinh hoạt/giấc ngủ, hoặc có dấu hiệu cảnh báo thì gặp bác sĩ hoặc chuyên viên vật lý trị liệu.",
+      "sources": [
+        "https://www.nhs.uk/conditions/hip-pain/"
+      ]
+    },
+    {
+      "joint": "knee",
+      "avoid_patterns": [
+        "squat",
+        "lunge",
+        "knee_extension",
+        "knee_flexion"
+      ],
+      "modify_patterns": [
+        {
+          "pattern": "hinge",
+          "how_vi": "Chỉ làm RDL tạ nhẹ, gối hơi chùng cố định; dừng nếu đau gối."
+        },
+        {
+          "pattern": "carry",
+          "how_vi": "Tạ nhẹ, quãng ngắn, mặt phẳng; hoặc tạm bỏ."
+        },
+        {
+          "pattern": "calf_raise",
+          "how_vi": "Nhón gót ngồi trên máy, tạ nhẹ."
+        },
+        {
+          "pattern": "hip_adduction",
+          "how_vi": "Đặt đệm phía trên gối hoặc tạm bỏ."
+        },
+        {
+          "pattern": "hip_extension_isolation",
+          "how_vi": "Glute bridge không tạ, góc gối thoải mái; dừng nếu đau."
+        },
+        {
+          "pattern": "cardio",
+          "how_vi": "Tránh chạy, nhảy, leo dốc; nếu không đau thì đạp xe nhẹ hoặc bơi."
+        }
+      ],
+      "safer_patterns": [
+        "horizontal_push",
+        "vertical_pull",
+        "horizontal_pull",
+        "elbow_flexion",
+        "elbow_extension",
+        "shoulder_raise",
+        "wrist_forearm"
+      ],
+      "red_flags_vi": [
+        "Gối rất đau",
+        "Không cử động được gối hoặc không chịu được sức nặng",
+        "Gối sưng to hoặc biến dạng",
+        "Gối bị kẹt (khóa) hoặc khuỵu xuống",
+        "Sốt, ớn lạnh kèm gối đỏ, nóng",
+        "Đau sau va chạm, xoắn gối hoặc ngã, nhất là nghe tiếng rắc"
+      ],
+      "advice_vi": "Ngừng bài làm đau gối và hạn chế dồn sức nặng lên gối; có thể tập thân trên ở tư thế ngồi nếu không đau. Tiếng lục cục không đau thường không đáng lo, nhưng gối kẹt hoặc khuỵu thì cần khám. Đau không đỡ sau vài tuần hoặc có dấu hiệu cảnh báo thì gặp bác sĩ hoặc chuyên viên vật lý trị liệu.",
+      "sources": [
+        "https://www.nhs.uk/conditions/knee-pain/",
+        "https://www.nhs.uk/conditions/sprains-and-strains/"
+      ]
+    },
+    {
+      "joint": "ankle",
+      "avoid_patterns": [
+        "calf_raise"
+      ],
+      "modify_patterns": [
+        {
+          "pattern": "squat",
+          "how_vi": "Giảm độ sâu, tạ nhẹ hoặc không tạ; dừng nếu đau cổ chân."
+        },
+        {
+          "pattern": "lunge",
+          "how_vi": "Tạm bỏ (đòi hỏi thăng bằng một chân)."
+        },
+        {
+          "pattern": "carry",
+          "how_vi": "Tạm bỏ mang vác khi đi lại."
+        },
+        {
+          "pattern": "cardio",
+          "how_vi": "Tránh chạy và bài gắng sức trong giai đoạn đầu; nếu không đau có thể đạp xe nhẹ hoặc bơi."
+        }
+      ],
+      "safer_patterns": [
+        "horizontal_push",
+        "vertical_pull",
+        "horizontal_pull",
+        "elbow_flexion",
+        "elbow_extension",
+        "wrist_forearm"
+      ],
+      "red_flags_vi": [
+        "Đau cổ chân dữ dội",
+        "Choáng, chóng mặt hoặc buồn nôn vì đau",
+        "Cổ chân/bàn chân biến dạng, lệch góc",
+        "Nghe tiếng rắc, lạo xạo hoặc bật lúc chấn thương",
+        "Không đi được hoặc không đứng được trên chân đó",
+        "Tê, kim châm ở bàn chân; da tái xanh hoặc lạnh",
+        "Sưng, bầm lan rộng hoặc tăng dần",
+        "Đau bàn chân/cổ chân ở người có bệnh tiểu đường"
+      ],
+      "advice_vi": "Ngừng bài tải cổ chân; với bong gân, mấy ngày đầu nên nghỉ bài tập, tránh chạy và gắng sức, sau đó cử động nhẹ khi đỡ đau. Có thể tập thân trên ở tư thế ngồi nếu không đau. Không đỡ sau khoảng 2 tuần hoặc có dấu hiệu cảnh báo thì gặp bác sĩ hoặc chuyên viên vật lý trị liệu.",
+      "sources": [
+        "https://www.nhs.uk/symptoms/foot-pain/ankle-pain/",
+        "https://www.nhs.uk/conditions/sprains-and-strains/"
+      ]
+    },
+    {
+      "joint": "general",
+      "avoid_patterns": [],
+      "modify_patterns": [],
+      "safer_patterns": [],
+      "stop_all_training_on_red_flag": true,
+      "red_flags_vi": [
+        "Đau, tức, thắt hoặc bỏng rát ở ngực, nhất là lan ra tay, cổ, hàm, lưng (gọi cấp cứu 115)",
+        "Khó thở bất thường, không tương xứng mức gắng sức",
+        "Chóng mặt, choáng váng, muốn ngất hoặc ngất",
+        "Tim đập loạn nhịp, hồi hộp bất thường",
+        "Vã mồ hôi lạnh, buồn nôn kèm đau ngực",
+        "Tê, yếu đột ngột một bên người, méo miệng, nói khó",
+        "Đau đầu dữ dội đột ngột khi gắng sức",
+        "Đang mang thai và thấy khó chịu, quá nóng, đau bụng, ra máu hoặc ra dịch"
+      ],
+      "clearance_required_vi": [
+        "Đang mang thai hoặc mới sinh: hỏi bác sĩ/nữ hộ sinh trước khi tập hoặc đổi chương trình; báo cho huấn luyện viên; tránh bài có nguy cơ ngã/va đập, không tập lúc đói, không bắt đầu bài cường độ cao mới",
+        "Sau phẫu thuật hoặc sau chấn thương nặng: chỉ tập theo chỉ định của bác sĩ phẫu thuật/chuyên viên vật lý trị liệu",
+        "Bệnh tim mạch, tăng huyết áp chưa kiểm soát, từng đau ngực/ngất khi gắng sức: cần bác sĩ đồng ý trước khi tập",
+        "Bệnh mạn tính khác (tiểu đường, bệnh phổi, loãng xương...) hoặc đang dùng thuốc ảnh hưởng tim mạch: hỏi bác sĩ về mức độ tập phù hợp"
+      ],
+      "advice_vi": "Khi có bất kỳ dấu hiệu cảnh báo nào, dừng toàn bộ buổi tập, nghỉ ở tư thế an toàn và tìm trợ giúp y tế; đau ngực kéo dài, lan, hoặc kèm khó thở, vã mồ hôi, chóng mặt là cấp cứu (gọi 115). Các tình huống mang thai, sau phẫu thuật, bệnh tim mạch hoặc huyết áp chưa kiểm soát cần bác sĩ đồng ý trước khi AI Coach gợi ý bài tập cụ thể.",
+      "sources": [
+        "https://www.nhs.uk/conditions/chest-pain/",
+        "https://www.nhs.uk/pregnancy/keeping-well/exercise/",
+        "https://www.nhs.uk/conditions/back-pain/"
+      ]
+    }
+  ]
+}

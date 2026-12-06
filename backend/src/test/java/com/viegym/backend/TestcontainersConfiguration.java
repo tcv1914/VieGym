@@ -13,6 +13,7 @@ import org.springframework.boot.testcontainers.service.connection.ServiceConnect
 import org.springframework.context.annotation.Bean;
 import org.springframework.test.context.DynamicPropertyRegistrar;
 import org.testcontainers.postgresql.PostgreSQLContainer;
+import org.testcontainers.utility.DockerImageName;
 
 /**
  * PostgreSQL riêng cho test (container tạm, không đụng database demo) và cặp khóa JWT
@@ -25,7 +26,8 @@ public class TestcontainersConfiguration {
     @Bean
     @ServiceConnection
     PostgreSQLContainer postgresContainer() {
-        return new PostgreSQLContainer("postgres:17");
+        // pgvector cho RAG (V17, docs/44): Postgres 17 + extension vector.
+        return new PostgreSQLContainer(DockerImageName.parse("pgvector/pgvector:pg17-trixie").asCompatibleSubstituteFor("postgres"));
     }
 
     @Bean

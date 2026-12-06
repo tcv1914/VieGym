@@ -1,0 +1,464 @@
+{
+  "$meta": {
+    "source_name": "VieGym - bảng tải khớp theo kiểu chuyển động (tự soạn, chưa được chuyên gia duyệt)",
+    "source_url": "",
+    "description": "Mức tải tương đối lên khớp của từng movement_pattern. high = khớp chịu tải chính; moderate = khớp đỡ/ổn định hoặc chịu tải tùy biến thể. Khớp không liệt kê coi như tải thấp. Dùng cho truy vấn đồ thị, không phải đánh giá y khoa.",
+    "license": "Tự soạn (VieGym). Diễn giải, không chép nguyên văn; dấu hiệu cảnh báo đối chiếu NHS website (Open Government Licence v3.0) và MedlinePlus (bài bách khoa A.D.A.M. có bản quyền - chỉ diễn giải, ghi nguồn).",
+    "retrieved_at": "2026-11-30",
+    "evidence": "CURATED",
+    "review_status": "DRAFT",
+    "language": "vi",
+    "note": "Phân loại dựa trên giải phẫu chức năng và kinh nghiệm huấn luyện phổ biến; chưa đối chiếu nguồn chính thức cụ thể cho từng ô, cần huấn luyện viên/chuyên viên vật lý trị liệu duyệt."
+  },
+  "items": [
+    {
+      "movement_pattern": "horizontal_push",
+      "joints": [
+        {
+          "joint": "shoulder",
+          "load": "high"
+        },
+        {
+          "joint": "elbow",
+          "load": "moderate"
+        },
+        {
+          "joint": "wrist",
+          "load": "moderate"
+        }
+      ],
+      "note": "Đẩy ngang (bench press, hít đất): vai chịu tải chính; khuỷu và cổ tay đỡ tạ."
+    },
+    {
+      "movement_pattern": "vertical_push",
+      "joints": [
+        {
+          "joint": "shoulder",
+          "load": "high"
+        },
+        {
+          "joint": "elbow",
+          "load": "moderate"
+        },
+        {
+          "joint": "wrist",
+          "load": "moderate"
+        },
+        {
+          "joint": "upper_back",
+          "load": "moderate"
+        },
+        {
+          "joint": "lower_back",
+          "load": "moderate"
+        }
+      ],
+      "note": "Đẩy qua đầu: vai ở tư thế giơ cao; đứng đẩy thì lưng dưới dễ ưỡn bù."
+    },
+    {
+      "movement_pattern": "horizontal_pull",
+      "joints": [
+        {
+          "joint": "upper_back",
+          "load": "high"
+        },
+        {
+          "joint": "shoulder",
+          "load": "moderate"
+        },
+        {
+          "joint": "elbow",
+          "load": "moderate"
+        },
+        {
+          "joint": "lower_back",
+          "load": "moderate"
+        }
+      ],
+      "note": "Kéo ngang (row): lưng trên và bả vai làm chính; row cúi người tải lưng dưới."
+    },
+    {
+      "movement_pattern": "vertical_pull",
+      "joints": [
+        {
+          "joint": "shoulder",
+          "load": "high"
+        },
+        {
+          "joint": "elbow",
+          "load": "moderate"
+        },
+        {
+          "joint": "wrist",
+          "load": "moderate"
+        },
+        {
+          "joint": "upper_back",
+          "load": "moderate"
+        }
+      ],
+      "note": "Kéo xà, lat pulldown: vai ở tư thế giơ cao, khuỷu và cổ tay chịu lực kéo."
+    },
+    {
+      "movement_pattern": "squat",
+      "joints": [
+        {
+          "joint": "knee",
+          "load": "high"
+        },
+        {
+          "joint": "hip",
+          "load": "high"
+        },
+        {
+          "joint": "lower_back",
+          "load": "moderate"
+        },
+        {
+          "joint": "ankle",
+          "load": "moderate"
+        }
+      ],
+      "note": "Squat: gối và hông gập sâu dưới tải; tạ đòn trên lưng làm tăng tải cột sống (và vai khi đặt đòn sau gáy)."
+    },
+    {
+      "movement_pattern": "hinge",
+      "joints": [
+        {
+          "joint": "lower_back",
+          "load": "high"
+        },
+        {
+          "joint": "hip",
+          "load": "high"
+        },
+        {
+          "joint": "knee",
+          "load": "moderate"
+        }
+      ],
+      "note": "Bản lề hông (deadlift, RDL, good morning): lưng dưới phải giữ thẳng dưới tải lớn."
+    },
+    {
+      "movement_pattern": "lunge",
+      "joints": [
+        {
+          "joint": "knee",
+          "load": "high"
+        },
+        {
+          "joint": "hip",
+          "load": "high"
+        },
+        {
+          "joint": "ankle",
+          "load": "moderate"
+        }
+      ],
+      "note": "Lunge/split squat: tải một chân, đòi hỏi thăng bằng; gối trước chịu tải lớn."
+    },
+    {
+      "movement_pattern": "carry",
+      "joints": [
+        {
+          "joint": "wrist",
+          "load": "moderate"
+        },
+        {
+          "joint": "elbow",
+          "load": "moderate"
+        },
+        {
+          "joint": "shoulder",
+          "load": "moderate"
+        },
+        {
+          "joint": "upper_back",
+          "load": "moderate"
+        },
+        {
+          "joint": "lower_back",
+          "load": "moderate"
+        },
+        {
+          "joint": "hip",
+          "load": "moderate"
+        },
+        {
+          "joint": "knee",
+          "load": "moderate"
+        },
+        {
+          "joint": "ankle",
+          "load": "moderate"
+        }
+      ],
+      "note": "Mang vác (farmer walk): tải toàn thân vừa phải, tay cầm nặng tải cổ tay/khuỷu, thân phải giữ vững."
+    },
+    {
+      "movement_pattern": "core_flexion",
+      "joints": [
+        {
+          "joint": "lower_back",
+          "load": "moderate"
+        },
+        {
+          "joint": "neck",
+          "load": "moderate"
+        },
+        {
+          "joint": "hip",
+          "load": "moderate"
+        }
+      ],
+      "note": "Gập bụng (crunch, sit-up): cột sống gập lặp lại; kéo tay sau gáy dễ gây căng cổ."
+    },
+    {
+      "movement_pattern": "core_anti_extension",
+      "joints": [
+        {
+          "joint": "lower_back",
+          "load": "moderate"
+        },
+        {
+          "joint": "shoulder",
+          "load": "moderate"
+        },
+        {
+          "joint": "wrist",
+          "load": "moderate"
+        }
+      ],
+      "note": "Plank, ab rollout: giữ lưng không võng; chống tay tải vai/cổ tay."
+    },
+    {
+      "movement_pattern": "core_rotation",
+      "joints": [
+        {
+          "joint": "lower_back",
+          "load": "high"
+        },
+        {
+          "joint": "upper_back",
+          "load": "moderate"
+        },
+        {
+          "joint": "hip",
+          "load": "moderate"
+        },
+        {
+          "joint": "shoulder",
+          "load": "moderate"
+        }
+      ],
+      "note": "Xoay thân có tải (woodchop, Russian twist): xoắn cột sống - tránh khi đau lưng cấp."
+    },
+    {
+      "movement_pattern": "elbow_flexion",
+      "joints": [
+        {
+          "joint": "elbow",
+          "load": "high"
+        },
+        {
+          "joint": "wrist",
+          "load": "moderate"
+        },
+        {
+          "joint": "shoulder",
+          "load": "moderate"
+        }
+      ],
+      "note": "Cuốn tay trước (curl): khuỷu chịu tải chính, cổ tay giữ tạ."
+    },
+    {
+      "movement_pattern": "elbow_extension",
+      "joints": [
+        {
+          "joint": "elbow",
+          "load": "high"
+        },
+        {
+          "joint": "shoulder",
+          "load": "moderate"
+        },
+        {
+          "joint": "wrist",
+          "load": "moderate"
+        }
+      ],
+      "note": "Duỗi tay sau (pushdown, skull crusher, overhead extension): khuỷu chịu tải; bản qua đầu tải vai."
+    },
+    {
+      "movement_pattern": "shoulder_raise",
+      "joints": [
+        {
+          "joint": "shoulder",
+          "load": "high"
+        },
+        {
+          "joint": "upper_back",
+          "load": "moderate"
+        },
+        {
+          "joint": "neck",
+          "load": "moderate"
+        }
+      ],
+      "note": "Nâng ngang/trước vai: tay đòn dài nên vai chịu tải lớn dù tạ nhẹ; dễ nhún cổ bù."
+    },
+    {
+      "movement_pattern": "shoulder_shrug",
+      "joints": [
+        {
+          "joint": "neck",
+          "load": "moderate"
+        },
+        {
+          "joint": "shoulder",
+          "load": "moderate"
+        },
+        {
+          "joint": "upper_back",
+          "load": "moderate"
+        }
+      ],
+      "note": "Nhún vai: cơ cầu vai và vùng cổ chịu tải."
+    },
+    {
+      "movement_pattern": "calf_raise",
+      "joints": [
+        {
+          "joint": "ankle",
+          "load": "high"
+        },
+        {
+          "joint": "knee",
+          "load": "moderate"
+        }
+      ],
+      "note": "Nhón gót: cổ chân và gân gót chịu tải chính."
+    },
+    {
+      "movement_pattern": "knee_extension",
+      "joints": [
+        {
+          "joint": "knee",
+          "load": "high"
+        }
+      ],
+      "note": "Đá đùi trên máy: tải tập trung ở khớp gối, đặc biệt ở đoạn gần duỗi thẳng."
+    },
+    {
+      "movement_pattern": "knee_flexion",
+      "joints": [
+        {
+          "joint": "knee",
+          "load": "high"
+        },
+        {
+          "joint": "hip",
+          "load": "moderate"
+        }
+      ],
+      "note": "Móc đùi (leg curl): gối chịu tải chính; nằm sấp dễ ưỡn hông bù."
+    },
+    {
+      "movement_pattern": "hip_abduction",
+      "joints": [
+        {
+          "joint": "hip",
+          "load": "high"
+        },
+        {
+          "joint": "lower_back",
+          "load": "moderate"
+        }
+      ],
+      "note": "Dạng hông (máy, dây kháng lực): khớp hông chịu tải; đứng dạng chân dễ nghiêng thân bù."
+    },
+    {
+      "movement_pattern": "hip_adduction",
+      "joints": [
+        {
+          "joint": "hip",
+          "load": "high"
+        },
+        {
+          "joint": "knee",
+          "load": "moderate"
+        }
+      ],
+      "note": "Khép hông: hông chịu tải; đệm đặt ở gối gây lực ở mặt trong gối."
+    },
+    {
+      "movement_pattern": "hip_extension_isolation",
+      "joints": [
+        {
+          "joint": "hip",
+          "load": "high"
+        },
+        {
+          "joint": "lower_back",
+          "load": "moderate"
+        },
+        {
+          "joint": "knee",
+          "load": "moderate"
+        }
+      ],
+      "note": "Hip thrust, glute bridge, kickback: hông chịu tải; ưỡn quá mức ở đỉnh tải lưng dưới."
+    },
+    {
+      "movement_pattern": "wrist_forearm",
+      "joints": [
+        {
+          "joint": "wrist",
+          "load": "high"
+        },
+        {
+          "joint": "elbow",
+          "load": "moderate"
+        }
+      ],
+      "note": "Cuốn/duỗi cổ tay, bóp tay: cổ tay chịu tải chính, gân quanh khuỷu cũng làm việc."
+    },
+    {
+      "movement_pattern": "neck",
+      "joints": [
+        {
+          "joint": "neck",
+          "load": "high"
+        },
+        {
+          "joint": "upper_back",
+          "load": "moderate"
+        }
+      ],
+      "note": "Bài cổ có tải (gập/ngửa cổ với tạ, đai đầu): tải trực tiếp lên cột sống cổ."
+    },
+    {
+      "movement_pattern": "cardio",
+      "joints": [
+        {
+          "joint": "knee",
+          "load": "moderate"
+        },
+        {
+          "joint": "ankle",
+          "load": "moderate"
+        },
+        {
+          "joint": "hip",
+          "load": "moderate"
+        }
+      ],
+      "note": "Cardio: tải tùy hình thức - chạy/nhảy dội lực lên gối, cổ chân, hông; xe đạp, bơi, đi bộ nhẹ hơn; máy chèo tải lưng dưới và vai."
+    },
+    {
+      "movement_pattern": "mobility",
+      "joints": [],
+      "note": "Giãn cơ/di động khớp: tải thấp, nhưng vẫn chỉ tập trong phạm vi không đau; khớp chịu tác động là khớp đang được kéo giãn."
+    }
+  ]
+}

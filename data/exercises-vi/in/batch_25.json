@@ -1,0 +1,703 @@
+[
+ {
+  "id": "0600",
+  "name_en": "lever seated leg raise crunch",
+  "equipment": "leverage machine",
+  "target": "abs",
+  "secondary_muscles": [
+   "hip flexors"
+  ],
+  "steps_en": [
+   "Sit on the leverage machine with your back against the backrest and your feet on the footrests.",
+   "Grasp the handles or sidebars for stability.",
+   "Engage your abs and slowly raise your legs up towards your chest, curling your torso forward at the same time.",
+   "Pause for a moment at the top, then slowly lower your legs and torso back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0602",
+  "name_en": "lever seated reverse fly",
+  "equipment": "leverage machine",
+  "target": "delts",
+  "secondary_muscles": [
+   "trapezius",
+   "rhomboids"
+  ],
+  "steps_en": [
+   "Adjust the seat height and position yourself on the machine with your chest against the pad and your feet flat on the floor.",
+   "Grasp the handles with an overhand grip and keep your arms slightly bent.",
+   "Exhale and squeeze your shoulder blades together as you pull the handles back and outward, away from your body.",
+   "Pause for a moment at the peak contraction, then inhale and slowly return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0601",
+  "name_en": "lever seated reverse fly (parallel grip)",
+  "equipment": "leverage machine",
+  "target": "delts",
+  "secondary_muscles": [
+   "trapezius",
+   "rhomboids"
+  ],
+  "steps_en": [
+   "Adjust the seat height and position yourself on the machine with your chest against the pad and your feet flat on the floor.",
+   "Grasp the handles with a parallel grip, palms facing each other, and keep your arms slightly bent.",
+   "Exhale and squeeze your shoulder blades together as you pull the handles back and outward, away from your body.",
+   "Pause for a moment at the peak contraction, then inhale and slowly return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1350",
+  "name_en": "lever seated row",
+  "equipment": "leverage machine",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Adjust the seat height and footrests to a comfortable position.",
+   "Sit on the machine with your chest against the pad and your feet on the footrests.",
+   "Grasp the handles with an overhand grip, shoulder-width apart.",
+   "Keep your back straight and your core engaged.",
+   "Pull the handles towards your body, squeezing your shoulder blades together.",
+   "Pause for a moment at the peak of the movement.",
+   "Slowly release the handles and return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1385",
+  "name_en": "lever seated squat calf raise on leg press machine",
+  "equipment": "leverage machine",
+  "target": "calves",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "glutes"
+  ],
+  "steps_en": [
+   "Adjust the seat of the leg press machine so that your knees are slightly bent when your feet are on the footplate.",
+   "Sit on the machine with your back against the backrest and your feet flat on the footplate, shoulder-width apart.",
+   "Place your toes and the balls of your feet on the footplate, keeping your heels off the edge.",
+   "Release the safety handles and push the footplate away from you by extending your knees.",
+   "Once your knees are fully extended, slowly lower your heels by flexing your calves.",
+   "Pause for a moment at the bottom, then push the footplate back up by extending your calves.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0603",
+  "name_en": "lever shoulder press",
+  "equipment": "leverage machine",
+  "target": "delts",
+  "secondary_muscles": [
+   "triceps",
+   "chest"
+  ],
+  "steps_en": [
+   "Adjust the seat height and position yourself on the machine with your back against the backrest.",
+   "Grasp the handles with an overhand grip and position your hands at shoulder level.",
+   "Push the handles upward until your arms are fully extended, but do not lock your elbows.",
+   "Pause for a moment at the top, then slowly lower the handles back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0869",
+  "name_en": "lever shoulder press v. 2",
+  "equipment": "leverage machine",
+  "target": "delts",
+  "secondary_muscles": [
+   "triceps",
+   "chest"
+  ],
+  "steps_en": [
+   "Adjust the seat height and backrest of the leverage machine to a comfortable position.",
+   "Sit on the machine with your back against the backrest and your feet flat on the floor.",
+   "Grasp the handles of the machine with an overhand grip, slightly wider than shoulder-width apart.",
+   "Push the handles upward and forward until your arms are fully extended, but not locked.",
+   "Pause for a moment at the top, then slowly lower the handles back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "2318",
+  "name_en": "lever shoulder press v. 3",
+  "equipment": "leverage machine",
+  "target": "delts",
+  "secondary_muscles": [
+   "triceps",
+   "chest"
+  ],
+  "steps_en": [
+   "Adjust the seat height and backrest of the leverage machine to a comfortable position.",
+   "Sit on the machine with your back against the backrest and your feet flat on the floor.",
+   "Grasp the handles of the machine with an overhand grip, slightly wider than shoulder-width apart.",
+   "Push the handles upward and forward until your arms are fully extended, but not locked.",
+   "Pause for a moment at the top, then slowly lower the handles back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0604",
+  "name_en": "lever shrug",
+  "equipment": "leverage machine",
+  "target": "traps",
+  "secondary_muscles": [
+   "shoulders"
+  ],
+  "steps_en": [
+   "Adjust the seat height and position yourself on the leverage machine with your back against the pad.",
+   "Grasp the handles with an overhand grip and keep your arms straight.",
+   "Keeping your back straight, lift your shoulders up towards your ears as high as possible.",
+   "Hold the contraction for a moment, then slowly lower your shoulders back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0605",
+  "name_en": "lever standing calf raise",
+  "equipment": "leverage machine",
+  "target": "calves",
+  "secondary_muscles": [
+   "soleus",
+   "ankle stabilizers"
+  ],
+  "steps_en": [
+   "Adjust the machine to your height and stand with your feet shoulder-width apart.",
+   "Place your shoulders under the pads and hold onto the handles for stability.",
+   "Raise your heels as high as possible by extending your ankles.",
+   "Pause for a moment at the top, then slowly lower your heels back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3758",
+  "name_en": "lever standing chest press",
+  "equipment": "leverage machine",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "shoulders",
+   "triceps"
+  ],
+  "steps_en": [
+   "Adjust the seat height and position yourself on the machine with your feet flat on the ground.",
+   "Grasp the handles with an overhand grip and position your hands at chest level.",
+   "Push the handles forward until your arms are fully extended, keeping your elbows slightly bent.",
+   "Pause for a moment, then slowly bring the handles back towards your chest, maintaining control throughout the movement.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0606",
+  "name_en": "lever t bar row",
+  "equipment": "leverage machine",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Adjust the seat height and footplate position to ensure proper alignment.",
+   "Sit on the machine with your chest against the pad and your feet flat on the footplate.",
+   "Grasp the handles with an overhand grip, slightly wider than shoulder-width apart.",
+   "Keep your back straight and engage your core.",
+   "Pull the handles towards your torso, squeezing your shoulder blades together.",
+   "Pause for a moment at the peak contraction, then slowly release the handles back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1351",
+  "name_en": "lever t-bar reverse grip row",
+  "equipment": "leverage machine",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Adjust the seat height and position yourself on the machine with your chest against the pad and your feet flat on the floor.",
+   "Grasp the handles with an overhand grip, slightly wider than shoulder-width apart.",
+   "Keep your back straight and engage your core.",
+   "Pull the handles towards your chest, squeezing your shoulder blades together.",
+   "Pause for a moment at the top of the movement, then slowly release and extend your arms back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0607",
+  "name_en": "lever triceps extension",
+  "equipment": "leverage machine",
+  "target": "triceps",
+  "secondary_muscles": [
+   "shoulders"
+  ],
+  "steps_en": [
+   "Adjust the seat height and position yourself on the machine with your back against the pad.",
+   "Grasp the handles with an overhand grip and fully extend your arms in front of you.",
+   "Keeping your upper arms stationary, slowly lower the handles towards your forehead by bending your elbows.",
+   "Pause for a moment at the bottom, then push the handles back up to the starting position by extending your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1313",
+  "name_en": "lever unilateral row",
+  "equipment": "leverage machine",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Adjust the seat height and position yourself facing the machine.",
+   "Grasp the handles with an overhand grip and keep your back straight.",
+   "Pull the handles towards your body, squeezing your shoulder blades together.",
+   "Pause for a moment at the peak of the movement, then slowly release and extend your arms back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0609",
+  "name_en": "london bridge",
+  "equipment": "rope",
+  "target": "upper back",
+  "secondary_muscles": [
+   "shoulders",
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Attach the rope to a high anchor point.",
+   "Stand facing away from the anchor point with your feet shoulder-width apart.",
+   "Grasp the rope with an overhand grip, palms facing down.",
+   "Lean forward slightly, keeping your back straight and core engaged.",
+   "Pull the rope towards your body, squeezing your shoulder blades together.",
+   "Pause for a moment at the peak of the movement, then slowly release the tension and return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1352",
+  "name_en": "lower back curl",
+  "equipment": "body weight",
+  "target": "spine",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ],
+  "steps_en": [
+   "Lie flat on your stomach with your legs extended and your arms by your sides.",
+   "Engage your glutes and hamstrings, and slowly lift your upper body off the ground, curling your back upwards.",
+   "Pause for a moment at the top, then slowly lower your upper body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3582",
+  "name_en": "lunge with jump",
+  "equipment": "body weight",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Start by standing with your feet shoulder-width apart.",
+   "Take a step forward with your right foot, lowering your body into a lunge position.",
+   "Push off with your right foot and jump into the air, switching the position of your feet mid-air.",
+   "Land softly with your left foot forward and immediately lower your body into a lunge position.",
+   "Continue alternating between lunges and jumps for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1688",
+  "name_en": "lunge with twist",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "quadriceps",
+   "glutes",
+   "hamstrings"
+  ],
+  "steps_en": [
+   "Start by standing with your feet shoulder-width apart.",
+   "Take a step forward with your right foot, lowering your body into a lunge position.",
+   "As you lunge, twist your torso to the right, bringing your left elbow towards your right knee.",
+   "Pause for a moment, then return to the starting position.",
+   "Repeat on the other side, stepping forward with your left foot and twisting your torso to the left.",
+   "Continue alternating sides for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0613",
+  "name_en": "lying (side) quads stretch",
+  "equipment": "body weight",
+  "target": "quads",
+  "secondary_muscles": [
+   "hamstrings"
+  ],
+  "steps_en": [
+   "Lie on your side with your legs straight.",
+   "Bend your top leg and grab your ankle or foot with your hand.",
+   "Gently pull your ankle or foot towards your glutes until you feel a stretch in your quads.",
+   "Hold the stretch for 20-30 seconds.",
+   "Release the stretch and repeat on the other side."
+  ]
+ },
+ {
+  "id": "2312",
+  "name_en": "lying elbow to knee",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "hip flexors",
+   "lower back"
+  ],
+  "steps_en": [
+   "Lie flat on your back with your knees bent and feet flat on the ground.",
+   "Place your hands behind your head with your elbows pointing outwards.",
+   "Engage your abs and lift your upper body off the ground, bringing your right elbow towards your left knee.",
+   "At the same time, extend your right leg straight out and lift it off the ground.",
+   "Pause for a moment, then return to the starting position.",
+   "Repeat the movement, this time bringing your left elbow towards your right knee and extending your left leg.",
+   "Continue alternating sides for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0620",
+  "name_en": "lying leg raise flat bench",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "hip flexors"
+  ],
+  "steps_en": [
+   "Lie flat on a flat bench with your back pressed against it.",
+   "Place your hands under your glutes for support.",
+   "Keep your legs straight and together, and lift them up towards the ceiling.",
+   "Pause for a moment at the top, then slowly lower your legs back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0865",
+  "name_en": "lying leg-hip raise",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "hip flexors"
+  ],
+  "steps_en": [
+   "Lie flat on your back with your legs extended and your arms by your sides.",
+   "Place your hands under your glutes for support.",
+   "Engage your core and lift your legs off the ground, raising them towards the ceiling.",
+   "Pause for a moment at the top, then slowly lower your legs back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1301",
+  "name_en": "machine inner chest press",
+  "equipment": "leverage machine",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Adjust the seat height and position yourself on the machine with your back flat against the pad.",
+   "Grasp the handles with an overhand grip and position your elbows at a 90-degree angle.",
+   "Push the handles forward until your arms are fully extended, exhaling during the movement.",
+   "Pause for a moment at the end of the movement, then slowly return to the starting position, inhaling as you do so.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0624",
+  "name_en": "march sit (wall)",
+  "equipment": "body weight",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Stand with your back against a wall and your feet hip-width apart.",
+   "Slowly slide your back down the wall until your knees are bent at a 90-degree angle.",
+   "Lift your right foot off the ground and bring your knee towards your chest.",
+   "Lower your right foot back down and lift your left foot off the ground, bringing your knee towards your chest.",
+   "Continue alternating between lifting your right and left foot for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1353",
+  "name_en": "medicine ball catch and overhead throw",
+  "equipment": "medicine ball",
+  "target": "lats",
+  "secondary_muscles": [
+   "shoulders",
+   "core"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a medicine ball in both hands at chest level.",
+   "Bend your knees slightly and engage your core.",
+   "Lower your body into a squat position, keeping your back straight and chest up.",
+   "Explosively extend your hips and legs, while simultaneously throwing the medicine ball overhead.",
+   "Release the ball at the top of the movement and catch it on the way down.",
+   "Lower your body back into the squat position and repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1302",
+  "name_en": "medicine ball chest pass",
+  "equipment": "medicine ball",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "shoulders",
+   "triceps"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding the medicine ball at chest level.",
+   "Extend your arms forward, pushing the medicine ball away from your chest with force.",
+   "As you release the ball, follow through with your arms and torso, transferring your weight from your back foot to your front foot.",
+   "Catch the ball as it rebounds off the wall or partner, and immediately repeat the movement.",
+   "Continue for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1303",
+  "name_en": "medicine ball chest push from 3 point stance",
+  "equipment": "medicine ball",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "shoulders",
+   "triceps"
+  ],
+  "steps_en": [
+   "Start in a 3 point stance with one hand on the medicine ball and the other hand on the ground.",
+   "Extend your legs and position your body in a straight line.",
+   "Lower your chest towards the ground while keeping your back straight.",
+   "Push the medicine ball away from your body, extending your arm fully.",
+   "Return to the starting position and repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1304",
+  "name_en": "medicine ball chest push multiple response",
+  "equipment": "medicine ball",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a medicine ball at chest level.",
+   "Extend your arms forward, pushing the medicine ball away from your chest.",
+   "Pause for a moment, then slowly bring the medicine ball back to your chest.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1305",
+  "name_en": "medicine ball chest push single response",
+  "equipment": "medicine ball",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding the medicine ball at chest level.",
+   "Extend your arms forward, pushing the medicine ball away from your chest.",
+   "Pause for a moment, then slowly bring the medicine ball back to your chest.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1312",
+  "name_en": "medicine ball chest push with run release",
+  "equipment": "medicine ball",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders",
+   "core"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a medicine ball at chest level.",
+   "Step forward with your right foot and simultaneously push the medicine ball forward, extending your arms fully.",
+   "As you push the ball forward, release it and let it roll forward.",
+   "Quickly run forward and catch the ball before it hits the ground.",
+   "Once you catch the ball, bring it back to your chest and repeat the movement with your left foot forward.",
+   "Continue alternating legs and repeating the exercise for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1701",
+  "name_en": "medicine ball close grip push up",
+  "equipment": "medicine ball",
+  "target": "triceps",
+  "secondary_muscles": [
+   "chest",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Start in a high plank position with your hands on the medicine ball, shoulder-width apart.",
+   "Lower your body towards the ground by bending your elbows, keeping them close to your sides.",
+   "Push back up to the starting position, fully extending your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1354",
+  "name_en": "medicine ball overhead slam",
+  "equipment": "medicine ball",
+  "target": "upper back",
+  "secondary_muscles": [
+   "shoulders",
+   "core"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a medicine ball with both hands above your head.",
+   "Engage your core and keep your back straight.",
+   "Bend your knees slightly and forcefully slam the medicine ball down to the ground in front of you.",
+   "As you slam the ball down, use your entire body to generate power, including your shoulders and core.",
+   "Catch the ball on the bounce and repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1750",
+  "name_en": "medicine ball supine chest throw",
+  "equipment": "medicine ball",
+  "target": "triceps",
+  "secondary_muscles": [
+   "chest",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Lie flat on your back on a bench with your knees bent and feet flat on the ground.",
+   "Hold the medicine ball with both hands, extending your arms straight up above your chest.",
+   "Lower the medicine ball towards your chest, keeping your elbows close to your body.",
+   "Explosively push the medicine ball upwards, extending your arms fully and throwing the ball as high as possible.",
+   "Catch the medicine ball and repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0627",
+  "name_en": "mixed grip chin-up",
+  "equipment": "body weight",
+  "target": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Grab the pull-up bar with an underhand grip (palms facing towards you) and your hands slightly wider than shoulder-width apart.",
+   "Hang from the bar with your arms fully extended and your feet off the ground.",
+   "Engage your back muscles and pull your body up towards the bar, leading with your chest.",
+   "Continue pulling until your chin is above the bar.",
+   "Pause for a moment at the top, then slowly lower your body back down to the starting position with control.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3217",
+  "name_en": "modified hindu push-up (male)",
+  "equipment": "body weight",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders",
+   "core"
+  ],
+  "steps_en": [
+   "Start in a push-up position with your hands slightly wider than shoulder-width apart and your feet hip-width apart.",
+   "Lower your body towards the ground, bending your elbows and keeping your core engaged.",
+   "As you lower your body, shift your weight back and lift your hips up towards the ceiling, creating an inverted V shape with your body.",
+   "Continue to lower your body until your chest is just above the ground, then reverse the movement, pushing your hips back down and extending your arms to return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1421",
+  "name_en": "modified push up to lower arms",
+  "equipment": "body weight",
+  "target": "forearms",
+  "secondary_muscles": [
+   "triceps",
+   "chest",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Start in a push-up position with your hands directly under your shoulders and your body in a straight line.",
+   "Lower your body down towards the ground by bending your elbows, keeping them close to your sides.",
+   "Once your elbows are at a 90-degree angle, lower your forearms to the ground, keeping your elbows directly under your shoulders.",
+   "Pause for a moment, then push through your palms to lift your forearms back up to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0628",
+  "name_en": "monster walk",
+  "equipment": "body weight",
+  "target": "glutes",
+  "secondary_muscles": [
+   "hamstrings",
+   "quadriceps"
+  ],
+  "steps_en": [
+   "Place a resistance band around your ankles.",
+   "Stand with your feet shoulder-width apart and slightly bend your knees.",
+   "Take a step to the side with your right foot, maintaining tension on the resistance band.",
+   "Follow with your left foot, stepping to the side to return to the starting position.",
+   "Repeat for the desired number of repetitions, then switch sides."
+  ]
+ },
+ {
+  "id": "0631",
+  "name_en": "muscle up",
+  "equipment": "body weight",
+  "target": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "triceps",
+   "shoulders",
+   "chest"
+  ],
+  "steps_en": [
+   "Start by hanging from a pull-up bar with your palms facing away from you and your arms fully extended.",
+   "Engage your core and pull your body up towards the bar, leading with your chest.",
+   "As you reach the top of the movement, transition your grip so that your palms are facing towards you.",
+   "Continue pulling yourself up until your chest is above the bar and your arms are fully flexed.",
+   "Reverse the movement by slowly lowering yourself back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1401",
+  "name_en": "muscle-up (on vertical bar)",
+  "equipment": "body weight",
+  "target": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "triceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Start by hanging from a vertical bar with your palms facing away from you and your arms fully extended.",
+   "Engage your core and pull your body up towards the bar, leading with your chest.",
+   "As you pull yourself up, lean back slightly and bring your elbows towards your sides.",
+   "Continue pulling until your chest reaches the bar and your elbows are fully bent.",
+   "Pause for a moment at the top, then slowly lower yourself back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ }
+]

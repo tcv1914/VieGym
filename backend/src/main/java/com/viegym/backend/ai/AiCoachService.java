@@ -2,6 +2,8 @@ package com.viegym.backend.ai;
 
 import com.viegym.backend.ai.AiClient.AiCallException;
 import com.viegym.backend.ai.AiClient.HistoryMessage;
+import com.viegym.backend.ai.AiClient.KnowledgeItem;
+import com.viegym.backend.ai.KnowledgeRetriever.Chunk;
 import com.viegym.backend.ai.dto.AiDtos.ChatRequest;
 import com.viegym.backend.ai.dto.AiDtos.ChatResult;
 import com.viegym.backend.ai.dto.AiDtos.ConversationItem;
@@ -12,9 +14,11 @@ import com.viegym.backend.ai.entity.AiChatRequest;
 import com.viegym.backend.ai.entity.AiChatRequest.Status;
 import com.viegym.backend.ai.entity.AiConversation;
 import com.viegym.backend.ai.entity.AiMessage;
+import com.viegym.backend.ai.entity.AiMessageSource;
 import com.viegym.backend.ai.repository.AiChatRequestRepository;
 import com.viegym.backend.ai.repository.AiConversationRepository;
 import com.viegym.backend.ai.repository.AiMessageRepository;
+import com.viegym.backend.ai.repository.AiMessageSourceRepository;
 import com.viegym.backend.auth.entity.User;
 import com.viegym.backend.auth.repository.UserRepository;
 import com.viegym.backend.common.exception.ApiException;
@@ -33,6 +37,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -49,6 +54,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * UC10 (docs/27). Luồng BR-AI05: (1) giao dịch ngắn — khóa users, chống gửi lặp, giới hạn tần suất,
  * lưu câu hỏi + request PROCESSING, commit; (2) dựng context và gọi ai-service <b>ngoài</b> giao dịch;
  * (3) giao dịch ngắn — lưu câu trả lời + SUCCEEDED hoặc FAILED + mã lỗi. Câu hỏi không mất khi AI lỗi.
+ * RAG (docs/44): ở bước (2) truy xuất tài liệu tham khảo trước khi gọi chat; lỗi truy xuất → hỏi như không có RAG.
  */
 @Service
 public class AiCoachService {
@@ -63,6 +69,8 @@ public class AiCoachService {
     private final AiConversationRepository conversationRepository;
     private final AiMessageRepository messageRepository;
     private final AiChatRequestRepository requestRepository;
+    private final AiMessageSourceRepository sourceRepository;
+    private final KnowledgeRetriever knowledgeRetriever;
     private final TransactionTemplate tx;
     private final Clock clock;
     private final String systemPrompt;
@@ -70,6 +78,7 @@ public class AiCoachService {
     public AiCoachService(AiProperties properties, AiClient aiClient, AiContextBuilder contextBuilder,
                           UserRepository userRepository, AiConversationRepository conversationRepository,
                           AiMessageRepository messageRepository, AiChatRequestRepository requestRepository,
+                          AiMessageSourceRepository sourceRepository, KnowledgeRetriever knowledgeRetriever,
                           PlatformTransactionManager transactionManager, Clock clock) {
         this.properties = properties;
         this.aiClient = aiClient;
@@ -78,6 +87,8 @@ public class AiCoachService {
         this.conversationRepository = conversationRepository;
         this.messageRepository = messageRepository;
         this.requestRepository = requestRepository;
+        this.sourceRepository = sourceRepository;
+        this.knowledgeRetriever = knowledgeRetriever;
         this.tx = new TransactionTemplate(transactionManager);
         this.clock = clock;
         this.systemPrompt = loadSystemPrompt();
@@ -94,6 +105,10 @@ public class AiCoachService {
     /** Kết quả bước 1: đã có kết quả (gửi lặp SUCCEEDED) hoặc cần gọi AI cho lần thử {@code attempt}. */
     private record Begin(ChatResult done, UUID requestId, int attempt, UUID conversationId, UUID userMessageId,
                          Instant askedAt) {
+    }
+
+    /** Câu trả lời đã hậu xử lý trích dẫn + các chunk đã gửi (lưu ai_message_sources cùng giao dịch). */
+    private record Answer(AiClient.Reply reply, List<Chunk> sources, Set<Integer> cited) {
     }
 
     public ChatResult chat(UUID userId, ChatRequest request) {
@@ -113,25 +128,33 @@ public class AiCoachService {
             return begin.done();
         }
 
-        AiClient.Reply reply;
+        Answer answer;
         String errorCode;
         try {
             User user = userRepository.findById(userId).orElseThrow(AiCoachService::userNotFound);
-            reply = aiClient.chat(new AiClient.Call(begin.requestId(), systemPrompt, contextBuilder.build(user),
-                history(begin), message));
+            AiContext context = contextBuilder.build(user);
+            List<HistoryMessage> history = history(begin);
+            // Mỗi lần thử truy xuất lại; KnowledgeRetriever không ném lỗi (lỗi → không có tài liệu).
+            List<Chunk> chunks = knowledgeRetriever.retrieve(begin.requestId(),
+                KnowledgeRetriever.queryText(message, history));
+            AiClient.Reply reply = aiClient.chat(new AiClient.Call(begin.requestId(), systemPrompt, context,
+                history, message, knowledge(chunks)));
+            KnowledgeCitations.Result cited = KnowledgeCitations.apply(reply.content(), chunks);
+            answer = new Answer(new AiClient.Reply(cited.content(), reply.model(), reply.promptTokens(),
+                reply.completionTokens()), chunks, cited.cited());
             errorCode = null;
         } catch (AiCallException e) {
-            reply = null;
+            answer = null;
             errorCode = e.getCode();
         } catch (RuntimeException e) {
             // Lỗi bất ngờ khi dựng context/gọi: vẫn đóng request để hội thoại không bị khóa.
-            reply = null;
+            answer = null;
             errorCode = AiCallException.UPSTREAM;
         }
 
-        AiClient.Reply finalReply = reply;
+        Answer finalAnswer = answer;
         String finalError = errorCode;
-        ChatResult result = tx.execute(status -> finish(userId, begin, finalReply, finalError));
+        ChatResult result = tx.execute(status -> finish(userId, begin, finalAnswer, finalError));
         if (result.status() == Status.FAILED) {
             throw aiFailure(finalError == null ? AiCallException.UPSTREAM : finalError, begin);
         }
@@ -189,7 +212,7 @@ public class AiCoachService {
             now);
     }
 
-    private ChatResult finish(UUID userId, Begin begin, AiClient.Reply reply, String errorCode) {
+    private ChatResult finish(UUID userId, Begin begin, Answer answer, String errorCode) {
         userRepository.findForUpdate(userId).orElseThrow(AiCoachService::userNotFound);
         AiChatRequest request = requestRepository.findById(begin.requestId()).orElseThrow();
         Instant now = now();
@@ -201,10 +224,21 @@ public class AiCoachService {
             throw inProgress();
         }
         AiConversation conversation = conversationRepository.findById(request.getConversationId()).orElseThrow();
-        if (reply != null) {
-            AiMessage answer = messageRepository.save(new AiMessage(conversation.getId(), AiMessage.Role.ASSISTANT,
+        if (answer != null) {
+            AiClient.Reply reply = answer.reply();
+            AiMessage saved = messageRepository.save(new AiMessage(conversation.getId(), AiMessage.Role.ASSISTANT,
                 reply.content(), now));
-            request.succeed(answer.getId(), truncate(reply.model(), 100), reply.promptTokens(),
+            if (!answer.sources().isEmpty()) {
+                messageRepository.flush();
+                List<AiMessageSource> sources = new ArrayList<>();
+                for (int i = 0; i < answer.sources().size(); i++) {
+                    Chunk c = answer.sources().get(i);
+                    sources.add(new AiMessageSource(saved.getId(), c.id(), i + 1, c.similarity(),
+                        answer.cited().contains(i + 1)));
+                }
+                sourceRepository.saveAll(sources);
+            }
+            request.succeed(saved.getId(), truncate(reply.model(), 100), reply.promptTokens(),
                 reply.completionTokens(), now);
         } else {
             request.fail(errorCode, now);
@@ -212,6 +246,17 @@ public class AiCoachService {
         conversation.touch(now);
         requestRepository.flush();
         return result(request);
+    }
+
+    /** Chunk thứ i → mục [i + 1] (docs/44 §3.2: title/source ≤ 300, content ≤ 4.000 ký tự). */
+    private static List<KnowledgeItem> knowledge(List<Chunk> chunks) {
+        List<KnowledgeItem> items = new ArrayList<>(chunks.size());
+        for (int i = 0; i < chunks.size(); i++) {
+            Chunk c = chunks.get(i);
+            items.add(new KnowledgeItem(i + 1, truncate(c.docTitle() + " — " + c.heading(), 300),
+                truncate(c.sourceName(), 300), truncate(c.content(), 4000)));
+        }
+        return items;
     }
 
     /** Tối đa N tin gần nhất trước câu hỏi hiện tại, theo thứ tự thời gian (BR-AI03). */

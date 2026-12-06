@@ -1,0 +1,693 @@
+[
+ {
+  "id": "0212",
+  "name_vi": "Gập bụng ngồi với cáp (Cable Seated Crunch)",
+  "steps_vi": [
+   "Ngồi trên máy cáp, bàn chân đặt phẳng trên sàn và gối gập.",
+   "Cầm tay cầm cáp bằng hai tay và đặt ra sau đầu.",
+   "Siết cơ bụng và từ từ cuốn thân trên về phía trước, đưa ngực về phía gối.",
+   "Dừng một chút ở trên cùng, rồi từ từ trở về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Kéo cáp bằng tay thay vì gập bụng.",
+   "Gập từ hông thay vì cuốn thân.",
+   "Giật mạnh để lấy đà."
+  ]
+ },
+ {
+  "id": "1641",
+  "name_vi": "Cuốn cáp ngồi (Cable Seated Curl)",
+  "steps_vi": [
+   "Ngồi trên máy cáp, bàn chân đặt phẳng trên sàn và lưng thẳng.",
+   "Nắm tay cầm cáp bằng tay ngửa, lòng bàn tay hướng lên và hai tay duỗi thẳng hoàn toàn.",
+   "Giữ cánh tay trên đứng yên, thở ra và cuốn tay cầm về phía vai, siết cơ nhị đầu.",
+   "Dừng một chút ở đỉnh động tác, siết cơ nhị đầu.",
+   "Hít vào và từ từ hạ tay cầm về vị trí ban đầu, duỗi thẳng hoàn toàn hai tay.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Đẩy khuỷu tay ra trước khi cuốn.",
+   "Ngả người ra sau để lấy đà.",
+   "Không duỗi hết tay ở đáy."
+  ]
+ },
+ {
+  "id": "0213",
+  "name_vi": "Chèo cao ngồi cáp với thanh chữ V (Cable Seated High Row (V-bar))",
+  "steps_vi": [
+   "Ngồi vào máy cáp, bàn chân đặt phẳng trên sàn và gối hơi gập.",
+   "Nắm thanh chữ V bằng tay úp, lòng bàn tay hướng vào nhau, hai tay cách nhau bằng vai.",
+   "Giữ lưng thẳng và nghiêng người về trước nhẹ từ hông.",
+   "Kéo thanh chữ V về phía thân bằng cách ép bả vai lại và siết cơ lưng.",
+   "Dừng một chút ở đỉnh co cơ, rồi từ từ thả lực căng và trở về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Gù lưng khi kéo.",
+   "Ngả người ra sau để lấy đà.",
+   "Nhún vai lên tai."
+  ]
+ },
+ {
+  "id": "0214",
+  "name_vi": "Chèo cáp ngồi một tay luân phiên (Cable Seated One Arm Alternate Row)",
+  "steps_vi": [
+   "Ngồi trên ghế quay mặt về máy cáp, bàn chân đặt phẳng trên sàn và gối hơi gập.",
+   "Nắm tay cầm bằng một tay và giữ tay duỗi thẳng hoàn toàn phía trước.",
+   "Kéo tay cầm về phía thân, ép bả vai lại và giữ khuỷu sát hông.",
+   "Dừng một chút ở đỉnh động tác, siết cơ lưng.",
+   "Từ từ thả tay cầm về vị trí ban đầu.",
+   "Lặp lại với tay còn lại.",
+   "Đổi tay luân phiên đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Xoay thân để lấy đà.",
+   "Gù lưng khi thả cáp về.",
+   "Nhún vai lên tai."
+  ]
+ },
+ {
+  "id": "1642",
+  "name_vi": "Cuốn cáp tập trung ngồi một tay (Cable Seated One Arm Concentration Curl)",
+  "steps_vi": [
+   "Ngồi trên ghế, bàn chân đặt phẳng trên sàn và lưng thẳng.",
+   "Cầm tay cầm cáp bằng một tay và đặt khuỷu tay vào mặt trong đùi, ngay trên đầu gối.",
+   "Giữ cánh tay trên đứng yên và cuốn tay cầm về phía vai trong khi thở ra.",
+   "Dừng một chút ở đỉnh động tác, siết cơ nhị đầu.",
+   "Từ từ hạ tay cầm về vị trí ban đầu trong khi hít vào.",
+   "Lặp lại đủ số lần mong muốn, rồi đổi tay."
+  ],
+  "mistakes_vi": [
+   "Khuỷu tay rời khỏi đùi.",
+   "Vung thân để lấy đà.",
+   "Thả tay nhanh ở pha hạ."
+  ]
+ },
+ {
+  "id": "1643",
+  "name_vi": "Cuốn cáp trên đầu ngồi (Cable Seated Overhead Curl)",
+  "steps_vi": [
+   "Ngồi trên ghế quay mặt về máy cáp, bàn chân đặt phẳng trên sàn.",
+   "Nắm tay cầm cáp bằng tay ngửa, lòng bàn tay hướng lên và hai tay cách nhau bằng vai.",
+   "Giữ cánh tay trên đứng yên và khuỷu sát hông.",
+   "Thở ra và cuốn tay cầm cáp về phía vai, siết cơ nhị đầu.",
+   "Dừng một chút ở đỉnh động tác, siết cơ nhị đầu.",
+   "Hít vào và từ từ hạ tay cầm cáp về vị trí ban đầu, duỗi thẳng hoàn toàn hai tay.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Đẩy khuỷu tay ra trước.",
+   "Ngả người ra sau để lấy đà.",
+   "Không duỗi hết tay."
+  ]
+ },
+ {
+  "id": "0215",
+  "name_vi": "Nâng vai sau sang ngang cáp ngồi (Cable Seated Rear Lateral Raise)",
+  "steps_vi": [
+   "Ngồi trên ghế quay mặt về máy cáp, bàn chân đặt phẳng trên sàn.",
+   "Nắm tay cầm cáp bằng tay úp và duỗi thẳng hai tay phía trước.",
+   "Giữ tay thẳng, từ từ nâng ra hai bên cho đến khi song song với sàn.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ hai tay về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Nhún vai lên khi nâng.",
+   "Ngả người ra sau để lấy đà.",
+   "Gập khuỷu tay quá nhiều."
+  ]
+ },
+ {
+  "id": "0216",
+  "name_vi": "Xoay trong vai cáp ngồi (Cable Seated Shoulder Internal Rotation)",
+  "steps_vi": [
+   "Ngồi trên ghế quay mặt về máy cáp, bàn chân đặt phẳng trên sàn.",
+   "Cầm tay cầm cáp với tay duỗi thẳng ra trước, song song với sàn.",
+   "Giữ khuỷu hơi gập và hai bả vai kéo ra sau và xuống thấp.",
+   "Từ từ xoay cánh tay vào trong, đưa tay cầm về phía giữa thân.",
+   "Dừng một chút ở cuối động tác, rồi từ từ trở về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn, rồi đổi tay."
+  ],
+  "mistakes_vi": [
+   "Dùng tạ quá nặng làm vai nhún lên.",
+   "Xoay thân thay vì xoay cánh tay.",
+   "Khuỷu tay di chuyển khỏi vị trí."
+  ]
+ },
+ {
+  "id": "2399",
+  "name_vi": "Xoay thân ngồi với cáp (Cable Seated Twist)",
+  "steps_vi": [
+   "Ngồi trên máy cáp, bàn chân đặt phẳng trên sàn và gối hơi gập.",
+   "Cầm tay cầm cáp bằng hai tay và duỗi thẳng hai tay phía trước.",
+   "Giữ cơ bụng siết, từ từ xoay thân sang một bên, kéo cáp ngang qua người.",
+   "Dừng một chút ở cuối biên độ, rồi từ từ xoay về vị trí ban đầu.",
+   "Lặp lại ở bên còn lại.",
+   "Tiếp tục đổi bên đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Chỉ vung tay mà không xoay thân.",
+   "Giật mạnh cáp để lấy đà.",
+   "Gù lưng khi xoay."
+  ]
+ },
+ {
+  "id": "0218",
+  "name_vi": "Chèo cáp ngồi tay rộng (Cable Seated Wide-grip Row)",
+  "steps_vi": [
+   "Ngồi vào máy chèo cáp, bàn chân đặt phẳng trên bàn đạp và gối hơi gập.",
+   "Nắm tay cầm bằng tay úp rộng, lòng bàn tay hướng xuống.",
+   "Giữ lưng thẳng và nghiêng người về trước nhẹ từ hông.",
+   "Kéo tay cầm về phía ngực dưới, ép hai bả vai lại.",
+   "Dừng một chút ở đỉnh co cơ.",
+   "Từ từ thả tay cầm về vị trí ban đầu, duỗi thẳng hoàn toàn hai tay.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Ngả người ra sau để lấy đà.",
+   "Gù lưng khi thả cáp về.",
+   "Nhún vai lên tai."
+  ]
+ },
+ {
+  "id": "0219",
+  "name_vi": "Đẩy vai cáp (Cable Shoulder Press)",
+  "steps_vi": [
+   "Chỉnh máy cáp sao cho tay cầm ngang tầm vai.",
+   "Đứng quay lưng về máy, hai chân rộng bằng vai.",
+   "Nắm tay cầm bằng tay úp và đưa lên ngang vai, khuỷu gập và hướng ra ngoài.",
+   "Đẩy tay cầm lên cho đến khi hai tay duỗi thẳng hoàn toàn trên đầu.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ tay cầm về ngang vai.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Ưỡn lưng quá mức khi đẩy.",
+   "Nghiêng thân để lấy đà.",
+   "Hạ tay cầm thấp hơn vai quá nhiều."
+  ]
+ },
+ {
+  "id": "0220",
+  "name_vi": "Nhún vai với cáp (Cable Shrug)",
+  "steps_vi": [
+   "Đứng quay mặt về máy cáp, hai chân rộng bằng vai.",
+   "Nắm tay cầm cáp bằng tay úp và để hai tay buông thõng phía trước.",
+   "Giữ tay thẳng, nhún hai vai lên về phía tai.",
+   "Giữ co cơ một chút, rồi từ từ hạ vai về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Xoay vai tròn thay vì nhún thẳng lên.",
+   "Gập khuỷu tay để kéo.",
+   "Dùng đà thân thay vì siết cơ."
+  ]
+ },
+ {
+  "id": "0222",
+  "name_vi": "Nghiêng người sang bên với cáp (Cable Side Bend)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai và nắm tay cầm cáp bằng một tay.",
+   "Giữ lưng thẳng và siết cơ bụng.",
+   "Từ từ nghiêng người sang bên từ eo, hạ tay cầm cáp về phía đầu gối.",
+   "Dừng một chút, rồi trở về vị trí ban đầu.",
+   "Lặp lại ở bên còn lại.",
+   "Đổi bên đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Cúi người ra trước hoặc ra sau khi nghiêng.",
+   "Dùng đà để giật cáp.",
+   "Hạ thân quá nhanh, không kiểm soát."
+  ]
+ },
+ {
+  "id": "0221",
+  "name_vi": "Gập bụng nghiêng bên với cáp trên bóng Bosu (Cable Side Bend Crunch (Bosu Ball))",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, một tay cầm tay cầm cáp.",
+   "Đặt tay còn lại lên hông.",
+   "Siết cơ bụng và từ từ nghiêng người sang bên về phía tay cầm cáp, giữ lưng thẳng.",
+   "Dừng một chút ở đáy động tác, rồi từ từ trở về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn, rồi đổi bên."
+  ],
+  "mistakes_vi": [
+   "Mất thăng bằng trên bóng.",
+   "Cúi người ra trước khi nghiêng.",
+   "Dùng đà để giật cáp."
+  ]
+ },
+ {
+  "id": "0223",
+  "name_vi": "Gập bụng nghiêng bên với cáp (Cable Side Crunch)",
+  "steps_vi": [
+   "Gắn tay cầm cáp vào ròng rọc thấp và đứng nghiêng người với máy.",
+   "Nắm tay cầm bằng tay xa máy nhất và đặt tay còn lại lên hông.",
+   "Giữ hai chân rộng bằng vai và gối hơi gập.",
+   "Siết cơ bụng, nghiêng người sang bên từ eo, đưa khuỷu tay xuống về phía hông.",
+   "Dừng một chút ở đáy, rồi từ từ trở về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn, rồi đổi bên."
+  ],
+  "mistakes_vi": [
+   "Xoay thân ra trước hoặc ra sau.",
+   "Dùng đà để giật cáp.",
+   "Kéo bằng tay thay vì co cơ bụng."
+  ]
+ },
+ {
+  "id": "1717",
+  "name_vi": "Chèo cáp kèm squat với dây thừng (Cable Squat Row (With Rope Attachment))",
+  "steps_vi": [
+   "Gắn dây thừng vào máy cáp ở ngang tầm eo.",
+   "Đứng quay mặt về máy cáp, hai chân rộng bằng vai.",
+   "Gập gối và hạ người xuống tư thế squat, giữ lưng thẳng và ngực mở.",
+   "Nắm dây thừng bằng tay úp, hai tay cách nhau bằng vai.",
+   "Siết cơ bụng và kéo dây thừng về phía thân, ép hai bả vai lại.",
+   "Giữ khuỷu sát thân và tiếp tục kéo cho đến khi hai tay chạm ngực.",
+   "Dừng một chút ở đỉnh động tác, rồi từ từ thả dây thừng và duỗi tay về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Gù lưng khi squat.",
+   "Gối chụm vào trong.",
+   "Ngả người ra sau để lấy đà."
+  ]
+ },
+ {
+  "id": "1644",
+  "name_vi": "Cuốn cáp kèm squat (Cable Squatting Curl)",
+  "steps_vi": [
+   "Gắn tay cầm cáp vào vị trí thấp nhất của máy cáp.",
+   "Đứng quay mặt về máy, hai chân rộng bằng vai.",
+   "Cầm tay cầm bằng tay ngửa, lòng bàn tay hướng lên và hai tay duỗi thẳng hoàn toàn.",
+   "Hạ người xuống tư thế squat, giữ lưng thẳng và gối không vượt quá mũi chân.",
+   "Khi hạ xuống squat, cuốn tay cầm về phía vai, giữ khuỷu sát hông.",
+   "Dừng một chút ở đỉnh động tác cuốn, siết cơ nhị đầu.",
+   "Từ từ hạ tay cầm về vị trí ban đầu, duỗi thẳng hoàn toàn hai tay.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Gù lưng khi squat.",
+   "Đẩy khuỷu tay ra trước khi cuốn.",
+   "Gối đổ vào trong."
+  ]
+ },
+ {
+  "id": "0224",
+  "name_vi": "Cuốn cổ tay sau đứng với cáp (Cable Standing Back Wrist Curl)",
+  "steps_vi": [
+   "Đứng quay mặt về máy cáp, hai chân rộng bằng vai.",
+   "Cầm tay cầm cáp bằng tay úp, lòng bàn tay hướng xuống.",
+   "Giữ tay thẳng và khuỷu sát hông.",
+   "Từ từ cuốn cổ tay lên, đưa tay cầm về phía thân.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ tay cầm về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Dùng cả cánh tay để nhấc thay vì chỉ cổ tay.",
+   "Dùng tạ quá nặng làm biên độ ngắn.",
+   "Thả cổ tay xuống nhanh."
+  ]
+ },
+ {
+  "id": "1375",
+  "name_vi": "Nâng gót đứng với cáp (Cable Standing Calf Raise)",
+  "steps_vi": [
+   "Đứng quay mặt về máy cáp, hai chân rộng bằng vai.",
+   "Bám vào tay cầm máy cáp hoặc gắn đai cổ chân cáp vào mắt cá chân.",
+   "Nâng gót khỏi sàn bằng cách duỗi cổ chân lên hết mức có thể.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ gót về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Nảy người để lấy đà.",
+   "Biên độ ngắn, không nâng hết gót.",
+   "Gối khóa cứng hoặc gập quá nhiều."
+  ]
+ },
+ {
+  "id": "0225",
+  "name_vi": "Ép ngực ngược cao chéo cáp đứng (Cable Standing Cross-over High Reverse Fly)",
+  "steps_vi": [
+   "Gắn tay cầm chữ D vào mỗi bên máy cáp ở ngang tầm vai.",
+   "Đứng giữa máy cáp, hai chân rộng bằng vai.",
+   "Nắm tay cầm bằng tay úp và dang hai tay sang hai bên, lòng bàn tay hướng ra trước.",
+   "Giữ khuỷu hơi gập và giữ lưng thẳng suốt bài tập.",
+   "Siết cơ vai và ép hai bả vai lại khi kéo tay cầm về phía trước thân.",
+   "Dừng một chút ở đỉnh động tác, rồi từ từ trở về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Ngả người ra sau để lấy đà.",
+   "Nhún vai lên tai.",
+   "Dùng tạ quá nặng làm gập khuỷu nhiều."
+  ]
+ },
+ {
+  "id": "0226",
+  "name_vi": "Gập bụng đứng với cáp (Cable Standing Crunch)",
+  "steps_vi": [
+   "Gắn tay cầm cáp vào ròng rọc cao và đứng quay lưng về máy.",
+   "Cầm tay cầm bằng hai tay và đặt ra sau đầu, khuỷu tay gập.",
+   "Đứng hai chân rộng bằng vai và gối hơi gập.",
+   "Giữ cơ bụng siết, thở ra và gập thân xuống về phía gối, đưa khuỷu tay về phía đùi.",
+   "Dừng một chút ở đáy động tác, rồi từ từ trở về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Kéo cáp bằng tay thay vì gập bụng.",
+   "Gập từ hông thay vì cuốn thân.",
+   "Giật mạnh để lấy đà."
+  ]
+ },
+ {
+  "id": "0874",
+  "name_vi": "Gập bụng đứng với cáp và dây thừng (Cable Standing Crunch (With Rope Attachment))",
+  "steps_vi": [
+   "Gắn dây thừng vào máy cáp ở ngang tầm ngực.",
+   "Đứng quay lưng về máy, hai chân rộng bằng vai.",
+   "Cầm dây thừng bằng hai tay và đưa ra sau đầu, khuỷu tay gập.",
+   "Siết cơ bụng và từ từ gập thân về phía trước, đưa khuỷu tay về phía gối.",
+   "Dừng một chút ở đỉnh động tác gập, rồi từ từ trở về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Kéo cáp bằng tay thay vì gập bụng.",
+   "Gập từ hông thay vì cuốn thân.",
+   "Giật mạnh để lấy đà."
+  ]
+ },
+ {
+  "id": "0227",
+  "name_vi": "Ép ngực đứng với cáp (Cable Standing Fly)",
+  "steps_vi": [
+   "Gắn tay cầm vào cáp ở ngang tầm ngực.",
+   "Đứng hai chân rộng bằng vai, quay lưng về máy cáp.",
+   "Nắm tay cầm bằng tay úp, lòng bàn tay hướng ra trước.",
+   "Bước lên trước nhẹ để tạo lực căng cho cáp.",
+   "Siết cơ bụng và giữ lưng thẳng suốt bài tập.",
+   "Giữ khuỷu hơi gập, từ từ đưa hai tay ra trước và chụm lại trước ngực.",
+   "Siết cơ ngực ở đỉnh động tác.",
+   "Từ từ đảo ngược động tác, đưa hai tay về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Duỗi khuỷu tay khóa cứng.",
+   "Nghiêng thân để lấy đà.",
+   "Mở tay quá rộng, kéo căng vai."
+  ]
+ },
+ {
+  "id": "0228",
+  "name_vi": "Duỗi hông đứng với cáp (Cable Standing Hip Extension)",
+  "steps_vi": [
+   "Gắn cáp vào ròng rọc thấp và đứng quay mặt ra xa máy.",
+   "Quấn cáp quanh cổ chân và đứng hai chân rộng bằng vai.",
+   "Siết cơ bụng và giữ lưng thẳng suốt bài tập.",
+   "Từ từ duỗi chân thẳng ra sau, siết cơ mông ở đỉnh động tác.",
+   "Dừng một chút, rồi trở về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn.",
+   "Đổi bên và lặp lại với chân còn lại."
+  ],
+  "mistakes_vi": [
+   "Võng lưng dưới để nâng chân cao hơn.",
+   "Nghiêng thân về trước để lấy đà.",
+   "Đung đưa chân thay vì siết cơ mông."
+  ]
+ },
+ {
+  "id": "0229",
+  "name_vi": "Cuốn cáp đứng tay trong (Cable Standing Inner Curl)",
+  "steps_vi": [
+   "Đứng quay mặt về máy cáp, hai chân rộng bằng vai.",
+   "Nắm tay cầm cáp bằng tay ngửa, lòng bàn tay hướng lên.",
+   "Giữ khuỷu sát hông và cánh tay trên đứng yên.",
+   "Thở ra và cuốn tay cầm về phía vai, siết cơ nhị đầu.",
+   "Dừng một chút ở đỉnh động tác, siết cơ nhị đầu.",
+   "Hít vào và từ từ hạ tay cầm về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Đẩy khuỷu tay ra trước.",
+   "Ngả người ra sau để lấy đà.",
+   "Thả tay nhanh ở pha hạ."
+  ]
+ },
+ {
+  "id": "0230",
+  "name_vi": "Nâng chéo người với cáp đứng (Cable Standing Lift)",
+  "steps_vi": [
+   "Đứng quay mặt về máy cáp, hai chân rộng bằng vai.",
+   "Cầm tay cầm cáp bằng hai tay và đặt ngang tầm eo.",
+   "Siết cơ bụng và giữ lưng thẳng suốt bài tập.",
+   "Giữ tay thẳng, thở ra và nâng tay cầm cáp lên về phía vai đối diện, xoay thân.",
+   "Dừng một chút ở trên cùng, rồi hít vào và từ từ hạ tay cầm về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn, rồi đổi bên."
+  ],
+  "mistakes_vi": [
+   "Chỉ vung tay mà không xoay thân.",
+   "Võng lưng khi nâng.",
+   "Giật mạnh cáp để lấy đà."
+  ]
+ },
+ {
+  "id": "0231",
+  "name_vi": "Duỗi tay sau đứng một tay với cáp (Cable Standing One Arm Triceps Extension)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, quay mặt về máy cáp.",
+   "Cầm tay cầm cáp bằng tay phải, lòng bàn tay hướng xuống, đặt cánh tay duỗi thẳng hoàn toàn và song song với sàn.",
+   "Giữ khuỷu đứng yên và sát thân.",
+   "Từ từ gập khuỷu tay, hạ tay cầm về phía sau đầu.",
+   "Dừng một chút ở đáy động tác, rồi duỗi tay về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn, rồi đổi bên và thực hiện bài tập với tay trái."
+  ],
+  "mistakes_vi": [
+   "Khuỷu tay bung ra khỏi thân.",
+   "Xoay thân để lấy đà.",
+   "Không duỗi hết tay."
+  ]
+ },
+ {
+  "id": "1376",
+  "name_vi": "Nâng gót đứng một chân với cáp (Cable Standing One Leg Calf Raise)",
+  "steps_vi": [
+   "Đứng quay mặt về máy cáp, hai chân rộng bằng vai.",
+   "Bám vào máy cáp để giữ vững.",
+   "Nhấc một chân khỏi sàn và giữ thăng bằng trên chân còn lại.",
+   "Từ từ nâng gót khỏi sàn, nâng người lên bằng mũi chân.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ gót về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn, rồi đổi chân."
+  ],
+  "mistakes_vi": [
+   "Nảy người để lấy đà.",
+   "Biên độ ngắn, không nâng hết gót.",
+   "Bám máy quá chặt để giảm tải cho chân."
+  ]
+ },
+ {
+  "id": "0232",
+  "name_vi": "Kéo cáp xuống đứng với dây thừng (Cable Standing Pulldown (With Rope))",
+  "steps_vi": [
+   "Gắn dây thừng vào máy cáp ở vị trí cao nhất.",
+   "Đứng quay mặt về máy, hai chân rộng bằng vai.",
+   "Nắm dây thừng bằng tay úp, lòng bàn tay hướng xuống.",
+   "Giữ lưng thẳng và siết cơ bụng suốt bài tập.",
+   "Kéo dây thừng xuống về phía đùi, siết cơ.",
+   "Dừng một chút ở đáy, rồi từ từ thả dây thừng lên.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Gù lưng khi kéo xuống.",
+   "Nghiêng người đè xuống để lấy đà.",
+   "Thả dây thừng lên nhanh."
+  ]
+ },
+ {
+  "id": "0233",
+  "name_vi": "Chèo cáp vai sau đứng với dây thừng (Cable Standing Rear Delt Row (With Rope))",
+  "steps_vi": [
+   "Đứng quay mặt về máy cáp, hai chân rộng bằng vai.",
+   "Cầm cáp bằng hai tay, lòng bàn tay hướng vào nhau, rồi lùi lại để tạo lực căng cho cáp.",
+   "Giữ lưng thẳng và siết cơ bụng.",
+   "Kéo cáp về phía thân, ép hai bả vai lại.",
+   "Dừng một chút ở đỉnh động tác, rồi từ từ thả cáp về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Ngả người ra sau để lấy đà.",
+   "Kéo khuỷu quá thấp sát thân.",
+   "Nhún vai lên tai."
+  ]
+ },
+ {
+  "id": "1727",
+  "name_vi": "Duỗi tay sau trên đầu một tay đứng tay ngửa với cáp (Cable Standing Reverse Grip One Arm Overhead Tricep Extension)",
+  "steps_vi": [
+   "Đứng quay lưng về máy cáp, hai chân rộng bằng vai.",
+   "Cầm tay cầm cáp bằng tay ngửa và duỗi tay lên trên đầu, giữ khuỷu sát đầu.",
+   "Giữ cánh tay trên đứng yên, từ từ hạ tay cầm cáp ra sau đầu bằng cách gập khuỷu tay.",
+   "Dừng một chút ở đáy, rồi duỗi tay về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn, rồi đổi tay."
+  ],
+  "mistakes_vi": [
+   "Khuỷu tay bung ra khỏi đầu.",
+   "Võng lưng khi duỗi tay.",
+   "Cánh tay trên di chuyển theo."
+  ]
+ },
+ {
+  "id": "0234",
+  "name_vi": "Chèo đứng với cáp và thanh chữ V (Cable Standing Row (V-bar))",
+  "steps_vi": [
+   "Đứng quay mặt về máy cáp, hai chân rộng bằng vai.",
+   "Nắm thanh chữ V bằng tay úp, lòng bàn tay hướng xuống.",
+   "Giữ lưng thẳng và siết cơ bụng.",
+   "Kéo thanh chữ V về phía thân, ép hai bả vai lại.",
+   "Dừng một chút ở đỉnh động tác, rồi từ từ thả lực căng và trở về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Ngả người ra sau để lấy đà.",
+   "Gù lưng khi kéo.",
+   "Nhún vai lên tai."
+  ]
+ },
+ {
+  "id": "0235",
+  "name_vi": "Xoay ngoài vai đứng với cáp (Cable Standing Shoulder External Rotation)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai và gối hơi gập.",
+   "Cầm tay cầm cáp với tay duỗi ra trước, song song với sàn.",
+   "Giữ khuỷu hơi gập và hai bả vai kéo ra sau.",
+   "Từ từ xoay cánh tay ra ngoài, rời xa thân, giữ khuỷu ở nguyên vị trí.",
+   "Dừng một chút ở cuối động tác, rồi từ từ trở về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Dùng tạ quá nặng làm vai nhún lên.",
+   "Khuỷu tay di chuyển khỏi vị trí.",
+   "Xoay thân thay vì xoay cánh tay."
+  ]
+ },
+ {
+  "id": "0236",
+  "name_vi": "Chèo xoay người đứng với cáp và thanh chữ V (Cable Standing Twist Row (V-bar))",
+  "steps_vi": [
+   "Gắn thanh chữ V vào máy cáp ở ngang tầm ngực.",
+   "Đứng quay mặt về máy cáp, hai chân rộng bằng vai.",
+   "Nắm thanh chữ V bằng tay úp, lòng bàn tay hướng xuống.",
+   "Lùi lại một bước để tạo lực căng cho cáp.",
+   "Giữ lưng thẳng và siết cơ bụng suốt bài tập.",
+   "Kéo thanh chữ V về phía thân bằng cách ép bả vai lại và gập khuỷu tay.",
+   "Khi kéo, xoay thân sang một bên và ép hai bả vai lại.",
+   "Dừng một chút ở đỉnh động tác, cảm nhận cơ lưng trên co lại.",
+   "Từ từ thả lực căng và trở về vị trí ban đầu, xoay thân về giữa.",
+   "Lặp lại động tác đủ số lần mong muốn, đổi hướng xoay sau mỗi lần."
+  ],
+  "mistakes_vi": [
+   "Gù lưng khi kéo và xoay.",
+   "Giật mạnh cáp để lấy đà.",
+   "Xoay quá mức bằng lưng dưới."
+  ]
+ },
+ {
+  "id": "1269",
+  "name_vi": "Ép ngực chéo cáp đứng thẳng (Cable Standing Up Straight Crossovers)",
+  "steps_vi": [
+   "Đứng giữa máy cáp, hai chân rộng bằng vai.",
+   "Cầm tay cầm cáp với lòng bàn tay hướng xuống và hai tay duỗi thẳng sang hai bên.",
+   "Giữ tay thẳng, đưa hai tay vào nhau trước người và bắt chéo qua nhau.",
+   "Dừng một chút, rồi từ từ trở về vị trí ban đầu, giữ hai tay duỗi.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Gập khuỷu tay khi ép.",
+   "Nghiêng thân để lấy đà.",
+   "Nhún vai lên khi ép."
+  ]
+ },
+ {
+  "id": "0238",
+  "name_vi": "Kéo cáp tay thẳng (Cable Straight Arm Pulldown)",
+  "steps_vi": [
+   "Gắn thanh thẳng vào ròng rọc cao của máy cáp.",
+   "Đứng quay mặt về máy, hai chân rộng bằng vai.",
+   "Nắm thanh bằng tay úp, giữ tay thẳng và lòng bàn tay hướng xuống.",
+   "Siết cơ xô và kéo thanh xuống về phía đùi, giữ tay thẳng suốt động tác.",
+   "Dừng một chút ở đáy, rồi từ từ đưa thanh về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Gập khuỷu tay thay vì giữ tay thẳng.",
+   "Gù lưng khi kéo xuống.",
+   "Dùng đà của thân."
+  ]
+ },
+ {
+  "id": "0237",
+  "name_vi": "Kéo cáp tay thẳng với dây thừng (Cable Straight Arm Pulldown (With Rope))",
+  "steps_vi": [
+   "Gắn dây thừng vào máy cáp ở vị trí cao nhất.",
+   "Đứng quay mặt về máy, hai chân rộng bằng vai.",
+   "Nắm dây thừng bằng hai tay, lòng bàn tay hướng xuống.",
+   "Duỗi thẳng hoàn toàn hai tay phía trước, giữ khuỷu hơi gập.",
+   "Siết cơ xô và từ từ kéo dây thừng xuống về phía đùi, giữ tay thẳng.",
+   "Dừng một chút ở đáy, rồi từ từ thả lực căng và trở về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Gập khuỷu tay thay vì giữ tay thẳng.",
+   "Gù lưng khi kéo xuống.",
+   "Dùng đà của thân."
+  ]
+ },
+ {
+  "id": "0239",
+  "name_vi": "Chèo cáp ngồi thẳng lưng (Cable Straight Back Seated Row)",
+  "steps_vi": [
+   "Ngồi vào máy chèo cáp, bàn chân đặt phẳng trên bàn đạp và gối hơi gập.",
+   "Nắm tay cầm cáp bằng tay úp, lòng bàn tay hướng xuống.",
+   "Giữ lưng thẳng và nghiêng người về trước nhẹ từ hông.",
+   "Kéo tay cầm cáp về phía thân, ép hai bả vai lại.",
+   "Dừng một chút ở đỉnh động tác, rồi từ từ thả tay cầm về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Ngả người ra sau để lấy đà.",
+   "Gù lưng khi thả cáp về.",
+   "Nhún vai lên tai."
+  ]
+ },
+ {
+  "id": "0240",
+  "name_vi": "Ép ngực ngược nằm ngửa với cáp (Cable Supine Reverse Fly)",
+  "steps_vi": [
+   "Gắn tay cầm chữ D vào máy cáp ròng rọc thấp và nằm sấp trên ghế phẳng.",
+   "Nắm mỗi tay cầm chữ D bằng một tay, lòng bàn tay hướng xuống và duỗi thẳng hai tay phía trước.",
+   "Giữ tay thẳng, nâng hai tay ra hai bên cho đến khi song song với sàn.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ hai tay về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Nhấc ngực khỏi ghế để lấy đà.",
+   "Nhún vai lên tai.",
+   "Nâng tay quá cao so với vai."
+  ]
+ },
+ {
+  "id": "2464",
+  "name_vi": "Chèo kayak Thibaudeau với cáp (Cable Thibaudeau Kayak Row)",
+  "steps_vi": [
+   "Gắn tay cầm cáp vào ròng rọc thấp và ngồi quay mặt về máy, bàn chân đặt phẳng trên sàn.",
+   "Nắm tay cầm bằng tay phải và duỗi thẳng hoàn toàn tay, giữ khuỷu hơi gập.",
+   "Nghiêng người về trước từ hông, giữ lưng thẳng và siết cơ bụng.",
+   "Kéo tay cầm về phía thân bằng cách ép bả vai lại và gập khuỷu tay, giữ tay sát thân.",
+   "Siết cơ lưng ở đỉnh động tác, rồi từ từ trở về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn, rồi đổi bên và thực hiện với tay trái."
+  ],
+  "mistakes_vi": [
+   "Gù lưng khi cúi người.",
+   "Xoay thân để lấy đà.",
+   "Khuỷu tay bung ra xa thân."
+  ]
+ }
+]

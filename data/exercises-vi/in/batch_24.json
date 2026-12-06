@@ -1,0 +1,717 @@
+[
+ {
+  "id": "1439",
+  "name_en": "lever gripless shrug v. 2",
+  "equipment": "leverage machine",
+  "target": "traps",
+  "secondary_muscles": [
+   "shoulders",
+   "forearms"
+  ],
+  "steps_en": [
+   "Adjust the seat height and position yourself on the machine with your back against the pad.",
+   "Grasp the handles or bars with an overhand grip, keeping your arms straight.",
+   "Keeping your back straight, lift your shoulders up towards your ears as high as possible.",
+   "Hold the contraction for a moment, then slowly lower your shoulders back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "2288",
+  "name_en": "lever gripper hands",
+  "equipment": "leverage machine",
+  "target": "forearms",
+  "secondary_muscles": [
+   "biceps",
+   "triceps"
+  ],
+  "steps_en": [
+   "Adjust the seat height and grip the handles of the leverage machine.",
+   "Keep your back straight and your feet flat on the ground.",
+   "Exhale and squeeze the handles, contracting your forearms.",
+   "Hold the contraction for a second, then slowly release and return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1615",
+  "name_en": "lever hammer grip preacher curl",
+  "equipment": "leverage machine",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Adjust the seat height and position yourself on the leverage machine.",
+   "Place your upper arms on the preacher pad, ensuring your chest is pressed against it.",
+   "Grasp the handles with a hammer grip (palms facing each other).",
+   "Keeping your upper arms stationary, exhale and curl the handles towards your shoulders.",
+   "Pause for a moment at the top, squeezing your biceps.",
+   "Inhale and slowly lower the handles back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0581",
+  "name_en": "lever high row",
+  "equipment": "leverage machine",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "rear deltoids"
+  ],
+  "steps_en": [
+   "Adjust the seat height and foot platform to a comfortable position.",
+   "Sit on the machine with your chest against the pad and your feet flat on the foot platform.",
+   "Grasp the handles with an overhand grip, slightly wider than shoulder-width apart.",
+   "Keep your back straight and engage your core.",
+   "Pull the handles towards your body, squeezing your shoulder blades together.",
+   "Pause for a moment at the peak of the movement, then slowly release the handles back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "2286",
+  "name_en": "lever hip extension v. 2",
+  "equipment": "leverage machine",
+  "target": "glutes",
+  "secondary_muscles": [
+   "hamstrings"
+  ],
+  "steps_en": [
+   "Adjust the machine to fit your body and sit on it with your back against the backrest.",
+   "Place your feet on the footrests and grip the handles for stability.",
+   "Engage your glutes and hamstrings, then push against the footrests to extend your hips and raise your legs backward.",
+   "Pause for a moment at the top, then slowly lower your legs back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "2611",
+  "name_en": "lever horizontal one leg press",
+  "equipment": "leverage machine",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Adjust the seat of the machine so that your knees are at a 90-degree angle when your feet are on the footplate.",
+   "Sit on the machine with your back against the backrest and your feet shoulder-width apart on the footplate.",
+   "Place your hands on the handles or sides of the machine for stability.",
+   "Push the footplate away from your body by extending your leg, keeping your back against the backrest.",
+   "Pause for a moment at the fully extended position, then slowly bend your leg to return to the starting position.",
+   "Repeat for the desired number of repetitions, then switch legs."
+  ]
+ },
+ {
+  "id": "1299",
+  "name_en": "lever incline chest press",
+  "equipment": "leverage machine",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "shoulders",
+   "triceps"
+  ],
+  "steps_en": [
+   "Adjust the seat and backrest of the leverage machine to a comfortable position.",
+   "Sit on the machine with your back against the backrest and your feet flat on the floor.",
+   "Grasp the handles with an overhand grip and position your hands slightly wider than shoulder-width apart.",
+   "Push the handles forward and away from your body until your arms are fully extended.",
+   "Pause for a moment, then slowly bend your elbows and lower the handles back towards your chest.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1479",
+  "name_en": "lever incline chest press v. 2",
+  "equipment": "leverage machine",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Adjust the seat height and backrest angle on the leverage machine to a comfortable position.",
+   "Sit on the machine with your back against the backrest and your feet flat on the floor.",
+   "Grasp the handles with an overhand grip and position your hands slightly wider than shoulder-width apart.",
+   "Push the handles forward and away from your body until your arms are fully extended, but without locking your elbows.",
+   "Pause for a moment at the fully extended position, then slowly bend your elbows and lower the handles back towards your chest.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0582",
+  "name_en": "lever kneeling leg curl",
+  "equipment": "leverage machine",
+  "target": "hamstrings",
+  "secondary_muscles": [
+   "glutes"
+  ],
+  "steps_en": [
+   "Adjust the machine to fit your body and select the desired weight.",
+   "Kneel on the machine facing downwards, with your knees resting on the pad and your feet secured under the footpads.",
+   "Grasp the handles or the sides of the machine for stability.",
+   "Keeping your upper body stationary, exhale and curl your legs up towards your glutes by flexing your knees.",
+   "Pause for a moment at the top of the movement, squeezing your hamstrings.",
+   "Inhale and slowly lower your legs back to the starting position, fully extending your knees.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0583",
+  "name_en": "lever kneeling twist",
+  "equipment": "leverage machine",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques",
+   "lower back"
+  ],
+  "steps_en": [
+   "Adjust the seat height and position yourself on the machine with your knees resting on the pads and your upper body facing forward.",
+   "Grasp the handles or the sides of the machine for stability.",
+   "Keeping your core engaged, twist your torso to one side as far as comfortably possible.",
+   "Pause for a moment, then slowly return to the starting position.",
+   "Repeat the twist to the opposite side.",
+   "Continue alternating sides for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0584",
+  "name_en": "lever lateral raise",
+  "equipment": "leverage machine",
+  "target": "delts",
+  "secondary_muscles": [
+   "traps",
+   "upper back"
+  ],
+  "steps_en": [
+   "Adjust the seat height and position yourself on the machine with your back against the pad.",
+   "Grasp the handles with an overhand grip and keep your arms straight.",
+   "Exhale and raise your arms out to the sides until they are parallel to the floor.",
+   "Pause for a moment at the top, then inhale and slowly lower your arms back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0585",
+  "name_en": "lever leg extension",
+  "equipment": "leverage machine",
+  "target": "quads",
+  "secondary_muscles": [
+   "hamstrings"
+  ],
+  "steps_en": [
+   "Adjust the seat height and backrest of the machine to fit your body.",
+   "Sit on the machine with your back against the backrest and your feet on the footpad.",
+   "Grasp the handles or sidebars for stability.",
+   "Extend your legs forward by straightening your knees, lifting the weight.",
+   "Pause for a moment at the top, then slowly lower the weight back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3195",
+  "name_en": "lever lying two-one leg curl",
+  "equipment": "leverage machine",
+  "target": "hamstrings",
+  "secondary_muscles": [
+   "glutes"
+  ],
+  "steps_en": [
+   "Adjust the machine to fit your body and sit on it with your back against the backrest.",
+   "Place your legs on the lever pad, just above your ankles.",
+   "Grasp the handles on the sides of the machine for support.",
+   "Keeping your upper body still, exhale and curl your legs up towards your glutes.",
+   "Pause for a moment at the top, then inhale and slowly lower your legs back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0587",
+  "name_en": "lever military press",
+  "equipment": "leverage machine",
+  "target": "delts",
+  "secondary_muscles": [
+   "triceps",
+   "upper chest"
+  ],
+  "steps_en": [
+   "Adjust the seat height and position yourself on the machine with your back against the backrest.",
+   "Grasp the handles with an overhand grip and position your hands slightly wider than shoulder-width apart.",
+   "Push the handles upward until your arms are fully extended, but do not lock your elbows.",
+   "Pause for a moment at the top, then slowly lower the handles back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0588",
+  "name_en": "lever narrow grip seated row",
+  "equipment": "leverage machine",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Adjust the seat height and footrests to ensure proper form.",
+   "Sit on the machine with your feet flat on the footrests and your knees slightly bent.",
+   "Grasp the handles with a narrow grip, palms facing each other.",
+   "Keep your back straight and lean slightly forward.",
+   "Pull the handles towards your torso, squeezing your shoulder blades together.",
+   "Pause for a moment at the peak of the movement.",
+   "Slowly release the handles and return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0589",
+  "name_en": "lever one arm bent over row",
+  "equipment": "barbell",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, knees slightly bent, and hold a barbell with an overhand grip.",
+   "Bend forward at the hips, keeping your back straight and your head up.",
+   "Let the barbell hang in front of you with your arms fully extended.",
+   "Pull the barbell up towards your chest, keeping your elbows close to your body.",
+   "Squeeze your shoulder blades together at the top of the movement.",
+   "Lower the barbell back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1356",
+  "name_en": "lever one arm lateral high row",
+  "equipment": "leverage machine",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Adjust the seat height and position yourself facing the machine.",
+   "Grasp the handle with one hand and keep your back straight.",
+   "Pull the handle towards your body, keeping your elbow close to your side.",
+   "Squeeze your back muscles at the top of the movement.",
+   "Slowly release the handle back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1347",
+  "name_en": "lever one arm lateral wide pulldown",
+  "equipment": "leverage machine",
+  "target": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "rhomboids",
+   "rear deltoids"
+  ],
+  "steps_en": [
+   "Adjust the seat height and position yourself on the machine with your chest against the pad and your feet flat on the floor.",
+   "Grasp the handle with an overhand grip and fully extend your arm, keeping a slight bend in your elbow.",
+   "Pull the handle down and across your body towards your opposite hip, squeezing your lat muscle at the bottom of the movement.",
+   "Slowly return the handle to the starting position, fully extending your arm.",
+   "Repeat for the desired number of repetitions, then switch sides."
+  ]
+ },
+ {
+  "id": "0590",
+  "name_en": "lever one arm shoulder press",
+  "equipment": "leverage machine",
+  "target": "delts",
+  "secondary_muscles": [
+   "triceps",
+   "upper back"
+  ],
+  "steps_en": [
+   "Adjust the seat height and position yourself on the machine with your back against the pad.",
+   "Grasp the lever handle with one hand and position your elbow at a 90-degree angle.",
+   "Press the lever upward until your arm is fully extended overhead.",
+   "Pause for a moment at the top, then slowly lower the lever back down to the starting position.",
+   "Repeat for the desired number of repetitions, then switch to the other arm."
+  ]
+ },
+ {
+  "id": "0591",
+  "name_en": "lever overhand triceps dip",
+  "equipment": "leverage machine",
+  "target": "triceps",
+  "secondary_muscles": [
+   "chest",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Adjust the machine to the appropriate height and secure your body in position.",
+   "Grasp the handles with an overhand grip and position your body so that your arms are fully extended.",
+   "Lower your body by bending your elbows, keeping your upper arms close to your sides.",
+   "Continue lowering until your upper arms are parallel to the floor.",
+   "Pause for a moment, then push yourself back up to the starting position by extending your elbows.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0592",
+  "name_en": "lever preacher curl",
+  "equipment": "leverage machine",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Adjust the seat height and position yourself on the leverage machine.",
+   "Place your upper arms on the pad and grip the handles with an underhand grip.",
+   "Keep your back straight and your elbows positioned on the pad.",
+   "Exhale and curl your forearms towards your upper arms, contracting your biceps.",
+   "Pause for a moment at the top of the movement, squeezing your biceps.",
+   "Inhale and slowly lower the handles back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1614",
+  "name_en": "lever preacher curl v. 2",
+  "equipment": "leverage machine",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Adjust the seat height and position yourself on the machine with your upper arms resting on the pad and your chest against the support.",
+   "Grasp the handles with an underhand grip, slightly wider than shoulder-width apart.",
+   "Keep your upper arms stationary and exhale as you curl the handles towards your shoulders, contracting your biceps.",
+   "Pause for a moment at the top of the movement, squeezing your biceps.",
+   "Inhale as you slowly lower the handles back to the starting position, fully extending your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "2285",
+  "name_en": "lever pullover",
+  "equipment": "leverage machine",
+  "target": "lats",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Adjust the seat and handles of the leverage machine to a comfortable position.",
+   "Sit on the machine with your back against the pad and grasp the handles with an overhand grip.",
+   "Keep your arms slightly bent and your core engaged.",
+   "Slowly pull the handles towards your chest, squeezing your lats.",
+   "Pause for a moment at the peak contraction, then slowly return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "2736",
+  "name_en": "lever reverse grip lateral pulldown",
+  "equipment": "leverage machine",
+  "target": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "rhomboids",
+   "rear deltoids"
+  ],
+  "steps_en": [
+   "Adjust the seat height and position yourself on the machine with your knees under the pads and your feet flat on the ground.",
+   "Grasp the handles with an overhand grip, slightly wider than shoulder-width apart.",
+   "Sit upright with your chest out and shoulders back, maintaining a slight arch in your lower back.",
+   "Pull the handles down towards your chest, leading with your elbows and squeezing your shoulder blades together.",
+   "Pause for a moment at the bottom of the movement, then slowly release the handles back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1616",
+  "name_en": "lever reverse grip preacher curl",
+  "equipment": "leverage machine",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Adjust the seat height and position yourself on the leverage machine.",
+   "Grasp the handles with an underhand grip, palms facing up.",
+   "Rest your upper arms on the preacher pad, ensuring your elbows are fully extended.",
+   "Keeping your upper arms stationary, exhale and curl the handles towards your shoulders.",
+   "Pause for a moment at the top of the movement, squeezing your biceps.",
+   "Inhale and slowly lower the handles back to the starting position, fully extending your elbows.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1348",
+  "name_en": "lever reverse grip vertical row",
+  "equipment": "leverage machine",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Adjust the seat height and footplate position to ensure proper alignment.",
+   "Sit on the machine with your chest against the pad and your feet flat on the footplate.",
+   "Grasp the handles with an underhand grip, palms facing up.",
+   "Keep your back straight and engage your core.",
+   "Pull the handles towards your chest, squeezing your shoulder blades together.",
+   "Pause for a moment at the top of the movement, then slowly release and extend your arms back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0593",
+  "name_en": "lever reverse hyperextension",
+  "equipment": "leverage machine",
+  "target": "glutes",
+  "secondary_muscles": [
+   "hamstrings",
+   "lower back"
+  ],
+  "steps_en": [
+   "Adjust the leverage machine to fit your body and secure your feet in the foot pads.",
+   "Lie face down on the machine with your upper body hanging off the edge and your hips resting on the pad.",
+   "Cross your arms over your chest or place them behind your head.",
+   "Engage your glutes and hamstrings to lift your legs upward until they are parallel to the ground.",
+   "Pause for a moment at the top, then slowly lower your legs back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1349",
+  "name_en": "lever reverse t-bar row",
+  "equipment": "leverage machine",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Adjust the seat height and footplate position on the leverage machine.",
+   "Sit on the machine with your chest against the pad and your feet flat on the footplate.",
+   "Grasp the handles with an overhand grip, slightly wider than shoulder-width apart.",
+   "Keep your back straight and engage your core.",
+   "Pull the handles towards your chest, squeezing your shoulder blades together.",
+   "Pause for a moment at the top of the movement, then slowly release and extend your arms back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "2315",
+  "name_en": "lever rotary calf",
+  "equipment": "leverage machine",
+  "target": "calves",
+  "secondary_muscles": [
+   "soleus",
+   "ankle stabilizers"
+  ],
+  "steps_en": [
+   "Adjust the seat height so that your knees are slightly bent and your feet are flat on the footplate.",
+   "Place your toes on the footplate, with your heels hanging off the edge.",
+   "Grasp the handles or the sides of the machine for stability.",
+   "Push through the balls of your feet, raising your heels as high as possible.",
+   "Pause for a moment at the top, then slowly lower your heels back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "2335",
+  "name_en": "lever seated calf press",
+  "equipment": "leverage machine",
+  "target": "calves",
+  "secondary_muscles": [
+   "soleus",
+   "hamstrings"
+  ],
+  "steps_en": [
+   "Adjust the seat of the machine so that your shoulders are aligned with the lever pad.",
+   "Place your toes on the lower portion of the platform and position your knees under the lever pad.",
+   "Grasp the handles on the sides of the seat for stability.",
+   "Press the lever pad down by extending your ankles, lifting your heels as high as possible.",
+   "Pause for a moment at the top of the movement, then slowly lower your heels back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0594",
+  "name_en": "lever seated calf raise",
+  "equipment": "leverage machine",
+  "target": "calves",
+  "secondary_muscles": [
+   "soleus",
+   "ankle stabilizers"
+  ],
+  "steps_en": [
+   "Adjust the seat height so that your knees are slightly bent and your feet are flat on the footplate.",
+   "Place your toes on the footplate with your heels hanging off the edge.",
+   "Grasp the handles or the sides of the seat for stability.",
+   "Push through the balls of your feet to raise your heels as high as possible.",
+   "Pause for a moment at the top, then slowly lower your heels back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1452",
+  "name_en": "lever seated crunch",
+  "equipment": "leverage machine",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques"
+  ],
+  "steps_en": [
+   "Sit on the leverage machine with your back against the pad and your feet flat on the floor.",
+   "Grasp the handles or place your hands on the side pads for support.",
+   "Engage your abs and slowly lean back, allowing the pad to move with you.",
+   "Once your upper body is at a 45-degree angle, contract your abs and crunch forward, bringing your chest towards your knees.",
+   "Pause for a moment at the top, then slowly release and return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0595",
+  "name_en": "lever seated crunch (chest pad)",
+  "equipment": "leverage machine",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques"
+  ],
+  "steps_en": [
+   "Adjust the seat height and chest pad position according to your comfort.",
+   "Sit on the machine with your back against the chest pad and your feet flat on the floor.",
+   "Grasp the handles or side bars for stability.",
+   "Engage your abs and slowly lean back, allowing the chest pad to move with you.",
+   "Pause for a moment at the maximum contraction, feeling the tension in your abs.",
+   "Slowly return to the starting position by contracting your abs and pulling yourself back up.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3760",
+  "name_en": "lever seated crunch v. 2",
+  "equipment": "leverage machine",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques",
+   "hip flexors"
+  ],
+  "steps_en": [
+   "Sit on the leverage machine with your back against the pad and your feet secured under the footpads.",
+   "Place your hands on the handles or the sides of the seat for support.",
+   "Engage your abs and slowly crunch forward, bringing your chest towards your knees.",
+   "Pause for a moment at the top of the movement, squeezing your abs.",
+   "Slowly return to the starting position, allowing your back to round slightly.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1451",
+  "name_en": "lever seated dip",
+  "equipment": "leverage machine",
+  "target": "triceps",
+  "secondary_muscles": [
+   "chest",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Adjust the seat height so that your feet are flat on the ground and your knees are at a 90-degree angle.",
+   "Grasp the handles of the leverage machine with your palms facing down and your arms fully extended.",
+   "Slowly lower your body by bending your elbows until your upper arms are parallel to the ground.",
+   "Pause for a moment, then push yourself back up to the starting position by straightening your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0596",
+  "name_en": "lever seated fly",
+  "equipment": "leverage machine",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "deltoids",
+   "trapezius"
+  ],
+  "steps_en": [
+   "Adjust the seat height and position yourself on the machine with your back against the pad.",
+   "Grasp the handles with a pronated grip and keep your elbows slightly bent.",
+   "Exhale and push the handles forward, bringing them together in front of your chest.",
+   "Pause for a moment, squeezing your chest muscles.",
+   "Inhale and slowly return to the starting position, allowing your chest muscles to stretch.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3759",
+  "name_en": "lever seated good morning",
+  "equipment": "leverage machine",
+  "target": "glutes",
+  "secondary_muscles": [
+   "hamstrings",
+   "lower back"
+  ],
+  "steps_en": [
+   "Adjust the seat height so that your hips are slightly higher than your knees.",
+   "Sit on the machine with your back against the pad and your feet flat on the footrests.",
+   "Grasp the handles or the sides of the seat for stability.",
+   "Keeping your back straight, slowly lean forward from your hips until your upper body is parallel to the ground.",
+   "Pause for a moment, then slowly return to the starting position by pushing through your glutes and hamstrings.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0597",
+  "name_en": "lever seated hip abduction",
+  "equipment": "leverage machine",
+  "target": "abductors",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ],
+  "steps_en": [
+   "Adjust the seat height so that your knees are at a 90-degree angle.",
+   "Sit on the machine with your back against the backrest and your feet on the footrests.",
+   "Place your hands on the side handles for stability.",
+   "Engage your abductors and slowly push your legs apart, away from the midline of your body.",
+   "Pause for a moment at the end of the movement, then slowly bring your legs back together to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0598",
+  "name_en": "lever seated hip adduction",
+  "equipment": "leverage machine",
+  "target": "adductors",
+  "secondary_muscles": [
+   "hamstrings",
+   "glutes"
+  ],
+  "steps_en": [
+   "Adjust the seat height and position yourself on the machine with your back against the backrest.",
+   "Place your feet on the footrests and grasp the handles for stability.",
+   "Engage your adductor muscles and slowly bring your legs together, squeezing your inner thighs.",
+   "Pause for a moment at the peak contraction, then slowly return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0599",
+  "name_en": "lever seated leg curl",
+  "equipment": "leverage machine",
+  "target": "hamstrings",
+  "secondary_muscles": [
+   "calves"
+  ],
+  "steps_en": [
+   "Adjust the machine to fit your body and sit on it with your back against the backrest.",
+   "Place your lower legs under the padded lever, just above your ankles.",
+   "Grasp the handles on the sides of the machine for support.",
+   "Keeping your upper legs stationary, exhale and curl your legs up as far as possible.",
+   "Hold the contracted position for a brief pause as you squeeze your hamstrings.",
+   "Inhale and slowly lower the lever back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ }
+]

@@ -1,0 +1,706 @@
+[
+ {
+  "id": "0680",
+  "name_en": "rope climb",
+  "equipment": "rope",
+  "target": "upper back",
+  "secondary_muscles": [
+   "forearms",
+   "biceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Stand facing the rope with your feet shoulder-width apart.",
+   "Grab the rope with both hands, palms facing towards you.",
+   "Bend your knees slightly and engage your core.",
+   "Begin pulling yourself up the rope by alternating hand-over-hand movements.",
+   "Use your legs to assist in the upward movement.",
+   "Continue climbing until you reach the desired height or the top of the rope.",
+   "To descend, reverse the hand-over-hand movement while controlling your descent.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0685",
+  "name_en": "run",
+  "equipment": "body weight",
+  "target": "cardiovascular system",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Start by standing upright with your feet hip-width apart.",
+   "Engage your core and keep your upper body relaxed.",
+   "Begin jogging in place, lifting your knees up towards your chest and landing softly on the balls of your feet.",
+   "Maintain a steady pace and continue jogging for the desired duration or distance.",
+   "Remember to breathe deeply and maintain good posture throughout the exercise."
+  ]
+ },
+ {
+  "id": "0684",
+  "name_en": "run (equipment)",
+  "equipment": "body weight",
+  "target": "cardiovascular system",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Start by standing upright with your feet hip-width apart.",
+   "Engage your core and keep your upper body relaxed.",
+   "Begin jogging in place, lifting your knees up towards your chest and landing softly on the balls of your feet.",
+   "Maintain a steady pace and continue jogging for the desired duration or distance.",
+   "Remember to breathe deeply and maintain good posture throughout the exercise."
+  ]
+ },
+ {
+  "id": "1585",
+  "name_en": "runners stretch",
+  "equipment": "body weight",
+  "target": "hamstrings",
+  "secondary_muscles": [
+   "calves",
+   "quadriceps"
+  ],
+  "steps_en": [
+   "Stand with your feet hip-width apart.",
+   "Take a step forward with your right foot, keeping your left foot planted.",
+   "Bend your right knee and lower your body down, keeping your left leg straight.",
+   "Place your hands on your right thigh for support.",
+   "Hold the stretch for 20-30 seconds, then switch sides and repeat."
+  ]
+ },
+ {
+  "id": "0687",
+  "name_en": "russian twist",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques"
+  ],
+  "steps_en": [
+   "Sit on the ground with your knees bent and feet flat on the floor.",
+   "Lean back slightly while keeping your back straight and your core engaged.",
+   "Hold your hands together in front of your chest or hold a weight if desired.",
+   "Lift your feet off the ground, balancing on your sit bones.",
+   "Twist your torso to the right, bringing your hands or weight towards the right side of your body.",
+   "Pause for a moment, then twist your torso to the left, bringing your hands or weight towards the left side of your body.",
+   "Continue alternating sides for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3012",
+  "name_en": "scapula dips",
+  "equipment": "body weight",
+  "target": "traps",
+  "secondary_muscles": [
+   "rhomboids",
+   "deltoids"
+  ],
+  "steps_en": [
+   "Start by standing with your feet shoulder-width apart and your arms extended in front of you.",
+   "Bend your knees slightly and hinge forward at the hips, keeping your back straight.",
+   "Lower your body by bending your elbows and retracting your shoulder blades, as if you are trying to squeeze a pencil between them.",
+   "Pause for a moment at the bottom, then push through your hands to extend your elbows and return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3021",
+  "name_en": "scapula push-up",
+  "equipment": "body weight",
+  "target": "serratus anterior",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Start in a high plank position with your hands directly under your shoulders and your body in a straight line.",
+   "Lower your chest towards the ground, keeping your elbows close to your body.",
+   "As you lower, squeeze your shoulder blades together and push your chest forward.",
+   "Pause for a moment at the bottom, then push back up to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0688",
+  "name_en": "scapular pull-up",
+  "equipment": "body weight",
+  "target": "traps",
+  "secondary_muscles": [
+   "biceps",
+   "rhomboids",
+   "rear deltoids"
+  ],
+  "steps_en": [
+   "Start by hanging from a pull-up bar with your palms facing away from you and your arms fully extended.",
+   "Retract your shoulder blades by pulling them down and back.",
+   "Engage your back muscles and pull your body up towards the bar, focusing on squeezing your shoulder blades together.",
+   "Pause for a moment at the top of the movement, then slowly lower your body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3219",
+  "name_en": "scissor jumps (male)",
+  "equipment": "body weight",
+  "target": "cardiovascular system",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart.",
+   "Jump off the ground and simultaneously cross your right leg in front of your left leg.",
+   "As you land, quickly switch legs, crossing your left leg in front of your right leg.",
+   "Continue alternating legs and jumping as quickly as possible.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1390",
+  "name_en": "seated calf stretch (male)",
+  "equipment": "body weight",
+  "target": "calves",
+  "secondary_muscles": [
+   "hamstrings"
+  ],
+  "steps_en": [
+   "Sit on the edge of a chair or bench with your feet flat on the ground.",
+   "Extend one leg straight out in front of you, keeping your heel on the ground.",
+   "Lean forward slightly, feeling a stretch in your calf muscle.",
+   "Hold the stretch for 20-30 seconds.",
+   "Switch legs and repeat the stretch."
+  ]
+ },
+ {
+  "id": "1424",
+  "name_en": "seated glute stretch",
+  "equipment": "body weight",
+  "target": "glutes",
+  "secondary_muscles": [
+   "hamstrings"
+  ],
+  "steps_en": [
+   "Sit on the ground with your legs extended in front of you.",
+   "Bend your right knee and cross your right ankle over your left thigh.",
+   "Place your right hand on the ground behind you for support.",
+   "With your left hand, gently press down on your right knee to deepen the stretch.",
+   "Hold the stretch for 30 seconds to 1 minute.",
+   "Switch sides and repeat."
+  ]
+ },
+ {
+  "id": "0689",
+  "name_en": "seated leg raise",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "hip flexors"
+  ],
+  "steps_en": [
+   "Sit on a flat bench with your back straight and your feet flat on the ground.",
+   "Place your hands on the sides of the bench for support.",
+   "Keeping your legs straight, slowly raise them up in front of you until they are parallel to the ground.",
+   "Pause for a moment at the top, then slowly lower your legs back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0690",
+  "name_en": "seated lower back stretch",
+  "equipment": "body weight",
+  "target": "lats",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ],
+  "steps_en": [
+   "Sit on the edge of a chair with your feet flat on the ground.",
+   "Place your hands on your thighs or on the sides of the chair for support.",
+   "Slowly lean forward from your hips, keeping your back straight.",
+   "Feel the stretch in your lower back and hold for 20-30 seconds.",
+   "Slowly return to the starting position and repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "2567",
+  "name_en": "seated piriformis stretch",
+  "equipment": "body weight",
+  "target": "glutes",
+  "secondary_muscles": [
+   "hamstrings"
+  ],
+  "steps_en": [
+   "Sit on the ground with your legs extended in front of you.",
+   "Bend your right knee and place your right foot on the outside of your left knee.",
+   "Place your left elbow on the outside of your right knee and gently twist your torso to the right.",
+   "Hold the stretch for 20-30 seconds, then switch sides and repeat."
+  ]
+ },
+ {
+  "id": "0691",
+  "name_en": "seated side crunch (wall)",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques"
+  ],
+  "steps_en": [
+   "Sit on the floor with your back against a wall and your legs extended in front of you.",
+   "Bend your knees and place your feet flat on the floor, hip-width apart.",
+   "Place your hands behind your head with your elbows pointing outwards.",
+   "Engage your abs and lean to one side, bringing your elbow towards your hip.",
+   "Pause for a moment, then return to the starting position.",
+   "Repeat on the other side.",
+   "Continue alternating sides for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1587",
+  "name_en": "seated wide angle pose sequence",
+  "equipment": "body weight",
+  "target": "hamstrings",
+  "secondary_muscles": [
+   "quadriceps",
+   "calves"
+  ],
+  "steps_en": [
+   "Sit on the ground with your legs extended in a wide angle.",
+   "Flex your feet and engage your quadriceps.",
+   "Place your hands on the ground behind you for support.",
+   "Keeping your back straight, lean forward from your hips.",
+   "Continue leaning forward until you feel a stretch in your hamstrings.",
+   "Hold this position for a few breaths.",
+   "Slowly release the stretch and return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0697",
+  "name_en": "self assisted inverse leg curl",
+  "equipment": "body weight",
+  "target": "hamstrings",
+  "secondary_muscles": [
+   "glutes",
+   "calves"
+  ],
+  "steps_en": [
+   "Lie flat on your back on a mat or bench with your legs extended.",
+   "Place your hands by your sides or under your glutes for support.",
+   "Bend your knees and lift your feet off the ground, bringing your thighs towards your chest.",
+   "Pause for a moment at the top, then slowly lower your legs back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1766",
+  "name_en": "self assisted inverse leg curl",
+  "equipment": "body weight",
+  "target": "hamstrings",
+  "secondary_muscles": [
+   "glutes",
+   "calves"
+  ],
+  "steps_en": [
+   "Lie face down on a leg curl machine with your legs extended and your ankles hooked under the padded lever.",
+   "Place your hands on the side handles of the machine for support.",
+   "Keeping your upper body stationary, exhale and curl your legs upward as far as possible.",
+   "Hold the contracted position for a brief pause as you squeeze your hamstrings.",
+   "Slowly lower your legs back to the starting position while inhaling.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0696",
+  "name_en": "self assisted inverse leg curl (on floor)",
+  "equipment": "body weight",
+  "target": "hamstrings",
+  "secondary_muscles": [
+   "glutes",
+   "calves"
+  ],
+  "steps_en": [
+   "Lie flat on your back with your legs extended and your arms by your sides.",
+   "Bend your knees and place your feet flat on the ground, hip-width apart.",
+   "Lift your hips off the ground, engaging your glutes and hamstrings.",
+   "Slowly curl your legs towards your glutes, keeping your hips lifted.",
+   "Pause for a moment at the top, then slowly extend your legs back to the starting position.",
+   "Lower your hips back down to the ground.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3222",
+  "name_en": "semi squat jump (male)",
+  "equipment": "body weight",
+  "target": "cardiovascular system",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart.",
+   "Bend your knees and lower your body into a squat position.",
+   "Jump explosively, extending your hips and knees while swinging your arms for momentum.",
+   "Land softly on the balls of your feet and immediately go into the next repetition.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3656",
+  "name_en": "short stride run",
+  "equipment": "body weight",
+  "target": "cardiovascular system",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Find an open space or a treadmill to perform the exercise.",
+   "Stand tall with your feet hip-width apart.",
+   "Start jogging in place, lifting your knees high and pumping your arms.",
+   "After a few seconds, start taking short strides forward, maintaining a quick pace.",
+   "Continue running with short strides for the desired duration or distance."
+  ]
+ },
+ {
+  "id": "1763",
+  "name_en": "shoulder grip pull-up",
+  "equipment": "body weight",
+  "target": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Grab the pull-up bar with a shoulder-width grip, palms facing away from you.",
+   "Hang freely with your arms fully extended.",
+   "Engage your back muscles and pull your body up towards the bar until your chin is above the bar.",
+   "Pause for a moment at the top, then slowly lower your body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3699",
+  "name_en": "shoulder tap",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "shoulders",
+   "triceps"
+  ],
+  "steps_en": [
+   "Start in a high plank position with your hands directly under your shoulders and your body in a straight line.",
+   "Engage your core and lift your right hand off the ground, reaching across to tap your left shoulder.",
+   "Place your right hand back on the ground and repeat with your left hand tapping your right shoulder.",
+   "Continue alternating shoulder taps while keeping your hips and torso stable.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0699",
+  "name_en": "shoulder tap push-up",
+  "equipment": "body weight",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "core"
+  ],
+  "steps_en": [
+   "Start in a high plank position with your hands slightly wider than shoulder-width apart and your body in a straight line from head to heels.",
+   "Lower your body towards the ground by bending your elbows, keeping them close to your sides.",
+   "As you push back up, lift your right hand off the ground and tap your left shoulder.",
+   "Return your right hand to the ground and repeat the push-up, this time lifting your left hand and tapping your right shoulder.",
+   "Continue alternating shoulder taps with each push-up repetition.",
+   "Maintain a stable core and avoid excessive hip rotation throughout the exercise.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1774",
+  "name_en": "side bridge hip abduction",
+  "equipment": "body weight",
+  "target": "abductors",
+  "secondary_muscles": [
+   "glutes",
+   "obliques"
+  ],
+  "steps_en": [
+   "Lie on your side with your legs extended and stacked on top of each other.",
+   "Prop yourself up on your forearm, keeping your elbow directly below your shoulder.",
+   "Engage your core and lift your hips off the ground, creating a straight line from your head to your feet.",
+   "While keeping your core engaged, lift your top leg as high as possible without rotating your hips.",
+   "Pause for a moment at the top, then lower your leg back down.",
+   "Repeat for the desired number of repetitions, then switch sides."
+  ]
+ },
+ {
+  "id": "0705",
+  "name_en": "side bridge v. 2",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques",
+   "glutes"
+  ],
+  "steps_en": [
+   "Lie on your side with your legs extended and stacked on top of each other.",
+   "Place your forearm on the ground directly below your shoulder, with your elbow bent at a 90-degree angle.",
+   "Engage your core and lift your hips off the ground, creating a straight line from your head to your feet.",
+   "Hold this position for the desired amount of time.",
+   "Lower your hips back down to the starting position.",
+   "Repeat on the other side."
+  ]
+ },
+ {
+  "id": "0709",
+  "name_en": "side hip (on parallel bars)",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques",
+   "hip flexors"
+  ],
+  "steps_en": [
+   "Stand between two parallel bars with your feet shoulder-width apart.",
+   "Place your hands on the bars and lift your body off the ground, supporting your weight on your arms.",
+   "Engage your abs and slowly lift your legs to the side, keeping them straight.",
+   "Pause for a moment at the top, then slowly lower your legs back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0710",
+  "name_en": "side hip abduction",
+  "equipment": "body weight",
+  "target": "abductors",
+  "secondary_muscles": [
+   "glutes",
+   "quadriceps"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and your hands on your hips.",
+   "Shift your weight to one leg and lift the opposite leg out to the side, keeping it straight.",
+   "Pause for a moment at the top, then slowly lower your leg back down to the starting position.",
+   "Repeat on the other side.",
+   "Continue alternating sides for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1358",
+  "name_en": "side lying floor stretch",
+  "equipment": "body weight",
+  "target": "lats",
+  "secondary_muscles": [
+   "obliques",
+   "glutes"
+  ],
+  "steps_en": [
+   "Lie on your side with your legs straight and your bottom arm extended straight overhead.",
+   "Bend your top knee and place your foot on the ground in front of your bottom leg.",
+   "Reach your top arm over your head and grab onto something stable, like a wall or a piece of furniture.",
+   "Slowly lift your bottom leg off the ground, keeping it straight, until you feel a stretch in your side.",
+   "Hold the stretch for 20-30 seconds, then slowly lower your leg back down.",
+   "Repeat on the other side."
+  ]
+ },
+ {
+  "id": "3667",
+  "name_en": "side lying hip adduction (male)",
+  "equipment": "body weight",
+  "target": "adductors",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ],
+  "steps_en": [
+   "Lie on your side with your legs straight and stacked on top of each other.",
+   "Place your bottom arm under your head for support.",
+   "Engage your adductors and lift your top leg as high as possible without rotating your hips or leaning backward.",
+   "Pause for a moment at the top, then slowly lower your leg back down to the starting position.",
+   "Repeat for the desired number of repetitions, then switch sides."
+  ]
+ },
+ {
+  "id": "1775",
+  "name_en": "side plank hip adduction",
+  "equipment": "body weight",
+  "target": "adductors",
+  "secondary_muscles": [
+   "obliques",
+   "glutes"
+  ],
+  "steps_en": [
+   "Start by lying on your side with your legs extended and stacked on top of each other.",
+   "Prop yourself up on your forearm, keeping your elbow directly below your shoulder.",
+   "Engage your core and lift your hips off the ground, creating a straight line from your head to your feet.",
+   "While maintaining the side plank position, lift your top leg towards the ceiling, keeping it straight.",
+   "Slowly lower your leg back down to the starting position.",
+   "Repeat for the desired number of repetitions, then switch sides."
+  ]
+ },
+ {
+  "id": "0716",
+  "name_en": "side push neck stretch",
+  "equipment": "body weight",
+  "target": "levator scapulae",
+  "secondary_muscles": [
+   "trapezius",
+   "sternocleidomastoid"
+  ],
+  "steps_en": [
+   "Stand or sit up straight with your shoulders relaxed.",
+   "Tilt your head to the right, bringing your right ear towards your right shoulder.",
+   "Place your right hand on the left side of your head and gently apply pressure to increase the stretch.",
+   "Hold the stretch for 15-30 seconds.",
+   "Repeat on the other side, tilting your head to the left and applying pressure with your left hand.",
+   "Repeat the stretch 2-3 times on each side."
+  ]
+ },
+ {
+  "id": "0717",
+  "name_en": "side push-up",
+  "equipment": "body weight",
+  "target": "triceps",
+  "secondary_muscles": [
+   "shoulders",
+   "chest",
+   "core"
+  ],
+  "steps_en": [
+   "Start by lying on your side with your legs extended and stacked on top of each other.",
+   "Place your bottom hand on the ground directly under your shoulder, fingers pointing forward.",
+   "Press through your bottom hand to lift your body off the ground, keeping your legs straight and your core engaged.",
+   "Extend your top arm straight up towards the ceiling, creating a straight line from your head to your heels.",
+   "Lower your body back down to the starting position with control.",
+   "Repeat for the desired number of repetitions, then switch sides."
+  ]
+ },
+ {
+  "id": "0721",
+  "name_en": "side wrist pull stretch",
+  "equipment": "body weight",
+  "target": "forearms",
+  "secondary_muscles": [
+   "wrists",
+   "hands"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and your arms extended in front of you.",
+   "Extend your right arm out to the side, parallel to the ground, with your palm facing down.",
+   "With your left hand, grab your right hand and gently pull it towards your body, feeling a stretch in your right forearm.",
+   "Hold the stretch for 15-30 seconds, then release.",
+   "Repeat on the other side."
+  ]
+ },
+ {
+  "id": "0720",
+  "name_en": "side-to-side chin",
+  "equipment": "body weight",
+  "target": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and your knees slightly bent.",
+   "Grasp a pull-up bar with an overhand grip, hands slightly wider than shoulder-width apart.",
+   "Hang from the bar with your arms fully extended and your body relaxed.",
+   "Pull yourself up by bending your elbows and bringing your chin towards the bar, while keeping your body straight.",
+   "Once your chin is above the bar, lower yourself back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3213",
+  "name_en": "side-to-side toe touch (male)",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques",
+   "hip flexors"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and your arms extended to the sides.",
+   "Bend at the waist to the right, reaching your right hand towards your right foot while keeping your left hand extended to the side.",
+   "Return to the starting position and then bend at the waist to the left, reaching your left hand towards your left foot while keeping your right hand extended to the side.",
+   "Repeat the side-to-side bending motion for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0725",
+  "name_en": "single arm push-up",
+  "equipment": "body weight",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders",
+   "core"
+  ],
+  "steps_en": [
+   "Start in a push-up position with your hands shoulder-width apart and one hand placed slightly wider than the other.",
+   "Engage your core and lower your body towards the ground by bending your elbows, keeping your back straight.",
+   "As you lower yourself, shift your weight to one side and lift the opposite arm off the ground, extending it straight out to the side.",
+   "Push through your chest and triceps to raise your body back up to the starting position, while simultaneously lowering your extended arm back to the ground.",
+   "Repeat the movement, alternating the arm you extend with each repetition."
+  ]
+ },
+ {
+  "id": "3645",
+  "name_en": "single leg bridge with outstretched leg",
+  "equipment": "body weight",
+  "target": "glutes",
+  "secondary_muscles": [
+   "hamstrings",
+   "quadriceps"
+  ],
+  "steps_en": [
+   "Lie on your back with your knees bent and feet flat on the ground.",
+   "Extend one leg straight out in front of you.",
+   "Engage your glutes and lift your hips off the ground, forming a straight line from your knees to your shoulders.",
+   "Hold for a moment at the top, then slowly lower your hips back down to the starting position.",
+   "Repeat for the desired number of repetitions, then switch legs."
+  ]
+ },
+ {
+  "id": "0727",
+  "name_en": "single leg calf raise (on a dumbbell)",
+  "equipment": "dumbbell",
+  "target": "calves",
+  "secondary_muscles": [
+   "ankles",
+   "feet"
+  ],
+  "steps_en": [
+   "Stand with your feet hip-width apart and hold a dumbbell in one hand.",
+   "Lift one foot off the ground and balance on the other foot.",
+   "Slowly raise your heel as high as possible, using your calf muscles.",
+   "Pause for a moment at the top, then slowly lower your heel back down.",
+   "Repeat for the desired number of repetitions, then switch to the other leg."
+  ]
+ },
+ {
+  "id": "0730",
+  "name_en": "single leg platform slide",
+  "equipment": "body weight",
+  "target": "hamstrings",
+  "secondary_muscles": [
+   "glutes",
+   "quadriceps"
+  ],
+  "steps_en": [
+   "Start by standing with one foot on a platform or slide board.",
+   "Bend your knee slightly and slide the foot on the platform backward, extending your leg.",
+   "Keep your core engaged and maintain a straight posture throughout the movement.",
+   "Slowly return to the starting position by sliding your foot back to the initial position.",
+   "Repeat the movement for the desired number of repetitions, then switch legs."
+  ]
+ }
+]

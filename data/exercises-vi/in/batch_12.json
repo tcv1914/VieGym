@@ -1,0 +1,709 @@
+[
+ {
+  "id": "3016",
+  "name_en": "curl-up",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "hip flexors"
+  ],
+  "steps_en": [
+   "Lie flat on your back with your knees bent and feet flat on the ground.",
+   "Place your hands behind your head with your elbows pointing outwards.",
+   "Engaging your abs, slowly lift your upper body off the ground, curling forward until your torso is at a 45-degree angle.",
+   "Pause for a moment at the top, then slowly lower your upper body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3769",
+  "name_en": "curtsey squat",
+  "equipment": "body weight",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart.",
+   "Take a step diagonally behind and across your body with your right foot, crossing it behind your left leg.",
+   "Bend both knees as if you were curtsying, lowering your body towards the ground.",
+   "Keep your torso upright and your weight on your front foot.",
+   "Push through your front foot to return to the starting position.",
+   "Repeat on the other side, stepping diagonally behind and across your body with your left foot."
+  ]
+ },
+ {
+  "id": "2331",
+  "name_en": "cycle cross trainer",
+  "equipment": "leverage machine",
+  "target": "cardiovascular system",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "glutes"
+  ],
+  "steps_en": [
+   "Adjust the seat height and position yourself on the cycle cross trainer.",
+   "Place your feet on the pedals and grip the handlebars.",
+   "Start pedaling in a smooth and controlled motion.",
+   "Maintain a steady pace and increase the resistance if desired.",
+   "Continue pedaling for the desired duration of your cardio workout."
+  ]
+ },
+ {
+  "id": "0277",
+  "name_en": "decline crunch",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "hip flexors"
+  ],
+  "steps_en": [
+   "Lie on a decline bench with your feet secured and your knees bent at a 90-degree angle.",
+   "Place your hands behind your head or across your chest.",
+   "Engage your abs and lift your upper body towards your knees, curling your torso.",
+   "Pause for a moment at the top, then slowly lower your upper body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0279",
+  "name_en": "decline push-up",
+  "equipment": "body weight",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Place your hands on the ground slightly wider than shoulder-width apart, with your feet elevated on a stable surface.",
+   "Keep your body in a straight line from head to toe, engaging your core muscles.",
+   "Lower your chest towards the ground by bending your elbows, keeping them close to your body.",
+   "Push through your palms to extend your arms and return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0282",
+  "name_en": "decline sit-up",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "hip flexors",
+   "lower back"
+  ],
+  "steps_en": [
+   "Lie on a decline bench with your feet secured and your knees bent.",
+   "Place your hands behind your head or across your chest.",
+   "Engage your abs and lift your upper body off the bench, curling forward towards your knees.",
+   "Pause for a moment at the top, then slowly lower your upper body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1274",
+  "name_en": "deep push up",
+  "equipment": "dumbbell",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Start in a high plank position with your hands slightly wider than shoulder-width apart and your body in a straight line.",
+   "Lower your chest towards the ground by bending your elbows, keeping them close to your body.",
+   "Push through your palms to extend your arms and return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0283",
+  "name_en": "diamond push-up",
+  "equipment": "body weight",
+  "target": "triceps",
+  "secondary_muscles": [
+   "chest",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Start in a high plank position with your hands close together, forming a diamond shape with your thumbs and index fingers.",
+   "Keep your body in a straight line from head to toe, engaging your core and glutes.",
+   "Lower your chest towards the diamond shape formed by your hands, keeping your elbows close to your body.",
+   "Pause for a moment at the bottom, then push yourself back up to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0284",
+  "name_en": "donkey calf raise",
+  "equipment": "body weight",
+  "target": "calves",
+  "secondary_muscles": [
+   "hamstrings",
+   "glutes"
+  ],
+  "steps_en": [
+   "Stand with your toes on an elevated surface, such as a step or block.",
+   "Place your hands on a stable support, such as a wall or railing, for balance.",
+   "Raise your heels as high as possible, lifting your body weight onto the balls of your feet.",
+   "Pause for a moment at the top, then slowly lower your heels back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1275",
+  "name_en": "drop push up",
+  "equipment": "body weight",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Start in a high plank position with your hands slightly wider than shoulder-width apart.",
+   "Lower your chest towards the ground, keeping your elbows close to your body.",
+   "Once your chest is just above the ground, quickly drop your knees to the ground.",
+   "Push yourself back up to the starting position by extending your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0285",
+  "name_en": "dumbbell alternate biceps curl",
+  "equipment": "dumbbell",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand up straight with a dumbbell in each hand, palms facing forward and arms fully extended.",
+   "Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps.",
+   "Continue to raise the dumbbells until your biceps are fully contracted and the dumbbells are at shoulder level.",
+   "Hold the contracted position for a brief pause as you squeeze your biceps.",
+   "Inhale and slowly begin to lower the dumbbells back to the starting position.",
+   "Repeat for the desired number of repetitions, alternating arms."
+  ]
+ },
+ {
+  "id": "2403",
+  "name_en": "dumbbell alternate biceps curl (with arm blaster)",
+  "equipment": "dumbbell",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand up straight with your feet shoulder-width apart and hold a dumbbell in each hand, palms facing forward.",
+   "Place the arm blaster on your upper arms, ensuring a secure fit.",
+   "Keeping your upper arms stationary, exhale and curl one dumbbell up towards your shoulder while contracting your biceps.",
+   "Continue to raise the dumbbell until your biceps are fully contracted and the dumbbell is at shoulder level.",
+   "Hold the contracted position for a brief pause as you squeeze your biceps.",
+   "Inhale and slowly lower the dumbbell back to the starting position.",
+   "Repeat the movement with the opposite arm.",
+   "Continue alternating arms for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1646",
+  "name_en": "dumbbell alternate hammer preacher curl",
+  "equipment": "dumbbell",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Sit on a preacher bench with a dumbbell in each hand, palms facing your torso and arms fully extended.",
+   "Keep your upper arms stationary and exhale as you curl the weights while contracting your biceps.",
+   "Continue to raise the dumbbells until your biceps are fully contracted and the dumbbells are at shoulder level.",
+   "Hold the contracted position for a brief pause as you squeeze your biceps.",
+   "Inhale and slowly begin to lower the dumbbells back to the starting position.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ {
+  "id": "1647",
+  "name_en": "dumbbell alternate preacher curl",
+  "equipment": "dumbbell",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Sit on a preacher bench with a dumbbell in each hand, palms facing up.",
+   "Rest your upper arms on the pad of the preacher bench, allowing your arms to fully extend.",
+   "Keeping your upper arms stationary, exhale and curl the dumbbell in your right hand as you contract your biceps.",
+   "Continue to curl the dumbbell until your biceps are fully contracted and the dumbbell is at shoulder level.",
+   "Pause for a moment, then inhale and slowly lower the dumbbell back to the starting position.",
+   "Repeat the movement with your left arm.",
+   "Continue alternating arms for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1648",
+  "name_en": "dumbbell alternate seated hammer curl",
+  "equipment": "dumbbell",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Sit on a bench with a dumbbell in each hand, palms facing your torso and arms extended down.",
+   "Keep your back straight and your elbows close to your torso.",
+   "Exhale and curl the dumbbell in your right hand towards your shoulder, keeping your upper arm stationary.",
+   "Continue to raise the dumbbell until your biceps are fully contracted and the dumbbell is at shoulder level.",
+   "Pause for a brief moment, then inhale and slowly lower the dumbbell back to the starting position.",
+   "Repeat the movement with your left arm.",
+   "Continue alternating arms for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0286",
+  "name_en": "dumbbell alternate side press",
+  "equipment": "dumbbell",
+  "target": "delts",
+  "secondary_muscles": [
+   "triceps",
+   "core"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a dumbbell in each hand at shoulder height.",
+   "Press one dumbbell overhead while keeping the other dumbbell at shoulder height.",
+   "Lower the pressed dumbbell back to shoulder height while pressing the other dumbbell overhead.",
+   "Continue alternating sides for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1649",
+  "name_en": "dumbbell alternating bicep curl with leg raised on exercise ball",
+  "equipment": "dumbbell",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and hold a dumbbell in each hand, palms facing forward.",
+   "Place an exercise ball behind you and position one foot on top of it, keeping your balance.",
+   "With your arms fully extended and elbows close to your sides, curl one dumbbell towards your shoulder while keeping your upper arm stationary.",
+   "Lower the dumbbell back down to the starting position and repeat with the other arm.",
+   "Continue alternating arms for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1650",
+  "name_en": "dumbbell alternating seated bicep curl on exercise ball",
+  "equipment": "dumbbell",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Sit on an exercise ball with your feet flat on the ground and your back straight.",
+   "Hold a dumbbell in each hand with your palms facing forward and your arms fully extended.",
+   "Keeping your upper arms stationary, exhale and curl one dumbbell while rotating your forearm until your palm is facing your shoulder.",
+   "Inhale and slowly lower the dumbbell back to the starting position.",
+   "Repeat the curl with the other arm.",
+   "Continue alternating curls for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "2137",
+  "name_en": "dumbbell arnold press",
+  "equipment": "dumbbell",
+  "target": "delts",
+  "secondary_muscles": [
+   "triceps",
+   "upper chest"
+  ],
+  "steps_en": [
+   "Sit on a bench with back support and hold a dumbbell in each hand at shoulder level, palms facing your body and elbows bent.",
+   "Press the dumbbells upward until your arms are fully extended and your palms are facing forward.",
+   "Rotate your wrists as you lift, so that your palms are facing forward at the top of the movement.",
+   "Pause for a moment at the top, then slowly lower the dumbbells back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0287",
+  "name_en": "dumbbell arnold press v. 2",
+  "equipment": "dumbbell",
+  "target": "delts",
+  "secondary_muscles": [
+   "triceps",
+   "upper chest"
+  ],
+  "steps_en": [
+   "Sit on a bench with back support and hold a dumbbell in each hand at shoulder level, palms facing your body and elbows bent.",
+   "Press the dumbbells upward until your arms are fully extended and your palms are facing forward.",
+   "Rotate your wrists as you lift, so that your palms end up facing forward at the top of the movement.",
+   "Pause for a moment at the top, then slowly lower the dumbbells back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0288",
+  "name_en": "dumbbell around pullover",
+  "equipment": "dumbbell",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "latissimus dorsi"
+  ],
+  "steps_en": [
+   "Lie flat on a bench with your head at one end and your feet firmly on the ground.",
+   "Hold a dumbbell with both hands and extend your arms straight above your chest.",
+   "Keeping your arms straight, slowly lower the dumbbell behind your head in an arc motion.",
+   "Pause for a moment at the bottom, then raise the dumbbell back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0290",
+  "name_en": "dumbbell bench seated press",
+  "equipment": "dumbbell",
+  "target": "delts",
+  "secondary_muscles": [
+   "triceps",
+   "chest"
+  ],
+  "steps_en": [
+   "Sit on a bench with a dumbbell in each hand, resting on your thighs.",
+   "Lean back and position the dumbbells to the sides of your chest, palms facing forward.",
+   "Press the dumbbells upward until your arms are fully extended.",
+   "Pause for a moment at the top, then slowly lower the dumbbells back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0291",
+  "name_en": "dumbbell bench squat",
+  "equipment": "dumbbell",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Place a dumbbell on the ground in front of a bench.",
+   "Stand facing away from the bench with your feet shoulder-width apart.",
+   "Bend at the knees and hips to lower yourself down towards the bench, keeping your chest up and back straight.",
+   "Once your glutes touch the bench, push through your heels to stand back up to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0293",
+  "name_en": "dumbbell bent over row",
+  "equipment": "dumbbell",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, knees slightly bent, and hold a dumbbell in each hand with your palms facing your body.",
+   "Bend forward at the hips, keeping your back straight and your core engaged.",
+   "Let your arms hang straight down towards the floor, with your elbows slightly bent.",
+   "Pull the dumbbells up towards your chest, squeezing your shoulder blades together.",
+   "Pause for a moment at the top, then slowly lower the dumbbells back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1651",
+  "name_en": "dumbbell bicep curl lunge with bowling motion",
+  "equipment": "dumbbell",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a dumbbell in each hand with your palms facing forward.",
+   "Take a step forward with your right foot, bending your right knee and lowering your body into a lunge position.",
+   "As you lunge forward, curl the dumbbells up towards your shoulders, keeping your elbows close to your body.",
+   "At the bottom of the lunge, rotate your torso to the right, as if you were bowling a ball.",
+   "Reverse the motion, stepping back with your right foot and returning to the starting position while lowering the dumbbells back down.",
+   "Repeat the lunge and curl motion, this time rotating your torso to the left.",
+   "Continue alternating sides for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1652",
+  "name_en": "dumbbell bicep curl on exercise ball with leg raised",
+  "equipment": "dumbbell",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Sit on an exercise ball with your feet flat on the ground and your back straight.",
+   "Hold a dumbbell in each hand with your palms facing forward and your arms fully extended.",
+   "Slowly curl the dumbbells towards your shoulders, keeping your elbows close to your sides.",
+   "Pause for a moment at the top of the movement, then slowly lower the dumbbells back to the starting position.",
+   "While performing the bicep curl, raise one leg off the ground and hold it in the air for the duration of the exercise.",
+   "Repeat for the desired number of repetitions, then switch legs and repeat."
+  ]
+ },
+ {
+  "id": "1653",
+  "name_en": "dumbbell bicep curl with stork stance",
+  "equipment": "dumbbell",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and hold a dumbbell in each hand, palms facing forward.",
+   "Extend one leg behind you, balancing on the toes of that foot.",
+   "Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps.",
+   "Continue to raise the weights until your biceps are fully contracted and the dumbbells are at shoulder level.",
+   "Hold the contracted position for a brief pause as you squeeze your biceps.",
+   "Inhale and slowly begin to lower the dumbbells back to the starting position.",
+   "Repeat for the desired number of repetitions, then switch legs and repeat."
+  ]
+ },
+ {
+  "id": "2401",
+  "name_en": "dumbbell biceps curl (with arm blaster)",
+  "equipment": "dumbbell",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand up straight with a dumbbell in each hand, palms facing forward.",
+   "Keep your elbows close to your torso and your upper arms stationary.",
+   "Exhale and curl the weights while contracting your biceps.",
+   "Continue to raise the weights until your biceps are fully contracted and the dumbbells are at shoulder level.",
+   "Hold the contracted position for a brief pause as you squeeze your biceps.",
+   "Inhale and slowly begin to lower the dumbbells back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1654",
+  "name_en": "dumbbell biceps curl reverse",
+  "equipment": "dumbbell",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand up straight with a dumbbell in each hand, palms facing down and arms fully extended.",
+   "Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps.",
+   "Continue to raise the dumbbells until your biceps are fully contracted and the dumbbells are at shoulder level.",
+   "Hold the contracted position for a brief pause as you squeeze your biceps.",
+   "Inhale and slowly begin to lower the dumbbells back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1655",
+  "name_en": "dumbbell biceps curl squat",
+  "equipment": "dumbbell",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a dumbbell in each hand with your palms facing forward.",
+   "Keeping your back straight and your elbows close to your sides, exhale and curl the dumbbells up towards your shoulders.",
+   "Pause for a moment at the top, squeezing your biceps.",
+   "Inhale and slowly lower the dumbbells back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1656",
+  "name_en": "dumbbell biceps curl v sit on bosu ball",
+  "equipment": "dumbbell",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Sit on a bosu ball with your feet flat on the ground and your knees bent at a 90-degree angle.",
+   "Hold a dumbbell in each hand with your palms facing forward and your arms fully extended down by your sides.",
+   "Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps.",
+   "Continue to raise the dumbbells until your biceps are fully contracted and the dumbbells are at shoulder level.",
+   "Hold the contracted position for a brief pause as you squeeze your biceps.",
+   "Inhale and slowly begin to lower the dumbbells back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1201",
+  "name_en": "dumbbell burpee",
+  "equipment": "dumbbell",
+  "target": "cardiovascular system",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves",
+   "shoulders",
+   "triceps",
+   "core"
+  ],
+  "steps_en": [
+   "Start in a standing position with your feet shoulder-width apart and a dumbbell in each hand.",
+   "Lower your body into a squat position, placing the dumbbells on the ground in front of you.",
+   "Kick your feet back into a push-up position, keeping your body in a straight line.",
+   "Perform a push-up, bending your elbows and lowering your chest towards the ground.",
+   "Jump your feet back towards your hands, landing in a squat position.",
+   "Stand up explosively, lifting the dumbbells off the ground and bringing them to your shoulders.",
+   "Press the dumbbells overhead, fully extending your arms.",
+   "Lower the dumbbells back to your shoulders and repeat the entire sequence for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0295",
+  "name_en": "dumbbell clean",
+  "equipment": "dumbbell",
+  "target": "glutes",
+  "secondary_muscles": [
+   "hamstrings",
+   "quadriceps",
+   "calves"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a dumbbell in each hand with an overhand grip.",
+   "Bend your knees and lower your hips into a squat position, keeping your back straight and chest up.",
+   "Explosively extend your hips and knees, driving through your heels to jump off the ground.",
+   "As you jump, shrug your shoulders and pull the dumbbells up towards your shoulders, keeping them close to your body.",
+   "Catch the dumbbells at shoulder height, with your elbows pointing forward and your palms facing up.",
+   "Lower the dumbbells back down to the starting position by reversing the movement.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1731",
+  "name_en": "dumbbell close grip press",
+  "equipment": "dumbbell",
+  "target": "triceps",
+  "secondary_muscles": [
+   "chest",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Sit on a flat bench with a dumbbell in each hand, resting on your thighs.",
+   "Using your thighs to help raise the dumbbells, lift the dumbbells one at a time so that you can hold them in front of you at shoulder width.",
+   "Once at shoulder width, rotate your wrists forward so that the palms of your hands are facing away from you. This will be your starting position.",
+   "As you breathe in, slowly lower the dumbbells to your side until they are about level with your chest.",
+   "As you exhale, use your triceps to lift the dumbbells back to the starting position. Make sure to use only your triceps and do not use your forearms or biceps to help lift the dumbbells.",
+   "After a second pause at the contracted position, repeat the movement for the prescribed amount of repetitions."
+  ]
+ },
+ {
+  "id": "0296",
+  "name_en": "dumbbell close-grip press",
+  "equipment": "dumbbell",
+  "target": "triceps",
+  "secondary_muscles": [
+   "chest",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Sit on a flat bench with a dumbbell in each hand, resting on your thighs.",
+   "Using your thighs to help raise the dumbbells, lift the dumbbells one at a time so that you can hold them in front of you at shoulder width.",
+   "Once at shoulder width, rotate your wrists forward so that the palms of your hands are facing away from you. This will be your starting position.",
+   "As you breathe in, slowly lower the dumbbells to your side until they are about level with your chest.",
+   "As you exhale, use your triceps to lift the dumbbells back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0297",
+  "name_en": "dumbbell concentration curl",
+  "equipment": "dumbbell",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Sit on a bench with your legs spread apart and a dumbbell in one hand, resting your elbow on the inside of your thigh.",
+   "Fully extend your arm and hold the dumbbell with an underhand grip.",
+   "Keeping your upper arm stationary, exhale and curl the weight up towards your shoulder while contracting your biceps.",
+   "Continue to raise the dumbbell until your biceps are fully contracted and the dumbbell is at shoulder level.",
+   "Hold the contracted position for a brief pause as you squeeze your biceps.",
+   "Inhale and slowly lower the dumbbell back to the starting position.",
+   "Repeat for the desired number of repetitions, then switch arms."
+  ]
+ },
+ {
+  "id": "3635",
+  "name_en": "dumbbell contralateral forward lunge",
+  "equipment": "dumbbell",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a dumbbell in each hand.",
+   "Take a step forward with your right foot, keeping your back straight and core engaged.",
+   "Lower your body by bending both knees until your right thigh is parallel to the ground.",
+   "Push through your right heel to return to the starting position.",
+   "Repeat with your left leg.",
+   "Alternate legs for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0298",
+  "name_en": "dumbbell cross body hammer curl",
+  "equipment": "dumbbell",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand up straight with a dumbbell in each hand, palms facing your body.",
+   "Keep your elbows close to your torso and your upper arms stationary.",
+   "Exhale and curl the weights while contracting your biceps, bringing the dumbbells across your body towards your opposite shoulder.",
+   "Continue to raise the dumbbells until your biceps are fully contracted and the dumbbells are at shoulder level.",
+   "Hold the contracted position for a brief pause as you squeeze your biceps.",
+   "Inhale and slowly begin to lower the dumbbells back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1657",
+  "name_en": "dumbbell cross body hammer curl v. 2",
+  "equipment": "dumbbell",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand up straight with a dumbbell in each hand, palms facing your body.",
+   "Keep your elbows close to your torso and your upper arms stationary.",
+   "Exhale and curl the weights while contracting your biceps, bringing the dumbbells as close to your opposite shoulder as possible.",
+   "Hold the contracted position for a brief pause as you squeeze your biceps.",
+   "Inhale and slowly begin to lower the dumbbells back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0299",
+  "name_en": "dumbbell cuban press",
+  "equipment": "dumbbell",
+  "target": "delts",
+  "secondary_muscles": [
+   "triceps",
+   "upper back"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a dumbbell in each hand at shoulder height with your palms facing down.",
+   "Keeping your core engaged and your elbows slightly bent, press the dumbbells up and overhead until your arms are fully extended.",
+   "Rotate your wrists so that your palms are facing forward.",
+   "Slowly lower the dumbbells back to the starting position, rotating your wrists back to the starting position as you do so.",
+   "Repeat for the desired number of repetitions."
+  ]
+ }
+]

@@ -1,0 +1,702 @@
+[
+ {
+  "id": "1473",
+  "name_en": "backward jump",
+  "equipment": "body weight",
+  "target": "quads",
+  "secondary_muscles": [
+   "hamstrings",
+   "glutes",
+   "calves"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart.",
+   "Bend your knees slightly and jump backwards, pushing off with both feet.",
+   "Land softly on the balls of your feet, bending your knees to absorb the impact.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0020",
+  "name_en": "balance board",
+  "equipment": "body weight",
+  "target": "quads",
+  "secondary_muscles": [
+   "calves",
+   "hamstrings",
+   "glutes"
+  ],
+  "steps_en": [
+   "Place the balance board on a flat surface.",
+   "Step onto the balance board with one foot, ensuring it is centered.",
+   "Slowly shift your weight onto the foot on the balance board, keeping your core engaged.",
+   "Maintain your balance and stability as you hold the position for a desired amount of time.",
+   "Repeat the exercise with the other foot."
+  ]
+ },
+ {
+  "id": "0968",
+  "name_en": "band alternating biceps curl",
+  "equipment": "band",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and hold the band with an underhand grip, palms facing up.",
+   "Keep your elbows close to your sides and slowly curl one arm up towards your shoulder, squeezing your biceps at the top.",
+   "Lower the arm back down to the starting position and repeat with the other arm.",
+   "Continue alternating arms for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0969",
+  "name_en": "band alternating v-up",
+  "equipment": "band",
+  "target": "abs",
+  "secondary_muscles": [
+   "hip flexors"
+  ],
+  "steps_en": [
+   "Lie flat on your back with your legs straight and your arms extended overhead, holding the band.",
+   "Engage your abs and lift your legs and upper body off the ground simultaneously, reaching your hands towards your toes.",
+   "As you lower your legs and upper body back down, switch the position of your legs, crossing one over the other.",
+   "Repeat the movement, alternating the position of your legs with each repetition.",
+   "Continue for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0970",
+  "name_en": "band assisted pull-up",
+  "equipment": "band",
+  "target": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Attach the band to a pull-up bar or sturdy anchor point.",
+   "Step onto the band and grip the bar with your palms facing away from you, hands slightly wider than shoulder-width apart.",
+   "Hang with your arms fully extended, keeping your core engaged and your shoulders down and back.",
+   "Pull your body up towards the bar by squeezing your shoulder blades together and driving your elbows down towards your hips.",
+   "Continue pulling until your chin is above the bar, then slowly lower yourself back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0971",
+  "name_en": "band assisted wheel rollerout",
+  "equipment": "band",
+  "target": "abs",
+  "secondary_muscles": [
+   "lower back"
+  ],
+  "steps_en": [
+   "Kneel on the floor and hold the handles of the band with both hands, palms facing down.",
+   "Place the band on the ground in front of you and position your hands shoulder-width apart.",
+   "Engage your core and slowly roll the wheel forward, extending your body as far as you can while maintaining control.",
+   "Pause for a moment at the furthest point, then slowly roll the wheel back towards your knees to return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1254",
+  "name_en": "band bench press",
+  "equipment": "band",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.",
+   "Grasp the band handles with an overhand grip, slightly wider than shoulder-width apart.",
+   "Extend your arms fully, pushing the bands away from your chest.",
+   "Slowly lower the bands back down to your chest, keeping your elbows at a 90-degree angle.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0980",
+  "name_en": "band bent-over hip extension",
+  "equipment": "band",
+  "target": "glutes",
+  "secondary_muscles": [
+   "hamstrings",
+   "lower back"
+  ],
+  "steps_en": [
+   "Attach the band to a sturdy anchor point at ankle height.",
+   "Stand facing away from the anchor point with your feet shoulder-width apart.",
+   "Step back to create tension in the band, keeping your knees slightly bent.",
+   "Hinge at the hips and lean forward, maintaining a neutral spine.",
+   "Extend your right leg straight back, squeezing your glutes at the top.",
+   "Lower your right leg back down and repeat with the left leg.",
+   "Continue alternating legs for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0972",
+  "name_en": "band bicycle crunch",
+  "equipment": "band",
+  "target": "abs",
+  "secondary_muscles": [
+   "hip flexors",
+   "obliques"
+  ],
+  "steps_en": [
+   "Lie flat on your back with your hands behind your head and your knees bent.",
+   "Lift your feet off the ground and bring your right knee towards your chest while simultaneously twisting your torso to bring your left elbow towards your right knee.",
+   "Straighten your right leg while bringing your left knee towards your chest and twisting your torso to bring your right elbow towards your left knee.",
+   "Continue alternating the twisting motion, as if you are pedaling a bicycle, while keeping your core engaged throughout the movement.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0974",
+  "name_en": "band close-grip pulldown",
+  "equipment": "band",
+  "target": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Attach the band to a high anchor point, such as a pull-up bar or sturdy beam.",
+   "Stand facing the anchor point and grab the band with an underhand grip, hands shoulder-width apart.",
+   "Step back to create tension in the band, keeping your feet hip-width apart.",
+   "Engage your core and keep your back straight as you pull the band down towards your chest, squeezing your shoulder blades together.",
+   "Pause for a moment at the bottom of the movement, then slowly release the band back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0975",
+  "name_en": "band close-grip push-up",
+  "equipment": "band",
+  "target": "triceps",
+  "secondary_muscles": [
+   "chest",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Place a band around your upper arms, just above the elbows.",
+   "Assume a push-up position with your hands directly under your shoulders and your body in a straight line from head to heels.",
+   "Bend your elbows and lower your chest towards the ground, keeping your elbows close to your sides.",
+   "Push through your palms to extend your arms and return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0976",
+  "name_en": "band concentration curl",
+  "equipment": "band",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Sit on a bench or chair with your legs spread apart and your feet flat on the ground.",
+   "Hold one end of the band in your hand and step on the other end with your foot on the same side.",
+   "Lean forward slightly and rest your elbow on the inside of your thigh, just above the knee.",
+   "With your palm facing up, slowly curl your hand towards your shoulder, keeping your upper arm stationary.",
+   "Pause for a moment at the top, then slowly lower your hand back down to the starting position.",
+   "Repeat for the desired number of repetitions, then switch sides."
+  ]
+ },
+ {
+  "id": "3117",
+  "name_en": "band fixed back close grip pulldown",
+  "equipment": "band",
+  "target": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Attach the band to a fixed point above you, such as a pull-up bar or sturdy beam.",
+   "Sit down on a bench or chair facing the band, with your feet flat on the ground and your knees bent.",
+   "Grasp the band with a close grip, palms facing towards you.",
+   "Keep your back straight and engage your core.",
+   "Pull the band down towards your chest, squeezing your shoulder blades together.",
+   "Pause for a moment at the bottom of the movement, feeling the contraction in your lats.",
+   "Slowly release the band back to the starting position, maintaining control throughout the movement.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3116",
+  "name_en": "band fixed back underhand pulldown",
+  "equipment": "band",
+  "target": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "rhomboids",
+   "rear deltoids"
+  ],
+  "steps_en": [
+   "Attach the band to a sturdy anchor point above your head.",
+   "Stand facing the anchor point with your feet shoulder-width apart.",
+   "Grasp the band with an underhand grip, hands slightly wider than shoulder-width apart.",
+   "Step back to create tension in the band, keeping your arms fully extended.",
+   "Engage your core and squeeze your shoulder blades together.",
+   "Pull the band down towards your chest, leading with your elbows.",
+   "Pause for a moment at the bottom of the movement, feeling the contraction in your lats.",
+   "Slowly release the tension in the band and return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0977",
+  "name_en": "band front lateral raise",
+  "equipment": "band",
+  "target": "delts",
+  "secondary_muscles": [
+   "traps",
+   "upper back"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and hold the band in front of your thighs with your palms facing down.",
+   "Keep your arms straight and lift the band up in front of you until your arms are parallel to the ground.",
+   "Pause for a moment at the top, then slowly lower the band back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0978",
+  "name_en": "band front raise",
+  "equipment": "band",
+  "target": "delts",
+  "secondary_muscles": [
+   "triceps",
+   "upper back"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and hold the band in front of your thighs with your palms facing down.",
+   "Keep your arms straight and slowly raise them forward until they are parallel to the ground.",
+   "Pause for a moment at the top, then slowly lower your arms back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1408",
+  "name_en": "band hip lift",
+  "equipment": "band",
+  "target": "glutes",
+  "secondary_muscles": [
+   "hamstrings",
+   "quadriceps"
+  ],
+  "steps_en": [
+   "Lie on your back with your knees bent and feet flat on the ground.",
+   "Place a resistance band just above your knees.",
+   "Engage your glutes and core muscles.",
+   "Press your heels into the ground and lift your hips off the floor, squeezing your glutes at the top.",
+   "Pause for a moment at the top, then slowly lower your hips back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0979",
+  "name_en": "band horizontal pallof press",
+  "equipment": "band",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques",
+   "glutes"
+  ],
+  "steps_en": [
+   "Attach the band to a sturdy anchor point at waist height.",
+   "Stand perpendicular to the anchor point with your feet shoulder-width apart.",
+   "Grasp the band handle with both hands and step away from the anchor point to create tension in the band.",
+   "Bring your hands to your chest, keeping your elbows bent and close to your body.",
+   "Engage your core and maintain a stable stance.",
+   "Extend your arms straight out in front of you, pushing the band away from your body.",
+   "Hold the extended position for a few seconds, focusing on maintaining tension in your core.",
+   "Slowly bring your hands back to your chest, resisting the pull of the band.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0981",
+  "name_en": "band jack knife sit-up",
+  "equipment": "band",
+  "target": "abs",
+  "secondary_muscles": [
+   "hip flexors"
+  ],
+  "steps_en": [
+   "Lie flat on your back with your legs straight and your arms extended overhead, holding the band.",
+   "Engage your abs and lift your legs and upper body simultaneously, bringing your hands towards your feet.",
+   "Pause for a moment at the top, then slowly lower your legs and upper body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0983",
+  "name_en": "band kneeling one arm pulldown",
+  "equipment": "band",
+  "target": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "rhomboids"
+  ],
+  "steps_en": [
+   "Attach the band to a sturdy anchor point above your head.",
+   "Kneel down and hold the band with one hand, palm facing down.",
+   "Extend your arm fully overhead, keeping your elbow slightly bent.",
+   "Engage your lat muscles and pull the band down towards your side, bringing your elbow towards your ribcage.",
+   "Pause for a moment at the bottom, then slowly release the tension and return to the starting position.",
+   "Repeat for the desired number of repetitions, then switch sides."
+  ]
+ },
+ {
+  "id": "0985",
+  "name_en": "band kneeling twisting crunch",
+  "equipment": "band",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques"
+  ],
+  "steps_en": [
+   "Attach the band to a sturdy anchor point at waist height.",
+   "Kneel down facing away from the anchor point and hold the band with both hands, keeping your elbows bent and close to your sides.",
+   "Engage your abs and slowly twist your torso to one side, bringing your hands towards your opposite hip.",
+   "Pause for a moment, then slowly return to the starting position.",
+   "Repeat on the other side.",
+   "Continue alternating sides for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0984",
+  "name_en": "band lying hip internal rotation",
+  "equipment": "band",
+  "target": "glutes",
+  "secondary_muscles": [
+   "hamstrings",
+   "quadriceps"
+  ],
+  "steps_en": [
+   "Lie on your back with your legs straight and a resistance band looped around your feet.",
+   "Bend your knees and bring them towards your chest, keeping your feet together.",
+   "Slowly rotate your knees outwards, away from each other, while keeping your feet together.",
+   "Pause for a moment at the end of the rotation, then slowly return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1002",
+  "name_en": "band lying straight leg raise",
+  "equipment": "band",
+  "target": "abs",
+  "secondary_muscles": [
+   "hip flexors"
+  ],
+  "steps_en": [
+   "Lie flat on your back with your legs straight and your feet together.",
+   "Place the band around the arches of your feet and hold the ends of the band with your hands.",
+   "Engaging your abs, lift both legs off the ground until they are perpendicular to the floor.",
+   "Pause for a moment at the top, then slowly lower your legs back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0986",
+  "name_en": "band one arm overhead biceps curl",
+  "equipment": "band",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and place one end of the band under your foot.",
+   "Hold the other end of the band with your arm fully extended overhead, palm facing forward.",
+   "Keeping your upper arm stationary, curl your forearm towards your shoulder, squeezing your biceps.",
+   "Pause for a moment at the top, then slowly lower your forearm back to the starting position.",
+   "Repeat for the desired number of repetitions, then switch arms."
+  ]
+ },
+ {
+  "id": "0987",
+  "name_en": "band one arm single leg split squat",
+  "equipment": "band",
+  "target": "quads",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ],
+  "steps_en": [
+   "Stand with your feet hip-width apart and place a resistance band around your ankles.",
+   "Extend one leg forward and rest the top of your foot on a bench or step behind you.",
+   "Hold onto a support with one hand for balance.",
+   "Bend your standing leg and lower your body down into a squat position, keeping your knee in line with your toes.",
+   "Push through your heel to return to the starting position.",
+   "Repeat for the desired number of repetitions, then switch legs."
+  ]
+ },
+ {
+  "id": "0988",
+  "name_en": "band one arm standing low row",
+  "equipment": "band",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Attach the band to a stable anchor point at waist height.",
+   "Stand facing the anchor point with your feet shoulder-width apart.",
+   "Hold the band with one hand, palm facing inward, and step back to create tension in the band.",
+   "Bend your knees slightly and hinge forward at the hips, keeping your back straight.",
+   "Pull the band towards your waist, squeezing your shoulder blades together.",
+   "Pause for a moment at the top of the movement, then slowly release the band back to the starting position.",
+   "Repeat for the desired number of repetitions, then switch sides."
+  ]
+ },
+ {
+  "id": "0989",
+  "name_en": "band one arm twisting chest press",
+  "equipment": "band",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "shoulders",
+   "triceps"
+  ],
+  "steps_en": [
+   "Attach the band to a sturdy anchor point at chest height.",
+   "Stand with your side facing the anchor point and grab the band with one hand.",
+   "Step away from the anchor point to create tension in the band.",
+   "Position your feet shoulder-width apart and slightly bend your knees.",
+   "Bring your hand holding the band across your body, towards the opposite shoulder.",
+   "While maintaining tension in the band, push your hand forward and away from your body, extending your arm.",
+   "Slowly return to the starting position and repeat for the desired number of repetitions.",
+   "Switch sides and repeat the exercise with the other hand."
+  ]
+ },
+ {
+  "id": "0990",
+  "name_en": "band one arm twisting seated row",
+  "equipment": "band",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Sit on a bench or chair with your feet flat on the ground and your back straight.",
+   "Hold the band with one hand and extend your arm fully in front of you.",
+   "Keeping your back straight, pull the band towards your body by bending your elbow and squeezing your shoulder blades together.",
+   "At the same time, twist your torso towards the side of the pulling arm.",
+   "Pause for a moment at the top, then slowly release the tension in the band and return to the starting position.",
+   "Repeat for the desired number of repetitions, then switch to the other arm."
+  ]
+ },
+ {
+  "id": "0991",
+  "name_en": "band pull through",
+  "equipment": "band",
+  "target": "glutes",
+  "secondary_muscles": [
+   "hamstrings",
+   "lower back"
+  ],
+  "steps_en": [
+   "Attach a resistance band to a sturdy anchor point at ground level.",
+   "Stand facing away from the anchor point with your feet shoulder-width apart.",
+   "Step forward to create tension in the band, keeping your knees slightly bent.",
+   "Hinge at the hips and push your glutes back, maintaining a slight bend in your knees.",
+   "Lower your torso until it is parallel to the ground, feeling a stretch in your hamstrings.",
+   "Drive your hips forward and squeeze your glutes to return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0992",
+  "name_en": "band push sit-up",
+  "equipment": "band",
+  "target": "abs",
+  "secondary_muscles": [
+   "shoulders",
+   "chest"
+  ],
+  "steps_en": [
+   "Attach the band securely to a stable anchor point.",
+   "Lie flat on your back with your knees bent and feet flat on the ground.",
+   "Hold the band with both hands and extend your arms straight up towards the ceiling.",
+   "Engaging your abs, slowly lift your upper body off the ground, curling forward until your torso is at a 45-degree angle.",
+   "Pause for a moment at the top, then slowly lower your upper body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0993",
+  "name_en": "band reverse fly",
+  "equipment": "band",
+  "target": "delts",
+  "secondary_muscles": [
+   "upper back",
+   "trapezius"
+  ],
+  "steps_en": [
+   "Attach the band to a stationary object at chest height.",
+   "Stand with your feet shoulder-width apart and hold the band with both hands in front of you.",
+   "Keep your arms straight and lift them out to the sides until they are parallel to the ground.",
+   "Squeeze your shoulder blades together at the top of the movement.",
+   "Slowly lower your arms back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0994",
+  "name_en": "band reverse wrist curl",
+  "equipment": "band",
+  "target": "forearms",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Sit on a bench or chair with your feet flat on the ground.",
+   "Hold the band with an overhand grip, palms facing down, and wrap it around your fingers.",
+   "Rest your forearms on your thighs, with your wrists hanging off the edge.",
+   "Slowly curl your wrists upward, squeezing your forearms.",
+   "Pause for a moment at the top, then slowly lower your wrists back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0996",
+  "name_en": "band seated hip internal rotation",
+  "equipment": "band",
+  "target": "glutes",
+  "secondary_muscles": [
+   "hamstrings",
+   "quadriceps"
+  ],
+  "steps_en": [
+   "Sit on a chair or bench with your back straight and feet flat on the ground.",
+   "Place a resistance band around your thighs, just above your knees.",
+   "Keep your knees bent at a 90-degree angle and your feet shoulder-width apart.",
+   "Engage your glutes and slowly rotate your knees outward, pushing against the resistance of the band.",
+   "Pause for a moment at the end of the movement, then slowly return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1011",
+  "name_en": "band seated twist",
+  "equipment": "band",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques"
+  ],
+  "steps_en": [
+   "Sit on the ground with your legs extended in front of you and your back straight.",
+   "Wrap the band around your waist and hold the ends with both hands.",
+   "Engage your abs and slowly twist your torso to one side, keeping your back straight and your feet on the ground.",
+   "Pause for a moment at the end of the twist, then slowly return to the starting position.",
+   "Repeat the twist to the other side.",
+   "Continue alternating sides for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0997",
+  "name_en": "band shoulder press",
+  "equipment": "band",
+  "target": "delts",
+  "secondary_muscles": [
+   "triceps",
+   "upper back"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and place the band under your feet.",
+   "Hold the band with your palms facing forward and raise your hands to shoulder height, elbows bent.",
+   "Press the band overhead, fully extending your arms.",
+   "Pause for a moment at the top, then slowly lower the band back to shoulder height.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1018",
+  "name_en": "band shrug",
+  "equipment": "band",
+  "target": "traps",
+  "secondary_muscles": [
+   "shoulders"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and place the band under your feet, holding the ends with your hands.",
+   "Keep your arms straight and relaxed, and let the band hang in front of your thighs.",
+   "Engage your traps by shrugging your shoulders upward, lifting the band as high as possible.",
+   "Hold the contraction for a moment, then slowly lower your shoulders back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0998",
+  "name_en": "band side triceps extension",
+  "equipment": "band",
+  "target": "triceps",
+  "secondary_muscles": [
+   "shoulders"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and hold the band with both hands, palms facing down.",
+   "Extend your arms straight out to the sides, keeping them parallel to the ground.",
+   "Slowly bend your elbows and bring your hands towards your shoulders, keeping your upper arms still.",
+   "Pause for a moment, then slowly extend your arms back out to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0999",
+  "name_en": "band single leg calf raise",
+  "equipment": "band",
+  "target": "calves",
+  "secondary_muscles": [
+   "ankles",
+   "feet"
+  ],
+  "steps_en": [
+   "Stand with your feet hip-width apart and place the band around the ball of your left foot.",
+   "Hold onto a stable object for balance if needed.",
+   "Slowly raise your left heel off the ground, lifting your body weight onto the ball of your foot.",
+   "Pause for a moment at the top, then slowly lower your left heel back down to the starting position.",
+   "Repeat for the desired number of repetitions, then switch to the right leg."
+  ]
+ },
+ {
+  "id": "1000",
+  "name_en": "band single leg reverse calf raise",
+  "equipment": "band",
+  "target": "calves",
+  "secondary_muscles": [
+   "hamstrings",
+   "glutes"
+  ],
+  "steps_en": [
+   "Stand with your feet hip-width apart and place the band around the ball of your foot.",
+   "Hold onto a stable object for balance.",
+   "Slowly raise your heel off the ground, lifting your body weight onto the ball of your foot.",
+   "Pause for a moment at the top, then slowly lower your heel back down to the starting position.",
+   "Repeat for the desired number of repetitions, then switch to the other leg."
+  ]
+ },
+ {
+  "id": "1001",
+  "name_en": "band single leg split squat",
+  "equipment": "band",
+  "target": "quads",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ],
+  "steps_en": [
+   "Stand with your feet hip-width apart and place a resistance band around your ankles.",
+   "Take a big step forward with your right foot and a smaller step back with your left foot.",
+   "Bend your knees and lower your body until your right thigh is parallel to the ground, keeping your left knee slightly above the ground.",
+   "Push through your right heel to return to the starting position.",
+   "Repeat on the other side."
+  ]
+ }
+]

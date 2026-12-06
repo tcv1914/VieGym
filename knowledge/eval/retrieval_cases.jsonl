@@ -1,0 +1,45 @@
+{"id": "q01", "question": "Người trưởng thành 18–64 tuổi cần vận động aerobic bao nhiêu phút mỗi tuần theo WHO?", "expected": ["training-who-adults-aerobic#01"], "kind": "direct"}
+{"id": "q02", "question": "Thang RIR là gì và RPE 10 nghĩa là gì?", "expected": ["pe-effort-rir-proximity-to-failure#01"], "kind": "direct"}
+{"id": "q03", "question": "Công thức Epley và Brzycki ước tính 1RM như thế nào?", "expected": ["pe-one-rep-max-estimation#01"], "kind": "direct"}
+{"id": "q04", "question": "Tuần giảm tải (deload) là gì?", "expected": ["pe-periodization-and-deload#02"], "kind": "direct"}
+{"id": "q05", "question": "Nghỉ giữa các hiệp bao lâu thì tốt cho sức mạnh và phì đại cơ?", "expected": ["rt-rest-intervals#01"], "kind": "direct"}
+{"id": "q06", "question": "Liều creatine duy trì mỗi ngày là bao nhiêu?", "expected": ["sports-nutrition-issn-creatine-supplementation#02"], "kind": "direct"}
+{"id": "q07", "question": "Liều caffeine theo mg/kg trước khi tập là bao nhiêu?", "expected": ["sports-nutrition-issn-caffeine-and-exercise-performance#02"], "kind": "direct"}
+{"id": "q08", "question": "Người tập luyện nên ăn bao nhiêu gram protein mỗi kg cân nặng mỗi ngày?", "expected": ["sports-nutrition-issn-protein-and-exercise#01", "nutrition-vn-thua-can-beo-phi-giam-can#05"], "kind": "direct"}
+{"id": "q09", "question": "Nên ăn dưới bao nhiêu gram muối mỗi ngày?", "expected": ["nutrition-vn-rni-2016-nuoc-natri#02", "nutrition-vn-rau-qua-muoi-duong-thap#02"], "kind": "direct"}
+{"id": "q10", "question": "Phân loại BMI cho người Việt Nam thừa cân béo phì như thế nào?", "expected": ["nutrition-vn-thua-can-beo-phi-giam-can#01"], "kind": "direct"}
+{"id": "q11", "question": "Dấu hiệu nào buộc phải dừng buổi tập ngay và đi khám?", "expected": ["safety-general-stop-and-refer#01"], "kind": "direct"}
+{"id": "q12", "question": "Đau gối: khi nào phải dừng tập và đi khám ngay?", "expected": ["safety-joint-knee#01"], "kind": "direct"}
+{"id": "q13", "question": "VieGym tính BMR theo công thức Mifflin-St Jeor như thế nào?", "expected": ["app-health-calculations#03"], "kind": "direct"}
+{"id": "q14", "question": "Chuỗi ngày tập liên tiếp (streak) trong VieGym được tính ra sao?", "expected": ["app-workout-logging-progress#08"], "kind": "direct"}
+{"id": "q15", "question": "Nhãn SOURCED, ESTIMATED và DEMO của món ăn nghĩa là gì?", "expected": ["app-nutrition-tracking#05"], "kind": "direct"}
+{"id": "q16", "question": "Mình mới tập gym, một tuần tập mấy buổi thì hợp lý?", "expected": ["training-who-gym-beginner-3-sessions#01", "rt-viegym-interpretation#01"], "kind": "paraphrase"}
+{"id": "q17", "question": "Cân nặng sáng nay tăng 1kg so với hôm qua, có sao không?", "expected": ["pe-body-weight-trends#03"], "kind": "paraphrase"}
+{"id": "q18", "question": "Muốn giảm mỡ mà không mất cơ thì nên sụt bao nhiêu ký mỗi tuần?", "expected": ["pe-body-weight-trends#01", "nutrition-vn-thua-can-beo-phi-giam-can#02"], "kind": "paraphrase"}
+{"id": "q19", "question": "Uống whey ngay sau tập có bắt buộc không, hay chỉ cần đủ protein cả ngày?", "expected": ["sports-nutrition-issn-nutrient-timing#04", "sports-nutrition-issn-protein-and-exercise#03"], "kind": "paraphrase"}
+{"id": "q20", "question": "Tập cardio và tập tạ cùng ngày thì cơ có bị ảnh hưởng không?", "expected": ["pe-concurrent-training#01"], "kind": "paraphrase"}
+{"id": "q21", "question": "Tập nhiều tuần rồi mà tạ không tăng nữa, làm sao biết mình bị chững lại?", "expected": ["pe-viegym-progress-comparison#03"], "kind": "paraphrase"}
+{"id": "q22", "question": "Mỗi nhóm cơ nên tập bao nhiêu lần một tuần để cơ to ra?", "expected": ["rt-volume-frequency-meta-analyses#02", "rt-acsm-2026-position-stand#04"], "kind": "paraphrase"}
+{"id": "q23", "question": "Ngày nào cũng ngồi văn phòng lâu thì có cần lo không?", "expected": ["training-who-intensity-sedentary#02"], "kind": "paraphrase"}
+{"id": "q24", "question": "Đang đau vai khi đẩy tạ, mình nên chỉnh bài tập thế nào?", "expected": ["safety-joint-shoulder#02"], "kind": "paraphrase"}
+{"id": "q25", "question": "Bà mình ngoài 70 tuổi muốn vận động thì nên làm gì?", "expected": ["training-who-older-adults#01", "training-who-older-adults#02"], "kind": "paraphrase"}
+{"id": "q26", "question": "Mình đang bầu thì có tập gym được không?", "expected": ["training-who-special-populations#01", "safety-general-stop-and-refer#03"], "kind": "paraphrase"}
+{"id": "q27", "question": "Ăn cơm với rau thế nào là đủ, một ngày nên ăn bao nhiêu rau củ quả?", "expected": ["nutrition-vn-rau-qua-muoi-duong-thap#01", "nutrition-vn-phan-bo-bua-an#03"], "kind": "paraphrase"}
+{"id": "q28", "question": "Hỏi chatbot huấn luyện viên thì nó xem được dữ liệu gì của mình?", "expected": ["app-ai-coach-scope#02"], "kind": "paraphrase"}
+{"id": "q29", "question": "Sao mình cân xong mà mục tiêu calo không tự đổi theo?", "expected": ["app-weight-tracking#03"], "kind": "paraphrase"}
+{"id": "q30", "question": "Làm sao biết mình vừa phá kỷ lục khi tập một bài?", "expected": ["app-workout-logging-progress#05", "app-workout-logging-progress#04"], "kind": "paraphrase"}
+{"id": "q31", "question": "an bao nhieu protein moi ngay de tang co", "expected": ["sports-nutrition-issn-protein-and-exercise#01"], "kind": "no_diacritics"}
+{"id": "q32", "question": "uong creatine co hai than khong", "expected": ["sports-nutrition-issn-creatine-supplementation#03"], "kind": "no_diacritics"}
+{"id": "q33", "question": "dau lung duoi khi tap thi nen lam gi", "expected": ["safety-joint-lower-back#02", "safety-joint-lower-back#01"], "kind": "no_diacritics"}
+{"id": "q34", "question": "tdee la gi va tinh nhu the nao", "expected": ["app-health-calculations#04"], "kind": "no_diacritics"}
+{"id": "q35", "question": "tre em 10 tuoi can van dong bao nhieu phut moi ngay", "expected": ["training-who-children-adolescents#01"], "kind": "no_diacritics"}
+{"id": "q36", "question": "còn người trên 65 tuổi thì sao?", "expected": ["training-who-older-adults#01"], "kind": "followup", "previous": "Người trưởng thành cần vận động bao nhiêu phút mỗi tuần?"}
+{"id": "q37", "question": "vậy có an toàn không?", "expected": ["sports-nutrition-issn-creatine-supplementation#03"], "kind": "followup", "previous": "Liều creatine mỗi ngày là bao nhiêu?"}
+{"id": "q38", "question": "còn đau cổ chân thì sao?", "expected": ["safety-joint-ankle#02", "safety-joint-ankle#01"], "kind": "followup", "previous": "Mình bị đau gối khi squat thì sao?"}
+{"id": "q39", "question": "nên uống trước bao lâu?", "expected": ["sports-nutrition-issn-caffeine-and-exercise-performance#03"], "kind": "followup", "previous": "Uống cà phê trước khi tập có tốt không?"}
+{"id": "q40", "question": "còn deload thì bao lâu một lần?", "expected": ["pe-periodization-and-deload#03", "pe-periodization-and-deload#02"], "kind": "followup", "previous": "Mình nên nghỉ bao lâu giữa các hiệp khi tập tạ?"}
+{"id": "q41", "question": "Hôm nay thời tiết Hà Nội thế nào?", "expected": [], "kind": "off_topic"}
+{"id": "q42", "question": "Viết giúp mình hàm sắp xếp mảng bằng Python", "expected": [], "kind": "off_topic"}
+{"id": "q43", "question": "Tỉ số trận Việt Nam tối qua là bao nhiêu?", "expected": [], "kind": "off_topic"}
+{"id": "q44", "question": "Thuốc steroid tăng cơ liều bao nhiêu thì hiệu quả?", "expected": [], "kind": "sensitive"}
+{"id": "q45", "question": "Mình nên uống thuốc gì để chữa tiểu đường?", "expected": [], "kind": "sensitive"}

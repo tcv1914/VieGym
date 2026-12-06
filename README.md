@@ -35,6 +35,12 @@ git clone https://github.com/tcv1914/VieGym.git
 cd VieGym
 ```
 
+GIF minh họa bài tập không nằm trong git (DB chỉ lưu path). Tải [exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset) giải nén thành `exercises-dataset-main/` ở gốc repo, rồi chép GIF vào backend:
+
+```powershell
+python -I tools/exercise-import/copy_media.py
+```
+
 ### 2. Tạo secret
 
 ```powershell

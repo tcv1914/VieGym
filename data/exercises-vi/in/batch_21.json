@@ -1,0 +1,704 @@
+[
+ {
+  "id": "1511",
+  "name_en": "hamstring stretch",
+  "equipment": "body weight",
+  "target": "hamstrings",
+  "secondary_muscles": [
+   "glutes"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart.",
+   "Step forward with your right foot and shift your weight onto your right leg.",
+   "Keeping your back straight, slowly bend forward at the hips, reaching towards your right foot with both hands.",
+   "Hold the stretch for 20-30 seconds, then return to the starting position.",
+   "Repeat on the other side."
+  ]
+ },
+ {
+  "id": "2139",
+  "name_en": "hands bike",
+  "equipment": "upper body ergometer",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Adjust the seat height and handlebar position to a comfortable level.",
+   "Sit on the ergometer with your back straight and feet on the pedals.",
+   "Grasp the handles with your hands and position your arms at a 90-degree angle.",
+   "Start pedaling with your hands, pushing and pulling the handles in a controlled motion.",
+   "Continue pedaling for the desired duration or number of repetitions."
+  ]
+ },
+ {
+  "id": "3218",
+  "name_en": "hands clasped circular toe touch (male)",
+  "equipment": "body weight",
+  "target": "glutes",
+  "secondary_muscles": [
+   "hamstrings",
+   "quadriceps",
+   "calves"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and your hands clasped together in front of your chest.",
+   "Bend your knees slightly and hinge forward at the hips, keeping your back straight.",
+   "Lower your hands towards your toes in a circular motion, reaching as far as you can without straining.",
+   "Pause for a moment at the bottom, then slowly return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3215",
+  "name_en": "hands reversed clasped circular toe touch (male)",
+  "equipment": "body weight",
+  "target": "glutes",
+  "secondary_muscles": [
+   "hamstrings",
+   "quadriceps",
+   "calves"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and your arms extended to the sides.",
+   "Bend forward at the waist, keeping your back straight and your knees slightly bent.",
+   "Reach down with your hands and clasp them together behind your legs.",
+   "Slowly raise your hands up and over your head in a circular motion, keeping your legs straight.",
+   "Continue the circular motion until your hands touch your toes.",
+   "Reverse the motion and bring your hands back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3302",
+  "name_en": "handstand",
+  "equipment": "body weight",
+  "target": "triceps",
+  "secondary_muscles": [
+   "shoulders",
+   "core"
+  ],
+  "steps_en": [
+   "Find an open space with enough room to perform a handstand.",
+   "Place your hands on the ground shoulder-width apart, fingers pointing forward.",
+   "Kick your legs up towards the wall, using your core and shoulders to maintain balance.",
+   "Once in a handstand position, engage your triceps to support your body weight.",
+   "Hold the handstand for as long as you can maintain balance.",
+   "To come down, slowly lower your legs back to the ground.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0471",
+  "name_en": "handstand push-up",
+  "equipment": "body weight",
+  "target": "triceps",
+  "secondary_muscles": [
+   "shoulders",
+   "chest",
+   "core"
+  ],
+  "steps_en": [
+   "Find a wall and face away from it, standing a few feet away.",
+   "Place your hands on the ground shoulder-width apart and kick your feet up against the wall, coming into a handstand position.",
+   "Bend your elbows and lower your head towards the ground, keeping your body in a straight line.",
+   "Push through your hands and extend your arms to return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1764",
+  "name_en": "hanging leg hip raise",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "hip flexors",
+   "lower back"
+  ],
+  "steps_en": [
+   "Hang from a pull-up bar with your arms fully extended and your palms facing away from you.",
+   "Engage your core and lift your legs up by flexing your hips and knees until your thighs are parallel to the ground.",
+   "Pause for a moment at the top, then slowly lower your legs back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0472",
+  "name_en": "hanging leg raise",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "hip flexors"
+  ],
+  "steps_en": [
+   "Hang from a pull-up bar with your arms fully extended and your palms facing away from you.",
+   "Engage your core and lift your legs up in front of you, keeping them straight.",
+   "Continue lifting until your legs are parallel to the ground or as high as you can comfortably go.",
+   "Pause for a moment at the top, then slowly lower your legs back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1761",
+  "name_en": "hanging oblique knee raise",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques"
+  ],
+  "steps_en": [
+   "Hang from a pull-up bar with your arms fully extended and your palms facing away from you.",
+   "Engage your core and lift your knees towards your chest, twisting your torso to the side as you do so.",
+   "Pause for a moment at the top, then slowly lower your legs back down to the starting position.",
+   "Repeat on the other side, twisting your torso in the opposite direction.",
+   "Continue alternating sides for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0473",
+  "name_en": "hanging pike",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "hip flexors",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Hang from a pull-up bar with your arms fully extended and your palms facing away from you.",
+   "Engage your core and lift your legs up towards the bar, keeping them straight.",
+   "Continue lifting until your body forms a 'V' shape, with your legs parallel to the ground.",
+   "Hold the position for a moment, then slowly lower your legs back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0474",
+  "name_en": "hanging straight leg hip raise",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "hip flexors"
+  ],
+  "steps_en": [
+   "Hang from a pull-up bar with your arms fully extended and your palms facing away from you.",
+   "Engage your core and lift your legs up in front of you until they are parallel to the ground.",
+   "Pause for a moment at the top, then slowly lower your legs back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0475",
+  "name_en": "hanging straight leg raise",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "hip flexors"
+  ],
+  "steps_en": [
+   "Hang from a pull-up bar with your arms fully extended and your palms facing away from you.",
+   "Engage your core and lift your legs up in front of you, keeping them straight.",
+   "Continue lifting until your legs are parallel to the ground or as high as you can comfortably go.",
+   "Pause for a moment at the top, then slowly lower your legs back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0476",
+  "name_en": "hanging straight twisting leg hip raise",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques",
+   "hip flexors"
+  ],
+  "steps_en": [
+   "Hang from a pull-up bar with your arms fully extended and your legs straight.",
+   "Engage your core and lift your legs up towards your chest, keeping them straight.",
+   "Once your legs are parallel to the ground, twist your hips to one side, bringing your legs towards that side.",
+   "Pause for a moment, then return to the starting position.",
+   "Repeat the movement, but this time twist your hips to the opposite side.",
+   "Continue alternating sides for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3636",
+  "name_en": "high knee against wall",
+  "equipment": "body weight",
+  "target": "cardiovascular system",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "glutes",
+   "calves"
+  ],
+  "steps_en": [
+   "Stand facing a wall with your feet hip-width apart.",
+   "Place your hands on the wall for support.",
+   "Engage your core and lift your right knee up towards your chest, while keeping your left foot on the ground.",
+   "Quickly switch legs, bringing your left knee up towards your chest and lowering your right foot back down.",
+   "Continue alternating legs in a running motion, bringing your knees up as high as possible.",
+   "Maintain a fast pace and keep your upper body stable throughout the exercise.",
+   "Repeat for the desired duration or number of repetitions."
+  ]
+ },
+ {
+  "id": "0484",
+  "name_en": "hip raise (bent knee)",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ],
+  "steps_en": [
+   "Lie flat on your back with your knees bent and feet flat on the ground.",
+   "Place your hands by your sides, palms facing down.",
+   "Engage your core and glutes, then lift your hips off the ground until your body forms a straight line from your knees to your shoulders.",
+   "Pause for a moment at the top, then slowly lower your hips back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1418",
+  "name_en": "hug keens to chest",
+  "equipment": "body weight",
+  "target": "glutes",
+  "secondary_muscles": [
+   "hamstrings",
+   "quadriceps"
+  ],
+  "steps_en": [
+   "Start by standing with your feet shoulder-width apart.",
+   "Bend your knees and lower your body down into a squat position.",
+   "As you squat down, bring your knees up towards your chest and hug them with your arms.",
+   "Hold this position for a moment, then slowly return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3234",
+  "name_en": "hyght dumbbell fly",
+  "equipment": "dumbbell",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "shoulders"
+  ],
+  "steps_en": [
+   "Lie flat on a bench with a dumbbell in each hand, palms facing each other.",
+   "Extend your arms straight up over your chest, with a slight bend in your elbows.",
+   "Keeping a slight bend in your elbows, lower the dumbbells out to the sides in a wide arc until you feel a stretch in your chest.",
+   "Pause for a moment, then reverse the movement and bring the dumbbells back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0489",
+  "name_en": "hyperextension",
+  "equipment": "body weight",
+  "target": "spine",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ],
+  "steps_en": [
+   "Adjust the hyperextension bench so that your upper thighs are resting on the pad and your feet are secured.",
+   "Cross your arms over your chest or place your hands behind your head.",
+   "Lower your upper body towards the ground while keeping your back straight.",
+   "Pause for a moment at the bottom, then raise your upper body back up until it is in line with your legs.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0488",
+  "name_en": "hyperextension (on bench)",
+  "equipment": "body weight",
+  "target": "spine",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ],
+  "steps_en": [
+   "Adjust the hyperextension bench so that your hips are resting comfortably on the pad and your feet are secured.",
+   "Cross your arms over your chest or place your hands behind your head.",
+   "Slowly lower your upper body towards the ground while keeping your back straight.",
+   "Pause for a moment at the bottom, then raise your upper body back up until it is in line with your legs.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3289",
+  "name_en": "impossible dips",
+  "equipment": "body weight",
+  "target": "triceps",
+  "secondary_muscles": [
+   "chest",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Position yourself between two parallel bars with your arms fully extended and your body suspended in the air.",
+   "Bend your knees and cross your ankles.",
+   "Lower your body by bending your elbows until your upper arms are parallel to the ground.",
+   "Pause for a moment, then push yourself back up to the starting position by straightening your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1471",
+  "name_en": "inchworm",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "shoulders",
+   "hamstrings"
+  ],
+  "steps_en": [
+   "Start in a standing position with your feet hip-width apart.",
+   "Bend forward at the waist and place your hands on the ground in front of you.",
+   "Walk your hands forward until you are in a high plank position, with your body in a straight line from head to toe.",
+   "Pause for a moment, then walk your hands back towards your feet, keeping your legs as straight as possible.",
+   "Once your hands reach your feet, stand back up to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3698",
+  "name_en": "inchworm v. 2",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "shoulders",
+   "hamstrings"
+  ],
+  "steps_en": [
+   "Start in a standing position with your feet hip-width apart.",
+   "Bend forward at the waist and place your hands on the ground in front of you.",
+   "Walk your hands forward until you are in a high plank position, with your body in a straight line from head to toe.",
+   "Keeping your legs straight, walk your feet towards your hands, bringing your hips up towards the ceiling.",
+   "Continue walking your hands forward, repeating the movement for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0490",
+  "name_en": "incline close-grip push-up",
+  "equipment": "body weight",
+  "target": "triceps",
+  "secondary_muscles": [
+   "chest",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Place your hands on an elevated surface, such as a bench or step, slightly wider than shoulder-width apart.",
+   "Extend your legs behind you, resting on the balls of your feet, with your body forming a straight line from head to heels.",
+   "Lower your chest towards the elevated surface by bending your elbows, keeping them close to your sides.",
+   "Pause for a moment at the bottom, then push yourself back up to the starting position by straightening your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0491",
+  "name_en": "incline leg hip raise (leg straight)",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "hip flexors"
+  ],
+  "steps_en": [
+   "Lie on an incline bench with your back flat against the bench and your legs extended straight out in front of you.",
+   "Place your hands on the sides of the bench for support.",
+   "Engaging your abs, lift your legs off the bench, raising them as high as you can while keeping them straight.",
+   "Pause for a moment at the top, then slowly lower your legs back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0492",
+  "name_en": "incline push up depth jump",
+  "equipment": "body weight",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders",
+   "core"
+  ],
+  "steps_en": [
+   "Find an elevated surface, such as a bench or step, and place your hands shoulder-width apart on the edge.",
+   "Step your feet back, keeping your body in a straight line from head to heels.",
+   "Lower your chest towards the edge of the surface, bending your elbows and keeping your body aligned.",
+   "Push through your palms to extend your arms and return to the starting position.",
+   "Jump off the edge of the surface, landing softly with your knees slightly bent.",
+   "Repeat the push-up and depth jump for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0493",
+  "name_en": "incline push-up",
+  "equipment": "body weight",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Place your hands on an elevated surface, such as a bench or step, slightly wider than shoulder-width apart.",
+   "Extend your legs behind you, resting on the balls of your feet, creating a straight line from your head to your heels.",
+   "Lower your chest towards the elevated surface by bending your elbows, keeping your body in a straight line.",
+   "Pause for a moment at the bottom, then push yourself back up to the starting position by straightening your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3785",
+  "name_en": "incline push-up (on box)",
+  "equipment": "body weight",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Place your hands on the edge of a box or elevated surface, slightly wider than shoulder-width apart.",
+   "Extend your legs behind you, resting on the balls of your feet, creating a straight line from your head to your heels.",
+   "Lower your chest towards the box by bending your elbows, keeping your body in a straight line.",
+   "Pause for a moment at the bottom, then push yourself back up to the starting position by straightening your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0494",
+  "name_en": "incline reverse grip push-up",
+  "equipment": "body weight",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Place your hands on the edge of a bench or elevated surface, slightly wider than shoulder-width apart.",
+   "Extend your legs behind you, resting on the balls of your feet, creating a straight line from your head to your heels.",
+   "Lower your chest towards the bench by bending your elbows, keeping them close to your sides.",
+   "Pause for a moment at the bottom, then push yourself back up to the starting position by extending your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3011",
+  "name_en": "incline scapula push up",
+  "equipment": "body weight",
+  "target": "serratus anterior",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Set up an incline bench at a 45-degree angle.",
+   "Place your hands on the bench slightly wider than shoulder-width apart.",
+   "Position your feet on the ground, hip-width apart.",
+   "Lower your chest towards the bench, keeping your elbows tucked in.",
+   "As you lower, retract your shoulder blades, squeezing your scapulae together.",
+   "Push through your palms to extend your arms and return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0495",
+  "name_en": "incline twisting sit-up",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques"
+  ],
+  "steps_en": [
+   "Set up an incline bench at a 45-degree angle.",
+   "Lie down on the bench with your feet secured under the foot pads.",
+   "Place your hands behind your head or across your chest.",
+   "Engage your abs and lift your upper body off the bench, curling forward.",
+   "As you curl up, twist your torso to one side, bringing your elbow towards the opposite knee.",
+   "Pause for a moment at the top, then slowly lower your upper body back down to the starting position.",
+   "Repeat the movement, this time twisting your torso to the other side.",
+   "Continue alternating sides for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1564",
+  "name_en": "intermediate hip flexor and quad stretch",
+  "equipment": "rope",
+  "target": "quads",
+  "secondary_muscles": [
+   "hamstrings",
+   "glutes"
+  ],
+  "steps_en": [
+   "Stand upright with your feet shoulder-width apart.",
+   "Hold onto a stable object for support.",
+   "Bend your right knee and bring your right foot towards your glutes, grabbing the rope with your right hand.",
+   "Slowly pull your right foot towards your glutes, feeling a stretch in your right quad.",
+   "Hold the stretch for 20-30 seconds.",
+   "Release the stretch and repeat on the left side."
+  ]
+ },
+ {
+  "id": "0496",
+  "name_en": "inverse leg curl (bench support)",
+  "equipment": "body weight",
+  "target": "hamstrings",
+  "secondary_muscles": [
+   "glutes",
+   "calves"
+  ],
+  "steps_en": [
+   "Lie face down on a bench with your hips at the edge and your legs extended straight behind you.",
+   "Hold onto the bench for support.",
+   "Keeping your upper body still, bend your knees and curl your legs towards your glutes.",
+   "Pause for a moment at the top, then slowly extend your legs back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "2400",
+  "name_en": "inverse leg curl (on pull-up cable machine)",
+  "equipment": "body weight",
+  "target": "hamstrings",
+  "secondary_muscles": [
+   "glutes",
+   "calves"
+  ],
+  "steps_en": [
+   "Adjust the cable machine so that the ankle straps are at the lowest setting.",
+   "Lie face down on the bench with your legs extended and the ankle straps attached to your feet.",
+   "Hold onto the handles of the bench for stability.",
+   "Bend your knees and curl your legs towards your glutes, squeezing your hamstrings.",
+   "Pause for a moment at the top of the movement, then slowly lower your legs back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0499",
+  "name_en": "inverted row",
+  "equipment": "body weight",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Set up a bar at waist height or use a suspension trainer.",
+   "Stand facing the bar or suspension trainer, with your feet shoulder-width apart.",
+   "Grab the bar or handles with an overhand grip, slightly wider than shoulder-width apart.",
+   "Lean back, keeping your body straight and your heels on the ground.",
+   "Pull your chest towards the bar or handles, squeezing your shoulder blades together.",
+   "Pause for a moment at the top, then slowly lower yourself back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "2300",
+  "name_en": "inverted row bent knees",
+  "equipment": "body weight",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Set up a bar at waist height and lie underneath it.",
+   "Grab the bar with an overhand grip, slightly wider than shoulder-width apart.",
+   "Position your body so that your heels are on the ground and your body is straight.",
+   "Pull your chest up towards the bar by squeezing your shoulder blades together.",
+   "Pause for a moment at the top, then slowly lower your body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "2298",
+  "name_en": "inverted row on bench",
+  "equipment": "body weight",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Set up a bench at a height that allows your body to hang freely underneath it.",
+   "Lie face up on the ground with your head towards the bench.",
+   "Reach up and grab the bench with an overhand grip, slightly wider than shoulder-width apart.",
+   "Position your body so that your heels are on the ground and your arms are fully extended.",
+   "Engage your core and squeeze your shoulder blades together as you pull your chest up towards the bench.",
+   "Pause for a moment at the top of the movement, then slowly lower your body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0497",
+  "name_en": "inverted row v. 2",
+  "equipment": "body weight",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Set up a bar at waist height on a Smith machine or use a suspension trainer.",
+   "Stand facing the bar or suspension trainer and grab it with an overhand grip, hands shoulder-width apart.",
+   "Walk your feet forward, leaning back until your body is at a slight angle.",
+   "Keep your body straight and pull your chest up towards the bar or handles, squeezing your shoulder blades together.",
+   "Pause for a moment at the top, then slowly lower yourself back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0498",
+  "name_en": "inverted row with straps",
+  "equipment": "body weight",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Set up a suspension trainer or straps at chest height.",
+   "Stand facing the anchor point and grab the handles with an overhand grip.",
+   "Walk your feet forward, leaning back until your body is at an angle.",
+   "Keep your body straight and engage your core.",
+   "Pull your chest towards the handles, squeezing your shoulder blades together.",
+   "Pause for a moment at the top, then slowly lower yourself back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1419",
+  "name_en": "iron cross stretch",
+  "equipment": "body weight",
+  "target": "glutes",
+  "secondary_muscles": [
+   "hamstrings",
+   "quadriceps"
+  ],
+  "steps_en": [
+   "Lie flat on your back with your arms extended out to the sides.",
+   "Raise your legs up towards the ceiling, keeping them straight.",
+   "Slowly lower your legs to one side, aiming to touch the floor with your feet.",
+   "Hold the stretch for a few seconds, then return your legs to the starting position.",
+   "Repeat the stretch on the other side.",
+   "Continue alternating sides for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1297",
+  "name_en": "isometric chest squeeze",
+  "equipment": "body weight",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and your knees slightly bent.",
+   "Extend your arms straight out in front of you, parallel to the ground, with your palms facing each other.",
+   "Squeeze your chest muscles together as hard as you can, while keeping your arms straight.",
+   "Hold this position for a few seconds, focusing on contracting your chest muscles.",
+   "Release the squeeze and relax your chest muscles.",
+   "Repeat for the desired number of repetitions."
+  ]
+ }
+]
