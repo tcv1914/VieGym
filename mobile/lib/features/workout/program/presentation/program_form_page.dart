@@ -454,6 +454,16 @@ class _ProgramFormPageState extends ConsumerState<ProgramFormPage> {
                 e.rest,
                 (v) => e.rest = v,
               ),
+              const SizedBox(width: 8),
+              _number(
+                '$path.targetWeightKg',
+                'Tạ',
+                'kg',
+                e.weight,
+                (v) => e.weight = v,
+                decimal: true,
+                hint: 'Tùy chọn',
+              ),
             ],
           ),
         ],
@@ -466,21 +476,31 @@ class _ProgramFormPageState extends ConsumerState<ProgramFormPage> {
     String label,
     String unit,
     String value,
-    ValueChanged<String> onChanged,
-  ) => Expanded(
+    ValueChanged<String> onChanged, {
+    bool decimal = false,
+    String? hint,
+  }) => Expanded(
     child: TextFormField(
       key: Key(path),
       initialValue: value,
-      keyboardType: TextInputType.number,
-      inputFormatters: [
-        FilteringTextInputFormatter.digitsOnly,
-        LengthLimitingTextInputFormatter(3),
-      ],
+      keyboardType: decimal
+          ? const TextInputType.numberWithOptions(decimal: true)
+          : TextInputType.number,
+      inputFormatters: decimal
+          ? [
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+              LengthLimitingTextInputFormatter(6),
+            ]
+          : [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(3),
+            ],
       decoration:
           gymInputDecoration(
             context,
             labelText: label,
             suffixText: unit,
+            hintText: hint,
           ).copyWith(
             isDense: true,
             contentPadding: const EdgeInsets.symmetric(

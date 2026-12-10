@@ -13,6 +13,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -59,8 +60,9 @@ public class WorkoutDay {
         this.updatedAt = now;
     }
 
-    public void addExercise(Exercise exercise, int orderNo, int sets, int reps, int restSeconds, Instant now) {
-        exercises.add(new WorkoutExercise(this, exercise, orderNo, sets, reps, restSeconds, now));
+    public void addExercise(Exercise exercise, int orderNo, int sets, int reps, int restSeconds,
+                            BigDecimal targetWeightKg, Instant now) {
+        exercises.add(new WorkoutExercise(this, exercise, orderNo, sets, reps, restSeconds, targetWeightKg, now));
     }
 
     /** Xóa hết bài để INSERT lại theo body (docs/03 §5); phải flush trước khi thêm bài mới. */

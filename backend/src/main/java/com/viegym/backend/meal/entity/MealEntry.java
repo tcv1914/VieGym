@@ -80,6 +80,10 @@ public class MealEntry {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    /** NULL = chưa ăn (docs/47 §A1). */
+    @Column(name = "eaten_at")
+    private Instant eatenAt;
+
     protected MealEntry() {
     }
 
@@ -111,6 +115,19 @@ public class MealEntry {
             this.servings = servings;
         }
         this.updatedAt = now;
+    }
+
+    /** Idempotent: đã ăn rồi thì giữ {@code eaten_at} cũ; bỏ tích khi chưa ăn thì không đổi gì. */
+    public void markEaten(boolean eaten, Instant now) {
+        if (eaten == (eatenAt != null)) {
+            return;
+        }
+        this.eatenAt = eaten ? now : null;
+        this.updatedAt = now;
+    }
+
+    public Instant getEatenAt() {
+        return eatenAt;
     }
 
     public UUID getId() {

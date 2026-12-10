@@ -20,6 +20,7 @@ import com.viegym.backend.workout.entity.WorkoutProgram;
 import com.viegym.backend.workout.repository.WorkoutProgramRepository;
 import com.viegym.backend.workout.repository.WorkoutScheduleRepository;
 import jakarta.persistence.EntityManager;
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -208,8 +209,9 @@ public class WorkoutProgramService {
             WorkoutDay source = days.get(i);
             WorkoutDay day = copy.addDay(source.getName(), i + 1, now);
             for (WorkoutExercise e : source.getExercises()) {
+                // docs/47 B2: bản sao từ mẫu giữ mức tạ NULL (user tự đặt theo sức mình).
                 day.addExercise(e.getExercise(), e.getOrderNo(), e.getTargetSets(), e.getTargetReps(),
-                    e.getRestSeconds(), now);
+                    e.getRestSeconds(), null, now);
             }
         }
         return copy;
@@ -345,7 +347,7 @@ public class WorkoutProgramService {
         for (int j = 0; j < items.size(); j++) {
             ExerciseRequest e = items.get(j);
             day.addExercise(exercises.get(e.exerciseId()), j + 1, e.targetSets(), e.targetReps(),
-                e.restSeconds(), now);
+                e.restSeconds(), e.targetWeightKg(), now);
         }
     }
 
@@ -384,10 +386,16 @@ public class WorkoutProgramService {
     }
 
     List<ExerciseItem> toExerciseItems(WorkoutDay day) {
+        return toExerciseItems(day, Map.of());
+    }
+
+    /** {@code lastWeights}: exerciseId → tạ nặng nhất lần gần nhất (docs/47 B2); thiếu khóa = null. */
+    List<ExerciseItem> toExerciseItems(WorkoutDay day, Map<UUID, BigDecimal> lastWeights) {
         return day.getExercises().stream().map(e -> {
             Exercise ex = e.getExercise();
             return new ExerciseItem(e.getId(), e.getOrderNo(), ex.getId(), ex.getName(), ex.isActive(),
-                mediaUrls.resolve(ex.getThumbnailUrl()), e.getTargetSets(), e.getTargetReps(), e.getRestSeconds());
+                mediaUrls.resolve(ex.getThumbnailUrl()), e.getTargetSets(), e.getTargetReps(), e.getRestSeconds(),
+                e.getTargetWeightKg(), lastWeights.get(ex.getId()));
         }).toList();
     }
 

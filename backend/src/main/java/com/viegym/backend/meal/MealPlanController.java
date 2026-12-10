@@ -2,6 +2,8 @@ package com.viegym.backend.meal;
 
 import com.viegym.backend.common.security.AuthenticatedUser;
 import com.viegym.backend.meal.dto.MealDtos.AddEntryRequest;
+import com.viegym.backend.meal.dto.MealDtos.EatenRequest;
+import com.viegym.backend.meal.dto.MealDtos.MealEatenRequest;
 import com.viegym.backend.meal.dto.MealDtos.MealPlanView;
 import com.viegym.backend.meal.dto.MealDtos.UpdateEntryRequest;
 import jakarta.validation.Valid;
@@ -50,6 +52,18 @@ public class MealPlanController {
     public MealPlanView update(@AuthenticationPrincipal AuthenticatedUser currentUser, @PathVariable UUID id,
                                @Valid @RequestBody UpdateEntryRequest request) {
         return service.update(currentUser.userId(), id, request);
+    }
+
+    @PutMapping("/entries/{id}/eaten")
+    public MealPlanView setEaten(@AuthenticationPrincipal AuthenticatedUser currentUser, @PathVariable UUID id,
+                                 @Valid @RequestBody EatenRequest request) {
+        return service.setEaten(currentUser.userId(), id, request.eaten());
+    }
+
+    @PutMapping("/eaten")
+    public MealPlanView setMealEaten(@AuthenticationPrincipal AuthenticatedUser currentUser,
+                                     @Valid @RequestBody MealEatenRequest request) {
+        return service.setMealEaten(currentUser.userId(), request);
     }
 
     @DeleteMapping("/entries/{id}")

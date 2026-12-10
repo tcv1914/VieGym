@@ -17,6 +17,7 @@ import 'package:mobile/features/workout/schedule/data/schedule_api.dart';
 import 'package:mobile/features/workout/schedule/data/schedule_models.dart';
 import 'package:mobile/features/workout/schedule/presentation/schedule_detail_page.dart';
 import 'package:mobile/features/workout/schedule/presentation/schedule_week_page.dart';
+import 'package:mobile/features/workout/workout_widgets.dart';
 
 class _SignedIn extends AuthController {
   @override
@@ -40,6 +41,7 @@ ProgramDetail _program({
   int version = 0,
   List<ProgramDay>? days,
   bool template = false,
+  double? weightKg,
 }) =>
     ProgramDetail(
       id: 'p1',
@@ -50,7 +52,7 @@ ProgramDetail _program({
       days:
           days ??
           [
-            const ProgramDay(
+            ProgramDay(
               id: 'd1',
               dayOrder: 1,
               name: 'Buổi A',
@@ -64,6 +66,7 @@ ProgramDetail _program({
                   targetSets: 3,
                   targetReps: 10,
                   restSeconds: 90,
+                  targetWeightKg: weightKg,
                 ),
               ],
             ),
@@ -71,9 +74,10 @@ ProgramDetail _program({
     );
 
 class _FakeProgramApi implements ProgramApi {
-  _FakeProgramApi({this.template = false});
+  _FakeProgramApi({this.template = false, this.weightKg});
 
   final bool template;
+  final double? weightKg;
   final created = <Map<String, dynamic>>[];
   final updated = <Map<String, dynamic>>[];
   Object? updateError;
@@ -97,7 +101,8 @@ class _FakeProgramApi implements ProgramApi {
   Future<List<ProgramSummary>> list({bool templates = false}) async => [];
 
   @override
-  Future<ProgramDetail> detail(String id) async => _program(template: template);
+  Future<ProgramDetail> detail(String id) async =>
+      _program(template: template, weightKg: weightKg);
 
   @override
   Future<ProgramDetail> copyTemplate(String templateId) async => _program();
@@ -317,6 +322,35 @@ void main() {
       expect(ProgramDraft().toJson().containsKey('version'), isFalse);
     });
 
+    test('Tạ (kg) tùy chọn: trống thì bỏ khóa, nhận dấu phẩy, sai báo đúng đường dẫn', () {
+      final draft = ProgramDraft.fromDetail(_program(weightKg: 22.5));
+      final e = draft.days[0].exercises[0];
+      expect(e.weight, '22,5');
+      expect(draft.toJson()['days'][0]['exercises'][0]['targetWeightKg'], 22.5);
+
+      e.weight = '';
+      expect(draft.validate(), isEmpty);
+      expect(
+        (draft.toJson()['days'][0]['exercises'][0] as Map).containsKey('targetWeightKg'),
+        isFalse,
+      );
+      expect(ProgramDraft.fromDetail(_program()).days[0].exercises[0].weight, '');
+
+      for (final bad in ['1000', '2,555', '-1', 'abc']) {
+        e.weight = bad;
+        expect(draft.validate()['days[0].exercises[0].targetWeightKg'], '0–999,99, tối đa 2 số lẻ');
+      }
+      e.weight = '0';
+      expect(draft.validate(), isEmpty);
+      expect(draft.toJson()['days'][0]['exercises'][0]['targetWeightKg'], 0.0);
+    });
+
+    test('Dòng kế hoạch có tạ khi giáo án đặt mức tạ', () {
+      expect(planText(3, 10, 90), '3 hiệp × 10 lần · nghỉ 90 giây');
+      expect(planText(3, 10, 90, weightKg: 20), '3 hiệp × 10 lần · 20 kg · nghỉ 90 giây');
+      expect(planText(3, 10, 90, weightKg: 0), '3 hiệp × 10 lần · 0 kg · nghỉ 90 giây');
+    });
+
     test('Đổi thứ tự: số liệu đi theo dòng (key ổn định)', () {
       final day = DraftDay(exercises: [ex('e1')..reps = '5', ex('e2')..reps = '8']);
       final keys = day.exercises.map((e) => e.key).toList();
@@ -401,6 +435,13 @@ void main() {
       expect(find.byKey(const Key('program-delete')), findsOneWidget);
     });
 
+    testWidgets('Chi tiết giáo án hiện mức tạ của bài', (tester) async {
+      await tester.pumpWidget(app(_FakeProgramApi(weightKg: 20)));
+      await tester.tap(find.text('mở chi tiết'));
+      await tester.pumpAndSettle();
+      expect(find.text('3 hiệp × 10 lần · 20 kg · nghỉ 90 giây'), findsOneWidget);
+    });
+
     testWidgets('Giáo án mẫu không có nút xóa', (tester) async {
       final api = _FakeProgramApi(template: true);
       await tester.pumpWidget(app(api));
@@ -473,6 +514,31 @@ void main() {
         {'exerciseId': 'e2', 'targetSets': 4, 'targetReps': 10, 'restSeconds': 60},
       ]);
       expect(find.text('mở form'), findsOneWidget); // đã đóng form
+    });
+
+    testWidgets('Ô "Tạ (kg)" tùy chọn: sai thì chặn, đúng thì gửi trong body', (tester) async {
+      final api = _FakeProgramApi();
+      await tester.pumpWidget(app(api));
+      await tester.tap(find.text('mở form'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('program-name')), 'Có tạ');
+      await tester.tap(find.byKey(const Key('day-add-exercise-0')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('pick-e1')));
+      await tester.pumpAndSettle();
+
+      final weight = find.byKey(const Key('days[0].exercises[0].targetWeightKg'));
+      expect(weight, findsOneWidget);
+      await tester.enterText(weight, '1000');
+      await tester.tap(find.byKey(const Key('program-save')));
+      await tester.pumpAndSettle();
+      expect(api.created, isEmpty);
+      expect(find.text('0–999,99, tối đa 2 số lẻ'), findsWidgets);
+
+      await tester.enterText(weight, '22,5');
+      await tester.tap(find.byKey(const Key('program-save')));
+      await tester.pumpAndSettle();
+      expect(api.created.single['days'][0]['exercises'][0]['targetWeightKg'], 22.5);
     });
 
     testWidgets('Lỗi trường từ server hiện đúng dòng, giữ bản nháp', (tester) async {

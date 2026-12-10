@@ -5,6 +5,9 @@ import 'package:mobile/core/format/date_format.dart';
 import 'package:mobile/core/network/api_client.dart';
 import 'package:mobile/features/auth/application/auth_controller.dart';
 import 'package:mobile/features/auth/data/auth_models.dart';
+import 'package:mobile/features/exercise/data/exercise_api.dart';
+import 'package:mobile/features/exercise/data/exercise_models.dart';
+import 'package:mobile/features/exercise/presentation/exercise_media.dart';
 import 'package:mobile/features/workout/log/application/log_draft.dart';
 import 'package:mobile/features/workout/log/data/log_api.dart';
 import 'package:mobile/features/workout/log/data/log_models.dart';
@@ -30,6 +33,7 @@ class _SignedIn extends AuthController {
   );
 }
 
+/// Ba mức tạ theo thứ tự ưu tiên (docs/47 B4): giáo án → lần trước → tự chọn.
 const _exercises = [
   ProgramExercise(
     id: 'we1',
@@ -40,6 +44,8 @@ const _exercises = [
     targetSets: 2,
     targetReps: 10,
     restSeconds: 90,
+    targetWeightKg: 20,
+    lastWeightKg: 17.5,
   ),
   ProgramExercise(
     id: 'we2',
@@ -50,8 +56,46 @@ const _exercises = [
     targetSets: 2,
     targetReps: 12,
     restSeconds: 60,
+    lastWeightKg: 0,
+  ),
+  ProgramExercise(
+    id: 'we3',
+    orderNo: 3,
+    exerciseId: 'e3',
+    exerciseName: 'Gập bụng',
+    exerciseActive: true,
+    targetSets: 2,
+    targetReps: 15,
+    restSeconds: 45,
   ),
 ];
+
+class _FakeExerciseApi implements ExerciseApi {
+  @override
+  Future<ExerciseDetail> detail(String id) async => ExerciseDetail.fromJson({
+    'id': id,
+    'name': 'Động tác $id',
+    'muscleGroup': 'CORE',
+    'equipment': 'BODYWEIGHT',
+    'difficulty': 'BEGINNER',
+    'instructions': 'Nằm ngửa, co gối\nSiết bụng nâng vai',
+    'commonMistakes': '',
+  });
+
+  @override
+  Future<ExerciseFilters> filters() async => const ExerciseFilters(
+    muscleGroups: [FilterOption('CORE', 'Cơ bụng')],
+    equipment: [FilterOption('BODYWEIGHT', 'Không dụng cụ')],
+    difficulties: [FilterOption('BEGINNER', 'Cơ bản')],
+  );
+
+  @override
+  Future<ExercisePage> search(
+    ExerciseQuery query, {
+    required int page,
+    int size = ExerciseApi.pageSize,
+  }) => throw UnimplementedError();
+}
 
 ScheduleItem _item({
   required DateTime date,
@@ -228,18 +272,20 @@ Widget _app(
     authControllerProvider.overrideWith(_SignedIn.new),
     logApiProvider.overrideWithValue(logApi),
     scheduleApiProvider.overrideWithValue(scheduleApi),
+    exerciseApiProvider.overrideWithValue(_FakeExerciseApi()),
   ],
   child: MaterialApp(home: home),
 );
 
-/// Nhập fixture plan §9: Goblet 10×20, 8×22,5; Chống đẩy 12×0, 10×0.
-Future<void> _fillFixture(WidgetTester tester) async {
-  final values = ['10', '20', '8', '22,5', '12', '0', '10', '0'];
-  final fields = find.byType(TextField);
-  for (var i = 0; i < values.length; i++) {
-    await tester.enterText(fields.at(i), values[i]);
-  }
-  await tester.pump();
+/// Ô tích của dòng bài [name] ở màn thực hiện.
+Finder _check(String name) => find.descendant(
+  of: find.widgetWithText(InkWell, name).first,
+  matching: find.byType(Checkbox),
+);
+
+Future<void> _tapCheck(WidgetTester tester, String name) async {
+  await tester.tap(_check(name));
+  await tester.pumpAndSettle();
 }
 
 Future<void> _submit(WidgetTester tester) async {
@@ -252,56 +298,82 @@ Future<void> _submit(WidgetTester tester) async {
   }
 }
 
+ButtonStyleButton _submitButton(WidgetTester tester) =>
+    tester.widget<ButtonStyleButton>(
+      find.descendant(
+        of: find.byKey(const Key('log-submit')),
+        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+      ),
+    );
+
 void main() {
   group('Bản nháp ghi buổi', () {
     final now = DateTime(2026, 11, 4, 18, 5);
 
-    test('Ô trống không phải 0; tạ 0 và số lẻ dấu phẩy hợp lệ', () {
+    test('Theo lịch: chưa tích bài nào; hiệp điền sẵn theo kế hoạch, tạ giáo án → lần trước → tự chọn', () {
       final draft = LogDraft.fromSchedule(
         _schedule(date: DateTime.utc(2026, 11, 4)),
         now: now,
       );
-      expect(draft.exercises.map((e) => e.sets.length), [2, 2]);
-      final errors = draft.validate();
-      expect(errors['exercises[0].sets[0].reps'], 'Nhập số lần');
+      expect(draft.exercises.map((e) => e.included), [false, false, false]);
+      expect(draft.exercises.map((e) => e.sets.length), [2, 2, 2]);
+      final [squat, pushUp, crunch] = draft.exercises;
+      expect(squat.weightSource, WeightSource.target);
+      expect(squat.sets.map((s) => '${s.reps}×${s.weight}'), [
+        '10×20',
+        '10×20',
+      ]);
+      expect(pushUp.weightSource, WeightSource.last);
+      expect(pushUp.sets.first.weight, '0');
+      expect(crunch.weightSource, WeightSource.none);
+      expect(crunch.sets.first.reps, '15');
+      expect(crunch.sets.first.weight, '');
+      expect(squat.setsFilled, isTrue);
+      expect(crunch.setsFilled, isFalse);
+      expect(draft.validate()['exercises'], isNotNull);
+
+      // Ô trống không phải 0: bài "tự chọn" chưa nhập tạ thì báo lỗi.
+      crunch.included = true;
       expect(
-        errors['exercises[0].sets[0].weightKg'],
+        draft.validate()['exercises[0].sets[0].weightKg'],
         contains('0 nếu không tạ'),
       );
-
-      final sets = draft.exercises[0].sets;
-      sets[0]
-        ..reps = '10'
-        ..weight = '0';
-      sets[1]
-        ..reps = '8'
-        ..weight = '22,5';
-      draft.exercises[1].included = false;
+      crunch.sets[0].weight = '0';
+      crunch.sets[1].weight = '2,5';
       expect(draft.validate(), isEmpty);
-
-      sets[1].weight = '22,555';
-      sets[0].reps = '0';
-      final bad = draft.validate();
-      expect(
-        bad.keys,
-        containsAll([
-          'exercises[0].sets[0].reps',
-          'exercises[0].sets[1].weightKg',
-        ]),
-      );
+      crunch.sets[1].weight = '2,555';
+      expect(draft.validate().keys, contains('exercises[0].sets[1].weightKg'));
     });
 
-    test('Bỏ bài: chỉ gửi bài đã chọn, không có hiệp 0 giả; giờ kết thúc giữ nguyên khi gửi lại', () {
+    test('"Đã chỉnh" khi số hiệp, số lần hoặc tạ khác kế hoạch', () {
       final draft = LogDraft.fromSchedule(
         _schedule(date: DateTime.utc(2026, 11, 4)),
         now: now,
       );
-      draft.exercises[0].included = false;
-      for (final s in draft.exercises[1].sets) {
-        s
-          ..reps = '12'
-          ..weight = '0';
+      final [squat, _, crunch] = draft.exercises;
+      expect(squat.adjusted, isFalse);
+      squat.sets[1].reps = '8';
+      expect(squat.adjusted, isTrue);
+      squat.replaceSets(squat.plannedSets());
+      expect(squat.adjusted, isFalse);
+      squat.sets[0].weight = '22,5';
+      expect(squat.adjusted, isTrue);
+
+      // Bài tự chọn: nhập tạ không tính là chỉnh; thêm hiệp thì có.
+      for (final s in crunch.sets) {
+        s.weight = '5';
       }
+      expect(crunch.adjusted, isFalse);
+      crunch.sets.add(DraftSet(reps: '15', weight: '5'));
+      expect(crunch.adjusted, isTrue);
+    });
+
+    test('Chỉ gửi bài đã tích, không có hiệp 0 giả; giờ kết thúc giữ nguyên khi gửi lại', () {
+      final draft = LogDraft.fromSchedule(
+        _schedule(date: DateTime.utc(2026, 11, 4)),
+        now: now,
+      );
+      draft.exercises[1].included = true;
       final first = draft.toPayload(DateTime(2026, 11, 4, 18, 50));
       final retry = draft.toPayload(DateTime(2026, 11, 4, 19, 30));
       expect(first['exercises'], [
@@ -313,26 +385,18 @@ void main() {
           ],
         },
       ]);
+      expect(first['scheduleId'], 's1');
       expect(first['startedAt'], now.toUtc().toIso8601String());
       expect(retry['endedAt'], first['endedAt']);
       expect(draft.exerciseForPath(0)!.exerciseId, 'e2');
     });
 
-    test('Không chọn bài nào → lỗi; lịch ngày đã qua không gửi giờ', () {
+    test('Lịch ngày đã qua không gửi giờ', () {
       final draft = LogDraft.fromSchedule(
         _schedule(date: DateTime.utc(2026, 11, 1)),
         now: now,
       );
-      for (final e in draft.exercises) {
-        e.included = false;
-      }
-      expect(draft.validate()['exercises'], isNotNull);
       draft.exercises[0].included = true;
-      draft.exercises[0].fillPlannedReps();
-      for (final s in draft.exercises[0].sets) {
-        s.weight = '16';
-      }
-      expect(draft.exercises[0].sets.first.reps, '10');
       final payload = draft.toPayload(now);
       expect(payload['startedAt'], isNull);
       expect(payload['endedAt'], isNull);
@@ -346,43 +410,194 @@ void main() {
     });
   });
 
-  group('Form ghi buổi', () {
-    testWidgets('Nhập fixture, xác nhận, lưu đúng body rồi mở kết quả', (
-      tester,
-    ) async {
+  group('Màn thực hiện buổi tập', () {
+    testWidgets(
+      'Dòng hiện ảnh, tên, hiệp × lần và tạ theo thứ tự ưu tiên; chưa tích thì không lưu được',
+      (tester) async {
+        _tall(tester);
+        await tester.pumpWidget(
+          _app(
+            LogFormPage(schedule: _schedule()),
+            logApi: _FakeLogApi(),
+            scheduleApi: _FakeScheduleApi(_schedule()),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('2 hiệp × 10 lần · 20 kg'), findsOneWidget);
+        expect(find.text('2 hiệp × 12 lần · 0 kg (lần trước)'), findsOneWidget);
+        expect(find.text('2 hiệp × 15 lần · tự chọn'), findsOneWidget);
+        expect(find.byType(ExerciseThumbnail), findsNWidgets(3));
+        expect(find.text('0/3 bài'), findsOneWidget);
+        expect(find.text('Lưu buổi tập (0 bài)'), findsOneWidget);
+        expect(_submitButton(tester).onPressed, isNull);
+        expect(find.byKey(const Key('run-elapsed')), findsOneWidget);
+      },
+    );
+
+    testWidgets('Đồng hồ đã tập chạy theo giờ', (tester) async {
       _tall(tester);
-      final logApi = _FakeLogApi();
-      final scheduleApi = _FakeScheduleApi(_schedule());
+      var t = DateTime.now();
       await tester.pumpWidget(
         _app(
-          LogFormPage(schedule: _schedule()),
-          logApi: logApi,
-          scheduleApi: scheduleApi,
+          LogFormPage(schedule: _schedule(), clock: () => t),
+          logApi: _FakeLogApi(),
+          scheduleApi: _FakeScheduleApi(_schedule()),
         ),
       );
-      await tester.pumpAndSettle();
-      expect(find.text('Kế hoạch: 2 hiệp × 10 lần'), findsOneWidget);
-
-      // Chưa nhập gì → không gửi.
-      await _submit(tester);
-      expect(logApi.payloads, isEmpty);
-      expect(find.text('Nhập số lần'), findsWidgets);
-
-      await _fillFixture(tester);
-      await _submit(tester);
-      expect(logApi.payloads, hasLength(1));
-      final exercises = logApi.payloads.single['exercises'] as List;
-      expect(exercises[0], {
-        'exerciseId': 'e1',
-        'sets': [
-          {'reps': 10, 'weightKg': 20.0},
-          {'reps': 8, 'weightKg': 22.5},
-        ],
-      });
-      expect(find.text('Kết quả buổi tập'), findsOneWidget);
-      expect(find.text('1. Goblet Squat (tên lúc ghi)'), findsOneWidget);
-      expect(find.text('22,5'), findsOneWidget);
+      await tester.pump();
+      expect(find.text('00:00'), findsOneWidget);
+      t = t.add(const Duration(minutes: 1, seconds: 15));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('01:15'), findsOneWidget);
     });
+
+    testWidgets(
+      'Tích nhanh điền đủ hiệp; lưu chỉ gửi bài đã tích rồi mở kết quả',
+      (tester) async {
+        _tall(tester);
+        final logApi = _FakeLogApi();
+        await tester.pumpWidget(
+          _app(
+            LogFormPage(schedule: _schedule()),
+            logApi: logApi,
+            scheduleApi: _FakeScheduleApi(_schedule()),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await _tapCheck(tester, 'Goblet Squat');
+        await _tapCheck(tester, 'Chống đẩy');
+        expect(find.text('2/3 bài'), findsOneWidget);
+        // Bỏ tích = bài không gửi lên.
+        await _tapCheck(tester, 'Chống đẩy');
+        expect(find.text('1/3 bài'), findsOneWidget);
+        expect(find.text('Lưu buổi tập (1 bài)'), findsOneWidget);
+        expect(find.text('THỰC HIỆN BÀI'), findsNothing);
+
+        await _submit(tester);
+        expect(logApi.payloads, hasLength(1));
+        final payload = logApi.payloads.single;
+        expect(payload['scheduleId'], 's1');
+        expect(payload['startedAt'], isNotNull);
+        expect(payload['exercises'], [
+          {
+            'exerciseId': 'e1',
+            'sets': [
+              {'reps': 10, 'weightKg': 20.0},
+              {'reps': 10, 'weightKg': 20.0},
+            ],
+          },
+        ]);
+        expect(find.text('Kết quả buổi tập'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Bài "tự chọn": tích mở chi tiết để nhập tạ, "Hoàn thành bài" thì tích',
+      (tester) async {
+        _tall(tester);
+        final logApi = _FakeLogApi();
+        await tester.pumpWidget(
+          _app(
+            LogFormPage(schedule: _schedule()),
+            logApi: logApi,
+            scheduleApi: _FakeScheduleApi(_schedule()),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await _tapCheck(tester, 'Gập bụng');
+        expect(find.text('THỰC HIỆN BÀI'), findsOneWidget);
+        expect(
+          find.text('Kế hoạch: 2 hiệp × 15 lần · tự chọn'),
+          findsOneWidget,
+        );
+        expect(find.text('Nghỉ gợi ý 45 giây giữa các hiệp'), findsOneWidget);
+        expect(find.text('Các bước thực hiện'), findsOneWidget);
+        expect(find.text('Siết bụng nâng vai'), findsOneWidget);
+        expect(find.text('Cơ bụng'), findsOneWidget);
+
+        // Chưa nhập tạ → không hoàn thành.
+        await tester.tap(find.byKey(const Key('run-complete')));
+        await tester.pumpAndSettle();
+        expect(find.text('Nhập kg (0 nếu không tạ)'), findsNWidgets(2));
+        expect(find.text('THỰC HIỆN BÀI'), findsOneWidget);
+
+        await tester.enterText(find.byKey(const Key('run-kg-0')), '0');
+        await tester.enterText(find.byKey(const Key('run-kg-1')), '5');
+        await tester.enterText(find.byKey(const Key('run-reps-1')), '12');
+        await tester.tap(find.byKey(const Key('run-add-set')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('run-complete')));
+        await tester.pumpAndSettle();
+
+        expect(find.text('THỰC HIỆN BÀI'), findsNothing);
+        expect(find.text('1/3 bài'), findsOneWidget);
+        expect(find.text('đã chỉnh · 3 hiệp'), findsOneWidget);
+        await _submit(tester);
+        expect(logApi.payloads.single['exercises'], [
+          {
+            'exerciseId': 'e3',
+            'sets': [
+              {'reps': 15, 'weightKg': 0.0},
+              {'reps': 12, 'weightKg': 5.0},
+              {'reps': 12, 'weightKg': 5.0},
+            ],
+          },
+        ]);
+      },
+    );
+
+    testWidgets(
+      'Bấm dòng, sửa hiệp 2 còn 8 lần: quay lại không lưu; "Hoàn thành bài" thì tích + "đã chỉnh"',
+      (tester) async {
+        _tall(tester);
+        final logApi = _FakeLogApi();
+        await tester.pumpWidget(
+          _app(
+            LogFormPage(schedule: _schedule()),
+            logApi: logApi,
+            scheduleApi: _FakeScheduleApi(_schedule()),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Goblet Squat'));
+        await tester.pumpAndSettle();
+        expect(find.text('Kế hoạch: 2 hiệp × 10 lần · 20 kg'), findsOneWidget);
+        await tester.enterText(find.byKey(const Key('run-reps-1')), '8');
+        await tester.pump();
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        expect(find.text('Bỏ số vừa sửa?'), findsOneWidget);
+        await tester.tap(find.byKey(const Key('run-discard')));
+        await tester.pumpAndSettle();
+        expect(find.text('0/3 bài'), findsOneWidget);
+
+        await tester.tap(find.text('Goblet Squat'));
+        await tester.pumpAndSettle();
+        expect(
+          tester
+              .widget<TextField>(find.byKey(const Key('run-reps-1')))
+              .controller!
+              .text,
+          '10',
+        );
+        await tester.enterText(find.byKey(const Key('run-reps-1')), '8');
+        await tester.tap(find.byKey(const Key('run-complete')));
+        await tester.pumpAndSettle();
+        expect(find.text('1/3 bài'), findsOneWidget);
+        expect(find.text('đã chỉnh · 2 hiệp'), findsOneWidget);
+
+        await _submit(tester);
+        expect(logApi.payloads.single['exercises'], [
+          {
+            'exerciseId': 'e1',
+            'sets': [
+              {'reps': 10, 'weightKg': 20.0},
+              {'reps': 8, 'weightKg': 20.0},
+            ],
+          },
+        ]);
+      },
+    );
 
     testWidgets('Gửi lặp → 409 kèm id: giữ nháp, cho mở kết quả đã lưu', (
       tester,
@@ -402,7 +617,8 @@ void main() {
           scheduleApi: _FakeScheduleApi(_schedule()),
         ),
       );
-      await _fillFixture(tester);
+      await tester.pumpAndSettle();
+      await _tapCheck(tester, 'Goblet Squat');
       await _submit(tester);
       expect(find.text('Đã có kết quả'), findsOneWidget);
       await tester.tap(find.byKey(const Key('log-open-existing')));
@@ -411,9 +627,9 @@ void main() {
 
       await tester.pageBack();
       await tester.pumpAndSettle();
-      // Quay lại form: dữ liệu đang nhập vẫn còn.
+      // Quay lại màn thực hiện: bài đã tích vẫn còn.
       expect(find.byKey(const Key('log-banner')), findsOneWidget);
-      expect(find.widgetWithText(TextField, '22,5'), findsOneWidget);
+      expect(find.text('1/3 bài'), findsOneWidget);
     });
 
     testWidgets(
@@ -431,7 +647,8 @@ void main() {
             scheduleApi: scheduleApi,
           ),
         );
-        await _fillFixture(tester);
+        await tester.pumpAndSettle();
+        await _tapCheck(tester, 'Goblet Squat');
         await _submit(tester);
         expect(scheduleApi.detailCalls, 1);
         expect(logApi.payloads, hasLength(1));
@@ -451,13 +668,14 @@ void main() {
           scheduleApi: _FakeScheduleApi(_schedule()),
         ),
       );
-      await _fillFixture(tester);
+      await tester.pumpAndSettle();
+      await _tapCheck(tester, 'Goblet Squat');
       await _submit(tester);
       expect(
         find.textContaining('Máy chủ chưa nhận được kết quả'),
         findsOneWidget,
       );
-      expect(find.widgetWithText(TextField, '22,5'), findsOneWidget);
+      expect(find.text('1/3 bài'), findsOneWidget);
 
       // Gửi lại cùng giờ kết thúc.
       await _submit(tester);
@@ -466,7 +684,7 @@ void main() {
       expect(find.text('Kết quả buổi tập'), findsOneWidget);
     });
 
-    testWidgets('Lỗi trường từ server hiện đúng ô của bài đã chọn', (
+    testWidgets('Lỗi trường từ server hiện đúng dòng của bài đã tích', (
       tester,
     ) async {
       _tall(tester);
@@ -486,13 +704,21 @@ void main() {
           scheduleApi: _FakeScheduleApi(_schedule()),
         ),
       );
-      await _fillFixture(tester);
+      await tester.pumpAndSettle();
+      await _tapCheck(tester, 'Chống đẩy');
       await _submit(tester);
-      expect(find.text('Mức tạ từ 0 đến 999,99 kg'), findsOneWidget);
+      expect(find.text('Hiệp 2: Mức tạ từ 0 đến 999,99 kg'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.widgetWithText(InkWell, 'Chống đẩy').first,
+          matching: find.text('Hiệp 2: Mức tạ từ 0 đến 999,99 kg'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Kết quả buổi tập'), findsNothing);
     });
 
-    testWidgets('Rời form khi đã nhập thì hỏi lại', (tester) async {
+    testWidgets('Rời màn khi đã tích thì hỏi lại', (tester) async {
       _tall(tester);
       final scheduleApi = _FakeScheduleApi(_schedule());
       await tester.pumpWidget(
@@ -513,14 +739,13 @@ void main() {
       );
       await tester.tap(find.text('mở form'));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField).first, '10');
-      await tester.pump();
+      await _tapCheck(tester, 'Goblet Squat');
       await tester.pageBack();
       await tester.pumpAndSettle();
       expect(find.text('Bỏ dữ liệu đang nhập?'), findsOneWidget);
       await tester.tap(find.text('Tiếp tục nhập'));
       await tester.pumpAndSettle();
-      expect(find.text('Ghi buổi: Buổi A'), findsOneWidget);
+      expect(find.text('THỰC HIỆN BUỔI TẬP'), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('log-discard')));

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/format/date_format.dart';
 import '../../../auth/application/auth_controller.dart';
 import '../../../auth/data/auth_models.dart';
+import '../../../ai/insight/application/insight_providers.dart';
 import '../../../dashboard/application/dashboard_providers.dart';
 import '../data/meal_api.dart';
 import '../data/meal_models.dart';
@@ -95,6 +96,55 @@ class MealPlanController extends Notifier<MealPlanState> {
 
   Future<void> deleteEntry(String entryId) async =>
       _apply(await _api.delete(entryId));
+
+  /// Tích/bỏ tích một món: đổi ngay trên UI, lỗi thì trả lại và ném cho nơi gọi báo (docs/47 §A4).
+  Future<void> setEntryEaten(MealEntry entry, bool eaten) => _optimisticEaten(
+    (e) => e.id == entry.id,
+    eaten,
+    () => _api.setEntryEaten(entry.id, eaten),
+  );
+
+  /// "Đã ăn cả bữa" / "Bỏ đánh dấu" cho một bữa của ngày đang xem.
+  Future<void> setMealEaten(MealType type, bool eaten) {
+    final date = state.date;
+    return _optimisticEaten(
+      (e) => e.mealType == type,
+      eaten,
+      () => _api.setMealEaten(date, type, eaten),
+    );
+  }
+
+  Future<void> _optimisticEaten(
+    bool Function(MealEntry) test,
+    bool eaten,
+    Future<MealPlan> Function() call,
+  ) async {
+    final before = state.plan;
+    final day = state.date;
+    if (before != null) {
+      state = MealPlanState(
+        date: day,
+        plan: before.withEaten(test, eaten),
+        loading: false,
+      );
+    }
+    try {
+      final plan = await call();
+      _apply(plan);
+      if (ref.mounted) ref.invalidate(nutritionInsightProvider);
+    } catch (e) {
+      // Chỉ hoàn lại phần vừa đổi, không ghi đè các thao tác khác đang bay.
+      final current = ref.mounted ? state.plan : null;
+      if (current != null && current.date == day) {
+        state = MealPlanState(
+          date: day,
+          plan: current.withEaten(test, !eaten),
+          loading: false,
+        );
+      }
+      rethrow;
+    }
+  }
 
   /// Thực đơn trả về sau khi áp dụng gợi ý AI (server đã ghi các món).
   void applySuggested(MealPlan plan) => _apply(plan);

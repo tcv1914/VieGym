@@ -112,6 +112,14 @@ class MealPlanPage extends ConsumerWidget {
                   writable: writable,
                   onAdd: () => _addFood(context, ref, plan.date, type),
                   onEdit: (entry) => _editEntry(context, ref, entry),
+                  onToggleEntry: (entry, eaten) => _eatenGuard(
+                    context,
+                    () => controller.setEntryEaten(entry, eaten),
+                  ),
+                  onToggleMeal: (eaten) => _eatenGuard(
+                    context,
+                    () => controller.setMealEaten(type, eaten),
+                  ),
                 ),
               ),
           ],
@@ -183,6 +191,19 @@ class MealPlanPage extends ConsumerWidget {
       onDelete: () =>
           _guard(controller, () => controller.deleteEntry(entry.id)),
     );
+  }
+
+  /// Cập nhật lạc quan đã được trả lại khi lỗi; chỉ cần báo (docs/47 §A4).
+  static Future<void> _eatenGuard(
+    BuildContext context,
+    Future<void> Function() action,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await action();
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(mealErrorText(e))));
+    }
   }
 
   static Future<String?> _guard(
@@ -327,9 +348,9 @@ class _TotalsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final t = plan.totals;
+    final t = plan.eatenTotals;
     final target = plan.targets;
-    final remaining = plan.remaining;
+    final remaining = plan.eatenRemaining;
     final isOver = remaining != null && remaining.kcal < 0;
 
     return GymCard(
@@ -346,10 +367,19 @@ class _TotalsCard extends StatelessWidget {
           Text(
             target == null
                 ? 'Đã ăn ${kcalText(t.kcal)}'
-                : 'Đã ăn ${kcalText(t.kcal)} / ${kcalText(target.kcal)}',
+                : 'Đã ăn ${kcalText(t.kcal)} / Mục tiêu ${kcalText(target.kcal)}',
             key: const Key('meal-total-kcal'),
             style: theme.textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'Kế hoạch ${kcalText(plan.totals.kcal)}',
+            key: const Key('meal-plan-kcal'),
+            style: TextStyle(
+              color: scheme.onSurfaceVariant,
+              fontWeight: FontWeight.w600,
             ),
           ),
           if (target != null && remaining != null) ...[
@@ -380,12 +410,7 @@ class _TotalsCard extends StatelessWidget {
           const SizedBox(height: 8),
           _macroRow('Đạm', t.protein, target?.protein, GymColors.proteinBlue),
           const SizedBox(height: 3),
-          _macroRow(
-            'Bột đường',
-            t.carbs,
-            target?.carbs,
-            GymColors.carbsAmber,
-          ),
+          _macroRow('Bột đường', t.carbs, target?.carbs, GymColors.carbsAmber),
           const SizedBox(height: 3),
           _macroRow('Béo', t.fat, target?.fat, GymColors.fatRose),
           const SizedBox(height: 6),
@@ -437,6 +462,8 @@ class _MealSection extends StatelessWidget {
     required this.writable,
     required this.onAdd,
     required this.onEdit,
+    required this.onToggleEntry,
+    required this.onToggleMeal,
   });
 
   final MealPlan plan;
@@ -444,6 +471,8 @@ class _MealSection extends StatelessWidget {
   final bool writable;
   final VoidCallback onAdd;
   final ValueChanged<MealEntry> onEdit;
+  final void Function(MealEntry entry, bool eaten) onToggleEntry;
+  final ValueChanged<bool> onToggleMeal;
 
   IconData _mealIcon(MealType t) => switch (t) {
     MealType.breakfast => Icons.wb_sunny_outlined,
@@ -457,6 +486,9 @@ class _MealSection extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final entries = plan.meals[type] ?? const [];
     final total = plan.mealTotals[type] ?? Nutrients.zero;
+    // Chỉ tích được hôm nay và ngày đã qua (docs/47 §A2).
+    final canEat = !plan.date.isAfter(today());
+    final allEaten = entries.isNotEmpty && entries.every((e) => e.eaten);
 
     return GymCard(
       cardKey: Key('meal-section-${type.code}'),
@@ -486,9 +518,8 @@ class _MealSection extends StatelessWidget {
                   children: [
                     Text(
                       type.label,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w800),
                     ),
                     Text(
                       kcalText(total.kcal),
@@ -523,15 +554,26 @@ class _MealSection extends StatelessWidget {
               ),
             ],
           ),
+          if (canEat && entries.isNotEmpty)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                key: Key('meal-eat-all-${type.code}'),
+                style: TextButton.styleFrom(
+                  foregroundColor: GymColors.heroMid,
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                ),
+                onPressed: () => onToggleMeal(!allEaten),
+                child: Text(allEaten ? 'Bỏ đánh dấu' : 'Đã ăn cả bữa'),
+              ),
+            ),
           if (entries.isEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 10, bottom: 2),
               child: Text(
                 'Chưa có món',
-                style: TextStyle(
-                  color: scheme.onSurfaceVariant,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13),
               ),
             )
           else ...[
@@ -543,6 +585,19 @@ class _MealSection extends StatelessWidget {
               key: Key('meal-entry-${e.id}'),
               contentPadding: EdgeInsets.zero,
               dense: true,
+              leading: Tooltip(
+                message: canEat
+                    ? (e.eaten ? 'Bỏ đánh dấu đã ăn' : 'Đánh dấu đã ăn')
+                    : 'Chỉ đánh dấu đã ăn cho hôm nay hoặc ngày đã qua',
+                child: Checkbox(
+                  key: Key('meal-eaten-${e.id}'),
+                  value: e.eaten,
+                  activeColor: GymColors.vibrantGreen,
+                  onChanged: canEat
+                      ? (v) => onToggleEntry(e, v ?? false)
+                      : null,
+                ),
+              ),
               title: Text(
                 e.foodName,
                 style: const TextStyle(

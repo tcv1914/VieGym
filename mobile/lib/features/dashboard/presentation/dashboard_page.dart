@@ -527,9 +527,9 @@ class _NutritionCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final n = data.nutrition;
-    final t = n.totals;
+    final t = n.eatenTotals;
     final target = n.targets;
-    final remaining = n.remaining;
+    final remaining = n.eatenRemaining;
     final isToday = data.date == today();
     final isOver = remaining != null && remaining.kcal < 0;
     final accent = isOver ? scheme.error : const Color(0xFFEA580C);
@@ -558,8 +558,8 @@ class _NutritionCard extends ConsumerWidget {
                   Expanded(
                     child: Text(
                       target == null
-                          ? _kcal(t.kcal)
-                          : '${formatVi(t.kcal, decimals: 0)} / ${_kcal(target.kcal)}',
+                          ? 'Đã ăn ${_kcal(t.kcal)}'
+                          : 'Đã ăn ${formatVi(t.kcal, decimals: 0)} / ${_kcal(target.kcal)}',
                       key: const Key('dashboard-kcal'),
                       style: theme.textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w800,
@@ -589,13 +589,21 @@ class _NutritionCard extends ConsumerWidget {
                         style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
-                          color: isOver
-                              ? scheme.error
-                              : AuthGymColors.heroMid,
+                          color: isOver ? scheme.error : AuthGymColors.heroMid,
                         ),
                       ),
                     ),
                 ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Kế hoạch ${_kcal(n.totals.kcal)}',
+                key: const Key('dashboard-plan-kcal'),
+                style: TextStyle(
+                  color: scheme.onSurfaceVariant,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               if (target != null && remaining != null) ...[
                 const SizedBox(height: 10),
@@ -777,9 +785,8 @@ class _TrainingCard extends ConsumerWidget {
   final Dashboard data;
 
   Future<void> _push(BuildContext context, WidgetRef ref, Widget page) async {
-    await Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => page));
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => page));
     ref.invalidate(dashboardProvider);
   }
 

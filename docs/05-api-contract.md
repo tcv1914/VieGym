@@ -288,13 +288,14 @@ Mặc định `mine`. **200**: `{ "items": [ { "id", "name", "description", "isT
       "dayOrder": 1,
       "name": "Buổi A",
       "exercises": [
-        { "id": "uuid", "orderNo": 1, "exerciseId": "uuid", "exerciseName": "Squat với tạ đơn", "targetSets": 3, "targetReps": 10, "restSeconds": 90 }
+        { "id": "uuid", "orderNo": 1, "exerciseId": "uuid", "exerciseName": "Squat với tạ đơn", "targetSets": 3, "targetReps": 10, "restSeconds": 90, "targetWeightKg": 20.00, "lastWeightKg": null }
       ]
     }
   ]
 }
 ```
 
+[v1.5, docs/47 B2] `targetWeightKg`: mức tạ dự kiến (kg), `null` = chưa đặt, `0` = không dùng tạ ngoài. `lastWeightKg`: luôn `null` ở chi tiết giáo án (chỉ tính ở `GET /workout-schedules/{id}`).
 Lỗi: `404`.
 
 ### `POST /workout-programs` — User
@@ -313,13 +314,14 @@ hoặc tự tạo:
   "description": null,
   "activate": true,
   "days": [
-    { "name": "Buổi A", "exercises": [ { "exerciseId": "uuid", "targetSets": 3, "targetReps": 10, "restSeconds": 90 } ] }
+    { "name": "Buổi A", "exercises": [ { "exerciseId": "uuid", "targetSets": 3, "targetReps": 10, "restSeconds": 90, "targetWeightKg": 20 } ] }
   ]
 }
 ```
 
 **201**: cấu trúc như `GET /workout-programs/{id}`.
-Validation: có `templateId` **hoặc** `name` + `days`, không cả hai; 1–7 buổi; mỗi buổi 1–15 bài; `targetSets` 1–10, `targetReps` 1–100, `restSeconds` 0–600. `dayOrder`/`orderNo` do backend gán theo thứ tự mảng.
+Validation: có `templateId` **hoặc** `name` + `days`, không cả hai; 1–7 buổi; mỗi buổi 1–15 bài; `targetSets` 1–10, `targetReps` 1–100, `restSeconds` 0–600; `targetWeightKg` tùy chọn 0–999,99, tối đa 2 chữ số lẻ (bỏ trống/`null` = chưa đặt) [v1.5]. `dayOrder`/`orderNo` do backend gán theo thứ tự mảng.
+Sao chép từ mẫu (`templateId`) và bản nháp AI gợi ý: `targetWeightKg` = `null`.
 Lỗi: `400`, `404` (template không tồn tại), `422 EXERCISE_INACTIVE`.
 
 ### `PUT /workout-programs/{id}` — User
@@ -376,6 +378,7 @@ Khoảng đóng [from, to], tối đa 62 ngày; không gửi cả hai = tuần h
 
 **200**: phần tử như trên + `"exercises"` của buổi (giống `days[].exercises`) để mở màn ghi nhận. Lỗi: `404`.
 [Ngày 8] `workoutLogId` (cả danh sách và chi tiết) là id log khi lịch đã `COMPLETED`, còn lại `null`.
+[v1.5, docs/47 B2] Mỗi bài có `targetWeightKg` (như giáo án) và `lastWeightKg`: mức tạ nặng nhất trong **lần gần nhất** chính user ghi bài này (mọi log, kể cả tập tự do; "gần nhất" theo `workoutDate` rồi thời điểm tạo), `null` nếu chưa từng ghi. App dùng `targetWeightKg` → `lastWeightKg` → "tự chọn" để điền sẵn màn thực hiện; API ghi buổi tập không đổi.
 
 ### `PUT /workout-schedules/{id}` — User
 
@@ -622,7 +625,9 @@ Mặc định hôm nay theo múi giờ user. Chưa có thực đơn vẫn trả 
         "carbsG": 82.5,
         "fatG": 18.0,
         "dataQuality": "SOURCED",
-        "createdAt": "2026-10-20T00:30:00Z"
+        "createdAt": "2026-10-20T00:30:00Z",
+        "eaten": false,
+        "eatenAt": null
       }
     ],
     "LUNCH": [],
@@ -638,12 +643,15 @@ Mặc định hôm nay theo múi giờ user. Chưa có thực đơn vẫn trả 
   "totals": { "kcal": 645.0, "proteinG": 37.5, "carbsG": 82.5, "fatG": 18.0 },
   "targets": { "kcal": 2791.6, "proteinG": 117.0, "carbsG": 406.4, "fatG": 77.5 },
   "remaining": { "kcal": 2146.6, "proteinG": 79.5, "carbsG": 323.9, "fatG": 59.5 },
-  "targetsCalculatedAt": "2026-10-19T08:00:00Z"
+  "targetsCalculatedAt": "2026-10-19T08:00:00Z",
+  "eatenTotals": { "kcal": 0.0, "proteinG": 0.0, "carbsG": 0.0, "fatG": 0.0 },
+  "eatenRemaining": { "kcal": 2791.6, "proteinG": 117.0, "carbsG": 406.4, "fatG": 77.5 }
 }
 ```
 
-`*PerServing*` là snapshot một khẩu phần lúc thêm; `kcal`… của mục = `servings × snapshot`. Tổng cộng ở độ chính xác lưu trữ, làm tròn HALF_UP 2 chữ số khi trả về (NUT-BR07). `servingSize`/`servingUnit` `null` khi nguồn không ghi khối lượng (docs/20 §2).
+`*PerServing* là snapshot một khẩu phần lúc thêm; `kcal`… của mục = `servings × snapshot`. Tổng cộng ở độ chính xác lưu trữ, làm tròn HALF_UP 2 chữ số khi trả về (NUT-BR07). `servingSize`/`servingUnit` `null` khi nguồn không ghi khối lượng (docs/20 §2).
 `targets`/`remaining`/`targetsCalculatedAt` là `null` khi chưa có hồ sơ (UC07‑A8). `targets` là mục tiêu **hiện tại**, kể cả khi xem ngày cũ (NUT-BR09). `remaining` âm = vượt mục tiêu (UC07‑A7).
+[v1.5, docs/47 §A] `totals`/`remaining` là theo **kế hoạch** (mọi món). `eatenTotals` chỉ cộng các món `eaten = true`; `eatenRemaining` = `targets − eatenTotals`, `null` khi chưa có mục tiêu. Mục có `eaten`/`eatenAt` (`null` khi chưa ăn).
 
 ### `POST /meal-plans/entries` — User
 
@@ -662,6 +670,22 @@ Lỗi: `400`, `404` (món không tồn tại), `422 FOOD_INACTIVE`, `422 MEAL_PL
 ```
 
 Cả hai field tùy chọn, ít nhất một. Tính lại từ snapshot, không đọc lại món; món đã ẩn vẫn sửa được. **200**: toàn bộ thực đơn ngày. Lỗi: `400`, `404` (không tồn tại hoặc của user khác).
+
+### `PUT /meal-plans/entries/{id}/eaten` — User
+
+```json
+{ "eaten": true }
+```
+
+Đánh dấu một món đã ăn / chưa ăn. **200**: toàn bộ thực đơn ngày. Idempotent (đã `true` thì giữ `eatenAt` cũ). Sửa `servings` không đổi trạng thái ăn. Lỗi: `400` (thiếu `eaten`), `404` (không tồn tại hoặc của user khác), `422 MEAL_DATE_IN_FUTURE` (ngày thực đơn > hôm nay theo múi giờ user).
+
+### `PUT /meal-plans/eaten` — User
+
+```json
+{ "date": "2026-10-20", "mealType": "LUNCH", "eaten": true }
+```
+
+Đánh dấu mọi món của một bữa trong ngày. **200**: toàn bộ thực đơn ngày; bữa/ngày trống → 200, không đổi gì, không tạo dữ liệu. Lỗi: `400`, `422 MEAL_DATE_IN_FUTURE`.
 
 ### `DELETE /meal-plans/entries/{id}` — User
 
@@ -685,7 +709,9 @@ Cả hai field tùy chọn, ít nhất một. Tính lại từ snapshot, không 
     "totals": { "kcal": 645.0, "proteinG": 37.5, "carbsG": 82.5, "fatG": 18.0 },
     "targets": { "kcal": 2791.6, "proteinG": 117.0, "carbsG": 406.4, "fatG": 77.5 },
     "remaining": { "kcal": 2146.6, "proteinG": 79.5, "carbsG": 323.9, "fatG": 59.5 },
-    "targetsCalculatedAt": "2026-10-19T03:00:00Z"
+    "targetsCalculatedAt": "2026-10-19T03:00:00Z",
+    "eatenTotals": { "kcal": 300.0, "proteinG": 15.0, "carbsG": 45.0, "fatG": 6.0 },
+    "eatenRemaining": { "kcal": 2491.6, "proteinG": 102.0, "carbsG": 361.4, "fatG": 71.5 }
   },
   "training": {
     "today": [ { "scheduleId": "uuid", "scheduledDate": "2026-10-20", "startTime": "18:00", "name": "Buổi A", "programName": "Full Body", "status": "COMPLETED", "workoutLogId": "uuid" } ],
@@ -699,7 +725,7 @@ Cả hai field tùy chọn, ít nhất một. Tính lại từ snapshot, không 
 
 Tuần = thứ Hai–Chủ nhật chứa `date`. Không có dữ liệu → giá trị `null`/mảng rỗng, không lỗi. [Ngày 11, docs/25]:
 - `date` mặc định hôm nay theo `users.timezone`; ngoài 2000–2099 hoặc sai định dạng → 400. Không nhận `userId`.
-- `nutrition` = kết quả `GET /meal-plans?date=` (mục tiêu **hiện tại**, NUT-BR09); chưa hồ sơ → `targets`/`remaining` = `null`; `remaining` âm = vượt.
+- `nutrition` = kết quả `GET /meal-plans?date=` (mục tiêu **hiện tại**, NUT-BR09); chưa hồ sơ → `targets`/`remaining` = `null`; `remaining` âm = vượt. [v1.5] thêm `eatenTotals`/`eatenRemaining` (chỉ món đã tích; `eatenRemaining` = `null` khi chưa có mục tiêu); thẻ Tổng quan hiển thị số "đã ăn", `totals` là kế hoạch.
 - `week.scheduled` = số lịch **không hủy** (mẫu số tiến độ); `cancelled` chỉ để hiển thị.
 - `today` gồm cả lịch đã hủy. `next` = lịch SCHEDULED sớm nhất trong 30 ngày tính từ **hôm nay thực**, không theo `date`.
 - [v1.2, BR-W16] `training.streak` luôn có mặt, cùng shape với `streak` của `GET /workout-calendar`; luôn tính theo hôm nay thực, không theo `date`. Chưa có log → `current = 0`, `longest = 0`, `lastWorkoutDate = null`, `activeToday = false`.

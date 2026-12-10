@@ -76,7 +76,7 @@ Sinh từ `V20__seed_more_workout_templates.sql` (code theo `exercises.code`; `d
 |  |  | 2. Bụng và cardio B | ds-0003 3×30/30, ds-3640 3×20/30, ds-0635 3×16/30, ds-0459 3×30/30, ds-3699 3×20/30, ds-0514 3×15/45 |
 |  |  | 3. Bụng và cardio C | ds-0685 3×40/30, ds-3361 3×20/30, ds-3224 3×30/30, ds-3360 3×20/30, ds-0870 3×15/30, ds-0687 3×20/30 |
 
-## 4. Test tay (điền khi chạy)
+## 4. Test tay (2026-12-10: đạt 7/7, người dùng báo)
 
 | # | Bước (tài khoản phonea) | Kỳ vọng | Kết quả |
 |---|---|---|---|

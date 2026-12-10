@@ -64,8 +64,9 @@ class DashboardHealth {
       heightCm: _numOrNull(json['heightCm']),
       bmi: _numOrNull(json['bmi']),
       goal: _goal(json['goal']),
-      latestWeightDate:
-          latest == null ? null : parseIsoDate(latest['logDate'] as String),
+      latestWeightDate: latest == null
+          ? null
+          : parseIsoDate(latest['logDate'] as String),
       latestWeightKg: latest == null ? null : _numOrNull(latest['weightKg']),
     );
   }
@@ -89,6 +90,8 @@ class DashboardNutrition {
     this.targets,
     this.remaining,
     this.targetsCalculatedAt,
+    this.eatenTotals = Nutrients.zero,
+    this.eatenRemaining,
   });
 
   factory DashboardNutrition.fromJson(Map<String, dynamic> json) =>
@@ -100,10 +103,19 @@ class DashboardNutrition {
         targetsCalculatedAt: json['targetsCalculatedAt'] == null
             ? null
             : DateTime.parse(json['targetsCalculatedAt'] as String).toLocal(),
+        eatenTotals:
+            Nutrients.fromJsonOrNull(json['eatenTotals']) ?? Nutrients.zero,
+        eatenRemaining: Nutrients.fromJsonOrNull(json['eatenRemaining']),
       );
 
   final int entryCount;
+
+  /// Tổng theo kế hoạch (cả món chưa ăn).
   final Nutrients totals;
+
+  /// Tổng các món đã tích "đã ăn" và mục tiêu trừ đã ăn (null khi chưa có mục tiêu).
+  final Nutrients eatenTotals;
+  final Nutrients? eatenRemaining;
   final Nutrients? targets;
   final Nutrients? remaining;
   final DateTime? targetsCalculatedAt;

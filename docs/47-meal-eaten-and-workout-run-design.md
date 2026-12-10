@@ -52,7 +52,9 @@ Mỗi bài thêm ô "Tạ (kg)" tùy chọn cạnh hiệp/lần/nghỉ. Chi ti�
 ### B5. Test
 Backend: lưu/đọc targetWeightKg, validate, lastWeightKg lấy đúng log gần nhất của chính user. Mobile: dòng hiện tạ đúng thứ tự ưu tiên, tích nhanh điền đủ hiệp, bài "tự chọn" mở chi tiết, sửa ở chi tiết rồi "Hoàn thành bài", lưu chỉ gửi bài đã tích.
 
-## C. Test tay (điền khi chạy)
+## C. Test tay (2026-12-10: đạt 10/10, người dùng báo)
+
+Kiểm thử tự động sau khi gộp: backend 247/247, mobile 196/196, `flutter analyze` sạch.
 
 | # | Bước | Kỳ vọng | Kết quả |
 |---|---|---|---|

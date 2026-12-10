@@ -10,6 +10,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -41,6 +42,10 @@ public class WorkoutExercise {
     @Column(name = "rest_seconds", nullable = false)
     private short restSeconds;
 
+    /** docs/47 B1: null = chưa đặt, 0 = không dùng tạ ngoài. */
+    @Column(name = "target_weight_kg", precision = 5, scale = 2)
+    private BigDecimal targetWeightKg;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -51,13 +56,14 @@ public class WorkoutExercise {
     }
 
     WorkoutExercise(WorkoutDay day, Exercise exercise, int orderNo, int sets, int reps, int restSeconds,
-                    Instant now) {
+                    BigDecimal targetWeightKg, Instant now) {
         this.day = day;
         this.exercise = exercise;
         this.orderNo = (short) orderNo;
         this.targetSets = (short) sets;
         this.targetReps = (short) reps;
         this.restSeconds = (short) restSeconds;
+        this.targetWeightKg = targetWeightKg;
         this.createdAt = now;
         this.updatedAt = now;
     }
@@ -84,5 +90,9 @@ public class WorkoutExercise {
 
     public int getRestSeconds() {
         return restSeconds;
+    }
+
+    public BigDecimal getTargetWeightKg() {
+        return targetWeightKg;
     }
 }

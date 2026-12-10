@@ -304,7 +304,12 @@ class ExerciseLine extends StatelessWidget {
         padding: const EdgeInsets.only(top: 2),
         child: Text(
           e.exerciseActive
-              ? planText(e.targetSets, e.targetReps, e.restSeconds)
+              ? planText(
+                  e.targetSets,
+                  e.targetReps,
+                  e.restSeconds,
+                  weightKg: e.targetWeightKg,
+                )
               : 'Bài đã ngừng sử dụng — cần thay bài khác',
           style: TextStyle(
             fontSize: 12.5,

@@ -447,4 +447,112 @@ class MealPlanIntegrationTests {
         assertThat(count("select count(*) from meal_plans where user_id = ?::uuid and plan_date = ?",
             userId(ahead), lastAhead)).isEqualTo(1);
     }
+
+    private ResultActions setEaten(String token, String entryId, boolean eaten) throws Exception {
+        return call(put(ENTRIES + "/" + entryId + "/eaten"), token, Map.of("eaten", eaten));
+    }
+
+    private ResultActions setMealEaten(String token, LocalDate date, String mealType, boolean eaten)
+        throws Exception {
+        return call(put(PLANS + "/eaten"), token,
+            Map.of("date", date.toString(), "mealType", mealType, "eaten", eaten));
+    }
+
+    // docs/47 §A5 — tích/bỏ tích một món: eatenTotals theo servings, totals (kế hoạch) giữ nguyên,
+    // idempotent giữ eaten_at, sửa servings không đổi eaten.
+    @Test
+    void markEntryEatenAndUneaten() throws Exception {
+        String token = newUser();
+        putProfile(token, "65");
+        String a = foodA();
+        String b = foodB();
+        String first = body(add(token, entry(today(), "LUNCH", a, 1.5)).andExpect(status().isCreated())
+            .andExpect(jsonPath("$.meals.LUNCH[0].eaten").value(false))
+            .andExpect(jsonPath("$.eatenTotals.kcal").value(0.0)));
+        String entryA = JsonPath.read(first, "$.meals.LUNCH[0].id");
+        add(token, entry(today(), "DINNER", b, 2)).andExpect(status().isCreated());
+
+        setEaten(token, entryA, true).andExpect(status().isOk())
+            .andExpect(jsonPath("$.meals.LUNCH[0].eaten").value(true))
+            .andExpect(jsonPath("$.meals.LUNCH[0].eatenAt").isNotEmpty())
+            .andExpect(jsonPath("$.eatenTotals.kcal").value(300.0))
+            .andExpect(jsonPath("$.eatenTotals.proteinG").value(15.0))
+            .andExpect(jsonPath("$.totals.kcal").value(500.0))
+            .andExpect(jsonPath("$.eatenRemaining.kcal").isNumber())
+            .andExpect(jsonPath("$.remaining.kcal").isNumber());
+        String eatenAt = jdbc.queryForObject("select eaten_at::text from meal_entries where id = ?::uuid",
+            String.class, entryA);
+
+        // Idempotent: giữ eaten_at cũ.
+        setEaten(token, entryA, true).andExpect(status().isOk());
+        assertThat(jdbc.queryForObject("select eaten_at::text from meal_entries where id = ?::uuid",
+            String.class, entryA)).isEqualTo(eatenAt);
+
+        // Sửa servings giữ eaten, tổng đã ăn theo servings mới.
+        update(token, entryA, Map.of("servings", 1)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.meals.LUNCH[0].eaten").value(true))
+            .andExpect(jsonPath("$.eatenTotals.kcal").value(200.0));
+
+        setEaten(token, entryA, false).andExpect(status().isOk())
+            .andExpect(jsonPath("$.meals.LUNCH[0].eaten").value(false))
+            .andExpect(jsonPath("$.meals.LUNCH[0].eatenAt").doesNotExist())
+            .andExpect(jsonPath("$.eatenTotals.kcal").value(0.0))
+            .andExpect(jsonPath("$.totals.kcal").value(400.0));
+    }
+
+    // docs/47 §A2 — cả bữa: chỉ bữa đó, bữa trống không đổi gì, bỏ đánh dấu cả bữa.
+    @Test
+    void markWholeMealEaten() throws Exception {
+        String token = newUser();
+        String a = foodA();
+        String b = foodB();
+        add(token, entry(today(), "LUNCH", a, 1)).andExpect(status().isCreated());
+        add(token, entry(today(), "LUNCH", b, 2)).andExpect(status().isCreated());
+        add(token, entry(today(), "DINNER", b, 1)).andExpect(status().isCreated());
+
+        setMealEaten(token, today(), "LUNCH", true).andExpect(status().isOk())
+            .andExpect(jsonPath("$.meals.LUNCH[0].eaten").value(true))
+            .andExpect(jsonPath("$.meals.LUNCH[1].eaten").value(true))
+            .andExpect(jsonPath("$.meals.DINNER[0].eaten").value(false))
+            .andExpect(jsonPath("$.eatenTotals.kcal").value(400.0))
+            .andExpect(jsonPath("$.totals.kcal").value(500.0));
+
+        setMealEaten(token, today(), "BREAKFAST", true).andExpect(status().isOk())
+            .andExpect(jsonPath("$.eatenTotals.kcal").value(400.0));
+
+        setMealEaten(token, today(), "LUNCH", false).andExpect(status().isOk())
+            .andExpect(jsonPath("$.eatenTotals.kcal").value(0.0));
+
+        // Ngày chưa có thực đơn: 200, không tạo dữ liệu.
+        setMealEaten(token, today().minusDays(3), "LUNCH", true).andExpect(status().isOk())
+            .andExpect(jsonPath("$.entryCount").value(0));
+        assertThat(planCount(token)).isEqualTo(1);
+    }
+
+    // docs/47 §A2 — ngày tương lai 422 (cả hai endpoint); ngày đã qua được; user khác 404.
+    @Test
+    void eatenRejectsFutureAndOtherUsers() throws Exception {
+        String token = newUser();
+        String other = newUser();
+        String a = foodA();
+        LocalDate tomorrow = today().plusDays(1);
+        String future = body(add(token, entry(tomorrow, "LUNCH", a, 1)).andExpect(status().isCreated()));
+        String futureEntry = JsonPath.read(future, "$.meals.LUNCH[0].id");
+        String past = body(add(token, entry(today().minusDays(2), "LUNCH", a, 1)).andExpect(status().isCreated()));
+        String pastEntry = JsonPath.read(past, "$.meals.LUNCH[0].id");
+
+        setEaten(token, futureEntry, true).andExpect(status().isUnprocessableEntity())
+            .andExpect(jsonPath("$.code").value("MEAL_DATE_IN_FUTURE"));
+        setMealEaten(token, tomorrow, "LUNCH", true).andExpect(status().isUnprocessableEntity())
+            .andExpect(jsonPath("$.code").value("MEAL_DATE_IN_FUTURE"));
+        assertThat(count("select count(*) from meal_entries where eaten_at is not null")).isZero();
+
+        setEaten(token, pastEntry, true).andExpect(status().isOk())
+            .andExpect(jsonPath("$.eatenTotals.kcal").value(200.0));
+
+        setEaten(other, pastEntry, true).andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.code").value("NOT_FOUND"));
+        setEaten(token, UUID.randomUUID().toString(), true).andExpect(status().isNotFound());
+        call(put(ENTRIES + "/" + pastEntry + "/eaten"), token, "{}").andExpect(status().isBadRequest());
+    }
 }

@@ -37,6 +37,8 @@ class ProgramExercise {
     required this.targetSets,
     required this.targetReps,
     required this.restSeconds,
+    this.targetWeightKg,
+    this.lastWeightKg,
   });
 
   factory ProgramExercise.fromJson(Map<String, dynamic> json) =>
@@ -50,6 +52,8 @@ class ProgramExercise {
         targetSets: json['targetSets'] as int,
         targetReps: json['targetReps'] as int,
         restSeconds: json['restSeconds'] as int,
+        targetWeightKg: (json['targetWeightKg'] as num?)?.toDouble(),
+        lastWeightKg: (json['lastWeightKg'] as num?)?.toDouble(),
       );
 
   final String id;
@@ -63,6 +67,12 @@ class ProgramExercise {
   final int targetSets;
   final int targetReps;
   final int restSeconds;
+
+  /// Mức tạ dự kiến (docs/47 B1): null = chưa đặt, 0 = không dùng tạ ngoài.
+  final double? targetWeightKg;
+
+  /// Tạ nặng nhất lần gần nhất đã ghi bài này; chỉ có trong chi tiết lịch.
+  final double? lastWeightKg;
 }
 
 class ProgramDay {

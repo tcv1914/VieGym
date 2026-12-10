@@ -59,6 +59,20 @@ public interface WorkoutLogRepository extends JpaRepository<WorkoutLog, UUID> {
         """)
     List<Object[]> totals(Collection<UUID> logIds);
 
+    /**
+     * docs/47 B2: [exerciseId, tạ nặng nhất] của lần gần nhất user ghi từng bài (mọi log, kể cả tự do).
+     * "Gần nhất" theo ngày tập rồi thời điểm tạo, cùng thứ tự với {@link #findPage}.
+     */
+    @Query(value = """
+        select distinct on (e.exercise_id) e.exercise_id,
+               (select max(s.weight_kg) from workout_set_logs s where s.log_exercise_id = e.id)
+        from workout_log_exercises e
+        join workout_logs l on l.id = e.workout_log_id
+        where l.user_id = :userId and e.exercise_id in (:exerciseIds)
+        order by e.exercise_id, l.workout_date desc, l.created_at desc, l.id desc
+        """, nativeQuery = true)
+    List<Object[]> lastMaxWeights(UUID userId, Collection<UUID> exerciseIds);
+
     /** [scheduleId, logId] để lịch biết buổi nào đã có log. */
     @Query("select l.scheduleId, l.id from WorkoutLog l where l.scheduleId in :scheduleIds")
     List<Object[]> logIdsBySchedule(Collection<UUID> scheduleIds);

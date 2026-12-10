@@ -59,6 +59,8 @@ class MealEntry {
     required this.perServing,
     required this.total,
     required this.dataQuality,
+    this.eaten = false,
+    this.eatenAt,
   });
 
   factory MealEntry.fromJson(Map<String, dynamic> json) => MealEntry(
@@ -83,6 +85,26 @@ class MealEntry {
       fat: _num(json['fatG']),
     ),
     dataQuality: json['dataQuality'] as String,
+    eaten: json['eaten'] as bool? ?? false,
+    eatenAt: json['eatenAt'] == null
+        ? null
+        : DateTime.parse(json['eatenAt'] as String).toLocal(),
+  );
+
+  MealEntry withEaten(bool value) => MealEntry(
+    id: id,
+    foodId: foodId,
+    foodName: foodName,
+    mealType: mealType,
+    servingDescription: servingDescription,
+    servingSize: servingSize,
+    servingUnit: servingUnit,
+    servings: servings,
+    perServing: perServing,
+    total: total,
+    dataQuality: dataQuality,
+    eaten: value,
+    eatenAt: value ? (eatenAt ?? DateTime.now()) : null,
   );
 
   final String id;
@@ -102,6 +124,10 @@ class MealEntry {
   /// servings × [perServing], server đã làm tròn.
   final Nutrients total;
   final String dataQuality;
+
+  /// Đã ăn (docs/47 §A1); chỉ món đã tích được tính vào "đã ăn".
+  final bool eaten;
+  final DateTime? eatenAt;
 }
 
 class MealPlan {
@@ -114,6 +140,8 @@ class MealPlan {
     this.targets,
     this.remaining,
     this.targetsCalculatedAt,
+    this.eatenTotals = Nutrients.zero,
+    this.eatenRemaining,
   });
 
   factory MealPlan.fromJson(Map<String, dynamic> json) {
@@ -138,6 +166,56 @@ class MealPlan {
       targetsCalculatedAt: json['targetsCalculatedAt'] == null
           ? null
           : DateTime.parse(json['targetsCalculatedAt'] as String).toLocal(),
+      eatenTotals:
+          Nutrients.fromJsonOrNull(json['eatenTotals']) ?? Nutrients.zero,
+      eatenRemaining: Nutrients.fromJsonOrNull(json['eatenRemaining']),
+    );
+  }
+
+  /// Bản sao với các món thỏa [test] đổi trạng thái đã ăn; tính lại [eatenTotals]/[eatenRemaining]
+  /// từ tổng từng món (dùng cho cập nhật lạc quan, số chính thức là của server).
+  MealPlan withEaten(bool Function(MealEntry) test, bool eaten) {
+    final newMeals = {
+      for (final t in MealType.values)
+        t: [
+          for (final e in meals[t] ?? const <MealEntry>[])
+            test(e) ? e.withEaten(eaten) : e,
+        ],
+    };
+    var kcal = 0.0, protein = 0.0, carbs = 0.0, fat = 0.0;
+    for (final list in newMeals.values) {
+      for (final e in list.where((e) => e.eaten)) {
+        kcal += e.total.kcal;
+        protein += e.total.protein;
+        carbs += e.total.carbs;
+        fat += e.total.fat;
+      }
+    }
+    final eatenSum = Nutrients(
+      kcal: kcal,
+      protein: protein,
+      carbs: carbs,
+      fat: fat,
+    );
+    final t = targets;
+    return MealPlan(
+      date: date,
+      entryCount: entryCount,
+      meals: newMeals,
+      mealTotals: mealTotals,
+      totals: totals,
+      targets: t,
+      remaining: remaining,
+      targetsCalculatedAt: targetsCalculatedAt,
+      eatenTotals: eatenSum,
+      eatenRemaining: t == null
+          ? null
+          : Nutrients(
+              kcal: t.kcal - kcal,
+              protein: t.protein - protein,
+              carbs: t.carbs - carbs,
+              fat: t.fat - fat,
+            ),
     );
   }
 
@@ -155,6 +233,12 @@ class MealPlan {
 
   /// Mục tiêu là mục tiêu hiện tại, tính lúc này (NUT-BR09), kể cả khi xem ngày cũ.
   final DateTime? targetsCalculatedAt;
+
+  /// Tổng các món đã tích "đã ăn"; [totals] vẫn là tổng cả kế hoạch.
+  final Nutrients eatenTotals;
+
+  /// Mục tiêu trừ [eatenTotals]; null khi chưa có mục tiêu.
+  final Nutrients? eatenRemaining;
 }
 
 /// BR-N02: > 0, ≤ 20, tối đa 2 chữ số lẻ. Nhận "1,5" hoặc "1.5". Sai → null.
