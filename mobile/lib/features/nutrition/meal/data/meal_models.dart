@@ -61,6 +61,7 @@ class MealEntry {
     required this.dataQuality,
     this.eaten = false,
     this.eatenAt,
+    this.imageUrl,
   });
 
   factory MealEntry.fromJson(Map<String, dynamic> json) => MealEntry(
@@ -89,6 +90,7 @@ class MealEntry {
     eatenAt: json['eatenAt'] == null
         ? null
         : DateTime.parse(json['eatenAt'] as String).toLocal(),
+    imageUrl: json['imageUrl'] as String?,
   );
 
   MealEntry withEaten(bool value) => MealEntry(
@@ -105,6 +107,7 @@ class MealEntry {
     dataQuality: dataQuality,
     eaten: value,
     eatenAt: value ? (eatenAt ?? DateTime.now()) : null,
+    imageUrl: imageUrl,
   );
 
   final String id;
@@ -128,6 +131,9 @@ class MealEntry {
   /// Đã ăn (docs/47 §A1); chỉ món đã tích được tính vào "đã ăn".
   final bool eaten;
   final DateTime? eatenAt;
+
+  /// Ảnh hiện tại của món (không snapshot); null khi món không có ảnh.
+  final String? imageUrl;
 }
 
 class MealPlan {

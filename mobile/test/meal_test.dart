@@ -11,6 +11,7 @@ import 'package:mobile/features/auth/application/auth_controller.dart';
 import 'package:mobile/features/auth/data/auth_models.dart';
 import 'package:mobile/features/nutrition/food/data/food_api.dart';
 import 'package:mobile/features/nutrition/food/data/food_models.dart';
+import 'package:mobile/features/nutrition/food/presentation/food_detail_page.dart';
 import 'package:mobile/features/nutrition/meal/application/meal_plan_controller.dart';
 import 'package:mobile/features/nutrition/meal/data/meal_api.dart';
 import 'package:mobile/features/nutrition/meal/data/meal_models.dart';
@@ -565,13 +566,26 @@ void main() {
       expect(api.adds, isEmpty);
     });
 
-    testWidgets('sửa mục: chỉ gửi số phần đã đổi', (tester) async {
+    testWidgets('bấm món mở chi tiết món, không mở sheet sửa', (tester) async {
       final api = _FakeMealApi();
       api.plans[isoDate(today())] = _plan(today(), entries: [_entryJson('e1')]);
       await tester.pumpWidget(_app(api));
       await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(const Key('meal-entry-e1')));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(FoodDetailPage), findsOneWidget);
+      expect(find.byKey(const Key('meal-servings')), findsNothing);
+    });
+
+    testWidgets('sửa mục: chỉ gửi số phần đã đổi', (tester) async {
+      final api = _FakeMealApi();
+      api.plans[isoDate(today())] = _plan(today(), entries: [_entryJson('e1')]);
+      await tester.pumpWidget(_app(api));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('meal-edit-e1')));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('meal-servings')), '1');
       await tester.tap(find.byKey(const Key('meal-submit')));

@@ -27,6 +27,7 @@ import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -174,6 +175,9 @@ public class MealPlanService {
         }
         MealNutrition total = MealNutrition.ZERO;
         MealNutrition eatenTotal = MealNutrition.ZERO;
+        Map<UUID, String> images = new HashMap<>();
+        foodRepository.findAllById(entries.stream().map(MealEntry::getFoodId).distinct().toList())
+            .forEach(f -> images.put(f.getId(), f.getImageUrl()));
         for (MealEntry e : entries) {
             MealNutrition n = MealNutrition.of(e.getServings(), e.getKcalPerServing(), e.getProteinPerServing(),
                 e.getCarbsPerServing(), e.getFatPerServing());
@@ -182,7 +186,7 @@ public class MealPlanService {
                 e.getServingDescription(), e.getServingSize(), e.getServingUnit(), e.getServings(),
                 e.getKcalPerServing(), e.getProteinPerServing(), e.getCarbsPerServing(), e.getFatPerServing(),
                 r.kcal(), r.proteinG(), r.carbsG(), r.fatG(), e.getDataQuality(), e.getCreatedAt(),
-                e.getEatenAt() != null, e.getEatenAt()));
+                e.getEatenAt() != null, e.getEatenAt(), images.get(e.getFoodId())));
             if (e.getEatenAt() != null) {
                 eatenTotal = eatenTotal.plus(n);
             }

@@ -10,6 +10,7 @@ import '../../../auth/presentation/logout_button.dart';
 import '../../../workout/workout_widgets.dart';
 import '../../food/application/food_list_controller.dart';
 import '../../food/data/food_models.dart';
+import '../../food/presentation/food_detail_page.dart';
 import '../../food/presentation/food_list_page.dart';
 import '../../food/presentation/food_widgets.dart';
 import '../application/meal_plan_controller.dart';
@@ -112,6 +113,14 @@ class MealPlanPage extends ConsumerWidget {
                   writable: writable,
                   onAdd: () => _addFood(context, ref, plan.date, type),
                   onEdit: (entry) => _editEntry(context, ref, entry),
+                  onOpenFood: (entry) => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => FoodDetailPage(
+                        id: entry.foodId,
+                        title: entry.foodName,
+                      ),
+                    ),
+                  ),
                   onToggleEntry: (entry, eaten) => _eatenGuard(
                     context,
                     () => controller.setEntryEaten(entry, eaten),
@@ -462,6 +471,7 @@ class _MealSection extends StatelessWidget {
     required this.writable,
     required this.onAdd,
     required this.onEdit,
+    required this.onOpenFood,
     required this.onToggleEntry,
     required this.onToggleMeal,
   });
@@ -471,6 +481,7 @@ class _MealSection extends StatelessWidget {
   final bool writable;
   final VoidCallback onAdd;
   final ValueChanged<MealEntry> onEdit;
+  final ValueChanged<MealEntry> onOpenFood;
   final void Function(MealEntry entry, bool eaten) onToggleEntry;
   final ValueChanged<bool> onToggleMeal;
 
@@ -581,44 +592,109 @@ class _MealSection extends StatelessWidget {
             const Divider(height: 1),
           ],
           for (final e in entries)
-            ListTile(
-              key: Key('meal-entry-${e.id}'),
-              contentPadding: EdgeInsets.zero,
-              dense: true,
-              leading: Tooltip(
-                message: canEat
-                    ? (e.eaten ? 'Bỏ đánh dấu đã ăn' : 'Đánh dấu đã ăn')
-                    : 'Chỉ đánh dấu đã ăn cho hôm nay hoặc ngày đã qua',
-                child: Checkbox(
-                  key: Key('meal-eaten-${e.id}'),
-                  value: e.eaten,
-                  activeColor: GymColors.vibrantGreen,
-                  onChanged: canEat
-                      ? (v) => onToggleEntry(e, v ?? false)
-                      : null,
-                ),
-              ),
-              title: Text(
-                e.foodName,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 14.5,
-                ),
-              ),
-              subtitle: Text(
-                '${formatViCompact(e.servings)} × ${entryServingText(e)}\n'
-                'Đạm ${gramText(e.total.protein)} · Bột đường ${gramText(e.total.carbs)} · '
-                'Béo ${gramText(e.total.fat)}',
-                style: TextStyle(color: scheme.onSurfaceVariant, height: 1.3),
-              ),
-              isThreeLine: true,
-              trailing: GymPill(
-                label: kcalText(e.total.kcal),
-                color: GymColors.flameOrange,
-              ),
-              onTap: () => onEdit(e),
+            _EntryRow(
+              entry: e,
+              canEat: canEat,
+              onToggle: (v) => onToggleEntry(e, v),
+              onEdit: () => onEdit(e),
+              onOpen: () => onOpenFood(e),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// Một món trong bữa: tích đã ăn, ảnh, thông tin; bấm dòng mở chi tiết món, icon bút để sửa.
+class _EntryRow extends StatelessWidget {
+  const _EntryRow({
+    required this.entry,
+    required this.canEat,
+    required this.onToggle,
+    required this.onEdit,
+    required this.onOpen,
+  });
+
+  final MealEntry entry;
+  final bool canEat;
+  final ValueChanged<bool> onToggle;
+  final VoidCallback onEdit;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final e = entry;
+    final scheme = Theme.of(context).colorScheme;
+    return InkWell(
+      key: Key('meal-entry-${e.id}'),
+      borderRadius: BorderRadius.circular(12),
+      onTap: onOpen,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          children: [
+            Tooltip(
+              message: canEat
+                  ? (e.eaten ? 'Bỏ đánh dấu đã ăn' : 'Đánh dấu đã ăn')
+                  : 'Chỉ đánh dấu đã ăn cho hôm nay hoặc ngày đã qua',
+              child: Checkbox(
+                key: Key('meal-eaten-${e.id}'),
+                value: e.eaten,
+                activeColor: GymColors.vibrantGreen,
+                visualDensity: VisualDensity.compact,
+                onChanged: canEat ? (v) => onToggle(v ?? false) : null,
+              ),
+            ),
+            FoodImage(url: e.imageUrl, size: 52),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    e.foodName,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14.5,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${formatViCompact(e.servings)} × ${entryServingText(e)}\n'
+                    'Đạm ${gramText(e.total.protein)} · Bột đường ${gramText(e.total.carbs)} · '
+                    'Béo ${gramText(e.total.fat)}',
+                    style: TextStyle(
+                      color: scheme.onSurfaceVariant,
+                      fontSize: 12.5,
+                      height: 1.3,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 6),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                IconButton(
+                  key: Key('meal-edit-${e.id}'),
+                  tooltip: 'Sửa món',
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(
+                    Icons.edit_outlined,
+                    size: 20,
+                    color: GymColors.heroMid,
+                  ),
+                  onPressed: onEdit,
+                ),
+                GymPill(
+                  label: kcalText(e.total.kcal),
+                  color: GymColors.flameOrange,
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

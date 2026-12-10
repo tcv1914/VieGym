@@ -72,13 +72,14 @@ public final class MealDtos {
     /**
      * Một mục món. {@code *PerServing} là snapshot lúc thêm (để app xem trước khi sửa số phần);
      * {@code kcal}/{@code proteinG}/... = servings × snapshot.
+     * {@code imageUrl} lấy từ món hiện tại (không snapshot), null khi món không có ảnh.
      */
     public record EntryItem(UUID id, UUID foodId, String foodName, MealType mealType, String servingDescription,
                             BigDecimal servingSize, String servingUnit, BigDecimal servings,
                             BigDecimal kcalPerServing, BigDecimal proteinPerServingG,
                             BigDecimal carbsPerServingG, BigDecimal fatPerServingG, BigDecimal kcal,
                             BigDecimal proteinG, BigDecimal carbsG, BigDecimal fatG, DataQuality dataQuality,
-                            Instant createdAt, boolean eaten, Instant eatenAt) {
+                            Instant createdAt, boolean eaten, Instant eatenAt, String imageUrl) {
     }
 
     /**
