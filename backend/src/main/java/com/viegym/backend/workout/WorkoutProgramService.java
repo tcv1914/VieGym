@@ -13,6 +13,7 @@ import com.viegym.backend.workout.dto.ProgramDtos.ProgramDetail;
 import com.viegym.backend.workout.dto.ProgramDtos.ProgramList;
 import com.viegym.backend.workout.dto.ProgramDtos.ProgramRequest;
 import com.viegym.backend.workout.dto.ProgramDtos.ProgramSummary;
+import com.viegym.backend.workout.entity.ScheduleStatus;
 import com.viegym.backend.workout.entity.WorkoutDay;
 import com.viegym.backend.workout.entity.WorkoutExercise;
 import com.viegym.backend.workout.entity.WorkoutProgram;
@@ -71,7 +72,7 @@ public class WorkoutProgramService {
     @Transactional(readOnly = true)
     public ProgramList list(UUID userId, String scope) {
         List<WorkoutProgram> programs = switch (scope == null ? "mine" : scope) {
-            case "mine" -> programRepository.findByUserIdOrderByCreatedAtDescIdAsc(userId);
+            case "mine" -> programRepository.findByUserIdAndDeletedAtIsNullOrderByCreatedAtDescIdAsc(userId);
             case "templates" -> programRepository.findByTemplateTrueOrderByNameAsc();
             default -> throw ApiException.validation("scope", "Chỉ nhận mine hoặc templates");
         };
@@ -85,7 +86,7 @@ public class WorkoutProgramService {
     @Transactional(readOnly = true)
     public ProgramDetail get(UUID userId, UUID id) {
         WorkoutProgram program = programRepository.findById(id)
-            .filter(p -> p.isTemplate() || p.isOwnedBy(userId))
+            .filter(p -> p.isTemplate() || (p.isOwnedBy(userId) && !p.isDeleted()))
             .orElseThrow(WorkoutProgramService::notFound);
         return toDetail(program);
     }
@@ -96,7 +97,7 @@ public class WorkoutProgramService {
         if (request.version() != null) {
             throw ApiException.validation("version", "Chỉ gửi version khi sửa giáo án");
         }
-        if (programRepository.countByUserId(userId) >= MAX_PROGRAMS_PER_USER) {
+        if (programRepository.countByUserIdAndDeletedAtIsNull(userId) >= MAX_PROGRAMS_PER_USER) {
             throw new ApiException(HttpStatus.CONFLICT, "INVALID_STATE",
                 "Bạn đã có tối đa " + MAX_PROGRAMS_PER_USER + " giáo án");
         }
@@ -154,6 +155,27 @@ public class WorkoutProgramService {
         activate(userId, program, now());
         entityManager.flush();
         return toDetail(program);
+    }
+
+    /**
+     * docs/46 §1. Không lịch nào trỏ vào buổi (kể cả archived) thì xóa hẳn; ngược lại xóa mềm và
+     * hủy các lịch SCHEDULED, giữ lịch COMPLETED/CANCELLED và log để lịch sử không đổi.
+     * Mẫu, giáo án của người khác, giáo án đã xóa: 404.
+     */
+    @Transactional
+    public void delete(UUID userId, UUID id) {
+        lockUser(userId);
+        WorkoutProgram program = programRepository.findByIdAndUserIdAndDeletedAtIsNull(id, userId)
+            .orElseThrow(WorkoutProgramService::notFound);
+        if (!scheduleRepository.existsByWorkoutDayProgramId(id)) {
+            programRepository.delete(program);
+            entityManager.flush();
+            return;
+        }
+        Instant now = now();
+        scheduleRepository.findByProgramAndStatus(id, ScheduleStatus.SCHEDULED).forEach(s -> s.cancel(now));
+        program.markDeleted(now);
+        entityManager.flush();
     }
 
     // ---- tạo ----
@@ -342,7 +364,7 @@ public class WorkoutProgramService {
     }
 
     private WorkoutProgram findOwnedForWrite(UUID userId, UUID id) {
-        return programRepository.findByIdAndUserId(id, userId).orElseThrow(() ->
+        return programRepository.findByIdAndUserIdAndDeletedAtIsNull(id, userId).orElseThrow(() ->
             programRepository.findByIdAndTemplateTrue(id).isPresent()
                 ? new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Không sửa được giáo án mẫu; hãy dùng mẫu để tạo bản của bạn")
                 : notFound());

@@ -22,6 +22,7 @@ from pydantic import BaseModel, Field, model_validator
 from providers import (
     ChatProvider,
     EmbedProvider,
+    JsonProvider,
     ProviderError,
     ProviderTimeout,
     Turn,
@@ -37,6 +38,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 # Backend chờ 30 giây (BR-AI04); ở đây tự cắt sớm hơn để kịp trả 504 có mã.
 DEADLINE_SECONDS = float(os.getenv("AI_DEADLINE_SECONDS", "25"))
 EMBED_DEADLINE_SECONDS = float(os.getenv("AI_EMBED_DEADLINE_SECONDS", "10"))
+GENERATE_DEADLINE_SECONDS = float(os.getenv("AI_GENERATE_DEADLINE_SECONDS", "40"))
 MAX_HISTORY = 20
 MAX_KNOWLEDGE = 8
 
@@ -89,6 +91,23 @@ class EmbedOut(BaseModel):
     vectors: list[list[float]]
 
 
+class GenerateIn(BaseModel):
+    """docs/45 §11.1."""
+
+    requestId: UUID
+    systemPrompt: str = Field(min_length=1, max_length=20_000)
+    context: dict[str, Any]
+    task: str = Field(min_length=1, max_length=4_000)
+    responseSchema: dict[str, Any]
+
+
+class GenerateOut(BaseModel):
+    content: dict[str, Any]
+    model: str
+    promptTokens: int | None = None
+    completionTokens: int | None = None
+
+
 class ChatOut(BaseModel):
     content: str
     model: str
@@ -98,6 +117,11 @@ class ChatOut(BaseModel):
 
 @lru_cache
 def get_provider() -> ChatProvider:
+    return gemini_from_env()
+
+
+@lru_cache
+def get_json_provider() -> JsonProvider:
     return gemini_from_env()
 
 
@@ -132,6 +156,13 @@ def build_turns(body: ChatIn) -> list[Turn]:
         prefix = "<knowledge>\n" + "\n\n".join(blocks) + "\n</knowledge>\n\n"
     turns.append(Turn("user", f"{prefix}<user_data>\n{data}\n</user_data>\n\nCâu hỏi của người dùng:\n{body.message}"))
     return turns
+
+
+def build_generate_turns(body: GenerateIn) -> list[Turn]:
+    """Một lượt user: khối dữ liệu (đã vô hiệu hóa thẻ đóng) + yêu cầu."""
+    data = json.dumps(body.context, ensure_ascii=False, separators=(",", ":"), default=str)
+    data = data.replace("</user_data>", "<\\/user_data>")
+    return [Turn("user", f"<user_data>\n{data}\n</user_data>\n\nYêu cầu:\n{body.task}")]
 
 
 def error(status: int, code: str) -> JSONResponse:
@@ -179,3 +210,34 @@ async def embed(body: EmbedIn, provider: Annotated[EmbedProvider, Depends(get_em
         return error(502, "AI_UPSTREAM_ERROR")
     finally:
         log.info("embed %d texts -> %s in %d ms", len(body.texts), outcome, (time.perf_counter() - started) * 1000)
+
+
+@app.post("/internal/generate", response_model=GenerateOut, dependencies=[Depends(require_internal_key)])
+async def generate(body: GenerateIn, provider: Annotated[JsonProvider, Depends(get_json_provider)]):
+    started = time.perf_counter()
+    outcome = "OK"
+    try:
+        reply = await provider.generate_json(
+            body.systemPrompt, build_generate_turns(body), body.responseSchema, GENERATE_DEADLINE_SECONDS
+        )
+        text = reply.content.strip()
+        if not text:
+            outcome = "AI_EMPTY_RESPONSE"
+            return error(502, outcome)
+        try:
+            parsed = json.loads(text)
+        except ValueError:
+            parsed = None
+        if not isinstance(parsed, dict):
+            outcome = "AI_INVALID_JSON"
+            return error(502, outcome)
+        return GenerateOut(content=parsed, model=reply.model, promptTokens=reply.prompt_tokens,
+                           completionTokens=reply.completion_tokens)
+    except ProviderTimeout:
+        outcome = "AI_TIMEOUT"
+        return error(504, outcome)
+    except ProviderError as exc:
+        outcome = f"AI_UPSTREAM_ERROR ({exc})"
+        return error(502, "AI_UPSTREAM_ERROR")
+    finally:
+        log.info("generate %s -> %s in %d ms", body.requestId, outcome, (time.perf_counter() - started) * 1000)

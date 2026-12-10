@@ -330,8 +330,9 @@ public class AiCoachService {
         ZoneId zone = ZoneId.of(user.getTimezone());
         LocalDate today = LocalDate.ofInstant(now, zone);
         Instant dayStart = today.atStartOfDay(zone).toInstant();
+        // docs/45 §6: lần gọi AI của đánh giá/gợi ý tính chung hạn mức ngày.
         if (requestRepository.countByUserIdAndCreatedAtGreaterThanEqual(user.getId(), dayStart)
-            >= properties.perDay()) {
+            + requestRepository.insightCallsSince(user.getId(), dayStart) >= properties.perDay()) {
             long wait = Duration.between(now, today.plusDays(1).atStartOfDay(zone).toInstant()).toSeconds() + 1;
             throw rateLimited("Bạn đã dùng hết " + properties.perDay() + " câu hỏi hôm nay, hãy quay lại vào ngày mai",
                 wait);

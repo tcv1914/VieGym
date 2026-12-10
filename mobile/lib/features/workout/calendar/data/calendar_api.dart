@@ -15,7 +15,9 @@ class CalendarApi {
       path: '/api/v1/workout-calendar',
       queryParameters: {'month': month},
     ).toString();
-    return WorkoutCalendar.fromJson((await _auth.authorizedRequest('GET', path))!);
+    return WorkoutCalendar.fromJson(
+      (await _auth.authorizedRequest('GET', path))!,
+    );
   }
 }
 

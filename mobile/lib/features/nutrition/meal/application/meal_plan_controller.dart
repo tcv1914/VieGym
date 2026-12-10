@@ -96,6 +96,9 @@ class MealPlanController extends Notifier<MealPlanState> {
   Future<void> deleteEntry(String entryId) async =>
       _apply(await _api.delete(entryId));
 
+  /// Thực đơn trả về sau khi áp dụng gợi ý AI (server đã ghi các món).
+  void applySuggested(MealPlan plan) => _apply(plan);
+
   /// Kết quả ghi của ngày khác (người dùng đã đổi ngày khi đang gửi) không ghi đè ngày đang xem.
   void _apply(MealPlan plan) {
     if (!ref.mounted) return;

@@ -49,6 +49,15 @@ class HttpAiClientTest {
             exchange.getResponseBody().write(bytes);
             exchange.close();
         });
+        server.createContext("/internal/generate", exchange -> {
+            receivedKey.set(exchange.getRequestHeaders().getFirst("X-Internal-Key"));
+            receivedBody.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+            byte[] bytes = responseBody.getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(status, bytes.length);
+            exchange.getResponseBody().write(bytes);
+            exchange.close();
+        });
         server.createContext("/internal/embed", exchange -> {
             receivedKey.set(exchange.getRequestHeaders().getFirst("X-Internal-Key"));
             embedBody.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
@@ -97,6 +106,39 @@ class HttpAiClientTest {
             AiContext.Profile.MISSING, null, new AiContext.MealPlan(0, List.of(), null, null), List.of(), List.of());
         return new AiClient.Call(UUID.randomUUID(), "system", ctx,
             List.of(new AiClient.HistoryMessage("USER", "trước")), "Xin chào");
+    }
+
+    // docs/45 §11.1: /internal/generate gửi đúng hợp đồng, trả JSON object đã parse.
+    @Test
+    void generateSendsContractAndReturnsObject() {
+        responseBody = "{\"content\":{\"summary\":\"Tốt\",\"points\":[]},\"model\":\"m\",\"promptTokens\":3,"
+            + "\"completionTokens\":4}";
+        AiClient.GenerateReply reply = client("secret").generate(new AiClient.GenerateCall(UUID.randomUUID(), "sys",
+            java.util.Map.of("a", 1), "Làm gì đó", java.util.Map.of("type", "OBJECT")));
+        assertThat(reply.content().get("summary").asString()).isEqualTo("Tốt");
+        assertThat(reply.completionTokens()).isEqualTo(4);
+        assertThat(receivedKey.get()).isEqualTo("secret");
+        assertThat(receivedBody.get()).contains("\"systemPrompt\":\"sys\"").contains("\"task\":\"Làm gì đó\"")
+            .contains("\"context\":{\"a\":1}").contains("\"responseSchema\":{\"type\":\"OBJECT\"}")
+            .contains("\"requestId\"");
+    }
+
+    @Test
+    void generateErrorsAreMapped() {
+        AiClient.GenerateCall call = new AiClient.GenerateCall(UUID.randomUUID(), "s", java.util.Map.of(), "t",
+            java.util.Map.of("type", "OBJECT"));
+        status = 502;
+        responseBody = "{\"code\":\"AI_INVALID_JSON\"}";
+        assertThatThrownBy(() -> client("k").generate(call)).extracting("code")
+            .isEqualTo(AiCallException.INVALID_JSON);
+        status = 504;
+        responseBody = "{\"code\":\"AI_TIMEOUT\"}";
+        assertThatThrownBy(() -> client("k").generate(call)).extracting("code").isEqualTo(AiCallException.TIMEOUT);
+        status = 200;
+        responseBody = "{\"content\":[1,2],\"model\":\"m\"}";
+        assertThatThrownBy(() -> client("k").generate(call)).extracting("code")
+            .isEqualTo(AiCallException.INVALID_JSON);
+        assertThatThrownBy(() -> client("").generate(call)).extracting("code").isEqualTo(AiCallException.UPSTREAM);
     }
 
     @Test

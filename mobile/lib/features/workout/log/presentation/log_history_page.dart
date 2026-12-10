@@ -112,9 +112,8 @@ class _LogHistoryPageState extends ConsumerState<LogHistoryPage> {
               key: const Key('open-records'),
               tooltip: 'Kỷ lục cá nhân',
               visualDensity: VisualDensity.compact,
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const RecordsPage()),
-              ),
+              onPressed: () => Navigator.of(context)
+                  .push(MaterialPageRoute(builder: (_) => const RecordsPage())),
               icon: const Icon(Icons.emoji_events_rounded),
             ),
           ),
@@ -307,9 +306,9 @@ class _LogTile extends StatelessWidget {
             Icons.chevron_right_rounded,
             color: scheme.onSurfaceVariant,
           ),
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => LogDetailPage(id: log.id)),
-          ),
+          onTap: () => Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => LogDetailPage(id: log.id))),
         ),
       ),
     );

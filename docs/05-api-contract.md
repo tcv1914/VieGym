@@ -332,6 +332,10 @@ Body như tạo tự do (`name`, `description`, `activate`, `days`). Buổi có 
 
 Kích hoạt giáo án của mình, tự tắt giáo án đang active (BR-W01); đã active thì không đổi. **200**: như GET. Lỗi: `403` (mẫu), `404`.
 
+### `DELETE /workout-programs/{id}` — User [Thêm v1.4, docs/46 §1]
+
+Xóa giáo án của mình. Không có lịch nào trỏ vào buổi của nó (kể cả buổi archived) → xóa hẳn; có lịch → xóa mềm (`deleted_at`, `is_active=false`), mọi lịch `SCHEDULED` của giáo án chuyển `CANCELLED`, lịch `COMPLETED` và log giữ nguyên. **204**. Lỗi: `404` (không tồn tại, của người khác, giáo án mẫu, hoặc đã xóa). Giáo án đã xóa không còn trong danh sách, GET/PUT/activate trả 404, không xếp lịch được và không tính vào giới hạn dưới.
+
 Giới hạn MVP: 20 giáo án/user → `409 INVALID_STATE` khi tạo thêm.
 
 ---

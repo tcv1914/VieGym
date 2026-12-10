@@ -5,6 +5,7 @@ import '../../../../core/format/date_format.dart';
 import '../../../../core/format/number_format.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/ui/gym_ui.dart';
+import '../../../ai/insight/presentation/nutrition_coach_card.dart';
 import '../../../auth/presentation/logout_button.dart';
 import '../../../workout/workout_widgets.dart';
 import '../../food/application/food_list_controller.dart';
@@ -90,6 +91,7 @@ class MealPlanPage extends ConsumerWidget {
                   ),
                 ),
               ),
+            NutritionCoachCard(plan: plan),
             _TotalsCard(plan: plan),
             const SizedBox(height: 8),
             if (!writable)

@@ -80,6 +80,6 @@ lib/features/workout/
 
 - Chưa có Idempotency-Key: mạng lỗi sau khi server đã ghi mà người dùng bấm lưu lại thì có thể tạo bản trùng. App không tự retry; lỗi kết nối hiển thị "Hãy tải lại để kiểm tra trước khi gửi lại".
 - Không có lịch lặp, lịch tháng, kéo thả, thông báo, AI tạo giáo án.
-- Không xóa giáo án (chưa có endpoint; giới hạn 20/user).
+- Xóa giáo án: có từ v1.4, xem docs/46 §1 (xóa hẳn hoặc xóa mềm; giới hạn 20/user chỉ tính giáo án chưa xóa).
 - Dời lịch không có khóa lạc quan (§2).
 - Bài giữ tư thế theo giây chưa có trong giáo án.

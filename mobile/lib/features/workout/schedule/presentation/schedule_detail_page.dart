@@ -44,15 +44,14 @@ class _ScheduleDetailPageState extends ConsumerState<ScheduleDetailPage> {
   }
 
   Future<void> _startLog(ScheduleDetail detail) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => LogFormPage(schedule: detail)),
-    );
+    await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => LogFormPage(schedule: detail)));
     ref.invalidate(scheduleDetailProvider(widget.id));
   }
 
-  void _openLog(String logId) => Navigator.of(
-    context,
-  ).push(MaterialPageRoute(builder: (_) => LogDetailPage(id: logId)));
+  void _openLog(String logId) =>
+      Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => LogDetailPage(id: logId)));
 
   Future<void> _cancel(ScheduleDetail detail) async {
     final s = detail.item;
@@ -190,15 +189,13 @@ class _ScheduleDetailPageState extends ConsumerState<ScheduleDetailPage> {
                 const SizedBox(height: 12),
                 const AuthNoticeBanner(
                   isError: false,
-                  message:
-                      'Buổi này đã được gỡ khỏi giáo án; lịch vẫn giữ và tập được theo các bài dưới đây.',
+                  message: 'Buổi này đã được gỡ khỏi giáo án; lịch vẫn giữ và tập được theo các bài dưới đây.',
                 ),
               ],
               if (s.isOverdue(now)) ...[
                 const SizedBox(height: 12),
                 const AuthNoticeBanner(
-                  message:
-                      'Ngày tập đã qua. Bạn vẫn ghi lại được kết quả nếu đã tập, hoặc dời sang ngày khác / hủy lịch.',
+                  message: 'Ngày tập đã qua. Bạn vẫn ghi lại được kết quả nếu đã tập, hoặc dời sang ngày khác / hủy lịch.',
                 ),
               ],
               if (s.status == ScheduleStatus.completed &&

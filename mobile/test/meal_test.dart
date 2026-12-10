@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/format/date_format.dart';
 import 'package:mobile/core/network/api_client.dart';
+import 'package:mobile/features/ai/insight/data/insight_api.dart';
 import 'package:mobile/features/auth/application/auth_controller.dart';
 import 'package:mobile/features/auth/data/auth_models.dart';
 import 'package:mobile/features/nutrition/food/data/food_api.dart';
@@ -14,6 +15,8 @@ import 'package:mobile/features/nutrition/meal/application/meal_plan_controller.
 import 'package:mobile/features/nutrition/meal/data/meal_api.dart';
 import 'package:mobile/features/nutrition/meal/data/meal_models.dart';
 import 'package:mobile/features/nutrition/meal/presentation/meal_plan_page.dart';
+
+import 'insight_fakes.dart';
 
 class _SignedIn extends AuthController {
   @override
@@ -193,6 +196,7 @@ List<Override> _overrides(_FakeMealApi api, {bool signedIn = true}) => [
   ),
   mealApiProvider.overrideWithValue(api),
   foodApiProvider.overrideWithValue(_FakeFoodApi()),
+  insightApiProvider.overrideWithValue(FakeInsightApi()),
 ];
 
 Widget _app(_FakeMealApi api) => ProviderScope(

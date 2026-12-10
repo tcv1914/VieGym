@@ -11,6 +11,7 @@ import 'package:mobile/features/workout/program/application/program_draft.dart';
 import 'package:mobile/features/workout/program/application/program_providers.dart';
 import 'package:mobile/features/workout/program/data/program_api.dart';
 import 'package:mobile/features/workout/program/data/program_models.dart';
+import 'package:mobile/features/workout/program/presentation/program_detail_page.dart';
 import 'package:mobile/features/workout/program/presentation/program_form_page.dart';
 import 'package:mobile/features/workout/schedule/data/schedule_api.dart';
 import 'package:mobile/features/workout/schedule/data/schedule_models.dart';
@@ -35,11 +36,15 @@ class _SignedOut extends AuthController {
   Future<AuthState> build() async => const Unauthenticated();
 }
 
-ProgramDetail _program({int version = 0, List<ProgramDay>? days}) =>
+ProgramDetail _program({
+  int version = 0,
+  List<ProgramDay>? days,
+  bool template = false,
+}) =>
     ProgramDetail(
       id: 'p1',
       name: 'Giáo án A',
-      isTemplate: false,
+      isTemplate: template,
       isActive: false,
       version: version,
       days:
@@ -66,6 +71,9 @@ ProgramDetail _program({int version = 0, List<ProgramDay>? days}) =>
     );
 
 class _FakeProgramApi implements ProgramApi {
+  _FakeProgramApi({this.template = false});
+
+  final bool template;
   final created = <Map<String, dynamic>>[];
   final updated = <Map<String, dynamic>>[];
   Object? updateError;
@@ -89,13 +97,20 @@ class _FakeProgramApi implements ProgramApi {
   Future<List<ProgramSummary>> list({bool templates = false}) async => [];
 
   @override
-  Future<ProgramDetail> detail(String id) async => _program();
+  Future<ProgramDetail> detail(String id) async => _program(template: template);
 
   @override
   Future<ProgramDetail> copyTemplate(String templateId) async => _program();
 
   @override
   Future<ProgramDetail> activate(String id) async => _program();
+
+  final deleted = <String>[];
+
+  @override
+  Future<void> delete(String id) async {
+    deleted.add(id);
+  }
 }
 
 class _FakeExerciseApi implements ExerciseApi {
@@ -330,6 +345,71 @@ void main() {
       container.read(myProgramsProvider.future),
       throwsA(isA<SessionExpiredException>()),
     );
+  });
+
+  group('Xóa giáo án', () {
+    Widget app(_FakeProgramApi api) => ProviderScope(
+      overrides: [
+        authControllerProvider.overrideWith(_SignedIn.new),
+        programApiProvider.overrideWithValue(api),
+      ],
+      child: MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const ProgramDetailPage(id: 'p1')),
+              ),
+              child: const Text('mở chi tiết'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    testWidgets('Xác nhận: gọi API rồi quay về', (tester) async {
+      final api = _FakeProgramApi();
+      await tester.pumpWidget(app(api));
+      await tester.tap(find.text('mở chi tiết'));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.byKey(const Key('program-delete')));
+      await tester.tap(find.byKey(const Key('program-delete')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Lịch sử tập vẫn được giữ'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('program-delete-confirm')));
+      await tester.pumpAndSettle();
+
+      expect(api.deleted, ['p1']);
+      expect(find.byKey(const Key('program-delete')), findsNothing);
+      expect(find.text('mở chi tiết'), findsOneWidget);
+    });
+
+    testWidgets('Giữ lại: không gọi API, vẫn ở trang chi tiết', (tester) async {
+      final api = _FakeProgramApi();
+      await tester.pumpWidget(app(api));
+      await tester.tap(find.text('mở chi tiết'));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.byKey(const Key('program-delete')));
+      await tester.tap(find.byKey(const Key('program-delete')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('program-delete-cancel')));
+      await tester.pumpAndSettle();
+
+      expect(api.deleted, isEmpty);
+      expect(find.byKey(const Key('program-delete')), findsOneWidget);
+    });
+
+    testWidgets('Giáo án mẫu không có nút xóa', (tester) async {
+      final api = _FakeProgramApi(template: true);
+      await tester.pumpWidget(app(api));
+      await tester.tap(find.text('mở chi tiết'));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('program-copy')), findsOneWidget);
+      expect(find.byKey(const Key('program-delete')), findsNothing);
+    });
   });
 
   group('Form giáo án', () {

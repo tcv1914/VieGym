@@ -100,14 +100,34 @@ class ProgramDraft {
         if (!seen.add(e.exerciseId)) {
           errors['$path.exerciseId'] = 'Bài tập đã có trong buổi này';
         } else if (!e.active) {
-          errors['$path.exerciseId'] = 'Bài này đã ngừng sử dụng, hãy thay bài khác';
+          errors['$path.exerciseId'] =
+              'Bài này đã ngừng sử dụng, hãy thay bài khác';
         }
-        _range(errors, '$path.targetSets', e.sets, ProgramLimits.setsMin,
-            ProgramLimits.setsMax, 'Số hiệp');
-        _range(errors, '$path.targetReps', e.reps, ProgramLimits.repsMin,
-            ProgramLimits.repsMax, 'Số lần');
-        _range(errors, '$path.restSeconds', e.rest, ProgramLimits.restMin,
-            ProgramLimits.restMax, 'Thời gian nghỉ', unit: ' giây');
+        _range(
+          errors,
+          '$path.targetSets',
+          e.sets,
+          ProgramLimits.setsMin,
+          ProgramLimits.setsMax,
+          'Số hiệp',
+        );
+        _range(
+          errors,
+          '$path.targetReps',
+          e.reps,
+          ProgramLimits.repsMin,
+          ProgramLimits.repsMax,
+          'Số lần',
+        );
+        _range(
+          errors,
+          '$path.restSeconds',
+          e.rest,
+          ProgramLimits.restMin,
+          ProgramLimits.restMax,
+          'Thời gian nghỉ',
+          unit: ' giây',
+        );
       }
     }
     return errors;

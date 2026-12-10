@@ -39,12 +39,19 @@ class ChatProvider(Protocol):
     async def generate(self, system: str, turns: list[Turn], deadline_seconds: float) -> ProviderReply: ...
 
 
+class JsonProvider(Protocol):
+    async def generate_json(
+        self, system: str, turns: list[Turn], response_schema: dict, deadline_seconds: float
+    ) -> ProviderReply: ...
+
+
 class GeminiProvider:
     """Gemini qua SDK google-genai (cấu hình GEMINI_API_KEY, GEMINI_MODEL trong .env)."""
 
-    def __init__(self, api_key: str, model: str, max_output_tokens: int):
+    def __init__(self, api_key: str, model: str, max_output_tokens: int, json_max_output_tokens: int = 8192):
         self._model = model
         self._max_output_tokens = max_output_tokens
+        self._json_max_output_tokens = json_max_output_tokens
         self._client = genai.Client(api_key=api_key) if api_key else None
 
     async def generate(self, system: str, turns: list[Turn], deadline_seconds: float) -> ProviderReply:
@@ -56,6 +63,25 @@ class GeminiProvider:
             max_output_tokens=self._max_output_tokens,
             temperature=0.4,
         )
+        return await self._call(contents, config, deadline_seconds)
+
+    async def generate_json(
+        self, system: str, turns: list[Turn], response_schema: dict, deadline_seconds: float
+    ) -> ProviderReply:
+        """Trả JSON theo schema (chế độ JSON của Gemini). content là chuỗi thô; nơi gọi tự parse."""
+        if self._client is None or not self._model:
+            raise ProviderError("missing provider configuration")
+        contents = [types.Content(role=t.role, parts=[types.Part(text=t.text)]) for t in turns]
+        config = types.GenerateContentConfig(
+            system_instruction=system,
+            max_output_tokens=self._json_max_output_tokens,
+            temperature=0.4,
+            response_mime_type="application/json",
+            response_schema=response_schema,
+        )
+        return await self._call(contents, config, deadline_seconds)
+
+    async def _call(self, contents, config, deadline_seconds: float) -> ProviderReply:
         try:
             response = await asyncio.wait_for(
                 self._client.aio.models.generate_content(model=self._model, contents=contents, config=config),
@@ -85,6 +111,7 @@ def gemini_from_env() -> GeminiProvider:
         api_key=os.getenv("GEMINI_API_KEY", "").strip(),
         model=os.getenv("GEMINI_MODEL", "").strip(),
         max_output_tokens=int(os.getenv("AI_MAX_OUTPUT_TOKENS", "2048")),
+        json_max_output_tokens=int(os.getenv("AI_JSON_MAX_OUTPUT_TOKENS", "8192")),
     )
 
 

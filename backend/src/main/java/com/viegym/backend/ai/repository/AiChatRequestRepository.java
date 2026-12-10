@@ -23,4 +23,9 @@ public interface AiChatRequestRepository extends JpaRepository<AiChatRequest, UU
 
     /** Số câu hỏi mới (không tính thử lại) từ một thời điểm. */
     long countByUserIdAndCreatedAtGreaterThanEqual(UUID userId, Instant since);
+
+    /** Số lần gọi AI của đánh giá/gợi ý (docs/45 §6) từ một thời điểm, tính chung hạn mức ngày với chat. */
+    @Query(value = "select coalesce(sum(ai_call_count), 0) from ai_insights where user_id = :userId "
+        + "and created_at >= :since", nativeQuery = true)
+    long insightCallsSince(UUID userId, Instant since);
 }

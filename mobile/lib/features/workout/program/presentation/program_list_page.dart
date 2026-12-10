@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/ui/gym_ui.dart';
+import '../../../ai/insight/application/insight_providers.dart';
+import '../../../ai/insight/presentation/training_coach_card.dart';
 import '../../../auth/presentation/logout_button.dart';
 import '../../workout_widgets.dart';
 import '../application/program_providers.dart';
@@ -16,9 +18,9 @@ class ProgramListPage extends ConsumerWidget {
   /// Thanh mục con khi màn là gốc của tab gộp (HomeShell); null khi mở riêng.
   final PreferredSizeWidget? sectionTabs;
 
-  static Future<void> openTemplates(BuildContext context) => Navigator.of(
-    context,
-  ).push(MaterialPageRoute(builder: (_) => const TemplateListPage()));
+  static Future<void> openTemplates(BuildContext context) =>
+      Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => const TemplateListPage()));
 
   static Future<void> openCreate(BuildContext context) async {
     final created = await Navigator.of(context).push<ProgramDetail>(
@@ -81,27 +83,44 @@ class ProgramListPage extends ConsumerWidget {
           onRetry: () => ref.invalidate(myProgramsProvider),
         ),
         data: (items) => items.isEmpty
-            ? StatusMessage(
-                icon: Icons.event_note_outlined,
-                text:
-                    'Bạn chưa có giáo án. Chọn một giáo án mẫu hoặc tự tạo từ thư viện bài tập.',
-                action: FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: GymColors.vibrantGreen,
-                    foregroundColor: Colors.white,
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
+                    child: ProgramSuggestBanner(),
                   ),
-                  onPressed: () => openTemplates(context),
-                  icon: const Icon(Icons.library_books_outlined, size: 18),
-                  label: const Text('Xem giáo án mẫu'),
-                ),
+                  Expanded(
+                    child: StatusMessage(
+                      icon: Icons.event_note_outlined,
+                      text: 'Bạn chưa có giáo án. Chọn một giáo án mẫu hoặc tự tạo từ thư viện bài tập.',
+                      action: FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: GymColors.vibrantGreen,
+                          foregroundColor: Colors.white,
+                        ),
+                        onPressed: () => openTemplates(context),
+                        icon: const Icon(
+                          Icons.library_books_outlined,
+                          size: 18,
+                        ),
+                        label: const Text('Xem giáo án mẫu'),
+                      ),
+                    ),
+                  ),
+                ],
               )
             : RefreshIndicator(
                 color: GymColors.vibrantGreen,
-                onRefresh: () => ref.refresh(myProgramsProvider.future),
+                onRefresh: () {
+                  ref.invalidate(trainingInsightProvider);
+                  return ref.refresh(myProgramsProvider.future);
+                },
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
                   children: [
+                    const ProgramSuggestBanner(),
                     for (final p in items)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),
@@ -130,9 +149,8 @@ class ProgramTile extends StatelessWidget {
       borderColor: p.isActive
           ? GymColors.vibrantGreen.withValues(alpha: 0.55)
           : null,
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => ProgramDetailPage(id: p.id)),
-      ),
+      onTap: () => Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => ProgramDetailPage(id: p.id))),
       child: Row(
         children: [
           Container(
@@ -204,10 +222,7 @@ class TemplateListPage extends ConsumerWidget {
     final templates = ref.watch(programTemplatesProvider);
     final scheme = Theme.of(context).colorScheme;
     return GymScaffold(
-      appBar: const GymAppBar(
-        eyebrow: 'GỢI Ý LỘ TRÌNH',
-        title: 'Giáo án mẫu',
-      ),
+      appBar: const GymAppBar(eyebrow: 'GỢI Ý LỘ TRÌNH', title: 'Giáo án mẫu'),
       body: templates.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => ErrorRetry(

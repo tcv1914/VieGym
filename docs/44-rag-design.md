@@ -116,7 +116,7 @@ DB tạm `pgvector/pgvector:pg17`, 166 chunk nhúng thật bằng `gemini-embedd
 - Thử Gemini thật (`gemini-2.5-flash`) qua `/internal/chat` với system prompt mới: câu về số buổi tập trích `[1]`, `[1, 2]` đúng chunk; câu thời tiết không có chunk, từ chối đúng phạm vi.
 - Bộ 45 câu do VieGym tự soạn từ tiêu đề chunk, cỡ nhỏ: con số chỉ để so sánh ngưỡng, không phải độ chính xác tổng quát. Chạy lại: `python -I -X utf8 tools/knowledge/eval_retrieval.py --min-sim 0.6 0.68 0.7 --show`.
 
-## 8. Test tay trên điện thoại (chưa chạy)
+## 8. Test tay trên điện thoại (2026-12-10: đạt 8/8, người dùng báo)
 
 Chuẩn bị: DB local `pgvector/pgvector:pg17-trixie` (cùng volume cũ), backend đã áp V16 + V17, `kb_chunks` 166 dòng; ai-service chạy cổng 8000; `adb reverse tcp:8080 tcp:8080`. Mỗi câu tốn 1 lượt embed + 1 lượt chat Gemini (gói miễn phí giới hạn lượt/ngày) — làm đúng các bước dưới, đừng hỏi thêm.
 

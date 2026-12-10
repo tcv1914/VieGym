@@ -260,8 +260,7 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
       }
       setState(() {
         _busy = false;
-        _banner =
-            'Buổi này đã được ghi nhận trước đó. Kết quả đã lưu không bị thay đổi.';
+        _banner = 'Buổi này đã được ghi nhận trước đó. Kết quả đã lưu không bị thay đổi.';
       });
       if (logId != null) await _offerExisting(logId);
       return;
@@ -331,9 +330,8 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
       ),
     );
     if (open == true && mounted) {
-      await Navigator.of(
-        context,
-      ).push(MaterialPageRoute(builder: (_) => LogDetailPage(id: logId)));
+      await Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => LogDetailPage(id: logId)));
     }
   }
 
@@ -362,8 +360,7 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
       }
       if (mounted) {
         setState(
-          () => _banner =
-              'Máy chủ chưa nhận được kết quả. Dữ liệu vẫn còn, bấm "Hoàn thành" để gửi lại.',
+          () => _banner = 'Máy chủ chưa nhận được kết quả. Dữ liệu vẫn còn, bấm "Hoàn thành" để gửi lại.',
         );
       }
     } catch (_) {
@@ -751,19 +748,20 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
                 s.reps = v;
                 _changed();
               },
-              decoration: gymInputDecoration(
-                context,
-                labelText: 'Số lần',
-                hintText: e.targetReps?.toString(),
-              ).copyWith(
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 12,
-                ),
-                errorText: _err('$path.reps'),
-                errorMaxLines: 2,
-              ),
+              decoration:
+                  gymInputDecoration(
+                    context,
+                    labelText: 'Số lần',
+                    hintText: e.targetReps?.toString(),
+                  ).copyWith(
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
+                    errorText: _err('$path.reps'),
+                    errorMaxLines: 2,
+                  ),
             ),
           ),
           const SizedBox(width: 8),
@@ -779,19 +777,20 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
                 s.weight = v;
                 _changed();
               },
-              decoration: gymInputDecoration(
-                context,
-                labelText: 'Tạ (kg)',
-                hintText: '0 = không tạ',
-              ).copyWith(
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 12,
-                ),
-                errorText: _err('$path.weightKg'),
-                errorMaxLines: 2,
-              ),
+              decoration:
+                  gymInputDecoration(
+                    context,
+                    labelText: 'Tạ (kg)',
+                    hintText: '0 = không tạ',
+                  ).copyWith(
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
+                    errorText: _err('$path.weightKg'),
+                    errorMaxLines: 2,
+                  ),
             ),
           ),
           IconButton(

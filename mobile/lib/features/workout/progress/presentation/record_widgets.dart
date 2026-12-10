@@ -29,9 +29,7 @@ class RecordBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: GymColors.accentLime.withValues(alpha: 0.28),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: GymColors.carbsAmber.withValues(alpha: 0.5),
-        ),
+        border: Border.all(color: GymColors.carbsAmber.withValues(alpha: 0.5)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

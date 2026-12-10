@@ -33,14 +33,11 @@ class RecordsPage extends ConsumerWidget {
             ? StatusMessage(
                 key: const Key('records-empty'),
                 icon: Icons.emoji_events_outlined,
-                text:
-                    'Chưa có kỷ lục nào. Kỷ lục được tính từ các buổi tập đã ghi.',
+                text: 'Chưa có kỷ lục nào. Kỷ lục được tính từ các buổi tập đã ghi.',
                 action: FilledButton.icon(
                   key: const Key('records-free'),
                   onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => const LogFormPage.free(),
-                    ),
+                    MaterialPageRoute(builder: (_) => const LogFormPage.free()),
                   ),
                   icon: const Icon(Icons.add_rounded),
                   label: const Text('Tập tự do'),
@@ -83,9 +80,8 @@ class _RecordList extends StatelessWidget {
                 children: [
                   Text(
                     rows.first.exerciseName,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 4),
                   for (final r in rows) _RecordRow(record: r),

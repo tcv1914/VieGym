@@ -76,6 +76,18 @@ class AiCoachIntegrationTests {
             embedded.add(text);
             return embedding.apply(text);
         }
+
+        /** /internal/generate (docs/45); mặc định lỗi upstream, test insight tự đặt hành vi. */
+        final List<GenerateCall> generateCalls = new CopyOnWriteArrayList<>();
+        volatile Function<GenerateCall, GenerateReply> generator = c -> {
+            throw new AiCallException(AiCallException.UPSTREAM);
+        };
+
+        @Override
+        public GenerateReply generate(GenerateCall call) {
+            generateCalls.add(call);
+            return generator.apply(call);
+        }
     }
 
     @TestConfiguration

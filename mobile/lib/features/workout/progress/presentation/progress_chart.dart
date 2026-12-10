@@ -203,10 +203,7 @@ class _ProgressPainter extends CustomPainter {
           ..shader = LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              line.withValues(alpha: 0.24),
-              line.withValues(alpha: 0.0),
-            ],
+            colors: [line.withValues(alpha: 0.24), line.withValues(alpha: 0.0)],
           ).createShader(plot),
       );
 
