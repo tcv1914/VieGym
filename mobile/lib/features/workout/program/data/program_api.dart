@@ -23,7 +23,10 @@ class ProgramApi {
   }
 
   Future<ProgramDetail> detail(String id) async => ProgramDetail.fromJson(
-    (await _auth.authorizedRequest('GET', '$_base/${Uri.encodeComponent(id)}'))!,
+    (await _auth.authorizedRequest(
+      'GET',
+      '$_base/${Uri.encodeComponent(id)}',
+    ))!,
   );
 
   Future<ProgramDetail> copyTemplate(String templateId) async =>
@@ -49,6 +52,14 @@ class ProgramApi {
           body: body,
         ))!,
       );
+
+  /// docs/46 §1: 204. Server xóa hẳn hoặc xóa mềm (hủy lịch chưa tập); 404 nếu đã xóa.
+  Future<void> delete(String id) async {
+    await _auth.authorizedRequest(
+      'DELETE',
+      '$_base/${Uri.encodeComponent(id)}',
+    );
+  }
 
   Future<ProgramDetail> activate(String id) async => ProgramDetail.fromJson(
     (await _auth.authorizedRequest(

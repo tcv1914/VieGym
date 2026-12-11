@@ -1,0 +1,21 @@
+%%{init: {"sequence": {"actorMargin": 8, "width": 115, "wrap": true, "messageMargin": 24, "noteMargin": 6, "boxMargin": 6, "messageFontSize": 15, "actorFontSize": 15, "noteFontSize": 14}}}%%
+sequenceDiagram
+  actor U as Người dùng
+  participant DP as DashboardPage
+  participant DC as DashboardController
+  participant DS as DashboardService
+  participant MS as MealPlanService
+  participant SS as WorkoutScheduleService
+  participant WS as WeightLogService
+  participant PR as HealthProfileRepository
+  U->>DP: Mở tab Tổng quan
+  DP->>DC: GET /api/v1/dashboard?date=
+  DC->>DS: get(userId, date)
+  Note over DS: Giao dịch chỉ đọc, REPEATABLE READ
+  DS->>PR: findByUserId, nutrition_targets (chỉ số sức khỏe)
+  DS->>WS: latest(userId) (cân nặng gần nhất)
+  DS->>MS: get(userId, date) (thực đơn, tổng, mục tiêu, còn lại)
+  DS->>SS: list(tuần chứa date), list(30 ngày tới, SCHEDULED)
+  DS-->>DC: DashboardView
+  DC-->>DP: 200 JSON
+  DP->>U: Hiển thị thẻ dinh dưỡng, luyện tập, cơ thể

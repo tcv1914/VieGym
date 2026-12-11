@@ -1,0 +1,37 @@
+%%{init: {"sequence": {"actorMargin": 8, "width": 115, "wrap": true, "messageMargin": 24, "noteMargin": 6, "boxMargin": 6, "messageFontSize": 15, "actorFontSize": 15, "noteFontSize": 14}}}%%
+sequenceDiagram
+  actor U as Người dùng
+  participant RP as RegisterPage
+  participant AC as AuthController
+  participant AS as AuthService
+  participant PE as PasswordEncoder
+  participant UR as UserRepository
+  participant DB as PostgreSQL
+  U->>RP: Nhập họ tên, email, mật khẩu
+  RP->>RP: Kiểm tra quy tắc mật khẩu phía app
+  RP->>AC: POST /api/v1/auth/register
+  AC->>AC: Bean Validation (@Valid)
+  alt Dữ liệu sai định dạng
+    AC-->>RP: 400 VALIDATION_ERROR kèm fieldErrors
+  else Hợp lệ
+    AC->>AS: register(request)
+    AS->>UR: existsByEmail(email)
+    alt Email đã có
+      AS-->>AC: ApiException 409 EMAIL_ALREADY_EXISTS
+      AC-->>RP: 409
+    else Email chưa có
+      AS->>PE: encode(password)
+      PE-->>AS: hash BCrypt
+      AS->>UR: saveAndFlush(user)
+      UR->>DB: INSERT users
+      alt Vi phạm UNIQUE email (đăng ký đồng thời)
+        DB-->>UR: lỗi ràng buộc
+        AS-->>AC: ApiException 409 EMAIL_ALREADY_EXISTS
+      else Thành công
+        UR-->>AS: User
+        AS-->>AC: UserResponse
+        AC-->>RP: 201 Created
+        RP->>U: Chuyển sang màn hình đăng nhập
+      end
+    end
+  end

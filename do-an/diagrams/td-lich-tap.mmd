@@ -1,0 +1,29 @@
+%%{init: {"sequence": {"actorMargin": 8, "width": 115, "wrap": true, "messageMargin": 24, "noteMargin": 6, "boxMargin": 6, "messageFontSize": 15, "actorFontSize": 15, "noteFontSize": 14}}}%%
+sequenceDiagram
+  actor U as Người dùng
+  participant SF as ScheduleFormPage
+  participant SC as WorkoutScheduleController
+  participant SV as WorkoutScheduleService
+  participant UR as UserRepository
+  participant DR as WorkoutDayRepository
+  participant SR as WorkoutScheduleRepository
+  U->>SF: Chọn buổi tập, ngày, giờ, ghi chú
+  SF->>SC: POST /api/v1/workout-schedules
+  SC->>SV: create(userId, request)
+  SV->>UR: findForUpdate(userId)
+  SV->>DR: findOwned(workoutDayId, userId)
+  alt Buổi không thuộc giáo án của user
+    SV-->>SC: ApiException 404 NOT_FOUND
+    SC-->>SF: 404
+  else Buổi đã bị gỡ (archived)
+    SV-->>SC: ApiException 409 INVALID_STATE
+    SC-->>SF: 409
+  else Ngày đã qua, bài tập ngừng dùng hoặc quá 5 buổi/ngày
+    SV-->>SC: ApiException 400 VALIDATION_ERROR hoặc 422 EXERCISE_INACTIVE
+    SC-->>SF: Lỗi tương ứng
+  else Hợp lệ
+    SV->>SR: saveAndFlush(WorkoutSchedule, status = SCHEDULED)
+    SV-->>SC: ScheduleDetail
+    SC-->>SF: 201 Created
+    SF->>U: Hiển thị lịch trên ScheduleWeekPage
+  end

@@ -3,6 +3,7 @@ package com.viegym.backend.workout;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -315,5 +316,128 @@ class WorkoutProgramIntegrationTests extends WorkoutTestSupport {
         putJson(token, BASE + "/" + id, off).andExpect(status().isOk())
             .andExpect(jsonPath("$.isActive").value(false))
             .andExpect(jsonPath("$.days", hasSize(1)));
+    }
+
+    // ---- docs/46 §1: xóa giáo án ----
+
+    private org.springframework.test.web.servlet.ResultActions deleteProgram(String token, String id)
+        throws Exception {
+        return call(delete(BASE + "/" + id), token, null);
+    }
+
+    private String scheduleStatus(String id) {
+        return jdbc.queryForObject("select status from workout_schedules where id = ?::uuid", String.class, id);
+    }
+
+    @Test
+    void deleteWithoutSchedulesRemovesProgramForGood() throws Exception {
+        String token = newUser();
+        String program = createProgram(token, Map.of("name", "Xóa hẳn", "activate", true, "days", List.of(
+            day("A", exercise(PUSH_UP, 3, 10, 60)))));
+        String id = JsonPath.read(program, "$.id");
+        String dayId = JsonPath.read(program, "$.days[0].id");
+
+        deleteProgram(token, id).andExpect(status().isNoContent());
+
+        assertThat(count("select count(*) from workout_programs where id = ?::uuid", id)).isZero();
+        assertThat(count("select count(*) from workout_days where id = ?::uuid", dayId)).isZero();
+        getJson(token, BASE + "/" + id).andExpect(status().isNotFound());
+        deleteProgram(token, id).andExpect(status().isNotFound());
+        getJson(token, BASE).andExpect(jsonPath("$.items", hasSize(0)));
+    }
+
+    @Test
+    void deleteWithSchedulesIsSoftAndKeepsHistory() throws Exception {
+        String token = newUser();
+        String program = createProgram(token, Map.of("name", "Xóa mềm", "activate", true, "days", List.of(
+            day("A", exercise(GOBLET_SQUAT, 3, 10, 60), exercise(PUSH_UP, 3, 12, 60)),
+            day("B", exercise(LAT_PULLDOWN, 4, 8, 90)))));
+        String id = JsonPath.read(program, "$.id");
+        String dayA = JsonPath.read(program, "$.days[0].id");
+        String dayB = JsonPath.read(program, "$.days[1].id");
+
+        String done = JsonPath.read(createSchedule(token, dayA, today(), "08:00"), "$.id");
+        String future = JsonPath.read(createSchedule(token, dayB, today().plusDays(2), "08:00"), "$.id");
+        String past = JsonPath.read(createSchedule(token, dayA, today().plusDays(1), null), "$.id");
+        Map<String, Object> log = new HashMap<>();
+        log.put("scheduleId", done);
+        log.put("exercises", List.of(Map.of("exerciseId", PUSH_UP, "sets", List.of(Map.of("reps", 10, "weightKg", 0)))));
+        String logBody = body(postJson(token, "/api/v1/workout-logs", log).andExpect(status().isCreated()));
+        String logId = JsonPath.read(logBody, "$.id");
+
+        deleteProgram(token, id).andExpect(status().isNoContent());
+
+        assertThat(count("select count(*) from workout_programs where id = ?::uuid and deleted_at is not null "
+            + "and not is_active", id)).isEqualTo(1);
+        assertThat(scheduleStatus(done)).isEqualTo("COMPLETED");
+        assertThat(scheduleStatus(future)).isEqualTo("CANCELLED");
+        assertThat(scheduleStatus(past)).isEqualTo("CANCELLED");
+        assertThat(count("select count(*) from workout_logs where id = ?::uuid", logId)).isEqualTo(1);
+
+        getJson(token, "/api/v1/workout-schedules/" + done).andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("COMPLETED"));
+        getJson(token, "/api/v1/workout-logs/" + logId).andExpect(status().isOk());
+        getJson(token, "/api/v1/workout-calendar?month=" + today().toString().substring(0, 7))
+            .andExpect(status().isOk());
+        getJson(token, "/api/v1/workout-logs").andExpect(status().isOk())
+            .andExpect(jsonPath("$.items[*].id", org.hamcrest.Matchers.hasItem(logId)));
+
+        // Giáo án đã xóa: ẩn khỏi danh sách, 404 cho mọi thao tác.
+        getJson(token, BASE).andExpect(jsonPath("$.items", hasSize(0)));
+        getJson(token, BASE + "/" + id).andExpect(status().isNotFound());
+        putJson(token, BASE + "/" + id, twoDayProgram("Sửa")).andExpect(status().isNotFound());
+        postJson(token, BASE + "/" + id + "/activate", null).andExpect(status().isNotFound());
+        deleteProgram(token, id).andExpect(status().isNotFound());
+        postJson(token, "/api/v1/workout-schedules", Map.of("workoutDayId", dayA,
+            "scheduledDate", today().plusDays(3).toString())).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void deleteActiveProgramLeavesNoActiveProgram() throws Exception {
+        String token = newUser();
+        String program = createProgram(token, Map.of("name", "Đang dùng", "activate", true, "days", List.of(
+            day("A", exercise(PUSH_UP, 3, 10, 60)))));
+        String id = JsonPath.read(program, "$.id");
+        createSchedule(token, JsonPath.read(program, "$.days[0].id"), today().plusDays(1), null);
+
+        deleteProgram(token, id).andExpect(status().isNoContent());
+
+        assertThat(count("select count(*) from workout_programs where user_id = (select user_id from "
+            + "workout_programs where id = ?::uuid) and is_active", id)).isZero();
+        // Tạo và kích hoạt giáo án khác vẫn được (không vướng chỉ mục một giáo án active).
+        createProgram(token, Map.of("name", "Mới", "activate", true, "days", List.of(
+            day("A", exercise(PUSH_UP, 3, 10, 60)))));
+    }
+
+    @Test
+    void deleteRejectsTemplateAndOtherUsersProgram() throws Exception {
+        String owner = newUser();
+        String other = newUser();
+        String id = JsonPath.read(createProgram(owner, twoDayProgram("Của owner")), "$.id");
+
+        deleteProgram(other, id).andExpect(status().isNotFound());
+        deleteProgram(owner, FULL_BODY_TEMPLATE).andExpect(status().isNotFound());
+        deleteProgram(owner, UUID.randomUUID().toString()).andExpect(status().isNotFound());
+        getJson(owner, BASE + "/" + id).andExpect(status().isOk());
+        getJson(owner, BASE + "/" + FULL_BODY_TEMPLATE).andExpect(status().isOk());
+    }
+
+    @Test
+    void deletedProgramsDoNotCountTowardLimit() throws Exception {
+        String token = newUser();
+        String first = null;
+        for (int i = 0; i < WorkoutProgramService.MAX_PROGRAMS_PER_USER; i++) {
+            String id = JsonPath.read(createProgram(token, twoDayProgram("P" + i)), "$.id");
+            if (i == 0) {
+                first = id;
+            }
+        }
+        postJson(token, BASE, twoDayProgram("Thừa")).andExpect(status().isConflict());
+        // Có lịch nên xóa mềm; hàng vẫn còn nhưng không tính vào giới hạn.
+        String dayId = JsonPath.read(body(getJson(token, BASE + "/" + first)), "$.days[0].id");
+        createSchedule(token, dayId, today().plusDays(1), null);
+        deleteProgram(token, first).andExpect(status().isNoContent());
+        createProgram(token, twoDayProgram("Vừa đủ"));
+        postJson(token, BASE, twoDayProgram("Lại thừa")).andExpect(status().isConflict());
     }
 }

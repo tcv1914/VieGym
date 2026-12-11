@@ -1,0 +1,27 @@
+%%{init: {"sequence": {"actorMargin": 8, "width": 115, "wrap": true, "messageMargin": 24, "noteMargin": 6, "boxMargin": 6, "messageFontSize": 15, "actorFontSize": 15, "noteFontSize": 14}}}%%
+sequenceDiagram
+  actor U as Người dùng
+  participant HF as HealthProfileFormPage
+  participant HC as HealthProfileController
+  participant HS as HealthProfileService
+  participant HK as HealthCalculator
+  participant UR as UserRepository
+  participant PR as HealthProfileRepository
+  participant TR as NutritionTargetRepository
+  U->>HF: Nhập giới tính, ngày sinh, chiều cao, cân nặng, mức vận động, mục tiêu
+  HF->>HC: PUT /api/v1/health-profile/me
+  HC->>HS: put(userId, request)
+  HS->>UR: findForUpdate(userId) (khóa hàng users)
+  HS->>HS: validAge(dateOfBirth, today theo múi giờ user)
+  alt Ngày sinh tương lai hoặc ngoài khoảng tuổi hỗ trợ
+    HS-->>HC: ApiException 400 VALIDATION_ERROR
+    HC-->>HF: 400 kèm fieldErrors
+  else Hợp lệ
+    HS->>HK: calculate(sex, age, height, weight, activity, goal)
+    HK-->>HS: BMI, BMR, TDEE, kcal mục tiêu, protein, carbs, fat
+    HS->>PR: save(HealthProfile) (tạo mới hoặc ghi đè)
+    HS->>TR: save(NutritionTarget) (cùng giao dịch)
+    HS-->>HC: HealthProfileResponse
+    HC-->>HF: 200 hồ sơ và mục tiêu dinh dưỡng
+    HF->>U: Hiển thị chỉ số trên HealthSummaryPage
+  end

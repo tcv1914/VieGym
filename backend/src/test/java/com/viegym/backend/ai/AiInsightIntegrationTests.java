@@ -1,0 +1,565 @@
+package com.viegym.backend.ai;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.jayway.jsonpath.JsonPath;
+import com.viegym.backend.TestcontainersConfiguration;
+import com.viegym.backend.ai.AiClient.AiCallException;
+import com.viegym.backend.ai.AiClient.GenerateCall;
+import com.viegym.backend.ai.AiClient.GenerateReply;
+import com.viegym.backend.exercise.SearchText;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+/** docs/45 §9: đánh giá + gợi ý giáo án/thực đơn với AI giả (cùng context Spring với AiCoachIntegrationTests). */
+@SpringBootTest
+@AutoConfigureMockMvc
+@Import({TestcontainersConfiguration.class, AiCoachIntegrationTests.FakeAiConfig.class})
+class AiInsightIntegrationTests {
+    private static final String PASSWORD = "Matkhau123";
+    private static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+    private static final JsonMapper JSON = JsonMapper.builder().build();
+    private static final String FULL_BODY_TEMPLATE = "7e000000-0000-4000-8000-000000000001";
+    private static final String TRAINING = "/api/v1/ai/insights/training";
+    private static final String NUTRITION = "/api/v1/ai/insights/nutrition";
+    private static final String PROGRAMS = "/api/v1/ai/program-suggestions";
+    private static final String MEALS = "/api/v1/ai/meal-suggestions";
+
+    @Autowired
+    MockMvc mvc;
+
+    @Autowired
+    JdbcTemplate jdbc;
+
+    @Autowired
+    AiCoachIntegrationTests.FakeAiClient ai;
+
+    private final List<String> fixtureFoods = new ArrayList<>();
+
+    @BeforeEach
+    void resetFake() {
+        ai.generateCalls.clear();
+        ai.generator = AiInsightIntegrationTests::fakeReply;
+    }
+
+    @AfterEach
+    void cleanup() {
+        ai.generator = c -> {
+            throw new AiCallException(AiCallException.UPSTREAM);
+        };
+        for (String id : fixtureFoods) {
+            jdbc.update("delete from meal_entries where food_id = ?::uuid", id);
+            jdbc.update("delete from foods where id = ?::uuid", id);
+        }
+    }
+
+    // ---------- AI giả ----------
+
+    private static JsonNode ctx(GenerateCall call) {
+        return JSON.valueToTree(call.context());
+    }
+
+    private static GenerateReply reply(Object content) {
+        return new GenerateReply(JSON.valueToTree(content), "fake-gen", 10, 5);
+    }
+
+    /** Trả kết quả hợp lệ theo loại yêu cầu (nhận ra qua schema). */
+    static GenerateReply fakeReply(GenerateCall call) {
+        Object props = ((Map<?, ?>) call.responseSchema().get("properties")).keySet();
+        Set<?> keys = (Set<?>) props;
+        if (keys.contains("days")) {
+            return reply(program(ctx(call), 10, 1));
+        }
+        if (keys.contains("meals")) {
+            return reply(meals(ctx(call), "1"));
+        }
+        return reply(Map.of("summary", "Bạn tập khá đều, **giữ vững**.", "points", List.of("Ngủ đủ giấc",
+            "Tăng tạ từ từ", "Uống đủ nước", "Ý thứ tư bị cắt")));
+    }
+
+    private static List<JsonNode> candidates(JsonNode ctx) {
+        List<JsonNode> out = new ArrayList<>();
+        ctx.get("candidates").forEach(out::add);
+        return out;
+    }
+
+    static Map<String, Object> program(JsonNode ctx, int reps, int offset) {
+        int days = ctx.get("request").get("daysPerWeek").asInt();
+        int per = ctx.get("request").get("minExercisesPerDay").asInt();
+        List<JsonNode> cands = candidates(ctx);
+        List<Object> dayList = new ArrayList<>();
+        for (int d = 0; d < days; d++) {
+            List<Object> exercises = new ArrayList<>();
+            for (int j = 0; j < per; j++) {
+                String code = cands.get((d * per + j + offset) % cands.size()).get("code").asString();
+                exercises.add(Map.of("code", code, "sets", 3, "reps", reps, "restSeconds", 90));
+            }
+            dayList.add(Map.of("name", "Buổi " + (d + 1), "exercises", exercises));
+        }
+        return Map.of("name", "Giáo án thử", "description", "Mô tả", "rationale", "Vì sao", "days", dayList);
+    }
+
+    /** Mỗi bữa 2 món (bữa chính: nhóm MAIN, SNACK: nhóm SNACK), servings cho trước; kèm số kcal rác. */
+    static Map<String, Object> meals(JsonNode ctx, String servings) {
+        List<JsonNode> cands = candidates(ctx);
+        List<Object> meals = new ArrayList<>();
+        int cursor = 0;
+        for (JsonNode target : ctx.get("mealTargets")) {
+            String type = target.get("mealType").asString();
+            String group = "SNACK".equals(type) ? "SNACK" : "MAIN";
+            List<Object> items = new ArrayList<>();
+            for (int i = 0; i < cands.size() && items.size() < 2; i++) {
+                JsonNode c = cands.get((cursor + i) % cands.size());
+                if (group.equals(c.get("group").asString())) {
+                    items.add(Map.of("code", c.get("code").asString(), "servings", new BigDecimal(servings),
+                        "kcal", 99999));
+                }
+            }
+            cursor += 2;
+            meals.add(Map.of("mealType", type, "items", items));
+        }
+        return Map.of("rationale", "Cân đối", "meals", meals, "totals", Map.of("kcal", 1));
+    }
+
+    // ---------- helpers ----------
+
+    private static LocalDate today() {
+        return LocalDate.now(ZONE);
+    }
+
+    private String newUser() throws Exception {
+        String email = "ins" + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
+        mvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"email\":\"%s\",\"password\":\"%s\",\"fullName\":\"Test\"}".formatted(email, PASSWORD)))
+            .andExpect(status().isCreated());
+        String body = mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"email\":\"%s\",\"password\":\"%s\"}".formatted(email, PASSWORD)))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        return JsonPath.read(body, "$.accessToken");
+    }
+
+    private String userWithProfile() throws Exception {
+        String token = newUser();
+        String profile = """
+            {"sex":"MALE","dateOfBirth":"%s","heightCm":170,"weightKg":65,
+             "activityLevel":"MODERATE","goal":"MAINTAIN"}
+            """.formatted(today().minusYears(25));
+        call(put("/api/v1/health-profile/me"), token, profile).andExpect(status().isOk());
+        return token;
+    }
+
+    private void activateTemplate(String token) throws Exception {
+        call(post("/api/v1/workout-programs"), token, Map.of("templateId", FULL_BODY_TEMPLATE, "activate", true))
+            .andExpect(status().isCreated());
+    }
+
+    private ResultActions call(MockHttpServletRequestBuilder request, String token, Object body) throws Exception {
+        request.header(HttpHeaders.AUTHORIZATION, "Bearer " + token);
+        if (body != null) {
+            request.contentType(MediaType.APPLICATION_JSON)
+                .content(body instanceof String s ? s : JSON.writeValueAsString(body));
+        }
+        return mvc.perform(request);
+    }
+
+    private static String body(ResultActions result) throws Exception {
+        return result.andReturn().getResponse().getContentAsString();
+    }
+
+    private static Map<String, Object> programRequest(String equipment, UUID key) {
+        Map<String, Object> m = new HashMap<>();
+        m.put("daysPerWeek", 3);
+        m.put("equipment", equipment);
+        m.put("sessionMinutes", 45);
+        m.put("clientRequestId", key.toString());
+        return m;
+    }
+
+    private static Map<String, Object> mealRequest(UUID key, String avoid, List<String> mealTypes) {
+        Map<String, Object> m = new HashMap<>();
+        m.put("date", today().toString());
+        m.put("clientRequestId", key.toString());
+        if (avoid != null) {
+            m.put("avoid", avoid);
+        }
+        if (mealTypes != null) {
+            m.put("mealTypes", mealTypes);
+        }
+        return m;
+    }
+
+    private String userId(String token) throws Exception {
+        return JsonPath.read(body(call(get("/api/v1/users/me"), token, null).andExpect(status().isOk())), "$.id");
+    }
+
+    // ---------- hồ sơ ----------
+
+    @Test
+    void profileRequired() throws Exception {
+        String token = newUser();
+        call(get(TRAINING), token, null).andExpect(status().isConflict())
+            .andExpect(jsonPath("$.code").value("PROFILE_REQUIRED"));
+        call(get(NUTRITION), token, null).andExpect(status().isConflict())
+            .andExpect(jsonPath("$.code").value("PROFILE_REQUIRED"));
+        call(post(PROGRAMS), token, programRequest("GYM", UUID.randomUUID())).andExpect(status().isConflict())
+            .andExpect(jsonPath("$.code").value("PROFILE_REQUIRED"));
+        call(post(MEALS), token, mealRequest(UUID.randomUUID(), null, null)).andExpect(status().isConflict())
+            .andExpect(jsonPath("$.code").value("PROFILE_REQUIRED"));
+        assertThat(ai.generateCalls).isEmpty();
+    }
+
+    // ---------- đánh giá ----------
+
+    @Test
+    void trainingWithoutPlanCanSuggestAndDoesNotCallAi() throws Exception {
+        String token = userWithProfile();
+        call(get(TRAINING), token, null).andExpect(status().isOk())
+            .andExpect(jsonPath("$.domain").value("TRAINING"))
+            .andExpect(jsonPath("$.hasActivePlan").value(false))
+            .andExpect(jsonPath("$.evaluation").isEmpty())
+            .andExpect(jsonPath("$.evaluationError").isEmpty())
+            .andExpect(jsonPath("$.canSuggest").value(true))
+            .andExpect(jsonPath("$.refreshesLeft").value(2))
+            .andExpect(jsonPath("$.suggestionsLeft").value(3));
+        assertThat(ai.generateCalls).isEmpty();
+    }
+
+    @Test
+    void evaluationIsCachedForTheDay() throws Exception {
+        String token = userWithProfile();
+        activateTemplate(token);
+        String first = body(call(get(TRAINING), token, null).andExpect(status().isOk())
+            .andExpect(jsonPath("$.hasActivePlan").value(true))
+            .andExpect(jsonPath("$.canSuggest").value(false))
+            .andExpect(jsonPath("$.evaluation.summary").value("Bạn tập khá đều, **giữ vững**."))
+            .andExpect(jsonPath("$.evaluation.points.length()").value(3))
+            .andExpect(jsonPath("$.evaluationError").isEmpty())
+            .andExpect(jsonPath("$.reminders[?(@.type == 'NO_SCHEDULE_NEXT_WEEK')]").exists()));
+        assertThat(ai.generateCalls).hasSize(1);
+        // Context gửi AI có giáo án đang dùng, không có email/họ tên.
+        JsonNode sent = ctx(ai.generateCalls.get(0));
+        assertThat(sent.get("activeProgram").get("days").size()).isGreaterThan(0);
+        assertThat(sent.toString()).doesNotContain("@example.com");
+
+        String second = body(call(get(TRAINING), token, null).andExpect(status().isOk()));
+        assertThat(ai.generateCalls).hasSize(1);
+        assertThat((String) JsonPath.read(second, "$.evaluation.generatedAt"))
+            .isEqualTo(JsonPath.read(first, "$.evaluation.generatedAt"));
+    }
+
+    @Test
+    void refreshIsLimitedToTwicePerDay() throws Exception {
+        String token = userWithProfile();
+        activateTemplate(token);
+        call(get(TRAINING), token, null).andExpect(jsonPath("$.refreshesLeft").value(2));
+        call(post(TRAINING + "/refresh"), token, null).andExpect(status().isOk())
+            .andExpect(jsonPath("$.refreshesLeft").value(1));
+        call(post(TRAINING + "/refresh"), token, null).andExpect(status().isOk())
+            .andExpect(jsonPath("$.refreshesLeft").value(0));
+        call(post(TRAINING + "/refresh"), token, null).andExpect(status().isTooManyRequests())
+            .andExpect(jsonPath("$.code").value("AI_REFRESH_LIMIT"));
+        assertThat(ai.generateCalls).hasSize(3);
+        call(get(TRAINING), token, null).andExpect(jsonPath("$.refreshesLeft").value(0));
+        assertThat(ai.generateCalls).hasSize(3);
+    }
+
+    @Test
+    void aiDownOnGetStillReturnsReminders() throws Exception {
+        String token = userWithProfile();
+        activateTemplate(token);
+        ai.generator = c -> {
+            throw new AiCallException(AiCallException.TIMEOUT);
+        };
+        call(get(TRAINING), token, null).andExpect(status().isOk())
+            .andExpect(jsonPath("$.evaluation").isEmpty())
+            .andExpect(jsonPath("$.evaluationError").value("AI_UNAVAILABLE"))
+            .andExpect(jsonPath("$.reminders").isArray());
+        call(post(TRAINING + "/refresh"), token, null).andExpect(status().isServiceUnavailable())
+            .andExpect(jsonPath("$.code").value("AI_UNAVAILABLE"));
+        // Lỗi AI không tốn lượt.
+        assertThat(jdbc.queryForObject("select coalesce(sum(ai_call_count), 0) from ai_insights "
+            + "where user_id = ?::uuid", Integer.class, userId(token))).isZero();
+    }
+
+    @Test
+    void dailyQuotaIsSharedWithChat() throws Exception {
+        String token = userWithProfile();
+        activateTemplate(token);
+        String userId = userId(token);
+        jdbc.update("""
+            insert into ai_insights (user_id, domain, insight_date, kind, status, ai_call_count)
+            values (?::uuid, 'NUTRITION', ?, 'MEAL_SUGGESTION', 'FAILED', 10)
+            """, userId, today());
+        jdbc.update("""
+            insert into ai_insights (user_id, domain, insight_date, kind, status, ai_call_count)
+            select ?::uuid, 'NUTRITION', ?, 'MEAL_SUGGESTION', 'FAILED', 10 from generate_series(1, 4)
+            """, userId, today());
+        call(get(TRAINING), token, null).andExpect(status().isOk())
+            .andExpect(jsonPath("$.evaluationError").value("AI_RATE_LIMITED"));
+        call(post(PROGRAMS), token, programRequest("GYM", UUID.randomUUID()))
+            .andExpect(status().isTooManyRequests()).andExpect(jsonPath("$.code").value("AI_RATE_LIMITED"));
+        // Chat cũng thấy hạn mức đã hết.
+        call(post("/api/v1/ai/coach/chat"), token, Map.of("clientRequestId", UUID.randomUUID().toString(),
+            "message", "Xin chào")).andExpect(status().isTooManyRequests());
+        assertThat(ai.generateCalls).isEmpty();
+    }
+
+    @Test
+    void nutritionEvaluatesOnlyTodayWithEntriesAndRefreshOnlyToday() throws Exception {
+        String token = userWithProfile();
+        call(get(NUTRITION), token, null).andExpect(status().isOk())
+            .andExpect(jsonPath("$.domain").value("NUTRITION"))
+            .andExpect(jsonPath("$.hasActivePlan").value(false))
+            .andExpect(jsonPath("$.canSuggest").value(true))
+            .andExpect(jsonPath("$.evaluation").isEmpty());
+        assertThat(ai.generateCalls).isEmpty();
+        String foodId = jdbc.queryForObject("select id::text from foods where is_active order by code limit 1",
+            String.class);
+        call(post("/api/v1/meal-plans/entries"), token, Map.of("date", today().toString(), "mealType", "LUNCH",
+            "foodId", foodId, "servings", 1)).andExpect(status().isCreated());
+        call(get(NUTRITION + "?date=" + today()), token, null).andExpect(status().isOk())
+            .andExpect(jsonPath("$.hasActivePlan").value(true))
+            .andExpect(jsonPath("$.evaluation.summary").exists())
+            .andExpect(jsonPath("$.reminders[?(@.type == 'PROTEIN_LOW' || @.type == 'KCAL_LOW')]").exists());
+        assertThat(ai.generateCalls).hasSize(1);
+        call(get(NUTRITION + "?date=" + today().plusDays(1)), token, null).andExpect(status().isOk())
+            .andExpect(jsonPath("$.evaluation").isEmpty()).andExpect(jsonPath("$.evaluationError").isEmpty());
+        call(post(NUTRITION + "/refresh"), token, Map.of("date", today().plusDays(1).toString()))
+            .andExpect(status().isUnprocessableContent()).andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+        call(post(NUTRITION + "/refresh"), token, Map.of("date", today().toString())).andExpect(status().isOk())
+            .andExpect(jsonPath("$.refreshesLeft").value(1));
+        assertThat(ai.generateCalls).hasSize(2);
+    }
+
+    // ---------- gợi ý giáo án ----------
+
+    @Test
+    void programCandidatesAreFilteredByEquipment() throws Exception {
+        String token = userWithProfile();
+        Map<String, Set<String>> allowed = Map.of("BODYWEIGHT", Set.of("NONE"),
+            "DUMBBELL_HOME", Set.of("NONE", "DUMBBELL", "BAND"));
+        for (var e : allowed.entrySet()) {
+            ai.generateCalls.clear();
+            String result = body(call(post(PROGRAMS), token, programRequest(e.getKey(), UUID.randomUUID()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.days.length()").value(3))
+                .andExpect(jsonPath("$.days[0].exercises.length()").value(4))
+                .andExpect(jsonPath("$.days[0].exercises[0].targetReps").value(10)));
+            JsonNode sent = ctx(ai.generateCalls.get(0));
+            List<JsonNode> cands = candidates(sent);
+            assertThat(cands).isNotEmpty().hasSizeLessThanOrEqualTo(9 * 8);
+            assertThat(cands).allSatisfy(c -> {
+                assertThat(e.getValue()).contains(c.get("equipment").asString());
+                assertThat(c.get("difficulty").asString()).isNotEqualTo("ADVANCED");
+                assertThat(c.has("id")).isFalse();
+            });
+            // Bài trả về là bài thật, đúng dụng cụ.
+            String exerciseId = JsonPath.read(result, "$.days[0].exercises[0].exerciseId");
+            String equipment = jdbc.queryForObject("select equipment from exercises where id = ?::uuid",
+                String.class, exerciseId);
+            assertThat(e.getValue()).contains(equipment);
+        }
+    }
+
+    @Test
+    void invalidProgramOutputIsRetriedOnceThen422() throws Exception {
+        String token = userWithProfile();
+        AtomicInteger n = new AtomicInteger();
+        ai.generator = c -> {
+            if (n.incrementAndGet() == 1) {
+                Map<String, Object> p = new LinkedHashMap<>(program(ctx(c), 10, 0));
+                @SuppressWarnings("unchecked")
+                List<Object> days = new ArrayList<>((List<Object>) p.get("days"));
+                days.set(0, Map.of("name", "X", "exercises", List.of(Map.of("code", "E9999", "sets", 3, "reps", 10,
+                    "restSeconds", 90))));
+                p.put("days", days);
+                return reply(p);
+            }
+            Map<String, Object> p = new LinkedHashMap<>(program(ctx(c), 10, 0));
+            p.put("days", ((List<?>) p.get("days")).subList(0, 2));
+            return reply(p);
+        };
+        call(post(PROGRAMS), token, programRequest("GYM", UUID.randomUUID()))
+            .andExpect(status().isUnprocessableContent())
+            .andExpect(jsonPath("$.code").value("AI_INVALID_OUTPUT"));
+        assertThat(ai.generateCalls).hasSize(2);
+        assertThat(ai.generateCalls.get(1).task()).contains("E9999").contains("KHÔNG hợp lệ").contains("cần 4–5 bài");
+        // Hai lần gọi đều tính hạn mức, nhưng không tính lượt gợi ý.
+        assertThat(jdbc.queryForObject("select sum(ai_call_count) from ai_insights where user_id = ?::uuid",
+            Integer.class, userId(token))).isEqualTo(2);
+        call(get(TRAINING), token, null).andExpect(jsonPath("$.suggestionsLeft").value(3));
+    }
+
+    @Test
+    void repsOutOfRangeIsRetriedWithReason() throws Exception {
+        String token = userWithProfile();
+        AtomicInteger n = new AtomicInteger();
+        ai.generator = c -> reply(program(ctx(c), n.incrementAndGet() == 1 ? 80 : 12, 0));
+        call(post(PROGRAMS), token, programRequest("GYM", UUID.randomUUID())).andExpect(status().isOk())
+            .andExpect(jsonPath("$.days[0].exercises[0].targetReps").value(12))
+            .andExpect(jsonPath("$.suggestionsLeft").value(2));
+        assertThat(ai.generateCalls).hasSize(2);
+        assertThat(ai.generateCalls.get(1).task()).contains("reps phải từ 1 đến 50");
+    }
+
+    @Test
+    void programSuggestionLimitAndReplay() throws Exception {
+        String token = userWithProfile();
+        UUID key = UUID.randomUUID();
+        String first = body(call(post(PROGRAMS), token, programRequest("GYM", key)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.suggestionsLeft").value(2)));
+        String replay = body(call(post(PROGRAMS), token, programRequest("GYM", key)).andExpect(status().isOk()));
+        assertThat(ai.generateCalls).hasSize(1);
+        assertThat((String) JsonPath.read(replay, "$.id")).isEqualTo(JsonPath.read(first, "$.id"));
+        assertThat((String) JsonPath.read(replay, "$.days[0].exercises[0].exerciseId"))
+            .isEqualTo(JsonPath.read(first, "$.days[0].exercises[0].exerciseId"));
+        call(post(PROGRAMS), token, programRequest("GYM", UUID.randomUUID())).andExpect(status().isOk());
+        call(post(PROGRAMS), token, programRequest("GYM", UUID.randomUUID())).andExpect(status().isOk())
+            .andExpect(jsonPath("$.suggestionsLeft").value(0));
+        call(post(PROGRAMS), token, programRequest("GYM", UUID.randomUUID()))
+            .andExpect(status().isTooManyRequests()).andExpect(jsonPath("$.code").value("AI_SUGGESTION_LIMIT"));
+        assertThat(ai.generateCalls).hasSize(3);
+        Map<String, Object> bad = programRequest("GYM", UUID.randomUUID());
+        bad.put("sessionMinutes", 50);
+        call(post(PROGRAMS), token, bad).andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+    }
+
+    // ---------- gợi ý thực đơn ----------
+
+    @Test
+    void mealTotalsAreComputedByBackendAndScaled() throws Exception {
+        String token = userWithProfile();
+        ai.generator = c -> reply(meals(ctx(c), "0.5"));
+        String result = body(call(post(MEALS), token, mealRequest(UUID.randomUUID(), null, null))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.meals.length()").value(3))
+            .andExpect(jsonPath("$.applied").value(false))
+            .andExpect(jsonPath("$.suggestionsLeft").value(2)));
+        JsonNode root = JSON.readTree(result);
+        BigDecimal sum = BigDecimal.ZERO;
+        BigDecimal maxReachable = BigDecimal.ZERO;
+        boolean scaled = false;
+        for (JsonNode meal : root.get("meals")) {
+            for (JsonNode item : meal.get("items")) {
+                BigDecimal perServing = jdbc.queryForObject("select kcal_per_serving from foods where id = ?::uuid",
+                    BigDecimal.class, item.get("foodId").asString());
+                BigDecimal servings = item.get("servings").decimalValue();
+                assertThat(item.get("kcal").decimalValue())
+                    .isEqualByComparingTo(servings.multiply(perServing).setScale(2, RoundingMode.HALF_UP));
+                sum = sum.add(servings.multiply(perServing));
+                maxReachable = maxReachable.add(perServing.multiply(BigDecimal.valueOf(3)));
+                scaled |= servings.compareTo(new BigDecimal("0.5")) != 0;
+            }
+        }
+        BigDecimal total = root.get("totals").get("kcal").decimalValue();
+        BigDecimal target = root.get("target").get("kcal").decimalValue();
+        assertThat(total).isEqualByComparingTo(sum.setScale(2, RoundingMode.HALF_UP));
+        assertThat(total).isNotEqualByComparingTo("1");
+        assertThat(scaled).isTrue();
+        if (maxReachable.compareTo(target.multiply(new BigDecimal("0.85"))) >= 0) {
+            assertThat(total.subtract(target).abs()).isLessThanOrEqualTo(target.multiply(new BigDecimal("0.15")));
+        }
+    }
+
+    @Test
+    void avoidListExcludesFoods() throws Exception {
+        String token = userWithProfile();
+        fixtureFood("Tôm hùm nướng thử nghiệm");
+        fixtureFood("Cơm gà thử nghiệm");
+        call(post(MEALS), token, mealRequest(UUID.randomUUID(), "TÔM, mực", List.of("DINNER")))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.meals.length()").value(1))
+            .andExpect(jsonPath("$.meals[0].mealType").value("DINNER"));
+        JsonNode sent = ctx(ai.generateCalls.get(0));
+        assertThat(sent.get("avoid").asString()).isEqualTo("TÔM, mực");
+        assertThat(candidates(sent)).isNotEmpty().noneSatisfy(c -> {
+            String name = " " + SearchText.normalize(c.get("name").asString()) + " ";
+            assertThat(name.contains(" tom ") || name.contains(" muc ")).isTrue();
+        });
+        assertThat(ai.generateCalls.get(0).task()).contains("không ăn");
+    }
+
+    @Test
+    void applyOnceOwnerOnly() throws Exception {
+        String token = userWithProfile();
+        String other = userWithProfile();
+        UUID key = UUID.randomUUID();
+        String result = body(call(post(MEALS), token, mealRequest(key, null, List.of("LUNCH", "DINNER")))
+            .andExpect(status().isOk()));
+        String id = JsonPath.read(result, "$.id");
+        int items = ((List<?>) JsonPath.read(result, "$.meals[*].items[*]")).size();
+
+        call(post(MEALS + "/" + id + "/apply"), other, null).andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.code").value("NOT_FOUND"));
+        call(post(MEALS + "/" + id + "/apply"), token, null).andExpect(status().isOk())
+            .andExpect(jsonPath("$.entryCount").value(items))
+            .andExpect(jsonPath("$.date").value(today().toString()));
+        call(post(MEALS + "/" + id + "/apply"), token, null).andExpect(status().isConflict())
+            .andExpect(jsonPath("$.code").value("SUGGESTION_ALREADY_APPLIED"));
+        // Gửi lặp sau khi áp dụng: trả bản đã lưu, applied = true, không gọi AI.
+        call(post(MEALS), token, mealRequest(key, null, List.of("LUNCH", "DINNER"))).andExpect(status().isOk())
+            .andExpect(jsonPath("$.id").value(id)).andExpect(jsonPath("$.applied").value(true));
+        assertThat(ai.generateCalls).hasSize(1);
+    }
+
+    @Test
+    void applyWithInactiveFoodAddsNothing() throws Exception {
+        String token = userWithProfile();
+        String result = body(call(post(MEALS), token, mealRequest(UUID.randomUUID(), null, List.of("LUNCH")))
+            .andExpect(status().isOk()));
+        String id = JsonPath.read(result, "$.id");
+        List<String> foods = JsonPath.read(result, "$.meals[*].items[*].foodId");
+        String hidden = foods.get(foods.size() - 1);
+        jdbc.update("update foods set is_active = false where id = ?::uuid", hidden);
+        try {
+            call(post(MEALS + "/" + id + "/apply"), token, null).andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.code").value("FOOD_INACTIVE"));
+            call(get("/api/v1/meal-plans?date=" + today()), token, null).andExpect(jsonPath("$.entryCount").value(0));
+        } finally {
+            jdbc.update("update foods set is_active = true where id = ?::uuid", hidden);
+        }
+        call(post(MEALS + "/" + id + "/apply"), token, null).andExpect(status().isOk());
+    }
+
+    private void fixtureFood(String name) {
+        String code = "TEST-" + UUID.randomUUID().toString().substring(0, 8);
+        String id = jdbc.queryForObject("""
+            insert into foods (code, name, name_search, category_id, serving_description, kcal_per_serving,
+                               protein_per_serving, carbs_per_serving, fat_per_serving, data_quality, source)
+            values (?, ?, ?, (select id from food_categories where code = 'COM_CAC_LOAI'), '1 phần test',
+                    450, 25, 50, 12, 'ESTIMATED', 'Fixture test docs/45')
+            returning id::text
+            """, String.class, code, name, SearchText.normalize(name));
+        fixtureFoods.add(id);
+    }
+}

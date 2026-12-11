@@ -56,6 +56,10 @@ public class WorkoutProgram {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    /** Xóa mềm (docs/46 §1): giáo án còn lịch/log tham chiếu thì chỉ đánh dấu, không xóa hàng. */
+    @Column(name = "deleted_at")
+    private Instant deletedAt;
+
     @OneToMany(mappedBy = "program", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("dayOrder")
     private List<WorkoutDay> days = new ArrayList<>();
@@ -102,6 +106,16 @@ public class WorkoutProgram {
             this.active = active;
             this.updatedAt = now;
         }
+    }
+
+    public void markDeleted(Instant now) {
+        this.deletedAt = now;
+        this.active = false;
+        this.updatedAt = now;
+    }
+
+    public boolean isDeleted() {
+        return deletedAt != null;
     }
 
     public boolean isOwnedBy(UUID userId) {

@@ -1,0 +1,730 @@
+[
+ {
+  "id": "1004",
+  "name_en": "band squat",
+  "equipment": "band",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, with the band placed just above your knees.",
+   "Keeping your chest up and core engaged, push your hips back and bend your knees to lower into a squat position.",
+   "Make sure your knees are tracking over your toes and your weight is in your heels.",
+   "Pause for a moment at the bottom, then push through your heels to return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1003",
+  "name_en": "band squat row",
+  "equipment": "band",
+  "target": "glutes",
+  "secondary_muscles": [
+   "hamstrings",
+   "quadriceps",
+   "back"
+  ],
+  "steps_en": [
+   "Attach the band to a sturdy anchor point at waist height.",
+   "Stand facing the anchor point with your feet shoulder-width apart.",
+   "Hold the band handles with your palms facing each other and your arms extended in front of you.",
+   "Bend your knees and lower into a squat position, keeping your back straight and chest lifted.",
+   "From the squat position, pull the band handles towards your body, squeezing your shoulder blades together.",
+   "Pause for a moment at the top, then slowly release the tension and return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1005",
+  "name_en": "band standing crunch",
+  "equipment": "band",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques"
+  ],
+  "steps_en": [
+   "Attach the band to a sturdy anchor point at waist height.",
+   "Stand facing away from the anchor point with your feet shoulder-width apart.",
+   "Hold the band with both hands and bring it up to your chest, keeping your elbows bent and close to your body.",
+   "Engage your abs and slowly crunch forward, bringing your chest towards your knees.",
+   "Pause for a moment at the top of the crunch, then slowly return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1022",
+  "name_en": "band standing rear delt row",
+  "equipment": "band",
+  "target": "delts",
+  "secondary_muscles": [
+   "trapezius",
+   "rhomboids",
+   "biceps"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and place the band under your feet.",
+   "Hold the band handles with your palms facing each other and your arms extended in front of you.",
+   "Bend your knees slightly and hinge forward at the hips, keeping your back straight.",
+   "Pull the band towards your chest, squeezing your shoulder blades together.",
+   "Pause for a moment at the top, then slowly release the tension and return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1007",
+  "name_en": "band standing twisting crunch",
+  "equipment": "band",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and place the band around your upper back, crossing it in front of your chest.",
+   "Hold the ends of the band with your hands, keeping your elbows bent and close to your sides.",
+   "Engage your abs and twist your torso to one side, bringing your elbow towards the opposite knee.",
+   "Pause for a moment, then return to the starting position.",
+   "Repeat on the other side.",
+   "Continue alternating sides for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1008",
+  "name_en": "band step-up",
+  "equipment": "band",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Place a band around your thighs, just above your knees.",
+   "Stand facing a step or platform with your feet hip-width apart.",
+   "Step up onto the platform with your right foot, pushing through your heel.",
+   "Extend your left leg behind you, keeping it straight.",
+   "Lower your left foot back down to the ground.",
+   "Repeat with your left foot stepping up onto the platform.",
+   "Continue alternating legs for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1009",
+  "name_en": "band stiff leg deadlift",
+  "equipment": "band",
+  "target": "glutes",
+  "secondary_muscles": [
+   "hamstrings",
+   "lower back"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and place the band around your ankles.",
+   "Hold the band with both hands in front of your thighs, palms facing your body.",
+   "Keeping your back straight and your core engaged, hinge at the hips and slowly lower your upper body towards the ground.",
+   "As you lower, push your hips back and allow your knees to bend slightly.",
+   "Lower the band towards the ground, feeling a stretch in your hamstrings.",
+   "Pause for a moment at the bottom, then engage your glutes and hamstrings to lift your upper body back up to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1023",
+  "name_en": "band straight back stiff leg deadlift",
+  "equipment": "band",
+  "target": "glutes",
+  "secondary_muscles": [
+   "hamstrings",
+   "lower back"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and place the band around your upper legs.",
+   "Hold the band with both hands in front of your thighs, palms facing your body.",
+   "Keeping your back straight and your knees slightly bent, hinge at the hips and lower the band towards the ground.",
+   "Feel the stretch in your hamstrings as you lower the band.",
+   "Engage your glutes and hamstrings to lift your body back up to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1010",
+  "name_en": "band straight leg deadlift",
+  "equipment": "band",
+  "target": "spine",
+  "secondary_muscles": [
+   "hamstrings",
+   "glutes"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and place the band around your feet.",
+   "Hold the band with both hands, palms facing your body, and keep your arms straight.",
+   "Engage your core and maintain a slight bend in your knees.",
+   "Slowly hinge forward at your hips, keeping your back straight and chest lifted.",
+   "Lower the band towards the ground while keeping your legs straight.",
+   "Pause for a moment at the bottom, then squeeze your glutes and hamstrings to return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1012",
+  "name_en": "band twisting overhead press",
+  "equipment": "band",
+  "target": "delts",
+  "secondary_muscles": [
+   "triceps",
+   "upper back"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and place the band under your feet.",
+   "Hold the band handles at shoulder height with your palms facing forward.",
+   "Engage your core and press the band overhead, fully extending your arms.",
+   "As you press, twist your torso to one side, keeping your hips stable.",
+   "Pause for a moment at the top, then return to the starting position.",
+   "Repeat the press and twist on the opposite side.",
+   "Continue alternating sides for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1369",
+  "name_en": "band two legs calf raise - (band under both legs) v. 2",
+  "equipment": "band",
+  "target": "calves",
+  "secondary_muscles": [
+   "ankles",
+   "feet"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and place a resistance band under both feet.",
+   "Hold the ends of the band with your hands for stability.",
+   "Raise your heels off the ground as high as possible, using your calves.",
+   "Pause for a moment at the top, then slowly lower your heels back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1013",
+  "name_en": "band underhand pulldown",
+  "equipment": "band",
+  "target": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Attach the band to a high anchor point, such as a pull-up bar or sturdy beam.",
+   "Stand facing the anchor point with your feet shoulder-width apart.",
+   "Grasp the band with an underhand grip, hands slightly wider than shoulder-width apart.",
+   "Extend your arms fully overhead, keeping your elbows slightly bent.",
+   "Engage your lats and pull the band down towards your chest, squeezing your shoulder blades together.",
+   "Pause for a moment at the bottom of the movement, then slowly release the tension and return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1014",
+  "name_en": "band v-up",
+  "equipment": "band",
+  "target": "abs",
+  "secondary_muscles": [
+   "hip flexors"
+  ],
+  "steps_en": [
+   "Lie flat on your back with your legs straight and your arms extended overhead, holding the band.",
+   "Engaging your abs, lift your legs and upper body off the ground simultaneously, reaching your hands towards your toes.",
+   "Pause for a moment at the top, then slowly lower your legs and upper body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1015",
+  "name_en": "band vertical pallof press",
+  "equipment": "band",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques",
+   "glutes"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and wrap the band around a sturdy object at chest height.",
+   "Hold the band with both hands and step away from the anchor point, creating tension in the band.",
+   "Position yourself perpendicular to the anchor point, with your side facing the band.",
+   "Extend your arms straight out in front of you, keeping your hands at chest height.",
+   "Engage your core and press the band away from your chest, fully extending your arms.",
+   "Hold the position for a few seconds, then slowly bring the band back towards your chest.",
+   "Repeat for the desired number of repetitions, then switch sides."
+  ]
+ },
+ {
+  "id": "1016",
+  "name_en": "band wrist curl",
+  "equipment": "band",
+  "target": "forearms",
+  "secondary_muscles": [
+   "biceps",
+   "triceps"
+  ],
+  "steps_en": [
+   "Sit on a bench or chair with your feet flat on the ground.",
+   "Hold the band with both hands, palms facing up, and rest your forearms on your thighs.",
+   "Slowly curl your wrists upward, squeezing your forearms.",
+   "Pause for a moment at the top, then slowly lower your wrists back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1017",
+  "name_en": "band y-raise",
+  "equipment": "band",
+  "target": "delts",
+  "secondary_muscles": [
+   "traps",
+   "rhomboids"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and hold the band in front of your thighs with your palms facing inwards.",
+   "Keep your arms straight and lift them up and out to the sides, forming a 'Y' shape with your body.",
+   "Squeeze your shoulder blades together at the top of the movement.",
+   "Slowly lower your arms back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0023",
+  "name_en": "barbell alternate biceps curl",
+  "equipment": "barbell",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand up straight with your feet shoulder-width apart and hold a barbell in each hand, palms facing forward.",
+   "Keep your upper arms stationary and exhale as you curl the weights while contracting your biceps.",
+   "Continue to raise the barbells until your biceps are fully contracted and the barbells are at shoulder level.",
+   "Hold the contracted position for a brief pause as you squeeze your biceps.",
+   "Inhale as you slowly begin to lower the barbells back to the starting position.",
+   "Repeat for the desired number of repetitions, alternating arms."
+  ]
+ },
+ {
+  "id": "0024",
+  "name_en": "barbell bench front squat",
+  "equipment": "barbell",
+  "target": "quads",
+  "secondary_muscles": [
+   "hamstrings",
+   "glutes",
+   "calves"
+  ],
+  "steps_en": [
+   "Start by standing with your feet shoulder-width apart and the barbell resting on your upper chest, just below your collarbone.",
+   "Hold the barbell with an overhand grip, keeping your elbows up and your upper arms parallel to the ground.",
+   "Lower your body down into a squat position by bending at the knees and hips, keeping your back straight and your chest up.",
+   "Pause for a moment at the bottom of the squat, then push through your heels to return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0026",
+  "name_en": "barbell bench squat",
+  "equipment": "barbell",
+  "target": "quads",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Set up a barbell on a squat rack at chest height.",
+   "Stand facing away from the rack, with your feet shoulder-width apart.",
+   "Bend your knees and lower your body down into a squat position, keeping your back straight and chest up.",
+   "Grasp the barbell with an overhand grip, slightly wider than shoulder-width apart.",
+   "Lift the barbell off the rack and step back, ensuring your feet are still shoulder-width apart.",
+   "Lower your body down into a squat, keeping your knees in line with your toes.",
+   "Pause for a moment at the bottom, then push through your heels to return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1316",
+  "name_en": "barbell bent arm pullover",
+  "equipment": "barbell",
+  "target": "lats",
+  "secondary_muscles": [
+   "triceps",
+   "chest"
+  ],
+  "steps_en": [
+   "Lie flat on a bench with your head at one end and your feet on the floor.",
+   "Hold a barbell with a shoulder-width grip and extend your arms straight above your chest.",
+   "Lower the barbell behind your head while keeping your arms slightly bent.",
+   "Pause for a moment, then raise the barbell back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0027",
+  "name_en": "barbell bent over row",
+  "equipment": "barbell",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and knees slightly bent.",
+   "Bend forward at the hips while keeping your back straight and chest up.",
+   "Grasp the barbell with an overhand grip, hands slightly wider than shoulder-width apart.",
+   "Pull the barbell towards your lower chest by retracting your shoulder blades and squeezing your back muscles.",
+   "Pause for a moment at the top, then slowly lower the barbell back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "2407",
+  "name_en": "barbell biceps curl (with arm blaster)",
+  "equipment": "barbell",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand up straight with your feet shoulder-width apart and hold a barbell with an underhand grip, palms facing up.",
+   "Place your upper arms against the arm blaster, keeping your elbows close to your torso.",
+   "Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps.",
+   "Continue to raise the barbell until your biceps are fully contracted and the bar is at shoulder level.",
+   "Hold the contracted position for a brief pause as you squeeze your biceps.",
+   "Inhale and slowly begin to lower the barbell back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0028",
+  "name_en": "barbell clean and press",
+  "equipment": "barbell",
+  "target": "quads",
+  "secondary_muscles": [
+   "hamstrings",
+   "glutes",
+   "shoulders",
+   "triceps"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and the barbell on the floor in front of you.",
+   "Bend your knees and hinge at the hips to lower down and grip the barbell with an overhand grip, hands slightly wider than shoulder-width apart.",
+   "Drive through your heels and extend your hips and knees to lift the barbell off the floor, keeping it close to your body.",
+   "As the barbell reaches your thighs, explosively extend your hips, shrug your shoulders, and pull the barbell up towards your chest.",
+   "As the barbell reaches chest height, quickly drop under it and catch it at shoulder level, with your elbows pointing forward and your palms facing up.",
+   "From the catch position, press the barbell overhead by extending your arms and pushing the barbell straight up.",
+   "Lower the barbell back down to the starting position and repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0029",
+  "name_en": "barbell clean-grip front squat",
+  "equipment": "barbell",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves",
+   "core"
+  ],
+  "steps_en": [
+   "Start by standing with your feet shoulder-width apart and the barbell resting on your upper chest, with your elbows pointing forward.",
+   "Lower your body by bending your knees and pushing your hips back, as if you are sitting back into a chair.",
+   "Keep your chest up and your back straight as you lower down, making sure your knees do not go past your toes.",
+   "Continue lowering until your thighs are parallel to the ground, or as low as you can comfortably go.",
+   "Pause for a moment at the bottom, then push through your heels to stand back up, extending your hips and knees.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0030",
+  "name_en": "barbell close-grip bench press",
+  "equipment": "barbell",
+  "target": "triceps",
+  "secondary_muscles": [
+   "chest",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.",
+   "Grasp the barbell with a close grip, slightly narrower than shoulder-width apart.",
+   "Unrack the barbell and lower it slowly towards your chest, keeping your elbows close to your body.",
+   "Pause for a moment when the barbell touches your chest.",
+   "Push the barbell back up to the starting position, fully extending your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0031",
+  "name_en": "barbell curl",
+  "equipment": "barbell",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand up straight with your feet shoulder-width apart and hold a barbell with an underhand grip, palms facing forward.",
+   "Keep your elbows close to your torso and exhale as you curl the weights while contracting your biceps.",
+   "Continue to raise the bar until your biceps are fully contracted and the bar is at shoulder level.",
+   "Hold the contracted position for a brief pause as you squeeze your biceps.",
+   "Inhale as you slowly begin to lower the bar back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0033",
+  "name_en": "barbell decline bench press",
+  "equipment": "barbell",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Lie on a decline bench with your feet secured and your head lower than your hips.",
+   "Grasp the barbell with an overhand grip slightly wider than shoulder-width apart.",
+   "Unrack the barbell and lower it slowly towards your chest, keeping your elbows tucked in.",
+   "Pause for a moment at the bottom, then push the barbell back up to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0034",
+  "name_en": "barbell decline bent arm pullover",
+  "equipment": "barbell",
+  "target": "lats",
+  "secondary_muscles": [
+   "triceps",
+   "chest"
+  ],
+  "steps_en": [
+   "Lie down on a decline bench with your head lower than your hips and your feet secured.",
+   "Hold a barbell with a pronated grip (palms facing away from you) and extend your arms straight above your chest.",
+   "Lower the barbell behind your head in a controlled manner, keeping your arms slightly bent.",
+   "Pause for a moment, then raise the barbell back to the starting position by contracting your lats.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0035",
+  "name_en": "barbell decline close grip to skull press",
+  "equipment": "barbell",
+  "target": "triceps",
+  "secondary_muscles": [
+   "chest",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Lie on a decline bench with your head lower than your feet and hold a barbell with a close grip.",
+   "Lower the barbell towards your forehead by bending your elbows, keeping your upper arms stationary.",
+   "Pause for a moment, then extend your arms to press the barbell back up to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1255",
+  "name_en": "barbell decline pullover",
+  "equipment": "barbell",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Lie down on a decline bench with your head lower than your hips and your feet secured.",
+   "Hold the barbell with a pronated grip (palms facing away from you) and your hands slightly wider than shoulder-width apart.",
+   "Extend your arms above your chest, keeping a slight bend in your elbows.",
+   "Lower the barbell in an arc motion behind your head, feeling a stretch in your chest and shoulders.",
+   "Pause for a moment, then return the barbell to the starting position by reversing the motion.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0036",
+  "name_en": "barbell decline wide-grip press",
+  "equipment": "barbell",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Lie on a decline bench with your feet secured and your head lower than your hips.",
+   "Grasp the barbell with a wide grip, slightly wider than shoulder-width apart.",
+   "Lower the barbell to your chest, keeping your elbows out to the sides.",
+   "Push the barbell back up to the starting position, fully extending your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0037",
+  "name_en": "barbell decline wide-grip pullover",
+  "equipment": "barbell",
+  "target": "lats",
+  "secondary_muscles": [
+   "triceps",
+   "chest"
+  ],
+  "steps_en": [
+   "Lie on a decline bench with your head lower than your hips and your feet secured.",
+   "Hold a barbell with a wide grip and extend your arms straight above your chest.",
+   "Lower the barbell behind your head in a controlled manner, keeping your arms straight.",
+   "Pause for a moment, then raise the barbell back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0038",
+  "name_en": "barbell drag curl",
+  "equipment": "barbell",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and hold a barbell with an underhand grip, palms facing up.",
+   "Let the barbell hang at arm's length in front of your thighs.",
+   "Keeping your upper arms stationary, curl the barbell up towards your chest by contracting your biceps.",
+   "Pause for a moment at the top, then slowly lower the barbell back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1370",
+  "name_en": "barbell floor calf raise",
+  "equipment": "barbell",
+  "target": "calves",
+  "secondary_muscles": [
+   "hamstrings"
+  ],
+  "steps_en": [
+   "Place a barbell on the floor in front of you.",
+   "Stand with the balls of your feet on the edge of the barbell, with your heels hanging off.",
+   "Hold onto a stable object for balance if needed.",
+   "Raise your heels as high as possible, using your calves to lift your body.",
+   "Pause for a moment at the top, then slowly lower your heels back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0039",
+  "name_en": "barbell front chest squat",
+  "equipment": "barbell",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves",
+   "core"
+  ],
+  "steps_en": [
+   "Start by standing with your feet shoulder-width apart, toes slightly turned out.",
+   "Hold the barbell in front of your chest with your hands shoulder-width apart, elbows pointing forward.",
+   "Engage your core and keep your chest up as you lower your body down into a squat position, pushing your hips back and bending your knees.",
+   "Lower until your thighs are parallel to the ground, or as low as you can comfortably go.",
+   "Pause for a moment at the bottom, then push through your heels to return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0041",
+  "name_en": "barbell front raise",
+  "equipment": "barbell",
+  "target": "delts",
+  "secondary_muscles": [
+   "biceps",
+   "triceps"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and hold a barbell in front of your thighs with an overhand grip.",
+   "Keep your arms straight and lift the barbell forward and upward until it reaches shoulder level.",
+   "Pause for a moment at the top, then slowly lower the barbell back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0040",
+  "name_en": "barbell front raise and pullover",
+  "equipment": "barbell",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "deltoids",
+   "triceps"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and hold a barbell with an overhand grip, palms facing down.",
+   "Keep your arms straight and raise the barbell in front of you until it reaches shoulder height.",
+   "Pause for a moment at the top, then slowly lower the barbell back down to the starting position.",
+   "Next, lower the barbell behind your head, keeping your arms straight.",
+   "Pause for a moment at the bottom, then raise the barbell back up to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0042",
+  "name_en": "barbell front squat",
+  "equipment": "barbell",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves",
+   "core"
+  ],
+  "steps_en": [
+   "Start by standing with your feet shoulder-width apart, toes slightly turned out.",
+   "Hold the barbell in front of your shoulders, resting it on your collarbone and shoulders.",
+   "Engage your core and keep your chest up as you lower your body down into a squat position, pushing your hips back and bending your knees.",
+   "Lower until your thighs are parallel to the ground, or as low as you can comfortably go.",
+   "Pause for a moment at the bottom, then push through your heels to return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1461",
+  "name_en": "barbell full squat (back pov)",
+  "equipment": "barbell",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves",
+   "core"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, toes slightly turned out.",
+   "Hold the barbell across your upper back, resting it on your traps or rear delts.",
+   "Engage your core and keep your chest up as you begin to lower your body down.",
+   "Bend at the knees and hips, pushing your hips back and down as if sitting into a chair.",
+   "Lower your body until your thighs are parallel to the ground or slightly below.",
+   "Keep your knees in line with your toes and your weight in your heels.",
+   "Drive through your heels to stand back up, extending your hips and knees.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1462",
+  "name_en": "barbell full squat (side pov)",
+  "equipment": "barbell",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves",
+   "core"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, toes slightly turned out.",
+   "Hold the barbell across your upper back, resting it on your traps or rear delts.",
+   "Engage your core and keep your chest up as you begin to lower your body down.",
+   "Bend at the knees and hips, pushing your hips back and down as if sitting into a chair.",
+   "Lower your body until your thighs are parallel to the ground or slightly below.",
+   "Keep your knees in line with your toes and your weight in your heels.",
+   "Drive through your heels to stand back up, extending your hips and knees.",
+   "Repeat for the desired number of repetitions."
+  ]
+ }
+]

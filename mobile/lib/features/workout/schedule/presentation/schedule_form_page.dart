@@ -260,18 +260,14 @@ class _ScheduleFormPageState extends ConsumerState<ScheduleFormPage> {
     return programs.when(
       loading: () => [const Center(child: CircularProgressIndicator())],
       error: (e, _) => [
-        ErrorRetry(
-          error: e,
-          onRetry: () => ref.invalidate(myProgramsProvider),
-        ),
+        ErrorRetry(error: e, onRetry: () => ref.invalidate(myProgramsProvider)),
       ],
       data: (items) {
         if (items.isEmpty) {
           return const [
             StatusMessage(
               icon: Icons.event_note_outlined,
-              text:
-                  'Bạn chưa có giáo án. Hãy tạo hoặc chọn giáo án mẫu ở tab "Giáo án" trước.',
+              text: 'Bạn chưa có giáo án. Hãy tạo hoặc chọn giáo án mẫu ở tab "Giáo án" trước.',
             ),
           ];
         }
@@ -332,9 +328,8 @@ class _ScheduleFormPageState extends ConsumerState<ScheduleFormPage> {
           children: [
             Text(
               'Buổi tập',
-              style: Theme.of(
-                context,
-              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+              style: Theme.of(context).textTheme.titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 6),
             for (final d in p.days) _dayOption(d),

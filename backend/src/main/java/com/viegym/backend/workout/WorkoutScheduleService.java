@@ -16,6 +16,7 @@ import com.viegym.backend.workout.entity.WorkoutSchedule;
 import com.viegym.backend.workout.repository.WorkoutDayRepository;
 import com.viegym.backend.workout.repository.WorkoutLogRepository;
 import com.viegym.backend.workout.repository.WorkoutScheduleRepository;
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.Instant;
@@ -202,7 +203,22 @@ public class WorkoutScheduleService {
         WorkoutDay day = s.getWorkoutDay();
         UUID logId = s.getStatus() == ScheduleStatus.COMPLETED ? logIds(List.of(s.getId())).get(s.getId()) : null;
         return new ScheduleDetail(s.getId(), s.getScheduledDate(), s.getStartTime(), s.getStatus(), s.getNote(),
-            dayRef(day), logId, programService.toExerciseItems(day));
+            dayRef(day), logId, programService.toExerciseItems(day, lastWeights(s.getUserId(), day)));
+    }
+
+    /** docs/47 B2: tạ nặng nhất lần gần nhất chính user ghi từng bài của buổi; bài chưa ghi không có khóa. */
+    private Map<UUID, BigDecimal> lastWeights(UUID userId, WorkoutDay day) {
+        List<UUID> ids = day.getExercises().stream().map(e -> e.getExercise().getId()).toList();
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        Map<UUID, BigDecimal> result = new HashMap<>();
+        logRepository.lastMaxWeights(userId, ids).forEach(r -> {
+            if (r[1] != null) {
+                result.put((UUID) r[0], (BigDecimal) r[1]);
+            }
+        });
+        return result;
     }
 
     private Map<UUID, UUID> logIds(List<UUID> scheduleIds) {

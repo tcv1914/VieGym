@@ -1,0 +1,310 @@
+package com.viegym.backend.ai.insight;
+
+import com.viegym.backend.auth.entity.User;
+import com.viegym.backend.auth.repository.UserRepository;
+import com.viegym.backend.health.HealthCalculator;
+import com.viegym.backend.health.entity.HealthProfile;
+import com.viegym.backend.health.entity.NutritionTarget;
+import com.viegym.backend.health.repository.HealthProfileRepository;
+import com.viegym.backend.health.repository.NutritionTargetRepository;
+import com.viegym.backend.meal.MealPlanService;
+import com.viegym.backend.meal.dto.MealDtos;
+import com.viegym.backend.meal.dto.MealDtos.MealPlanView;
+import com.viegym.backend.meal.entity.MealType;
+import com.viegym.backend.workout.WorkoutCalendarService;
+import com.viegym.backend.workout.WorkoutScheduleService;
+import com.viegym.backend.workout.WorkoutStatsService;
+import com.viegym.backend.workout.dto.CalendarDtos.Streak;
+import com.viegym.backend.workout.dto.LogDtos.RecordItem;
+import com.viegym.backend.workout.entity.WorkoutProgram;
+import com.viegym.backend.workout.repository.WorkoutProgramRepository;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.format.TextStyle;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Lấy dữ liệu đầu vào của docs/45 §2 (backend tự lấy, app không gửi). Không email, họ tên, token, id nội bộ
+ * trong phần gửi AI (BR-AI03). "Hôm nay" theo múi giờ của user (mặc định Asia/Ho_Chi_Minh), như các service khác.
+ */
+@Component
+public class InsightDataLoader {
+    static final int TRAINING_WINDOW_DAYS = 28;
+    static final int NUTRITION_TREND_DAYS = 7;
+
+    private final UserRepository userRepository;
+    private final HealthProfileRepository profileRepository;
+    private final NutritionTargetRepository targetRepository;
+    private final WorkoutProgramRepository programRepository;
+    private final WorkoutCalendarService calendarService;
+    private final WorkoutStatsService statsService;
+    private final MealPlanService mealPlanService;
+    private final JdbcTemplate jdbc;
+    private final Clock clock;
+
+    public InsightDataLoader(UserRepository userRepository, HealthProfileRepository profileRepository,
+                             NutritionTargetRepository targetRepository, WorkoutProgramRepository programRepository,
+                             WorkoutCalendarService calendarService, WorkoutStatsService statsService,
+                             MealPlanService mealPlanService, JdbcTemplate jdbc, Clock clock) {
+        this.userRepository = userRepository;
+        this.profileRepository = profileRepository;
+        this.targetRepository = targetRepository;
+        this.programRepository = programRepository;
+        this.calendarService = calendarService;
+        this.statsService = statsService;
+        this.mealPlanService = mealPlanService;
+        this.jdbc = jdbc;
+        this.clock = clock;
+    }
+
+    // ---------- dữ liệu gửi AI ----------
+
+    public record ProfileCtx(String sex, Integer age, BigDecimal heightCm, BigDecimal weightKg, String activityLevel,
+                             String goal) {
+    }
+
+    public record TargetsCtx(BigDecimal kcal, BigDecimal proteinG, BigDecimal carbsG, BigDecimal fatG) {
+    }
+
+    public record WeekCtx(LocalDate weekStart, int sessions, BigDecimal volumeKg) {
+    }
+
+    public record RecordCtx(String exercise, String type, BigDecimal value, LocalDate date) {
+    }
+
+    public record ProgramExerciseCtx(String name, String muscleGroup, int sets, int reps, int restSeconds) {
+    }
+
+    public record ProgramDayCtx(String name, List<ProgramExerciseCtx> exercises) {
+    }
+
+    public record ProgramCtx(String name, String description, List<ProgramDayCtx> days) {
+    }
+
+    public record TrainingStatsCtx(int windowDays, int sessions, int scheduledCompleted, int scheduledMissed,
+                                   int currentStreak, int longestStreak, List<RecordCtx> newRecords,
+                                   List<WeekCtx> weeklyVolume, Map<String, Integer> setsByMuscleGroup) {
+    }
+
+    public record TrainingContext(LocalDate today, String weekday, ProfileCtx profile, TrainingStatsCtx training,
+                                  ProgramCtx activeProgram) {
+    }
+
+    public record MealItemCtx(String mealType, String food, BigDecimal servings, BigDecimal kcal, BigDecimal proteinG,
+                              BigDecimal carbsG, BigDecimal fatG) {
+    }
+
+    public record TrendCtx(int days, int daysLogged, BigDecimal avgKcal, BigDecimal avgProteinG, BigDecimal avgCarbsG,
+                           BigDecimal avgFatG) {
+    }
+
+    public record NutritionContext(LocalDate today, String weekday, ProfileCtx profile, TargetsCtx targets,
+                                   List<MealItemCtx> todayMeals, TargetsCtx todayTotals, TrendCtx last7Days) {
+    }
+
+    // ---------- ảnh chụp dữ liệu cho service ----------
+
+    public record Basics(User user, LocalDate today, ProfileCtx profile, NutritionTarget target) {
+    }
+
+    public record TrainingSnapshot(LocalDate today, boolean hasActivePlan, List<String> todaySessions,
+                                   int missedLast7Days, Streak streak, List<RecordItem> recordsLast7Days,
+                                   boolean nextWeekScheduled, TrainingContext context) {
+    }
+
+    public record NutritionSnapshot(LocalDate date, LocalDate today, LocalTime nowTime, MealPlanView plan,
+                                    NutritionContext context) {
+        public boolean isToday() {
+            return date.equals(today);
+        }
+    }
+
+    /** Hồ sơ bắt buộc (409 PROFILE_REQUIRED). */
+    @Transactional(readOnly = true)
+    public Basics basics(UUID userId) {
+        User user = userRepository.findById(userId).orElseThrow(InsightErrors::userNotFound);
+        LocalDate today = today(user);
+        HealthProfile profile = profileRepository.findByUserId(userId).orElseThrow(InsightErrors::profileRequired);
+        NutritionTarget target = targetRepository.findByUserId(userId).orElse(null);
+        ProfileCtx ctx = new ProfileCtx(profile.getSex().name(), HealthCalculator.ageOn(profile.getDateOfBirth(),
+            today), profile.getHeightCm(), profile.getWeightKg(), profile.getActivityLevel().name(),
+            profile.getGoal().name());
+        return new Basics(user, today, ctx, target);
+    }
+
+    public LocalDate today(User user) {
+        return LocalDate.now(clock.withZone(ZoneId.of(user.getTimezone())));
+    }
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public TrainingSnapshot training(UUID userId) {
+        Basics b = basics(userId);
+        LocalDate today = b.today();
+        LocalDate from = today.minusDays(TRAINING_WINDOW_DAYS - 1);
+
+        WorkoutProgram program = programRepository.findByUserIdAndActiveTrue(userId).orElse(null);
+        ProgramCtx programCtx = program == null ? null : new ProgramCtx(program.getName(), program.getDescription(),
+            program.currentDays().stream().map(d -> new ProgramDayCtx(d.getName(), d.getExercises().stream()
+                .map(e -> new ProgramExerciseCtx(e.getExercise().getName(), e.getExercise().getMuscleGroup().name(),
+                    e.getTargetSets(), e.getTargetReps(), e.getRestSeconds()))
+                .toList())).toList());
+
+        // Lịch từ 28 ngày trước đến hết tuần sau.
+        LocalDate nextWeekStart = WorkoutScheduleService.weekStart(today).plusWeeks(1);
+        LocalDate nextWeekEnd = nextWeekStart.plusDays(6);
+        record ScheduleRow(LocalDate date, String status, String dayName) {
+        }
+        List<ScheduleRow> schedules = jdbc.query("""
+            SELECT s.scheduled_date, s.status, d.name FROM workout_schedules s
+            JOIN workout_days d ON d.id = s.workout_day_id
+            WHERE s.user_id = ? AND s.scheduled_date BETWEEN ? AND ?
+            ORDER BY s.scheduled_date, s.start_time NULLS LAST, s.created_at
+            """, (rs, n) -> new ScheduleRow(rs.getObject(1, LocalDate.class), rs.getString(2), rs.getString(3)),
+            userId, from, nextWeekEnd);
+        List<String> todaySessions = schedules.stream()
+            .filter(s -> s.date().equals(today) && "SCHEDULED".equals(s.status())).map(ScheduleRow::dayName).toList();
+        int missed7 = (int) schedules.stream().filter(s -> "SCHEDULED".equals(s.status())
+            && s.date().isBefore(today) && !s.date().isBefore(today.minusDays(7))).count();
+        int completed = (int) schedules.stream().filter(s -> "COMPLETED".equals(s.status())
+            && !s.date().isAfter(today)).count();
+        int missed = (int) schedules.stream().filter(s -> "SCHEDULED".equals(s.status())
+            && s.date().isBefore(today)).count();
+        boolean nextWeekScheduled = schedules.stream().anyMatch(s -> !s.date().isBefore(nextWeekStart)
+            && !"CANCELLED".equals(s.status()));
+
+        Streak streak = calendarService.streak(userId);
+        List<RecordItem> records = statsService.records(userId).items().stream()
+            .filter(r -> r.achievedOn() != null && !r.achievedOn().isBefore(from)).toList();
+        List<RecordItem> records7 = records.stream()
+            .filter(r -> !r.achievedOn().isBefore(today.minusDays(6))).toList();
+
+        Integer sessions = jdbc.queryForObject("""
+            SELECT count(*) FROM workout_logs WHERE user_id = ? AND workout_date BETWEEN ? AND ?
+            """, Integer.class, userId, from, today);
+        List<WeekCtx> weeks = jdbc.query("""
+            SELECT date_trunc('week', l.workout_date)::date AS wk, count(DISTINCT l.id) AS sessions,
+                   coalesce(sum(s.reps * s.weight_kg), 0) AS volume
+            FROM workout_logs l
+            LEFT JOIN workout_log_exercises e ON e.workout_log_id = l.id
+            LEFT JOIN workout_set_logs s ON s.log_exercise_id = e.id
+            WHERE l.user_id = ? AND l.workout_date BETWEEN ? AND ?
+            GROUP BY wk ORDER BY wk
+            """, (rs, n) -> new WeekCtx(rs.getObject("wk", LocalDate.class), rs.getInt("sessions"),
+            rs.getBigDecimal("volume").setScale(1, RoundingMode.HALF_UP)), userId, from, today);
+        Map<String, Integer> byMuscle = new LinkedHashMap<>();
+        jdbc.query("""
+            SELECT x.muscle_group, count(s.id) AS sets
+            FROM workout_logs l
+            JOIN workout_log_exercises e ON e.workout_log_id = l.id
+            JOIN exercises x ON x.id = e.exercise_id
+            JOIN workout_set_logs s ON s.log_exercise_id = e.id
+            WHERE l.user_id = ? AND l.workout_date BETWEEN ? AND ?
+            GROUP BY x.muscle_group ORDER BY sets DESC
+            """, rs -> {
+            byMuscle.put(rs.getString(1), rs.getInt(2));
+        }, userId, from, today);
+
+        TrainingStatsCtx stats = new TrainingStatsCtx(TRAINING_WINDOW_DAYS, sessions == null ? 0 : sessions,
+            completed, missed, streak.current(), streak.longest(),
+            records.stream().limit(10).map(r -> new RecordCtx(r.exerciseName(), r.type().name(), r.value(),
+                r.achievedOn())).toList(), weeks, byMuscle);
+        TrainingContext ctx = new TrainingContext(today, weekday(today), b.profile(), stats, programCtx);
+        return new TrainingSnapshot(today, program != null, todaySessions, missed7, streak, records7,
+            nextWeekScheduled, ctx);
+    }
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public NutritionSnapshot nutrition(UUID userId, LocalDate date) {
+        Basics b = basics(userId);
+        LocalDate today = b.today();
+        LocalDate day = date == null ? today : date;
+        MealPlanView plan = mealPlanService.get(userId, day);
+        MealPlanView todayPlan = day.equals(today) ? plan : mealPlanService.get(userId, today);
+
+        List<MealItemCtx> items = new ArrayList<>();
+        todayPlan.meals().forEach((type, entries) -> entries.forEach(e -> items.add(new MealItemCtx(type.name(),
+            e.foodName(), e.servings(), e.kcal(), e.proteinG(), e.carbsG(), e.fatG()))));
+        LocalDate trendFrom = today.minusDays(NUTRITION_TREND_DAYS - 1);
+        List<BigDecimal[]> days = jdbc.query("""
+            SELECT sum(e.servings * e.kcal_per_serving_snapshot), sum(e.servings * e.protein_per_serving_snapshot),
+                   sum(e.servings * e.carbs_per_serving_snapshot), sum(e.servings * e.fat_per_serving_snapshot)
+            FROM meal_plans p JOIN meal_entries e ON e.meal_plan_id = p.id
+            WHERE p.user_id = ? AND p.plan_date BETWEEN ? AND ?
+            GROUP BY p.plan_date
+            """, (rs, n) -> new BigDecimal[] {rs.getBigDecimal(1), rs.getBigDecimal(2), rs.getBigDecimal(3),
+            rs.getBigDecimal(4)}, userId, trendFrom, today);
+        TrendCtx trend = new TrendCtx(NUTRITION_TREND_DAYS, days.size(), avg(days, 0), avg(days, 1), avg(days, 2),
+            avg(days, 3));
+        NutritionContext ctx = new NutritionContext(today, weekday(today), b.profile(), targets(b.target()), items,
+            nutrients(todayPlan.totals()), trend);
+        LocalTime nowTime = LocalTime.now(clock.withZone(ZoneId.of(b.user().getTimezone())));
+        return new NutritionSnapshot(day, today, nowTime, plan, ctx);
+    }
+
+    /** Bài người dùng đã từng tập (ưu tiên khi lọc ứng viên, §5). */
+    @Transactional(readOnly = true)
+    public Set<UUID> exercisesDone(UUID userId) {
+        return new HashSet<>(jdbc.queryForList("""
+            SELECT DISTINCT e.exercise_id FROM workout_log_exercises e
+            JOIN workout_logs l ON l.id = e.workout_log_id WHERE l.user_id = ?
+            """, UUID.class, userId));
+    }
+
+    /** Số buổi đã ghi trong {@code days} ngày đến hôm nay. */
+    @Transactional(readOnly = true)
+    public int sessionsSince(UUID userId, LocalDate from) {
+        Integer n = jdbc.queryForObject("SELECT count(*) FROM workout_logs WHERE user_id = ? AND workout_date >= ?",
+            Integer.class, userId, from);
+        return n == null ? 0 : n;
+    }
+
+    /** Bữa đã có món trong ngày. */
+    @Transactional(readOnly = true)
+    public Set<MealType> filledMeals(UUID userId, LocalDate date) {
+        Set<MealType> filled = new HashSet<>();
+        mealPlanService.get(userId, date).meals().forEach((type, entries) -> {
+            if (!entries.isEmpty()) {
+                filled.add(type);
+            }
+        });
+        return filled;
+    }
+
+    static TargetsCtx targets(NutritionTarget t) {
+        return t == null ? null : new TargetsCtx(t.getTargetKcal(), t.getProteinG(), t.getCarbsG(), t.getFatG());
+    }
+
+    private static TargetsCtx nutrients(MealDtos.Nutrients n) {
+        return new TargetsCtx(n.kcal(), n.proteinG(), n.carbsG(), n.fatG());
+    }
+
+    private static BigDecimal avg(List<BigDecimal[]> days, int i) {
+        if (days.isEmpty()) {
+            return null;
+        }
+        BigDecimal sum = BigDecimal.ZERO;
+        for (BigDecimal[] d : days) {
+            sum = sum.add(d[i] == null ? BigDecimal.ZERO : d[i]);
+        }
+        return sum.divide(BigDecimal.valueOf(days.size()), 1, RoundingMode.HALF_UP);
+    }
+
+    private static String weekday(LocalDate date) {
+        return date.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.forLanguageTag("vi"));
+    }
+}

@@ -1,0 +1,663 @@
+[
+ {
+  "id": "0680",
+  "name_vi": "Leo dây thừng (Rope Climb)",
+  "steps_vi": [
+   "Đứng đối diện dây thừng, chân rộng bằng vai.",
+   "Nắm dây thừng bằng hai tay, lòng bàn tay hướng về phía mình.",
+   "Hơi gập đầu gối và siết cơ bụng.",
+   "Bắt đầu kéo người lên dây bằng cách đổi tay xen kẽ.",
+   "Dùng chân để hỗ trợ động tác đi lên.",
+   "Tiếp tục leo cho đến khi đạt độ cao mong muốn hoặc lên đến đỉnh dây.",
+   "Để xuống, làm ngược lại động tác đổi tay và kiểm soát tốc độ hạ người.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Chỉ dùng tay mà không kẹp chân vào dây.",
+   "Trượt xuống nhanh, không kiểm soát.",
+   "Nắm dây quá lỏng, đu đưa mất thăng bằng."
+  ]
+ },
+ {
+  "id": "0685",
+  "name_vi": "Chạy bộ tại chỗ (Run)",
+  "steps_vi": [
+   "Đứng thẳng, hai chân rộng bằng hông.",
+   "Siết cơ bụng và giữ thân trên thả lỏng.",
+   "Bắt đầu chạy bộ tại chỗ, nâng đầu gối lên về phía ngực và tiếp đất nhẹ nhàng bằng phần bàn chân trước.",
+   "Giữ nhịp đều và tiếp tục chạy trong thời gian hoặc quãng đường mong muốn.",
+   "Nhớ thở sâu và giữ tư thế tốt suốt bài tập."
+  ],
+  "mistakes_vi": [
+   "Chạm đất mạnh bằng gót chân.",
+   "Gập người về phía trước hoặc gù lưng.",
+   "Nín thở hoặc thở nông."
+  ]
+ },
+ {
+  "id": "0684",
+  "name_vi": "Chạy bộ tại chỗ, bản dụng cụ (Run (Equipment))",
+  "steps_vi": [
+   "Đứng thẳng, hai chân rộng bằng hông.",
+   "Siết cơ bụng và giữ thân trên thả lỏng.",
+   "Bắt đầu chạy bộ tại chỗ, nâng đầu gối lên về phía ngực và tiếp đất nhẹ nhàng bằng phần bàn chân trước.",
+   "Giữ nhịp đều và tiếp tục chạy trong thời gian hoặc quãng đường mong muốn.",
+   "Nhớ thở sâu và giữ tư thế tốt suốt bài tập."
+  ],
+  "mistakes_vi": [
+   "Chạm đất mạnh bằng gót chân.",
+   "Gập người về phía trước hoặc gù lưng.",
+   "Nín thở hoặc thở nông."
+  ]
+ },
+ {
+  "id": "1585",
+  "name_vi": "Giãn cơ người chạy bộ (Runners Stretch)",
+  "steps_vi": [
+   "Đứng chân rộng bằng hông.",
+   "Bước chân phải ra trước, giữ chân trái cố định.",
+   "Gập đầu gối phải và hạ người xuống, giữ chân trái thẳng.",
+   "Đặt hai tay lên đùi phải để hỗ trợ.",
+   "Giữ tư thế giãn 20-30 giây, rồi đổi bên và lặp lại."
+  ],
+  "mistakes_vi": [
+   "Đầu gối trước vượt quá mũi chân nhiều.",
+   "Cong lưng hoặc gù vai.",
+   "Nhún nảy để giãn thêm."
+  ]
+ },
+ {
+  "id": "0687",
+  "name_vi": "Xoay người kiểu Nga (Russian Twist)",
+  "steps_vi": [
+   "Ngồi trên sàn, đầu gối gập, hai bàn chân đặt phẳng trên sàn.",
+   "Ngả người nhẹ ra sau, giữ lưng thẳng và siết cơ bụng.",
+   "Chắp hai tay trước ngực hoặc cầm tạ nếu muốn.",
+   "Nhấc chân khỏi sàn, giữ thăng bằng trên xương ngồi.",
+   "Xoay thân người sang phải, đưa hai tay hoặc tạ về phía bên phải cơ thể.",
+   "Dừng một lúc, rồi xoay thân người sang trái, đưa hai tay hoặc tạ về phía bên trái cơ thể.",
+   "Tiếp tục đổi bên luân phiên đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Cong lưng khi ngả người ra sau.",
+   "Chỉ đưa tay qua lại mà không xoay thân.",
+   "Xoay giật, dùng đà."
+  ]
+ },
+ {
+  "id": "3012",
+  "name_vi": "Nhún bả vai (Scapula Dips)",
+  "steps_vi": [
+   "Đứng chân rộng bằng vai, hai tay duỗi ra trước.",
+   "Hơi gập đầu gối và cúi người về phía trước từ hông, giữ lưng thẳng.",
+   "Hạ người xuống bằng cách gập khuỷu tay và kéo hai xương bả vai về sau, như đang kẹp một cây bút chì giữa hai xương.",
+   "Dừng một lúc ở dưới cùng, rồi đẩy qua hai tay để duỗi khuỷu tay và trở về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Cong lưng khi cúi người.",
+   "Nhún vai lên về phía tai.",
+   "Gập khuỷu tay quá nhiều thay vì kéo bả vai."
+  ]
+ },
+ {
+  "id": "3021",
+  "name_vi": "Hít đất bả vai (Scapula Push-up)",
+  "steps_vi": [
+   "Vào tư thế plank cao, hai tay ngay dưới vai và thân người thành một đường thẳng.",
+   "Hạ ngực xuống sàn, giữ khuỷu tay sát thân người.",
+   "Khi hạ xuống, ép hai xương bả vai lại gần nhau và đẩy ngực ra trước.",
+   "Dừng một lúc ở dưới cùng, rồi đẩy người lên về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Võng hông hoặc chổng mông.",
+   "Để khuỷu tay bung rộng ra ngoài.",
+   "Nhún vai lên về phía tai."
+  ]
+ },
+ {
+  "id": "0688",
+  "name_vi": "Hít xà bả vai (Scapular Pull-up)",
+  "steps_vi": [
+   "Treo người trên xà đơn, lòng bàn tay hướng ra ngoài, hai tay duỗi thẳng hoàn toàn.",
+   "Kéo hai xương bả vai xuống và ra sau.",
+   "Siết cơ lưng và kéo người lên về phía xà, tập trung ép hai xương bả vai lại gần nhau.",
+   "Dừng một lúc ở đỉnh động tác, rồi từ từ hạ người về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Gập khuỷu tay để kéo thay vì dùng bả vai.",
+   "Vung chân hoặc lắc người để lấy đà.",
+   "Nhún vai lên tai."
+  ]
+ },
+ {
+  "id": "3219",
+  "name_vi": "Nhảy chéo chân kiểu kéo (nam) (Scissor Jumps (Male))",
+  "steps_vi": [
+   "Đứng chân rộng bằng vai.",
+   "Bật khỏi sàn và đồng thời bắt chéo chân phải ra trước chân trái.",
+   "Khi tiếp đất, nhanh chóng đổi chân, bắt chéo chân trái ra trước chân phải.",
+   "Tiếp tục đổi chân và nhảy nhanh nhất có thể.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Tiếp đất mạnh bằng chân cứng.",
+   "Đầu gối đổ vào trong khi tiếp đất.",
+   "Gù lưng hoặc ngả người ra trước."
+  ]
+ },
+ {
+  "id": "1390",
+  "name_vi": "Giãn cơ bắp chân ngồi (nam) (Seated Calf Stretch (Male))",
+  "steps_vi": [
+   "Ngồi ở mép ghế hoặc ghế dài, hai bàn chân đặt phẳng trên sàn.",
+   "Duỗi thẳng một chân ra trước, gót chân chạm sàn.",
+   "Nghiêng người nhẹ về phía trước, cảm nhận cơ bắp chân giãn ra.",
+   "Giữ tư thế giãn 20-30 giây.",
+   "Đổi chân và lặp lại bài giãn."
+  ],
+  "mistakes_vi": [
+   "Cong lưng khi nghiêng người.",
+   "Gập đầu gối của chân đang giãn.",
+   "Nhún nảy để giãn thêm."
+  ]
+ },
+ {
+  "id": "1424",
+  "name_vi": "Giãn cơ mông ngồi (Seated Glute Stretch)",
+  "steps_vi": [
+   "Ngồi trên sàn, hai chân duỗi thẳng ra trước.",
+   "Gập đầu gối phải và bắt chéo cổ chân phải qua đùi trái.",
+   "Đặt tay phải xuống sàn phía sau để hỗ trợ.",
+   "Dùng tay trái nhẹ nhàng ấn đầu gối phải xuống để giãn sâu hơn.",
+   "Giữ tư thế giãn từ 30 giây đến 1 phút.",
+   "Đổi bên và lặp lại."
+  ],
+  "mistakes_vi": [
+   "Cong lưng khi ấn đầu gối.",
+   "Ấn đầu gối quá mạnh.",
+   "Nín thở trong lúc giữ."
+  ]
+ },
+ {
+  "id": "0689",
+  "name_vi": "Nâng chân ngồi (Seated Leg Raise)",
+  "steps_vi": [
+   "Ngồi trên ghế phẳng, lưng thẳng, hai bàn chân đặt phẳng trên sàn.",
+   "Đặt hai tay hai bên ghế để hỗ trợ.",
+   "Giữ chân thẳng, từ từ nâng chân lên phía trước cho đến khi song song với sàn.",
+   "Dừng một lúc ở đỉnh, rồi từ từ hạ chân về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Ngả người ra sau để nâng chân.",
+   "Vung chân để lấy đà.",
+   "Hạ chân nhanh, không kiểm soát."
+  ]
+ },
+ {
+  "id": "0690",
+  "name_vi": "Giãn cơ lưng dưới ngồi (Seated Lower Back Stretch)",
+  "steps_vi": [
+   "Ngồi ở mép ghế, hai bàn chân đặt phẳng trên sàn.",
+   "Đặt hai tay lên đùi hoặc hai bên ghế để hỗ trợ.",
+   "Từ từ nghiêng người về phía trước từ hông, giữ lưng thẳng.",
+   "Cảm nhận cơ lưng dưới giãn ra và giữ 20-30 giây.",
+   "Từ từ trở về vị trí ban đầu và lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Cong lưng thay vì gập từ hông.",
+   "Nhún nảy để giãn thêm.",
+   "Nín thở trong lúc giữ."
+  ]
+ },
+ {
+  "id": "2567",
+  "name_vi": "Giãn cơ hình lê ngồi (Seated Piriformis Stretch)",
+  "steps_vi": [
+   "Ngồi trên sàn, hai chân duỗi thẳng ra trước.",
+   "Gập đầu gối phải và đặt bàn chân phải ở phía ngoài đầu gối trái.",
+   "Đặt khuỷu tay trái ở phía ngoài đầu gối phải và nhẹ nhàng xoay thân người sang phải.",
+   "Giữ tư thế giãn 20-30 giây, rồi đổi bên và lặp lại."
+  ],
+  "mistakes_vi": [
+   "Cong lưng khi xoay người.",
+   "Xoay quá mạnh hoặc giật.",
+   "Nhấc mông khỏi sàn."
+  ]
+ },
+ {
+  "id": "0691",
+  "name_vi": "Gập bụng nghiêng ngồi tựa tường (Seated Side Crunch (Wall))",
+  "steps_vi": [
+   "Ngồi trên sàn, lưng tựa vào tường, hai chân duỗi thẳng ra trước.",
+   "Gập đầu gối, đặt hai bàn chân phẳng trên sàn, rộng bằng hông.",
+   "Đặt hai tay sau đầu, khuỷu tay hướng ra ngoài.",
+   "Siết cơ bụng và nghiêng người sang một bên, đưa khuỷu tay về phía hông.",
+   "Dừng một lúc, rồi trở về vị trí ban đầu.",
+   "Lặp lại ở bên kia.",
+   "Tiếp tục đổi bên luân phiên đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Kéo cổ bằng tay khi nghiêng.",
+   "Xoay người thay vì nghiêng sang bên.",
+   "Dùng đà thay vì siết cơ bụng."
+  ]
+ },
+ {
+  "id": "1587",
+  "name_vi": "Chuỗi tư thế ngồi dạng chân rộng (Seated Wide Angle Pose Sequence)",
+  "steps_vi": [
+   "Ngồi trên sàn, hai chân duỗi dạng rộng.",
+   "Gập bàn chân và siết cơ đùi trước.",
+   "Đặt hai tay xuống sàn phía sau để hỗ trợ.",
+   "Giữ lưng thẳng, nghiêng người về phía trước từ hông.",
+   "Tiếp tục nghiêng người cho đến khi cảm thấy cơ đùi sau giãn ra.",
+   "Giữ tư thế này trong vài nhịp thở.",
+   "Từ từ thả lỏng và trở về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Cong lưng thay vì gập từ hông.",
+   "Gập đầu gối thay vì giữ chân thẳng.",
+   "Kéo người quá mạnh hoặc giật."
+  ]
+ },
+ {
+  "id": "0697",
+  "name_vi": "Cuốn đùi sau ngược tự hỗ trợ, nằm ngửa trên thảm (Self Assisted Inverse Leg Curl)",
+  "steps_vi": [
+   "Nằm ngửa trên thảm hoặc ghế, hai chân duỗi thẳng.",
+   "Đặt hai tay hai bên người hoặc dưới mông để hỗ trợ.",
+   "Gập đầu gối và nhấc chân khỏi sàn, đưa đùi về phía ngực.",
+   "Dừng một lúc ở đỉnh, rồi từ từ hạ chân về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Vung chân để lấy đà.",
+   "Võng lưng dưới khỏi sàn khi hạ chân.",
+   "Hạ chân nhanh, không kiểm soát."
+  ]
+ },
+ {
+  "id": "1766",
+  "name_vi": "Cuốn đùi sau ngược tự hỗ trợ trên máy (Self Assisted Inverse Leg Curl)",
+  "steps_vi": [
+   "Nằm sấp trên máy cuốn đùi sau, hai chân duỗi thẳng, cổ chân móc dưới đệm đòn bẩy.",
+   "Đặt hai tay lên tay cầm hai bên máy để hỗ trợ.",
+   "Giữ thân trên cố định, thở ra và cuốn chân lên hết mức có thể.",
+   "Giữ tư thế co cơ một lúc ngắn, siết cơ đùi sau.",
+   "Từ từ hạ chân về vị trí ban đầu, hít vào.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Nhấc hông hoặc ưỡn lưng để lấy đà.",
+   "Hạ chân nhanh, không duỗi hết đầu gối.",
+   "Dùng tạ quá nặng làm hông bật lên."
+  ]
+ },
+ {
+  "id": "0696",
+  "name_vi": "Cuốn đùi sau ngược tự hỗ trợ trên sàn (Self Assisted Inverse Leg Curl (On Floor))",
+  "steps_vi": [
+   "Nằm ngửa, hai chân duỗi thẳng, hai tay để dọc hai bên người.",
+   "Gập đầu gối và đặt hai bàn chân phẳng trên sàn, rộng bằng hông.",
+   "Nâng hông khỏi sàn, siết cơ mông và đùi sau.",
+   "Từ từ cuốn chân về phía mông, giữ hông luôn nâng lên.",
+   "Dừng một lúc ở đỉnh, rồi từ từ duỗi chân về vị trí ban đầu.",
+   "Hạ hông xuống sàn.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Ưỡn lưng dưới quá mức khi nâng hông.",
+   "Để hông chùng xuống khi cuốn chân.",
+   "Kéo chân quá nhanh, không kiểm soát."
+  ]
+ },
+ {
+  "id": "3222",
+  "name_vi": "Nhảy squat nửa chừng (nam) (Semi Squat Jump (Male))",
+  "steps_vi": [
+   "Đứng chân rộng bằng vai.",
+   "Gập đầu gối và hạ người xuống tư thế squat.",
+   "Bật mạnh lên, duỗi hông và đầu gối, đồng thời vung tay lấy đà.",
+   "Tiếp đất nhẹ nhàng bằng phần bàn chân trước và vào ngay lần lặp tiếp theo.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Tiếp đất mạnh, đầu gối đổ vào trong.",
+   "Gù lưng hoặc ngả người ra trước.",
+   "Không vung tay phối hợp với chân."
+  ]
+ },
+ {
+  "id": "3656",
+  "name_vi": "Chạy bước ngắn (Short Stride Run)",
+  "steps_vi": [
+   "Tìm khoảng trống rộng hoặc dùng máy chạy bộ để tập.",
+   "Đứng thẳng, hai chân rộng bằng hông.",
+   "Bắt đầu chạy bộ tại chỗ, nâng cao đầu gối và vung tay.",
+   "Sau vài giây, bắt đầu bước những bước ngắn về phía trước, giữ nhịp nhanh.",
+   "Tiếp tục chạy bước ngắn trong thời gian hoặc quãng đường mong muốn."
+  ],
+  "mistakes_vi": [
+   "Bước quá dài, chạm đất mạnh bằng gót.",
+   "Gập người về phía trước hoặc gù lưng.",
+   "Giữ tay cứng, không vung tay phối hợp."
+  ]
+ },
+ {
+  "id": "1763",
+  "name_vi": "Hít xà cầm rộng bằng vai (Shoulder Grip Pull-up)",
+  "steps_vi": [
+   "Nắm xà đơn với khoảng cách rộng bằng vai, lòng bàn tay hướng ra ngoài.",
+   "Treo người thả lỏng, hai tay duỗi thẳng hoàn toàn.",
+   "Siết cơ lưng và kéo người lên về phía xà cho đến khi cằm vượt qua xà.",
+   "Dừng một lúc ở đỉnh, rồi từ từ hạ người về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Vung chân hoặc lắc người để lấy đà.",
+   "Không duỗi hết tay ở điểm thấp nhất.",
+   "Nhún vai lên tai khi kéo."
+  ]
+ },
+ {
+  "id": "3699",
+  "name_vi": "Chạm vai ở tư thế plank (Shoulder Tap)",
+  "steps_vi": [
+   "Vào tư thế plank cao, hai tay ngay dưới vai và thân người thành một đường thẳng.",
+   "Siết cơ bụng và nhấc tay phải khỏi sàn, đưa chéo qua để chạm vai trái.",
+   "Đặt tay phải xuống sàn và lặp lại với tay trái chạm vai phải.",
+   "Tiếp tục đổi chạm vai luân phiên, giữ hông và thân người ổn định.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Lắc hông sang hai bên khi chạm vai.",
+   "Chổng mông lên cao.",
+   "Mở hai chân quá hẹp làm mất thăng bằng."
+  ]
+ },
+ {
+  "id": "0699",
+  "name_vi": "Hít đất kèm chạm vai (Shoulder Tap Push-up)",
+  "steps_vi": [
+   "Vào tư thế plank cao, hai tay rộng hơn vai một chút, thân người thành một đường thẳng từ đầu đến gót chân.",
+   "Hạ người xuống sàn bằng cách gập khuỷu tay, giữ khuỷu tay sát hai bên sườn.",
+   "Khi đẩy người lên, nhấc tay phải khỏi sàn và chạm vai trái.",
+   "Đặt tay phải xuống sàn và lặp lại hít đất, lần này nhấc tay trái chạm vai phải.",
+   "Tiếp tục đổi chạm vai luân phiên sau mỗi lần hít đất.",
+   "Giữ cơ bụng ổn định và tránh xoay hông quá mức suốt bài tập.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Xoay hông khi nhấc tay.",
+   "Võng hông hoặc chổng mông.",
+   "Hạ ngực không hết biên độ."
+  ]
+ },
+ {
+  "id": "1774",
+  "name_vi": "Cầu nghiêng kèm dạng hông (Side Bridge Hip Abduction)",
+  "steps_vi": [
+   "Nằm nghiêng, hai chân duỗi thẳng và xếp chồng lên nhau.",
+   "Chống người bằng cẳng tay, khuỷu tay ngay dưới vai.",
+   "Siết cơ bụng và nâng hông khỏi sàn, tạo một đường thẳng từ đầu đến chân.",
+   "Giữ cơ bụng siết, nâng chân trên lên cao hết mức mà không xoay hông.",
+   "Dừng một lúc ở đỉnh, rồi hạ chân xuống.",
+   "Lặp lại đủ số lần mong muốn, rồi đổi bên."
+  ],
+  "mistakes_vi": [
+   "Hông chùng xuống khi nâng chân.",
+   "Xoay hông hoặc ngả người ra sau.",
+   "Nâng chân quá cao làm lệch thân."
+  ]
+ },
+ {
+  "id": "0705",
+  "name_vi": "Cầu nghiêng, phiên bản 2 (Side Bridge V. 2)",
+  "steps_vi": [
+   "Nằm nghiêng, hai chân duỗi thẳng và xếp chồng lên nhau.",
+   "Đặt cẳng tay xuống sàn ngay dưới vai, khuỷu tay gập góc 90 độ.",
+   "Siết cơ bụng và nâng hông khỏi sàn, tạo một đường thẳng từ đầu đến chân.",
+   "Giữ tư thế này trong thời gian mong muốn.",
+   "Hạ hông về vị trí ban đầu.",
+   "Lặp lại ở bên kia."
+  ],
+  "mistakes_vi": [
+   "Hông chùng xuống hoặc chổng lên cao.",
+   "Xoay ngực về phía trước hoặc sau.",
+   "Nín thở trong lúc giữ."
+  ]
+ },
+ {
+  "id": "0709",
+  "name_vi": "Nâng chân sang bên trên xà song song (Side Hip (On Parallel Bars))",
+  "steps_vi": [
+   "Đứng giữa hai xà song song, hai chân rộng bằng vai.",
+   "Đặt hai tay lên xà và nhấc người khỏi sàn, chống trọng lượng bằng hai tay.",
+   "Siết cơ bụng và từ từ nâng chân sang một bên, giữ chân thẳng.",
+   "Dừng một lúc ở đỉnh, rồi từ từ hạ chân về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Vung chân để lấy đà.",
+   "Nhún vai lên về phía tai.",
+   "Hạ chân nhanh, không kiểm soát."
+  ]
+ },
+ {
+  "id": "0710",
+  "name_vi": "Dạng hông đứng sang bên (Side Hip Abduction)",
+  "steps_vi": [
+   "Đứng chân rộng bằng vai, hai tay chống hông.",
+   "Chuyển trọng lượng sang một chân và nâng chân đối diện sang ngang, giữ chân thẳng.",
+   "Dừng một lúc ở đỉnh, rồi từ từ hạ chân về vị trí ban đầu.",
+   "Lặp lại ở bên kia.",
+   "Tiếp tục đổi bên luân phiên đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Nghiêng người sang bên để nâng chân cao hơn.",
+   "Vung chân để lấy đà.",
+   "Xoay mũi chân và hông ra phía trước hoặc sau."
+  ]
+ },
+ {
+  "id": "1358",
+  "name_vi": "Giãn cơ sườn nằm nghiêng trên sàn (Side Lying Floor Stretch)",
+  "steps_vi": [
+   "Nằm nghiêng, hai chân thẳng, tay dưới duỗi thẳng qua đầu.",
+   "Gập đầu gối trên và đặt bàn chân xuống sàn phía trước chân dưới.",
+   "Đưa tay trên qua đầu và nắm vào vật vững chắc như tường hoặc đồ nội thất.",
+   "Từ từ nâng chân dưới khỏi sàn, giữ chân thẳng, cho đến khi cảm thấy bên sườn giãn ra.",
+   "Giữ tư thế giãn 20-30 giây, rồi từ từ hạ chân xuống.",
+   "Lặp lại ở bên kia."
+  ],
+  "mistakes_vi": [
+   "Xoay thân người ra trước hoặc sau.",
+   "Kéo quá mạnh hoặc giật.",
+   "Nín thở trong lúc giữ."
+  ]
+ },
+ {
+  "id": "3667",
+  "name_vi": "Khép hông nằm nghiêng (nam) (Side Lying Hip Adduction (Male))",
+  "steps_vi": [
+   "Nằm nghiêng, hai chân thẳng và xếp chồng lên nhau.",
+   "Đặt tay dưới xuống dưới đầu để hỗ trợ.",
+   "Siết cơ khép hông và nâng chân trên lên cao hết mức mà không xoay hông hoặc ngả người ra sau.",
+   "Dừng một lúc ở đỉnh, rồi từ từ hạ chân về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn, rồi đổi bên."
+  ],
+  "mistakes_vi": [
+   "Xoay hông hoặc ngả người ra sau.",
+   "Vung chân để lấy đà.",
+   "Hạ chân nhanh, không kiểm soát."
+  ]
+ },
+ {
+  "id": "1775",
+  "name_vi": "Plank nghiêng kèm khép hông (Side Plank Hip Adduction)",
+  "steps_vi": [
+   "Nằm nghiêng, hai chân duỗi thẳng và xếp chồng lên nhau.",
+   "Chống người bằng cẳng tay, khuỷu tay ngay dưới vai.",
+   "Siết cơ bụng và nâng hông khỏi sàn, tạo một đường thẳng từ đầu đến chân.",
+   "Giữ tư thế plank nghiêng, nâng chân trên lên hướng trần nhà, giữ chân thẳng.",
+   "Từ từ hạ chân về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn, rồi đổi bên."
+  ],
+  "mistakes_vi": [
+   "Hông chùng xuống khi nâng chân.",
+   "Xoay hông hoặc ngả người ra sau.",
+   "Vung chân để lấy đà."
+  ]
+ },
+ {
+  "id": "0716",
+  "name_vi": "Giãn cơ cổ bằng cách đẩy sang bên (Side Push Neck Stretch)",
+  "steps_vi": [
+   "Đứng hoặc ngồi thẳng, vai thả lỏng.",
+   "Nghiêng đầu sang phải, đưa tai phải về phía vai phải.",
+   "Đặt tay phải lên bên trái đầu và nhẹ nhàng tạo lực để giãn thêm.",
+   "Giữ tư thế giãn 15-30 giây.",
+   "Lặp lại ở bên kia, nghiêng đầu sang trái và dùng tay trái tạo lực.",
+   "Lặp lại bài giãn 2-3 lần mỗi bên."
+  ],
+  "mistakes_vi": [
+   "Kéo đầu quá mạnh bằng tay.",
+   "Nhún vai lên để chạm tai.",
+   "Xoay đầu hoặc ngửa cổ thay vì nghiêng thẳng sang bên."
+  ]
+ },
+ {
+  "id": "0717",
+  "name_vi": "Hít đất nghiêng (Side Push-up)",
+  "steps_vi": [
+   "Nằm nghiêng, hai chân duỗi thẳng và xếp chồng lên nhau.",
+   "Đặt tay dưới xuống sàn ngay dưới vai, các ngón tay hướng ra trước.",
+   "Đẩy qua tay dưới để nâng người khỏi sàn, giữ chân thẳng và siết cơ bụng.",
+   "Duỗi thẳng tay trên lên hướng trần nhà, tạo một đường thẳng từ đầu đến gót chân.",
+   "Hạ người về vị trí ban đầu có kiểm soát.",
+   "Lặp lại đủ số lần mong muốn, rồi đổi bên."
+  ],
+  "mistakes_vi": [
+   "Hông chùng xuống khi nâng người.",
+   "Xoay ngực về phía trước hoặc sau.",
+   "Hạ người xuống nhanh, không kiểm soát."
+  ]
+ },
+ {
+  "id": "0721",
+  "name_vi": "Giãn cổ tay bằng cách kéo sang bên (Side Wrist Pull Stretch)",
+  "steps_vi": [
+   "Đứng chân rộng bằng vai, hai tay duỗi ra trước.",
+   "Duỗi tay phải sang ngang, song song với sàn, lòng bàn tay hướng xuống.",
+   "Dùng tay trái nắm bàn tay phải và nhẹ nhàng kéo về phía thân người, cảm nhận cẳng tay phải giãn ra.",
+   "Giữ tư thế giãn 15-30 giây, rồi thả ra.",
+   "Lặp lại ở bên kia."
+  ],
+  "mistakes_vi": [
+   "Kéo cổ tay quá mạnh hoặc giật.",
+   "Gập khuỷu tay khi kéo.",
+   "Nhún vai lên về phía tai."
+  ]
+ },
+ {
+  "id": "0720",
+  "name_vi": "Hít xà nghiêng sang hai bên (Side-to-side Chin)",
+  "steps_vi": [
+   "Đứng chân rộng bằng vai, đầu gối hơi gập.",
+   "Nắm xà đơn kiểu úp, rộng hơn vai một chút.",
+   "Treo người trên xà, hai tay duỗi thẳng hoàn toàn và thân người thả lỏng.",
+   "Kéo người lên bằng cách gập khuỷu tay và đưa cằm về phía xà, giữ thân người thẳng.",
+   "Khi cằm vượt qua xà, hạ người về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Vung chân hoặc lắc người để lấy đà.",
+   "Không duỗi hết tay ở điểm thấp nhất.",
+   "Nhún vai lên tai khi kéo."
+  ]
+ },
+ {
+  "id": "3213",
+  "name_vi": "Chạm mũi chân sang hai bên (nam) (Side-to-side Toe Touch (Male))",
+  "steps_vi": [
+   "Đứng chân rộng bằng vai, hai tay dang sang hai bên.",
+   "Nghiêng người sang phải từ eo, đưa tay phải về phía bàn chân phải, tay trái vẫn dang sang bên.",
+   "Trở về vị trí ban đầu rồi nghiêng người sang trái từ eo, đưa tay trái về phía bàn chân trái, tay phải vẫn dang sang bên.",
+   "Lặp lại động tác nghiêng người qua lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Cúi người ra trước thay vì nghiêng sang bên.",
+   "Khóa cứng đầu gối.",
+   "Nghiêng giật, dùng đà."
+  ]
+ },
+ {
+  "id": "0725",
+  "name_vi": "Hít đất một tay (Single Arm Push-up)",
+  "steps_vi": [
+   "Vào tư thế hít đất, hai tay rộng bằng vai, một tay đặt rộng hơn tay còn lại một chút.",
+   "Siết cơ bụng và hạ người xuống sàn bằng cách gập khuỷu tay, giữ lưng thẳng.",
+   "Khi hạ người, chuyển trọng lượng sang một bên và nhấc tay đối diện khỏi sàn, duỗi thẳng sang ngang.",
+   "Đẩy qua ngực và cơ tay sau để nâng người về vị trí ban đầu, đồng thời hạ tay đang duỗi xuống sàn.",
+   "Lặp lại động tác, đổi tay duỗi ra sau mỗi lần."
+  ],
+  "mistakes_vi": [
+   "Xoay hông hoặc thân người khi nhấc tay.",
+   "Võng hông hoặc chổng mông.",
+   "Mất thăng bằng, nghiêng người sang bên."
+  ]
+ },
+ {
+  "id": "3645",
+  "name_vi": "Cầu mông một chân duỗi thẳng (Single Leg Bridge With Outstretched Leg)",
+  "steps_vi": [
+   "Nằm ngửa, đầu gối gập, hai bàn chân đặt phẳng trên sàn.",
+   "Duỗi thẳng một chân ra trước.",
+   "Siết cơ mông và nâng hông khỏi sàn, tạo một đường thẳng từ đầu gối đến vai.",
+   "Giữ một lúc ở đỉnh, rồi từ từ hạ hông về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn, rồi đổi chân."
+  ],
+  "mistakes_vi": [
+   "Ưỡn lưng dưới quá mức ở đỉnh.",
+   "Hông nghiêng, xoay sang một bên.",
+   "Hạ hông xuống nhanh, không kiểm soát."
+  ]
+ },
+ {
+  "id": "0727",
+  "name_vi": "Nhón gót một chân với tạ đơn (Single Leg Calf Raise (On A Dumbbell))",
+  "steps_vi": [
+   "Đứng chân rộng bằng hông, một tay cầm tạ đơn.",
+   "Nhấc một bàn chân khỏi sàn và giữ thăng bằng trên chân còn lại.",
+   "Từ từ nhón gót lên hết mức bằng cơ bắp chân.",
+   "Dừng một lúc ở đỉnh, rồi từ từ hạ gót xuống.",
+   "Lặp lại đủ số lần mong muốn, rồi đổi sang chân còn lại."
+  ],
+  "mistakes_vi": [
+   "Nảy gót ở đáy để lấy đà.",
+   "Nghiêng người sang bên để giữ thăng bằng.",
+   "Nhón lên không hết biên độ."
+  ]
+ },
+ {
+  "id": "0730",
+  "name_vi": "Trượt một chân trên bục (Single Leg Platform Slide)",
+  "steps_vi": [
+   "Đứng với một chân đặt trên bục hoặc tấm trượt.",
+   "Hơi gập đầu gối và trượt bàn chân trên bục ra sau, duỗi chân.",
+   "Siết cơ bụng và giữ tư thế thẳng suốt động tác.",
+   "Từ từ trở về vị trí ban đầu bằng cách trượt bàn chân về vị trí cũ.",
+   "Lặp lại đủ số lần mong muốn, rồi đổi chân."
+  ],
+  "mistakes_vi": [
+   "Gù lưng hoặc ngả người ra trước.",
+   "Đầu gối đứng đổ vào trong.",
+   "Trượt quá nhanh, mất thăng bằng."
+  ]
+ }
+]

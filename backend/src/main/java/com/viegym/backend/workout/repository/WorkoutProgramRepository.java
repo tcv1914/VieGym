@@ -8,15 +8,15 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface WorkoutProgramRepository extends JpaRepository<WorkoutProgram, UUID> {
     /** Chỉ giáo án của user; giáo án của người khác trả rỗng như không tồn tại (404). */
-    Optional<WorkoutProgram> findByIdAndUserId(UUID id, UUID userId);
+    Optional<WorkoutProgram> findByIdAndUserIdAndDeletedAtIsNull(UUID id, UUID userId);
 
     Optional<WorkoutProgram> findByIdAndTemplateTrue(UUID id);
 
-    List<WorkoutProgram> findByUserIdOrderByCreatedAtDescIdAsc(UUID userId);
+    List<WorkoutProgram> findByUserIdAndDeletedAtIsNullOrderByCreatedAtDescIdAsc(UUID userId);
 
     List<WorkoutProgram> findByTemplateTrueOrderByNameAsc();
 
     Optional<WorkoutProgram> findByUserIdAndActiveTrue(UUID userId);
 
-    long countByUserId(UUID userId);
+    long countByUserIdAndDeletedAtIsNull(UUID userId);
 }

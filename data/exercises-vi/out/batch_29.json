@@ -1,0 +1,708 @@
+[
+ {
+  "id": "1759",
+  "name_vi": "Squat một chân kiểu pistol, nam (Single Leg Squat (Pistol) Male)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, hai tay duỗi thẳng phía trước.",
+   "Nhấc chân phải khỏi sàn và duỗi thẳng ra trước.",
+   "Hạ người từ từ bằng cách gập gối trái và đẩy hông ra sau.",
+   "Giữ ngực cao và lưng thẳng khi hạ người.",
+   "Hạ đến khi đùi trái song song với sàn, hoặc thấp nhất mức thoải mái.",
+   "Dừng một chút ở điểm thấp nhất, rồi đạp qua gót chân trái để trở về tư thế ban đầu.",
+   "Lặp lại đủ số lần quy định, rồi đổi chân."
+  ],
+  "mistakes_vi": [
+   "Gót chân trái nhấc khỏi sàn khi hạ xuống.",
+   "Thân người đổ về trước, lưng tròn.",
+   "Gối trong bị sập vào trong khi đứng lên."
+  ]
+ },
+ {
+  "id": "1489",
+  "name_vi": "Squat ngả người (Sissy Squat)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, mũi chân hướng hơi chếch ra ngoài.",
+   "Nếu cần, bám vào vật vững chắc để giữ thăng bằng.",
+   "Hạ người từ từ bằng cách gập gối và ngả người ra sau, giữ thân trên thẳng.",
+   "Tiếp tục hạ đến khi đùi song song với sàn hoặc thấp nhất mức thoải mái.",
+   "Dừng một chút, rồi đạp qua gót chân để trở về tư thế ban đầu.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Gập hông thay vì ngả cả thân người thành một đường thẳng.",
+   "Hạ quá sâu khi chưa đủ linh hoạt khiến gối bị căng.",
+   "Kiễng gót quá cao rồi mất thăng bằng."
+  ]
+ },
+ {
+  "id": "0735",
+  "name_vi": "Gập bụng phiên bản 2 (Sit-up V. 2)",
+  "steps_vi": [
+   "Nằm ngửa, gối gập, hai bàn chân đặt phẳng trên sàn.",
+   "Đặt hai tay sau đầu, khuỷu tay hướng ra ngoài.",
+   "Siết cơ bụng, từ từ nhấc thân trên khỏi sàn, cuốn người lên đến khi thân tạo góc 45 độ.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ thân trên về tư thế ban đầu.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Kéo cổ bằng hai tay thay vì dùng cơ bụng.",
+   "Giật người lấy đà để bật lên.",
+   "Thả người rơi xuống sàn, không kiểm soát."
+  ]
+ },
+ {
+  "id": "3679",
+  "name_vi": "Gập bụng tay khoanh trước ngực (Sit-up With Arms On Chest)",
+  "steps_vi": [
+   "Nằm ngửa, gối gập, hai bàn chân đặt phẳng trên sàn.",
+   "Khoanh hai tay trước ngực.",
+   "Siết cơ bụng, nâng thân trên khỏi sàn về phía đầu gối.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ thân trên về tư thế ban đầu.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Giật người lấy đà thay vì dùng cơ bụng.",
+   "Hất cằm hoặc cúi đầu quá mức.",
+   "Để bàn chân bật khỏi sàn."
+  ]
+ },
+ {
+  "id": "3361",
+  "name_vi": "Nhảy trượt băng (Skater Hops)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai.",
+   "Hơi gập gối và nhảy sang phải, tiếp đất bằng chân phải.",
+   "Khi tiếp đất, vung chân trái ra sau chân phải và chạm mũi chân trái xuống sàn.",
+   "Nhảy ngay sang trái, tiếp đất bằng chân trái.",
+   "Khi tiếp đất, vung chân phải ra sau chân trái và chạm mũi chân phải xuống sàn.",
+   "Tiếp tục đổi bên, nhảy và chạm sàn bằng mỗi chân.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Tiếp đất với chân thẳng cứng, không gập gối giảm chấn.",
+   "Gối bị sập vào trong khi tiếp đất.",
+   "Thân người đứng thẳng cứng, không nghiêng nhẹ về trước để giữ thăng bằng."
+  ]
+ },
+ {
+  "id": "2142",
+  "name_vi": "Máy SkiErg (Ski Ergometer)",
+  "steps_vi": [
+   "Chỉnh độ cao ghế và bệ để chân ở vị trí thoải mái.",
+   "Nắm tay cầm theo kiểu úp tay, lòng bàn tay hướng xuống.",
+   "Ngồi thẳng lưng, hai bàn chân đặt phẳng trên bệ để chân.",
+   "Duỗi thẳng hai tay phía trước, khuỷu tay hơi gập.",
+   "Siết cơ tay sau và kéo tay cầm xuống về phía đùi.",
+   "Dừng một chút ở điểm thấp nhất, rồi từ từ trở về tư thế ban đầu.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Chỉ dùng tay kéo mà không dùng thân người và cơ bụng.",
+   "Khom lưng tròn khi kéo xuống.",
+   "Kéo quá nhanh, mất nhịp điệu."
+  ]
+ },
+ {
+  "id": "3671",
+  "name_vi": "Bước trượt tuyết (Ski Step)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai.",
+   "Hơi gập gối và giữ lưng thẳng.",
+   "Nhảy sang phải, tiếp đất bằng chân phải, đồng thời vung chân trái ra sau chân phải.",
+   "Nhảy ngay sang trái, tiếp đất bằng chân trái, đồng thời vung chân phải ra sau chân trái.",
+   "Tiếp tục nhảy đổi bên liên tục, mô phỏng động tác trượt tuyết.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Tiếp đất với gối thẳng cứng.",
+   "Lưng khom tròn khi nhảy.",
+   "Bước nhảy quá rộng khiến mất thăng bằng."
+  ]
+ },
+ {
+  "id": "3304",
+  "name_vi": "Treo người lộn xà (Skin The Cat)",
+  "steps_vi": [
+   "Bắt đầu bằng cách treo người trên xà, hai tay duỗi thẳng hoàn toàn, thân người thả lỏng.",
+   "Siết cơ bụng và nâng chân lên, đưa đầu gối về phía ngực.",
+   "Tiếp tục nâng chân lên và vòng qua đầu, để thân người luồn qua giữa hai tay.",
+   "Khi hai chân đã duỗi hẳn qua đầu, bắt đầu hạ chân xuống theo hướng ngược lại.",
+   "Khi hạ chân, để thân người luồn ngược qua hai tay cho đến khi treo lại với hai tay duỗi thẳng.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Thực hiện quá nhanh, không kiểm soát khi vòng người.",
+   "Thả lỏng vai hoàn toàn, không giữ vai ổn định.",
+   "Nới lỏng tay nắm khi người đảo ngược."
+  ]
+ },
+ {
+  "id": "1425",
+  "name_vi": "Đạp đùi một chân trên máy xe trượt 45 độ (Sled 45 Degrees One Leg Press)",
+  "steps_vi": [
+   "Chỉnh máy xe trượt ở góc 45 độ.",
+   "Ngồi vào máy, lưng tựa vào đệm, bàn chân đặt trên bệ đạp.",
+   "Đặt một chân lên bệ đạp và duỗi chân, đẩy xe trượt ra xa.",
+   "Từ từ gập gối và hạ xe trượt về vị trí ban đầu.",
+   "Lặp lại với chân còn lại.",
+   "Tiếp tục đổi chân đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Khóa cứng gối khi duỗi chân.",
+   "Mông bị nhấc khỏi đệm khi hạ quá sâu.",
+   "Gối sập vào trong khi đẩy."
+  ]
+ },
+ {
+  "id": "0738",
+  "name_vi": "Nâng bắp chân trên máy xe trượt 45 độ (Sled 45° Calf Press)",
+  "steps_vi": [
+   "Chỉnh máy xe trượt ở góc 45 độ.",
+   "Đặt hai bàn chân lên bệ xe trượt, mũi chân hướng thẳng ra trước.",
+   "Đẩy bệ xe ra xa bằng cách duỗi cổ chân và dùng bắp chân.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ bệ xe về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Gập gối để đẩy thay vì chỉ dùng cổ chân.",
+   "Biên độ ngắn, không hạ gót đủ sâu.",
+   "Bật nảy ở điểm thấp để lấy đà."
+  ]
+ },
+ {
+  "id": "1464",
+  "name_vi": "Đạp đùi trên máy xe trượt 45 độ, góc nhìn phía sau (Sled 45° Leg Press (Back Pov))",
+  "steps_vi": [
+   "Chỉnh ghế của máy xe trượt sao cho gối tạo góc 45 độ.",
+   "Ngồi vào máy, lưng tựa vào lưng ghế, hai bàn chân rộng bằng vai trên bệ đạp.",
+   "Nắm tay cầm hai bên ghế để giữ vững.",
+   "Đẩy bệ đạp ra xa bằng cách duỗi chân, giữ gót chân áp sát bệ.",
+   "Dừng một chút ở vị trí duỗi hoàn toàn.",
+   "Từ từ gập gối và hạ bệ đạp về phía người, kiểm soát chuyển động.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Khóa cứng gối ở điểm cao nhất.",
+   "Mông và lưng dưới nhấc khỏi ghế khi hạ sâu.",
+   "Gót chân nhấc khỏi bệ đạp."
+  ]
+ },
+ {
+  "id": "1463",
+  "name_vi": "Đạp đùi trên máy xe trượt 45 độ, góc nhìn bên hông (Sled 45° Leg Press (Side Pov))",
+  "steps_vi": [
+   "Chỉnh ghế của máy xe trượt sao cho gối tạo góc 90 độ khi chân đặt trên bệ đạp.",
+   "Ngồi vào máy, lưng áp phẳng vào lưng ghế, hai bàn chân rộng bằng vai trên bệ đạp.",
+   "Nắm tay cầm hai bên ghế để giữ vững.",
+   "Đạp vào bệ đạp để duỗi chân, duỗi thẳng hoàn toàn.",
+   "Dừng một chút ở trên cùng, rồi từ từ gập gối để hạ bệ đạp về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Khóa cứng gối ở điểm cao nhất.",
+   "Hạ bệ quá sâu khiến mông nhấc khỏi ghế.",
+   "Hai gối sập vào trong khi đạp."
+  ]
+ },
+ {
+  "id": "0740",
+  "name_vi": "Đạp đùi chân rộng trên máy xe trượt 45 độ (Sled 45° Leg Wide Press)",
+  "steps_vi": [
+   "Chỉnh máy xe trượt ở góc 45 độ.",
+   "Ngồi vào máy, lưng tựa vào đệm, bàn chân đặt trên bệ đạp.",
+   "Đặt hai chân rộng hơn vai.",
+   "Đạp vào bệ đạp để duỗi chân và thẳng gối.",
+   "Dừng một chút ở cuối chuyển động, rồi từ từ gập gối để trở về tư thế ban đầu.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Hai gối sập vào trong khi đẩy.",
+   "Khóa cứng gối ở điểm cao nhất.",
+   "Hạ quá sâu khiến lưng dưới tròn khỏi đệm."
+  ]
+ },
+ {
+  "id": "1391",
+  "name_vi": "Nâng bắp chân trên máy đạp đùi xe trượt (Sled Calf Press On Leg Press)",
+  "steps_vi": [
+   "Chỉnh ghế máy đạp đùi sao cho gối hơi gập khi bàn chân đặt trên xe trượt.",
+   "Đặt hai bàn chân rộng bằng vai trên xe trượt, mũi chân hướng thẳng ra trước.",
+   "Mở chốt an toàn và đẩy xe trượt ra xa bằng cách duỗi gối và cổ chân.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ xe trượt xuống bằng cách gập gối và cổ chân.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Gập gối nhiều để đẩy thay vì chỉ dùng cổ chân.",
+   "Biên độ ngắn, không hạ gót đủ sâu.",
+   "Khóa cứng gối khi duỗi."
+  ]
+ },
+ {
+  "id": "0741",
+  "name_vi": "Hack squat gần chân trên máy xe trượt (Sled Closer Hack Squat)",
+  "steps_vi": [
+   "Chỉnh tạ phù hợp và đặt lưng áp vào đệm.",
+   "Đặt hai chân rộng bằng vai trên bệ, mũi chân hơi chếch ra ngoài.",
+   "Nắm tay cầm hai bên máy để giữ vững.",
+   "Siết cơ bụng, từ từ hạ người bằng cách gập gối và hông, giữ lưng thẳng.",
+   "Tiếp tục hạ đến khi đùi song song với sàn hoặc thấp hơn một chút.",
+   "Dừng một chút ở điểm thấp nhất, rồi đạp qua gót chân để duỗi chân và trở về tư thế ban đầu.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Gót chân nhấc khỏi bệ khi hạ xuống.",
+   "Lưng dưới tròn, rời khỏi đệm.",
+   "Gối sập vào trong khi đứng lên."
+  ]
+ },
+ {
+  "id": "0742",
+  "name_vi": "Nâng gót chân chếch trước trên máy xe trượt (Sled Forward Angled Calf Raise)",
+  "steps_vi": [
+   "Chỉnh tạ phù hợp, đặt mũi chân trên bệ và để gót chân thõng ra ngoài.",
+   "Đặt hai tay lên tay cầm hoặc hai bên máy để giữ vững.",
+   "Siết bắp chân và từ từ nâng gót lên cao nhất có thể, đẩy chống lại lực cản của xe trượt.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ gót về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Biên độ ngắn, không nâng cao hoặc hạ sâu hết mức.",
+   "Nảy người để lấy đà.",
+   "Gập gối để hỗ trợ thay vì chỉ dùng bắp chân."
+  ]
+ },
+ {
+  "id": "0743",
+  "name_vi": "Hack squat trên máy xe trượt (Sled Hack Squat)",
+  "steps_vi": [
+   "Chỉnh máy xe trượt về vị trí phù hợp với chiều cao của mình.",
+   "Đứng hai chân rộng bằng vai trên bệ, mũi chân hơi chếch ra ngoài.",
+   "Nắm tay cầm hoặc thanh vịn để giữ vững.",
+   "Hạ người bằng cách gập gối và hông, giữ lưng thẳng và ngực cao.",
+   "Tiếp tục hạ đến khi đùi song song với sàn hoặc thấp hơn một chút.",
+   "Dừng một chút, rồi đạp qua gót chân để đẩy người lên về tư thế ban đầu.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Gót chân nhấc khỏi bệ khi hạ xuống.",
+   "Lưng tròn, rời khỏi đệm.",
+   "Hai gối sập vào trong khi đứng lên."
+  ]
+ },
+ {
+  "id": "2334",
+  "name_vi": "Nâng bắp chân nằm trên máy xe trượt (Sled Lying Calf Press)",
+  "steps_vi": [
+   "Chỉnh tạ phù hợp.",
+   "Ngồi vào máy, lưng tựa vào đệm, bàn chân đặt trên bệ.",
+   "Đặt mũi chân và phần bàn chân trước lên mép bệ, để gót chân thõng ra ngoài.",
+   "Đẩy bệ ra xa bằng cách duỗi cổ chân, giữ gối hơi gập.",
+   "Tiếp tục đẩy đến khi bắp chân co hết mức.",
+   "Giữ co cơ một chút, rồi từ từ hạ bệ về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Khóa cứng gối rồi đẩy bằng đùi.",
+   "Biên độ ngắn, không hạ gót đủ sâu.",
+   "Bật nảy ở điểm thấp để lấy đà."
+  ]
+ },
+ {
+  "id": "0744",
+  "name_vi": "Squat nằm trên máy xe trượt (Sled Lying Squat)",
+  "steps_vi": [
+   "Chỉnh tạ phù hợp.",
+   "Nằm ngửa trên máy xe trượt, hai bàn chân đặt trên bệ.",
+   "Đặt hai chân rộng bằng vai, mũi chân hơi chếch ra ngoài.",
+   "Nắm tay cầm của máy để giữ vững.",
+   "Siết cơ mông và cơ bụng.",
+   "Đạp qua gót chân và duỗi chân để nâng xe trượt lên.",
+   "Hạ xe trượt xuống bằng cách gập gối và hông.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Mông nhấc khỏi đệm khi hạ quá sâu.",
+   "Khóa cứng gối ở điểm cao nhất.",
+   "Hai gối sập vào trong khi đẩy."
+  ]
+ },
+ {
+  "id": "1392",
+  "name_vi": "Nâng bắp chân một chân trên máy đạp đùi xe trượt (Sled One Leg Calf Press On Leg Press)",
+  "steps_vi": [
+   "Chỉnh ghế máy đạp đùi sao cho gối hơi gập khi bàn chân đặt trên xe trượt.",
+   "Ngồi vào máy, lưng tựa vào lưng ghế, bàn chân đặt trên xe trượt rộng bằng vai.",
+   "Đặt mũi chân và phần bàn chân trước lên xe trượt, gót chân không chạm.",
+   "Đẩy xe trượt ra trước bằng cách duỗi cổ chân, giữ gối hơi gập.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ xe trượt xuống bằng cách gập cổ chân.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Dùng đùi và gối để đẩy thay vì cổ chân.",
+   "Biên độ ngắn, không hạ gót đủ sâu.",
+   "Bật nảy ở điểm thấp để lấy đà."
+  ]
+ },
+ {
+  "id": "1496",
+  "name_vi": "Vung búa tạ (Sledge Hammer)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, hai tay cầm búa tạ.",
+   "Siết cơ bụng và giữ lưng thẳng.",
+   "Vung búa xuống phía sàn, dùng sức của thân người và cơ bụng.",
+   "Khi vung xuống, xoay hông và truyền lực vào búa.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Lưng khom tròn khi vung búa.",
+   "Chỉ dùng tay mà không xoay hông và thân người.",
+   "Đứng hai chân quá hẹp, dễ mất thăng bằng."
+  ]
+ },
+ {
+  "id": "0746",
+  "name_vi": "Nhún vai với tạ đòn trên máy Smith, tay ra sau (Smith Back Shrug)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, gối hơi gập.",
+   "Nắm thanh tạ bằng tay úp, hai tay rộng hơn vai một chút.",
+   "Giữ hai tay thẳng và để thanh tạ buông trước đùi.",
+   "Nhún vai thẳng lên về phía tai, siết cơ cầu vai ở trên cùng.",
+   "Giữ một chút, rồi hạ vai về tư thế ban đầu.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Xoay vai tròn thay vì nhún thẳng lên.",
+   "Gập khuỷu tay để kéo tạ.",
+   "Dùng đà từ chân và lưng để nâng."
+  ]
+ },
+ {
+  "id": "0747",
+  "name_vi": "Đẩy vai sau gáy trên máy Smith (Smith Behind Neck Press)",
+  "steps_vi": [
+   "Chỉnh độ cao của máy Smith sao cho thanh tạ ngang vai.",
+   "Đứng hai chân rộng bằng vai, gối hơi gập.",
+   "Nắm thanh tạ bằng tay úp, rộng hơn vai một chút.",
+   "Nhấc thanh tạ khỏi giá và bước lùi, giữ tư thế vững.",
+   "Hạ thanh tạ ra sau gáy, khuỷu tay hướng về trước.",
+   "Đẩy thanh tạ lên qua đầu đến khi hai tay duỗi thẳng hoàn toàn.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ thanh tạ về tư thế ban đầu.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Hạ thanh tạ quá thấp, vai bị kéo căng quá mức.",
+   "Ưỡn lưng quá mức khi đẩy.",
+   "Hất cằm hoặc đầu về trước để tránh thanh tạ."
+  ]
+ },
+ {
+  "id": "0748",
+  "name_vi": "Đẩy ngực trên máy Smith (Smith Bench Press)",
+  "steps_vi": [
+   "Chỉnh độ cao thanh tạ máy Smith ngang ngực.",
+   "Nằm ngửa trên ghế phẳng, hai bàn chân đặt chắc trên sàn.",
+   "Nắm thanh tạ bằng tay úp, rộng hơn vai một chút.",
+   "Nhấc thanh tạ khỏi giá và hạ xuống về phía ngực, giữ khuỷu tay khép.",
+   "Dừng một chút khi thanh tạ chạm ngực.",
+   "Đẩy thanh tạ trở lại vị trí ban đầu, duỗi thẳng hai tay.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Nảy thanh tạ khỏi ngực để lấy đà.",
+   "Mông nhấc khỏi ghế khi đẩy.",
+   "Khuỷu tay mở quá rộng sang hai bên."
+  ]
+ },
+ {
+  "id": "0749",
+  "name_vi": "Good morning gập gối trên máy Smith (Smith Bent Knee Good Morning)",
+  "steps_vi": [
+   "Bắt đầu bằng cách đứng hai chân rộng bằng vai, mũi chân hướng thẳng ra trước.",
+   "Đặt thanh tạ ngang phần lưng trên, tựa lên cơ cầu vai.",
+   "Hơi gập gối và gập người về trước từ hông, giữ lưng thẳng.",
+   "Hạ thân người đến khi song song với sàn, cảm nhận cơ đùi sau căng ra.",
+   "Siết cơ mông và cơ đùi sau để nâng thân người trở lại tư thế ban đầu.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Lưng tròn khi gập người.",
+   "Gập gối quá sâu thành động tác squat.",
+   "Ngẩng hoặc cúi đầu quá mức."
+  ]
+ },
+ {
+  "id": "1359",
+  "name_vi": "Chèo tạ đòn cúi người trên máy Smith (Smith Bent Over Row)",
+  "steps_vi": [
+   "Chỉnh máy Smith sao cho thanh tạ ngang hông.",
+   "Đứng đối diện thanh tạ, hai chân rộng bằng vai.",
+   "Hơi gập gối và gập người về trước từ hông, giữ lưng thẳng.",
+   "Nắm thanh tạ bằng tay úp, rộng hơn vai một chút.",
+   "Kéo thanh tạ về phía ngực dưới, siết hai bả vai lại với nhau.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ thanh tạ về tư thế ban đầu.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Lưng tròn khi cúi người.",
+   "Giật thân người để lấy đà.",
+   "Kéo bằng tay mà không siết bả vai."
+  ]
+ },
+ {
+  "id": "0750",
+  "name_vi": "Squat ngồi ghế trên máy Smith (Smith Chair Squat)",
+  "steps_vi": [
+   "Chỉnh độ cao thanh tạ máy Smith ở vị trí thoải mái.",
+   "Đứng hai chân rộng bằng vai, mũi chân hơi chếch ra ngoài.",
+   "Đặt thanh tạ ngang phần lưng trên, tựa lên cơ cầu vai.",
+   "Siết cơ bụng, giữ ngực cao và từ từ hạ người bằng cách gập gối và hông.",
+   "Tiếp tục hạ đến khi đùi song song với sàn, hoặc thấp nhất mức thoải mái.",
+   "Dừng một chút, rồi đạp qua gót chân để trở về tư thế ban đầu.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Gối đưa quá xa về trước, gót chân nhấc khỏi sàn.",
+   "Lưng tròn hoặc ngực cúi xuống.",
+   "Hai gối sập vào trong khi đứng lên."
+  ]
+ },
+ {
+  "id": "0751",
+  "name_vi": "Đẩy ngực tay hẹp trên máy Smith (Smith Close-grip Bench Press)",
+  "steps_vi": [
+   "Chỉnh độ cao ghế và nằm trên ghế, hai bàn chân đặt phẳng trên sàn.",
+   "Nắm thanh tạ bằng tay hẹp, hẹp hơn vai một chút.",
+   "Hạ thanh tạ về phía ngực, giữ khuỷu tay sát thân.",
+   "Dừng một chút ở điểm thấp nhất, rồi đẩy thanh tạ lên về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Khuỷu tay mở rộng sang hai bên.",
+   "Nảy thanh tạ khỏi ngực để lấy đà.",
+   "Nắm quá hẹp khiến cổ tay bị gập."
+  ]
+ },
+ {
+  "id": "0752",
+  "name_vi": "Deadlift trên máy Smith (Smith Deadlift)",
+  "steps_vi": [
+   "Chỉnh máy Smith sao cho thanh tạ ngang hông.",
+   "Đứng hai chân rộng bằng vai, mũi chân hơi chếch ra ngoài.",
+   "Gập hông và gối, giữ lưng thẳng và ngực cao, nắm thanh tạ bằng tay úp rộng hơn vai một chút.",
+   "Siết cơ bụng và nâng thanh tạ lên bằng cách duỗi hông và gối, giữ thanh tạ sát người.",
+   "Đứng thẳng, duỗi hoàn toàn hông và gối.",
+   "Hạ thanh tạ xuống bằng cách gập hông và gối, kiểm soát chuyển động và giữ lưng thẳng.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Lưng tròn khi nâng hoặc hạ.",
+   "Kéo bằng lưng thay vì đẩy bằng chân và hông.",
+   "Ưỡn người quá mức ở điểm trên cùng."
+  ]
+ },
+ {
+  "id": "0753",
+  "name_vi": "Đẩy ngực dốc xuống trên máy Smith (Smith Decline Bench Press)",
+  "steps_vi": [
+   "Chỉnh ghế dốc xuống ở góc mong muốn.",
+   "Nằm trên ghế, hai bàn chân cố định dưới đệm giữ chân.",
+   "Nắm thanh tạ bằng tay úp, rộng hơn vai một chút.",
+   "Nhấc thanh tạ khỏi giá và hạ từ từ về phía ngực, giữ khuỷu tay khép.",
+   "Dừng một chút ở điểm thấp nhất, rồi đẩy thanh tạ lên về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Nảy thanh tạ khỏi ngực để lấy đà.",
+   "Khuỷu tay mở quá rộng sang hai bên.",
+   "Hạ thanh tạ quá thấp, lệch xuống bụng."
+  ]
+ },
+ {
+  "id": "0754",
+  "name_vi": "Đẩy ngực dốc xuống tay ngửa trên máy Smith (Smith Decline Reverse-grip Press)",
+  "steps_vi": [
+   "Chỉnh máy Smith ở vị trí dốc xuống.",
+   "Nằm trên ghế, hai bàn chân cố định dưới đệm giữ chân.",
+   "Nắm thanh tạ bằng tay ngửa, rộng hơn vai một chút.",
+   "Nhấc thanh tạ khỏi giá và hạ về phía ngực, giữ khuỷu tay khép.",
+   "Dừng một chút ở điểm thấp nhất, rồi đẩy thanh tạ lên về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Cổ tay bị gập ngửa quá mức khi đẩy.",
+   "Nảy thanh tạ khỏi ngực để lấy đà.",
+   "Khuỷu tay mở rộng sang hai bên."
+  ]
+ },
+ {
+  "id": "1433",
+  "name_vi": "Squat trước kiểu clean trên máy Smith (Smith Front Squat (Clean Grip))",
+  "steps_vi": [
+   "Chỉnh máy Smith sao cho thanh tạ ngang vai.",
+   "Đứng đối diện thanh tạ, hai chân rộng bằng vai.",
+   "Nắm thanh tạ bằng tay úp, rộng hơn vai một chút.",
+   "Bước lùi và đặt thanh tạ lên vai trước, tựa trên xương đòn và cơ vai.",
+   "Giữ ngực cao, lưng thẳng và cơ bụng siết chặt.",
+   "Hạ người bằng cách gập gối và hông như đang ngồi xuống ghế.",
+   "Tiếp tục hạ đến khi đùi song song với sàn hoặc thấp hơn một chút.",
+   "Dừng một chút, rồi đạp qua gót chân để trở về tư thế ban đầu.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Khuỷu tay hạ thấp khiến thanh tạ tuột về trước.",
+   "Lưng tròn khi hạ.",
+   "Gót chân nhấc khỏi sàn."
+  ]
+ },
+ {
+  "id": "3281",
+  "name_vi": "Squat sâu trên máy Smith (Smith Full Squat)",
+  "steps_vi": [
+   "Chỉnh máy Smith sao cho thanh tạ ngang vai.",
+   "Đứng hai chân rộng bằng vai, mũi chân hơi chếch ra ngoài.",
+   "Bước vào dưới thanh tạ và đặt lên phần lưng trên, tựa lên cơ cầu vai.",
+   "Nắm thanh tạ, hai tay rộng hơn vai một chút.",
+   "Nhấc thanh tạ khỏi giá và bước lùi, giữ tư thế vững.",
+   "Giữ ngực cao và siết cơ bụng, bắt đầu squat bằng cách đẩy hông ra sau và gập gối.",
+   "Hạ người đến khi đùi song song với sàn, hoặc thấp nhất mức độ linh hoạt cho phép.",
+   "Dừng một chút ở điểm thấp nhất, rồi đạp qua gót chân để trở về tư thế ban đầu.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Gối sập vào trong khi đứng lên.",
+   "Lưng dưới tròn ở điểm thấp nhất.",
+   "Gót chân nhấc khỏi sàn."
+  ]
+ },
+ {
+  "id": "0755",
+  "name_vi": "Hack squat trên máy Smith (Smith Hack Squat)",
+  "steps_vi": [
+   "Chỉnh thanh tạ máy Smith ở độ cao phù hợp với cơ thể.",
+   "Đứng hai chân rộng bằng vai, mũi chân hơi chếch ra ngoài.",
+   "Đứng vào dưới thanh tạ, đặt lên cơ cầu vai và vai.",
+   "Nắm thanh tạ bằng tay úp, rộng hơn vai một chút.",
+   "Siết cơ bụng, giữ ngực cao khi nhấc thanh tạ khỏi giá.",
+   "Bước lùi và đặt hai chân rộng hơn vai một chút.",
+   "Gập gối và hạ người xuống, giữ ngực cao và lưng thẳng.",
+   "Tiếp tục hạ đến khi đùi song song với sàn hoặc thấp hơn một chút.",
+   "Dừng một chút ở điểm thấp nhất, rồi đạp qua gót chân để trở về tư thế ban đầu.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Gối sập vào trong khi đứng lên.",
+   "Lưng tròn, ngực cúi xuống.",
+   "Gót chân nhấc khỏi sàn."
+  ]
+ },
+ {
+  "id": "0756",
+  "name_vi": "Nâng hông trên máy Smith (Smith Hip Raise)",
+  "steps_vi": [
+   "Vào vị trí trên máy Smith, lưng tựa vào đệm, hai chân rộng bằng vai.",
+   "Đặt hai tay lên thanh tạ, rộng hơn vai một chút.",
+   "Siết cơ bụng và cơ mông, rồi đạp qua gót chân để nâng hông khỏi sàn.",
+   "Tiếp tục nâng đến khi thân người tạo thành đường thẳng từ đầu gối đến vai.",
+   "Giữ một chút ở trên cùng, rồi từ từ hạ hông về tư thế ban đầu.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Ưỡn lưng dưới quá mức ở điểm trên cùng.",
+   "Gót chân nhấc khỏi sàn.",
+   "Đẩy hông bằng sức của tay thay vì cơ mông."
+  ]
+ },
+ {
+  "id": "0757",
+  "name_vi": "Đẩy ngực dốc lên trên máy Smith (Smith Incline Bench Press)",
+  "steps_vi": [
+   "Chỉnh ghế ở góc dốc 30-45 độ.",
+   "Ngồi trên ghế, lưng áp phẳng vào đệm, hai bàn chân đặt chắc trên sàn.",
+   "Nắm thanh tạ bằng tay úp, rộng hơn vai một chút.",
+   "Nhấc thanh tạ khỏi giá và hạ từ từ về phía ngực trên, giữ khuỷu tay hơi khép.",
+   "Dừng một chút ở điểm thấp nhất, rồi đẩy thanh tạ lên về vị trí ban đầu, duỗi thẳng hai tay.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Nảy thanh tạ khỏi ngực để lấy đà.",
+   "Mông nhấc khỏi ghế khi đẩy.",
+   "Khuỷu tay mở rộng sang hai bên."
+  ]
+ },
+ {
+  "id": "0758",
+  "name_vi": "Đẩy ngực dốc lên tay ngửa trên máy Smith (Smith Incline Reverse-grip Press)",
+  "steps_vi": [
+   "Chỉnh ghế của máy Smith ở góc dốc thoải mái.",
+   "Ngồi vào máy, lưng tựa vào đệm, hai bàn chân đặt phẳng trên sàn.",
+   "Nắm thanh tạ bằng tay úp, rộng hơn vai một chút.",
+   "Nhấc thanh tạ khỏi giá và hạ từ từ về phía ngực, giữ khuỷu tay khép.",
+   "Dừng một chút khi thanh tạ còn cách ngực một chút.",
+   "Đẩy thanh tạ trở lại vị trí ban đầu, duỗi thẳng hai tay.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Nảy thanh tạ khỏi ngực để lấy đà.",
+   "Mông nhấc khỏi ghế khi đẩy.",
+   "Khuỷu tay mở rộng sang hai bên."
+  ]
+ },
+ {
+  "id": "0759",
+  "name_vi": "Nâng vai dốc lên trên máy Smith (Smith Incline Shoulder Raises)",
+  "steps_vi": [
+   "Chỉnh máy Smith ở tư thế dốc lên.",
+   "Đứng đối diện máy, hai chân rộng bằng vai.",
+   "Nắm thanh tạ bằng tay úp, rộng hơn vai một chút.",
+   "Giữ lưng thẳng và siết cơ bụng.",
+   "Nâng thanh tạ lên về phía trần nhà, dẫn dắt bằng khuỷu tay.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ thanh tạ về tư thế ban đầu.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Ưỡn lưng để lấy đà.",
+   "Nâng bằng tay mà không dẫn dắt bằng khuỷu tay.",
+   "Nhún vai quá cao lên về phía tai."
+  ]
+ },
+ {
+  "id": "0760",
+  "name_vi": "Đạp đùi trên máy Smith (Smith Leg Press)",
+  "steps_vi": [
+   "Chỉnh ghế và bệ chân của máy Smith ở vị trí thoải mái.",
+   "Ngồi vào máy, lưng tựa vào lưng ghế, hai bàn chân rộng bằng vai trên bệ chân.",
+   "Nắm tay cầm hoặc hai bên máy để giữ vững.",
+   "Đẩy bệ chân ra xa bằng cách duỗi chân, giữ lưng áp vào lưng ghế.",
+   "Dừng một chút ở vị trí duỗi hoàn toàn.",
+   "Từ từ gập gối và hạ bệ chân về phía người, trở về tư thế ban đầu.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Khóa cứng gối ở điểm cao nhất.",
+   "Mông nhấc khỏi ghế khi hạ sâu.",
+   "Hai gối sập vào trong khi đẩy."
+  ]
+ },
+ {
+  "id": "1434",
+  "name_vi": "Squat tạ thấp trên máy Smith (Smith Low Bar Squat)",
+  "steps_vi": [
+   "Chỉnh máy Smith sao cho thanh tạ ở độ cao dễ đặt lên lưng trên.",
+   "Đứng hai chân rộng bằng vai, mũi chân hơi chếch ra ngoài.",
+   "Bước vào dưới thanh tạ và đặt lên phần lưng trên, tựa lên cơ cầu vai.",
+   "Nắm thanh tạ, hai tay rộng hơn vai một chút.",
+   "Nhấc thanh tạ khỏi giá bằng cách duỗi chân và bước lùi khỏi giá.",
+   "Hít sâu và siết chặt cơ bụng.",
+   "Bắt đầu squat bằng cách đẩy hông ra sau và gập gối.",
+   "Hạ người đến khi đùi song song với sàn hoặc thấp hơn một chút.",
+   "Giữ ngực cao và lưng thẳng trong suốt động tác.",
+   "Đạp qua gót chân để đứng lên, duỗi hông và gối.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Lưng dưới tròn ở điểm thấp nhất.",
+   "Gối sập vào trong khi đứng lên.",
+   "Cúi ngực quá nhiều về trước."
+  ]
+ }
+]

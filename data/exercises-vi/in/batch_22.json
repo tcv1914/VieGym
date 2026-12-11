@@ -1,0 +1,731 @@
+[
+ {
+  "id": "0500",
+  "name_en": "isometric wipers",
+  "equipment": "body weight",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "shoulders",
+   "triceps",
+   "core"
+  ],
+  "steps_en": [
+   "Start by lying flat on your back on a mat or bench.",
+   "Extend your arms straight out to the sides, perpendicular to your body.",
+   "Engage your core and lift both legs off the ground, keeping them together and straight.",
+   "Slowly lower your legs to one side, aiming to touch the ground with your feet while maintaining control.",
+   "Pause for a moment, then use your core to lift your legs back to the starting position.",
+   "Repeat the movement, this time lowering your legs to the opposite side.",
+   "Continue alternating sides for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0501",
+  "name_en": "jack burpee",
+  "equipment": "body weight",
+  "target": "cardiovascular system",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves",
+   "shoulders",
+   "triceps",
+   "core"
+  ],
+  "steps_en": [
+   "Start in a standing position with your feet shoulder-width apart.",
+   "Lower your body into a squat position, placing your hands on the ground in front of you.",
+   "Kick your feet back, landing in a push-up position.",
+   "Perform a push-up, lowering your chest to the ground and then pushing back up.",
+   "Jump your feet forward, landing in a squat position.",
+   "Jump up explosively, reaching your arms overhead.",
+   "Land softly and immediately lower back into the squat position to begin the next repetition."
+  ]
+ },
+ {
+  "id": "3224",
+  "name_en": "jack jump (male)",
+  "equipment": "body weight",
+  "target": "cardiovascular system",
+  "secondary_muscles": [
+   "quadriceps",
+   "calves"
+  ],
+  "steps_en": [
+   "Stand with your feet together and your arms by your sides.",
+   "Jump up, spreading your feet apart and raising your arms above your head.",
+   "As you land, quickly jump back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0507",
+  "name_en": "jackknife sit-up",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "hip flexors"
+  ],
+  "steps_en": [
+   "Lie flat on your back with your legs extended and your arms overhead.",
+   "Engage your core and lift your legs and upper body simultaneously, reaching your hands towards your toes.",
+   "Pause for a moment at the top, then slowly lower your legs and upper body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0508",
+  "name_en": "janda sit-up",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "hip flexors",
+   "lower back"
+  ],
+  "steps_en": [
+   "Lie flat on your back with your knees bent and feet flat on the ground.",
+   "Place your hands behind your head with your elbows pointing outwards.",
+   "Engaging your abs, slowly lift your upper body off the ground, curling forward until your torso is at a 45-degree angle.",
+   "Pause for a moment at the top, then slowly lower your upper body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "2612",
+  "name_en": "jump rope",
+  "equipment": "rope",
+  "target": "cardiovascular system",
+  "secondary_muscles": [
+   "calves",
+   "quadriceps",
+   "hamstrings",
+   "glutes"
+  ],
+  "steps_en": [
+   "Hold the handles of the jump rope with your hands, palms facing inward.",
+   "Stand with your feet shoulder-width apart and knees slightly bent.",
+   "Swing the rope over your head and jump over it as it comes towards your feet.",
+   "Land softly on the balls of your feet and repeat the jump as the rope comes around again.",
+   "Continue jumping for the desired duration or number of repetitions."
+  ]
+ },
+ {
+  "id": "0514",
+  "name_en": "jump squat",
+  "equipment": "body weight",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart.",
+   "Lower your body into a squat position by bending your knees and pushing your hips back.",
+   "Jump explosively off the ground, extending your hips, knees, and ankles.",
+   "While in mid-air, quickly bring your arms forward for balance.",
+   "Land softly on the balls of your feet and immediately go into the next repetition.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0513",
+  "name_en": "jump squat v. 2",
+  "equipment": "body weight",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart.",
+   "Lower your body into a squat position by bending your knees and pushing your hips back.",
+   "Jump explosively, extending your hips and knees fully.",
+   "Land softly on the balls of your feet and immediately lower your body back into a squat position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0517",
+  "name_en": "kettlebell advanced windmill",
+  "equipment": "kettlebell",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Stand with your feet wider than shoulder-width apart, toes pointing slightly outward.",
+   "Hold a kettlebell in your right hand, with your arm extended overhead and your palm facing forward.",
+   "Rotate your left foot slightly to the right, and shift your weight onto your left leg.",
+   "Bend your left knee and hinge at the hip, lowering your torso towards the left side.",
+   "Keep your right arm extended overhead and your eyes on the kettlebell.",
+   "As you lower your torso, allow your right leg to straighten and your right foot to pivot slightly.",
+   "Lower your torso until you feel a stretch in your left hamstring and your right arm is pointing towards the ground.",
+   "Pause for a moment, then engage your core and push through your left heel to return to the starting position.",
+   "Repeat for the desired number of repetitions, then switch sides."
+  ]
+ },
+ {
+  "id": "0518",
+  "name_en": "kettlebell alternating hang clean",
+  "equipment": "kettlebell",
+  "target": "forearms",
+  "secondary_muscles": [
+   "shoulders",
+   "traps",
+   "core"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a kettlebell in each hand with an overhand grip.",
+   "Bend your knees slightly and hinge forward at the hips, keeping your back straight and chest up.",
+   "Allow the kettlebells to hang in front of your body with your arms fully extended.",
+   "In one fluid motion, explosively extend your hips, shrug your shoulders, and pull the kettlebells up towards your shoulders.",
+   "As the kettlebells reach shoulder height, rotate your wrists and catch the kettlebells in the rack position, with your palms facing inward and the kettlebells resting on the outside of your forearms.",
+   "Lower the kettlebells back down to the starting position and repeat the movement with the opposite arm.",
+   "Continue alternating arms for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0520",
+  "name_en": "kettlebell alternating press",
+  "equipment": "kettlebell",
+  "target": "delts",
+  "secondary_muscles": [
+   "triceps",
+   "core"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a kettlebell in each hand at shoulder height.",
+   "Press one kettlebell overhead, fully extending your arm.",
+   "Lower the kettlebell back to shoulder height.",
+   "Repeat with the other arm.",
+   "Continue alternating arms for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0519",
+  "name_en": "kettlebell alternating press on floor",
+  "equipment": "kettlebell",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "shoulders",
+   "triceps"
+  ],
+  "steps_en": [
+   "Start by lying on your back on the floor with your knees bent and feet flat on the ground.",
+   "Hold a kettlebell in each hand, with your palms facing towards your feet and your arms extended straight up towards the ceiling.",
+   "Lower one kettlebell down towards your shoulder while keeping the other kettlebell extended straight up.",
+   "Press the lowered kettlebell back up to the starting position while simultaneously lowering the other kettlebell down towards your shoulder.",
+   "Continue alternating the press motion with each kettlebell for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0521",
+  "name_en": "kettlebell alternating renegade row",
+  "equipment": "kettlebell",
+  "target": "upper back",
+  "secondary_muscles": [
+   "core",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Start in a high plank position with your hands gripping the kettlebells and your feet hip-width apart.",
+   "Engage your core and keep your body in a straight line from head to heels.",
+   "Pull one kettlebell up towards your chest, keeping your elbow close to your body.",
+   "Lower the kettlebell back down to the starting position and repeat with the other arm.",
+   "Continue alternating arms for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0522",
+  "name_en": "kettlebell alternating row",
+  "equipment": "kettlebell",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, knees slightly bent, and hold a kettlebell in each hand with your palms facing your body.",
+   "Bend forward at the hips, keeping your back straight and your core engaged.",
+   "Pull one kettlebell up towards your chest, keeping your elbow close to your body and squeezing your shoulder blades together.",
+   "Lower the kettlebell back down to the starting position and repeat with the other arm.",
+   "Continue alternating arms for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0523",
+  "name_en": "kettlebell arnold press",
+  "equipment": "kettlebell",
+  "target": "delts",
+  "secondary_muscles": [
+   "triceps",
+   "upper back"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a kettlebell in each hand at shoulder height with your palms facing towards you.",
+   "Engage your core and press the kettlebells overhead, rotating your palms to face forward as you extend your arms.",
+   "Pause at the top of the movement, then slowly lower the kettlebells back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0524",
+  "name_en": "kettlebell bent press",
+  "equipment": "kettlebell",
+  "target": "abs",
+  "secondary_muscles": [
+   "shoulders",
+   "triceps",
+   "obliques"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a kettlebell in your right hand.",
+   "Bend your knees slightly and press the kettlebell overhead with your right arm, keeping your elbow locked.",
+   "Rotate your torso to the left, shifting your weight onto your left foot.",
+   "Bend your left knee and lower your torso towards the ground, keeping your right arm extended overhead.",
+   "As you lower, keep your eyes on the kettlebell and your chest lifted.",
+   "Once your left hand touches the ground, push through your left foot and straighten your left leg, driving your hips forward.",
+   "As you drive your hips forward, use your core and right arm to press the kettlebell back up to the starting position.",
+   "Repeat for the desired number of repetitions, then switch sides."
+  ]
+ },
+ {
+  "id": "0525",
+  "name_en": "kettlebell bottoms up clean from the hang position",
+  "equipment": "kettlebell",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a kettlebell in one hand with an overhand grip.",
+   "Bend your knees slightly and hinge forward at the hips, keeping your back straight and chest up.",
+   "Allow the kettlebell to hang down between your legs, with your arm fully extended.",
+   "In one fluid motion, explosively extend your hips and knees while pulling the kettlebell up towards your shoulder.",
+   "As the kettlebell reaches shoulder height, rotate your wrist so that the bottom of the kettlebell is facing up.",
+   "Catch the kettlebell at shoulder height with your elbow bent and your palm facing up.",
+   "Lower the kettlebell back down to the starting position by reversing the movement.",
+   "Repeat for the desired number of repetitions, then switch sides."
+  ]
+ },
+ {
+  "id": "0526",
+  "name_en": "kettlebell double alternating hang clean",
+  "equipment": "kettlebell",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a kettlebell in each hand with an overhand grip.",
+   "Bend your knees slightly and hinge forward at the hips, keeping your back straight and chest up.",
+   "Allow the kettlebells to hang straight down in front of your body.",
+   "In one fluid motion, explosively extend your hips and knees while shrugging your shoulders.",
+   "As the kettlebells rise, pull them up towards your shoulders, keeping your elbows high and out to the sides.",
+   "Catch the kettlebells at shoulder height, with your palms facing inward and your elbows pointing forward.",
+   "Lower the kettlebells back down to the starting position and repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0527",
+  "name_en": "kettlebell double jerk",
+  "equipment": "kettlebell",
+  "target": "delts",
+  "secondary_muscles": [
+   "triceps",
+   "core"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a kettlebell in each hand at shoulder height.",
+   "Bend your knees slightly and engage your core.",
+   "Press the kettlebells overhead, fully extending your arms.",
+   "Bend your knees and quickly drop into a partial squat.",
+   "Explosively extend your hips and knees, driving the kettlebells overhead.",
+   "Lock out your arms and catch the kettlebells overhead with your knees slightly bent.",
+   "Stand up straight and return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0528",
+  "name_en": "kettlebell double push press",
+  "equipment": "kettlebell",
+  "target": "delts",
+  "secondary_muscles": [
+   "triceps",
+   "core"
+  ],
+  "steps_en": [
+   "Start by standing with your feet shoulder-width apart, holding a kettlebell in each hand at shoulder height.",
+   "Bend your knees slightly and engage your core.",
+   "Initiate the movement by explosively extending your hips, knees, and ankles, driving the kettlebells overhead.",
+   "As the kettlebells reach the top, press them fully overhead, locking out your arms.",
+   "Lower the kettlebells back to the starting position by bending your elbows and bringing them back down to shoulder height.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0529",
+  "name_en": "kettlebell double snatch",
+  "equipment": "kettlebell",
+  "target": "delts",
+  "secondary_muscles": [
+   "trapezius",
+   "forearms",
+   "core"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a kettlebell in each hand at arm's length in front of your thighs.",
+   "Bend your knees slightly and hinge forward at the hips, keeping your back flat and chest up.",
+   "In one explosive motion, extend your hips, knees, and ankles, and simultaneously pull the kettlebells up towards your shoulders.",
+   "As the kettlebells reach shoulder level, rotate your wrists and punch the kettlebells overhead, fully extending your arms.",
+   "Lower the kettlebells back down to the starting position and repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0530",
+  "name_en": "kettlebell double windmill",
+  "equipment": "kettlebell",
+  "target": "abs",
+  "secondary_muscles": [
+   "shoulders",
+   "hamstrings"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a kettlebell in your right hand.",
+   "Extend your right arm overhead, keeping your eyes on the kettlebell.",
+   "Rotate your left foot 45 degrees to the left and your right foot 90 degrees to the right.",
+   "Bend at the waist to the left, keeping your right arm extended overhead.",
+   "Lower the kettlebell towards the ground, reaching towards your left foot.",
+   "Pause for a moment, then engage your core and push through your right foot to return to the starting position.",
+   "Repeat for the desired number of repetitions, then switch sides."
+  ]
+ },
+ {
+  "id": "0531",
+  "name_en": "kettlebell extended range one arm press on floor",
+  "equipment": "kettlebell",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Start by lying on your back on the floor with your knees bent and feet flat on the ground.",
+   "Hold a kettlebell in one hand, with your palm facing towards your feet.",
+   "Extend your arm straight up towards the ceiling, keeping your elbow locked and your wrist straight.",
+   "Slowly lower the kettlebell back down to the starting position, maintaining control throughout the movement.",
+   "Repeat for the desired number of repetitions, then switch to the other arm."
+  ]
+ },
+ {
+  "id": "0532",
+  "name_en": "kettlebell figure 8",
+  "equipment": "kettlebell",
+  "target": "abs",
+  "secondary_muscles": [
+   "shoulders",
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a kettlebell in one hand.",
+   "Bend your knees slightly and hinge forward at the hips, keeping your back straight.",
+   "Pass the kettlebell between your legs, switching hands as it reaches the back of your legs.",
+   "As the kettlebell comes forward, pass it to the other hand between your legs.",
+   "Continue passing the kettlebell between your legs in a figure 8 motion.",
+   "Maintain a steady pace and engage your core throughout the exercise.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0533",
+  "name_en": "kettlebell front squat",
+  "equipment": "kettlebell",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, toes slightly turned out.",
+   "Hold the kettlebell with both hands in front of your chest, close to your body.",
+   "Engage your core and keep your chest up as you lower your hips down and back, as if sitting into a chair.",
+   "Lower until your thighs are parallel to the ground, or as low as you can comfortably go.",
+   "Drive through your heels to stand back up, squeezing your glutes at the top.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0534",
+  "name_en": "kettlebell goblet squat",
+  "equipment": "kettlebell",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a kettlebell close to your chest with both hands.",
+   "Keeping your chest up and core engaged, lower your body down into a squat position by bending at the knees and hips.",
+   "Continue lowering until your thighs are parallel to the ground, or as low as you can comfortably go.",
+   "Pause for a moment at the bottom, then push through your heels to return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0535",
+  "name_en": "kettlebell hang clean",
+  "equipment": "kettlebell",
+  "target": "hamstrings",
+  "secondary_muscles": [
+   "glutes",
+   "quadriceps",
+   "calves"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a kettlebell in front of your thighs.",
+   "Bend your knees slightly and hinge forward at the hips, keeping your back straight.",
+   "Lower the kettlebell towards the ground, allowing it to swing between your legs.",
+   "Quickly extend your hips and knees, using the momentum to swing the kettlebell up to shoulder height.",
+   "As the kettlebell reaches shoulder height, rotate your wrists and catch the kettlebell in the rack position, with your elbow tucked in and the kettlebell resting on your forearm.",
+   "Lower the kettlebell back down to the starting position between your legs, and repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0536",
+  "name_en": "kettlebell lunge pass through",
+  "equipment": "kettlebell",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a kettlebell in front of your chest with both hands.",
+   "Take a step forward with your right foot, lowering your body into a lunge position.",
+   "As you lunge forward, pass the kettlebell under your right thigh and transfer it to your left hand.",
+   "Push off with your right foot to return to the starting position, while simultaneously passing the kettlebell back to your right hand.",
+   "Repeat the lunge on the opposite side, passing the kettlebell under your left thigh.",
+   "Continue alternating lunges and passing the kettlebell between hands for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0537",
+  "name_en": "kettlebell one arm clean and jerk",
+  "equipment": "kettlebell",
+  "target": "delts",
+  "secondary_muscles": [
+   "triceps",
+   "core"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a kettlebell in one hand with an overhand grip.",
+   "Bend your knees slightly and hinge at the hips, lowering the kettlebell between your legs.",
+   "Explosively extend your hips, knees, and ankles, using the momentum to swing the kettlebell up to shoulder height.",
+   "As the kettlebell reaches shoulder height, rotate your wrist and punch your hand straight up, locking out your arm overhead.",
+   "Lower the kettlebell back down to the starting position and repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1298",
+  "name_en": "kettlebell one arm floor press",
+  "equipment": "kettlebell",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Lie flat on your back on the floor with your knees bent and feet flat on the ground.",
+   "Hold the kettlebell in one hand with your palm facing towards your feet and your arm extended straight up towards the ceiling.",
+   "Slowly lower the kettlebell towards your chest by bending your elbow, keeping your upper arm close to your body.",
+   "Pause for a moment when the kettlebell is just above your chest, then push it back up to the starting position by extending your elbow.",
+   "Repeat for the desired number of repetitions, then switch to the other arm."
+  ]
+ },
+ {
+  "id": "0538",
+  "name_en": "kettlebell one arm jerk",
+  "equipment": "kettlebell",
+  "target": "delts",
+  "secondary_muscles": [
+   "triceps",
+   "core"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a kettlebell in one hand at shoulder height.",
+   "Bend your knees slightly and engage your core.",
+   "Press the kettlebell overhead in a straight line, fully extending your arm.",
+   "As you press the kettlebell overhead, simultaneously dip your knees and quickly straighten them to generate momentum.",
+   "As the kettlebell reaches its highest point, quickly drop underneath it by bending your knees and hips.",
+   "Catch the kettlebell with a slight bend in your knees and hips, and your arm fully extended overhead.",
+   "Stand up straight, fully extending your knees and hips, and stabilize the kettlebell overhead.",
+   "Lower the kettlebell back to the starting position by bending your knees and hips, and repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0539",
+  "name_en": "kettlebell one arm military press to the side",
+  "equipment": "kettlebell",
+  "target": "delts",
+  "secondary_muscles": [
+   "triceps",
+   "core"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a kettlebell in one hand at shoulder height.",
+   "Engage your core and keep your back straight.",
+   "Press the kettlebell overhead, extending your arm fully.",
+   "Pause for a moment at the top, then slowly lower the kettlebell back to the starting position.",
+   "Repeat for the desired number of repetitions, then switch sides."
+  ]
+ },
+ {
+  "id": "0540",
+  "name_en": "kettlebell one arm push press",
+  "equipment": "kettlebell",
+  "target": "delts",
+  "secondary_muscles": [
+   "triceps",
+   "core"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a kettlebell in one hand at shoulder level.",
+   "Bend your knees slightly and engage your core.",
+   "Press the kettlebell overhead by extending your arm and fully extending your legs.",
+   "Lower the kettlebell back to the starting position by bending your knees and bringing the kettlebell back to your shoulder.",
+   "Repeat for the desired number of repetitions, then switch sides."
+  ]
+ },
+ {
+  "id": "0541",
+  "name_en": "kettlebell one arm row",
+  "equipment": "kettlebell",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a kettlebell in one hand with an overhand grip.",
+   "Bend your knees slightly and hinge forward at the hips, keeping your back straight and your core engaged.",
+   "Pull the kettlebell up towards your chest, keeping your elbow close to your body and squeezing your shoulder blades together.",
+   "Pause for a moment at the top, then slowly lower the kettlebell back down to the starting position.",
+   "Repeat for the desired number of repetitions, then switch sides and repeat with the other arm."
+  ]
+ },
+ {
+  "id": "0542",
+  "name_en": "kettlebell one arm snatch",
+  "equipment": "kettlebell",
+  "target": "delts",
+  "secondary_muscles": [
+   "trapezius",
+   "forearms",
+   "core"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a kettlebell in one hand between your legs.",
+   "Bend your knees slightly and hinge at the hips, lowering the kettlebell towards the ground.",
+   "Explosively extend your hips and knees, using the momentum to swing the kettlebell up towards your shoulder.",
+   "As the kettlebell reaches shoulder height, rotate your hand and punch it straight up overhead, fully extending your arm.",
+   "Lower the kettlebell back down between your legs and repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0543",
+  "name_en": "kettlebell pirate supper legs",
+  "equipment": "kettlebell",
+  "target": "delts",
+  "secondary_muscles": [
+   "triceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a kettlebell in one hand.",
+   "Bend your knees slightly and hinge forward at the hips, keeping your back straight.",
+   "Raise the kettlebell up to shoulder height, keeping your elbow close to your body.",
+   "Extend your arm fully overhead, straightening your elbow.",
+   "Lower the kettlebell back down to shoulder height, then return to the starting position.",
+   "Repeat for the desired number of repetitions, then switch sides."
+  ]
+ },
+ {
+  "id": "0544",
+  "name_en": "kettlebell pistol squat",
+  "equipment": "kettlebell",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a kettlebell in front of your chest with both hands.",
+   "Lift your left foot off the ground and extend it forward, keeping it parallel to the ground.",
+   "Slowly lower your body down into a squat position, keeping your right foot flat on the ground and your left leg extended.",
+   "Pause for a moment at the bottom of the squat, then push through your right heel to return to the starting position.",
+   "Repeat for the desired number of repetitions, then switch legs."
+  ]
+ },
+ {
+  "id": "0545",
+  "name_en": "kettlebell plyo push-up",
+  "equipment": "kettlebell",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders",
+   "core"
+  ],
+  "steps_en": [
+   "Start in a high plank position with your hands on the kettlebells, shoulder-width apart.",
+   "Lower your chest towards the ground, keeping your elbows close to your body.",
+   "Push through your hands explosively, lifting your hands off the kettlebells and extending your arms fully.",
+   "Land softly back on the kettlebells and immediately lower your chest back down for the next repetition.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0546",
+  "name_en": "kettlebell seated press",
+  "equipment": "kettlebell",
+  "target": "delts",
+  "secondary_muscles": [
+   "triceps",
+   "core"
+  ],
+  "steps_en": [
+   "Sit on a bench with your back straight and feet flat on the ground.",
+   "Hold a kettlebell in each hand at shoulder height, palms facing forward.",
+   "Press the kettlebells overhead, fully extending your arms.",
+   "Lower the kettlebells back to shoulder height.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1438",
+  "name_en": "kettlebell seated two arm military press",
+  "equipment": "kettlebell",
+  "target": "delts",
+  "secondary_muscles": [
+   "triceps",
+   "upper back"
+  ],
+  "steps_en": [
+   "Sit on a bench with your back straight and feet flat on the ground.",
+   "Hold a kettlebell in each hand at shoulder level with your palms facing forward.",
+   "Press the kettlebells overhead by extending your arms fully.",
+   "Pause for a moment at the top, then slowly lower the kettlebells back to shoulder level.",
+   "Repeat for the desired number of repetitions."
+  ]
+ }
+]

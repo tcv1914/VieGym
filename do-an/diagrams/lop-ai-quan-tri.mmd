@@ -1,0 +1,48 @@
+classDiagram
+  direction LR
+  class User
+  class AiConversation {
+    +UUID id
+    +String title
+    +Instant lastMessageAt
+  }
+  class AiMessage {
+    +UUID id
+    +Role role
+    +String content
+    +Instant createdAt
+  }
+  class AiChatRequest {
+    +UUID id
+    +UUID clientRequestId
+    +Status status
+    +String errorCode
+    +int attemptCount
+    +String model
+    +Integer promptTokens
+    +Integer completionTokens
+    +Instant completedAt
+  }
+  class AiMessageSource {
+    +String chunkId
+    +int rank
+    +Float similarity
+    +boolean cited
+  }
+  class AuditLog {
+    +UUID id
+    +Action action
+    +EntityType entityType
+    +UUID entityId
+    +String reason
+    +String changedFields
+    +Instant createdAt
+  }
+  User "1" --> "0..*" AiConversation : sở hữu
+  AiConversation "1" *-- "0..*" AiMessage : gồm
+  User "1" --> "0..*" AiChatRequest : gửi
+  AiConversation "1" --> "0..*" AiChatRequest : thuộc
+  AiChatRequest "1" --> "1" AiMessage : userMessage
+  AiChatRequest "1" --> "0..1" AiMessage : assistantMessage
+  AiMessage "1" *-- "0..*" AiMessageSource : nguồn đã gửi
+  User "1" --> "0..*" AuditLog : actor (ADMIN)

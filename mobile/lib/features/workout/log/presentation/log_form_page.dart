@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -5,6 +7,7 @@ import '../../../../core/format/date_format.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/ui/gym_ui.dart';
 import '../../../exercise/data/exercise_models.dart';
+import '../../../exercise/presentation/exercise_media.dart';
 import '../../program/presentation/exercise_picker_page.dart';
 import '../../progress/presentation/record_widgets.dart';
 import '../../schedule/data/schedule_api.dart';
@@ -14,10 +17,12 @@ import '../application/log_draft.dart';
 import '../application/log_refresh.dart';
 import '../data/log_api.dart';
 import '../data/log_models.dart';
+import 'exercise_run_page.dart';
 import 'log_detail_page.dart';
 
 /// Ghi kết quả thực tế (UC06). Ba chế độ cùng một form (docs/42 §5):
-/// - theo lịch: kế hoạch chỉ hiện làm gợi ý; ô trống không phải 0;
+/// - theo lịch: màn thực hiện (docs/47 B4) — danh sách dòng có ô tích, bấm dòng mở
+///   [ExerciseRunPage]; chỉ bài đã tích được gửi;
 /// - [LogFormPage.free]: tập tự do, không gắn lịch;
 /// - [LogFormPage.edit]: sửa buổi đã ghi, gửi PUT kèm `revision`; pop `true` khi đã lưu.
 class LogFormPage extends ConsumerStatefulWidget {
@@ -49,6 +54,10 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
   bool _busy = false;
   bool _dirty = false;
   String? _banner;
+  Timer? _ticker;
+
+  /// Chế độ theo lịch: màn thực hiện dạng danh sách dòng (docs/47 B4).
+  bool get _runMode => widget.schedule != null;
 
   DateTime _now() => (widget.clock ?? DateTime.now)();
 
@@ -64,10 +73,17 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
         : LogDraft.free(now: _now());
     _note = TextEditingController(text: _draft.note);
     _name = TextEditingController(text: _draft.workoutName);
+    // Đồng hồ đã tập chỉ khi lịch hôm nay (có giờ bắt đầu).
+    if (_runMode && _draft.startedAt != null) {
+      _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (mounted) setState(() {});
+      });
+    }
   }
 
   @override
   void dispose() {
+    _ticker?.cancel();
     for (final c in _controllers.values) {
       c.dispose();
     }
@@ -117,6 +133,32 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
   }
 
   String? _err(String path) => _errors[path];
+
+  /// Tích = bài hoàn thành theo các hiệp đã điền sẵn; bài "tự chọn" chưa có tạ → mở chi tiết.
+  Future<void> _toggleRun(DraftLogExercise e, bool value) async {
+    if (value && !e.setsFilled) {
+      await _openRun(e);
+      return;
+    }
+    setState(() {
+      e.included = value;
+      _errors = {};
+      _dirty = true;
+    });
+  }
+
+  Future<void> _openRun(DraftLogExercise e) async {
+    final sets = await Navigator.of(context).push<List<DraftSet>>(
+      MaterialPageRoute(builder: (_) => ExerciseRunPage(exercise: e)),
+    );
+    if (sets == null || !mounted) return;
+    setState(() {
+      e.replaceSets(sets);
+      e.included = true;
+      _errors = {};
+      _dirty = true;
+    });
+  }
 
   Future<void> _pickDate() async {
     final today = dateOnly(_now());
@@ -260,8 +302,7 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
       }
       setState(() {
         _busy = false;
-        _banner =
-            'Buổi này đã được ghi nhận trước đó. Kết quả đã lưu không bị thay đổi.';
+        _banner = 'Buổi này đã được ghi nhận trước đó. Kết quả đã lưu không bị thay đổi.';
       });
       if (logId != null) await _offerExisting(logId);
       return;
@@ -331,9 +372,8 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
       ),
     );
     if (open == true && mounted) {
-      await Navigator.of(
-        context,
-      ).push(MaterialPageRoute(builder: (_) => LogDetailPage(id: logId)));
+      await Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => LogDetailPage(id: logId)));
     }
   }
 
@@ -362,8 +402,7 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
       }
       if (mounted) {
         setState(
-          () => _banner =
-              'Máy chủ chưa nhận được kết quả. Dữ liệu vẫn còn, bấm "Hoàn thành" để gửi lại.',
+          () => _banner = 'Máy chủ chưa nhận được kết quả. Dữ liệu vẫn còn, bấm "Hoàn thành" để gửi lại.',
         );
       }
     } catch (_) {
@@ -415,97 +454,323 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
           navigator.pop();
         }
       },
-      child: GymScaffold(
-        appBar: GymAppBar(
-          eyebrow: _draft.isEdit
-              ? 'SỬA BUỔI TẬP'
-              : _draft.isNewFree
-              ? 'TẬP TỰ DO'
-              : 'GHI NHẬN BUỔI TẬP',
-          title: _draft.isEdit
-              ? 'Sửa: ${widget.editing!.summary.workoutName}'
-              : _draft.isNewFree
-              ? 'Ghi buổi tự do'
-              : 'Ghi buổi: ${widget.schedule!.item.workoutDay.name}',
+      child: _runMode
+          ? _runScaffold()
+          : GymScaffold(
+              appBar: GymAppBar(
+                eyebrow: _draft.isEdit
+                    ? 'SỬA BUỔI TẬP'
+                    : _draft.isNewFree
+                    ? 'TẬP TỰ DO'
+                    : 'GHI NHẬN BUỔI TẬP',
+                title: _draft.isEdit
+                    ? 'Sửa: ${widget.editing!.summary.workoutName}'
+                    : _draft.isNewFree
+                    ? 'Ghi buổi tự do'
+                    : 'Ghi buổi: ${widget.schedule!.item.workoutDay.name}',
+              ),
+              body: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                children: [
+                  _header(),
+                  if (_banner != null) _bannerCard(),
+                  if (_err('exercises') != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Text(
+                        _err('exercises')!,
+                        style: TextStyle(color: scheme.error),
+                      ),
+                    ),
+                  for (final e in _draft.exercises)
+                    _exerciseCard(e, includedKeys.indexOf(e.key)),
+                  if (_draft.isNewFree || _draft.isEdit) ...[
+                    if (_draft.exercises.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: Text(
+                          'Chưa có bài nào. Bấm "Thêm bài" để chọn từ thư viện.',
+                          key: const Key('log-empty-hint'),
+                          style: TextStyle(color: scheme.onSurfaceVariant),
+                        ),
+                      ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: OutlinedButton.icon(
+                        key: const Key('log-add-exercise'),
+                        onPressed: _busy ? null : _addExercise,
+                        icon: const Icon(Icons.add_rounded),
+                        label: const Text('Thêm bài'),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 14),
+                  _noteCard(),
+                  const SizedBox(height: 16),
+                  BusyButton(
+                    key: const Key('log-submit'),
+                    busy: _busy,
+                    onPressed: _submit,
+                    label: _draft.isEdit
+                        ? 'Lưu thay đổi'
+                        : 'Hoàn thành buổi tập',
+                  ),
+                ],
+              ),
+            ),
+    );
+  }
+
+  Widget _bannerCard() {
+    final scheme = Theme.of(context).colorScheme;
+    return Card(
+      key: const Key('log-banner'),
+      color: scheme.errorContainer,
+      margin: const EdgeInsets.only(top: 12),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Text(
+          _banner!,
+          style: TextStyle(
+            color: scheme.onErrorContainer,
+            fontWeight: FontWeight.w600,
+          ),
         ),
-        body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-          children: [
-            _header(),
-            if (_banner != null)
-              Card(
-                key: const Key('log-banner'),
-                color: scheme.errorContainer,
-                margin: const EdgeInsets.only(top: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+      ),
+    );
+  }
+
+  Widget _noteCard() => GymCard(
+    padding: const EdgeInsets.all(16),
+    child: TextField(
+      key: const Key('log-note'),
+      controller: _note,
+      maxLines: 3,
+      maxLength: LogLimits.noteMax,
+      enabled: !_busy,
+      onChanged: (_) => _changed(),
+      decoration: gymInputDecoration(
+        context,
+        labelText: 'Ghi chú (tùy chọn)',
+        prefixIcon: Icons.notes_rounded,
+      ).copyWith(errorText: _err('note')),
+    ),
+  );
+
+  // ---- màn thực hiện (theo lịch, docs/47 B4) ----
+
+  Widget _runScaffold() {
+    final scheme = Theme.of(context).colorScheme;
+    final includedKeys = [for (final e in _draft.included) e.key];
+    final count = includedKeys.length;
+    return GymScaffold(
+      appBar: GymAppBar(
+        eyebrow: 'THỰC HIỆN BUỔI TẬP',
+        title: widget.schedule!.item.workoutDay.name,
+      ),
+      bottomNavigationBar: SafeArea(
+        minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+        child: BusyButton(
+          key: const Key('log-submit'),
+          busy: _busy,
+          onPressed: count == 0 ? null : _submit,
+          label: 'Lưu buổi tập ($count bài)',
+        ),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        children: [
+          _runHeader(count),
+          if (_banner != null) _bannerCard(),
+          if (_err('exercises') != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Text(
+                _err('exercises')!,
+                style: TextStyle(color: scheme.error),
+              ),
+            ),
+          const SizedBox(height: 4),
+          for (final e in _draft.exercises)
+            _runRow(e, includedKeys.indexOf(e.key)),
+          const SizedBox(height: 14),
+          _noteCard(),
+        ],
+      ),
+    );
+  }
+
+  static String _clock(Duration d) {
+    final h = d.inHours;
+    final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final sec = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return h > 0 ? '$h:$m:$sec' : '$m:$sec';
+  }
+
+  Widget _runHeader(int count) {
+    final theme = Theme.of(context);
+    final schedule = widget.schedule!.item;
+    final total = _draft.exercises.length;
+    final startedAt = _draft.startedAt;
+    final elapsed = startedAt == null ? null : _now().difference(startedAt);
+    return GymCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${viWeekday(schedule.date)}, ${viDate(schedule.date)} · '
+                  '${schedule.workoutDay.programName}',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 15,
+                  ),
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Text(
-                    _banner!,
-                    style: TextStyle(
-                      color: scheme.onErrorContainer,
-                      fontWeight: FontWeight.w600,
+              ),
+              if (elapsed != null)
+                GymPill(
+                  key: const Key('run-elapsed'),
+                  icon: Icons.timer_outlined,
+                  label: _clock(elapsed.isNegative ? Duration.zero : elapsed),
+                  color: GymColors.tealAccent,
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Text(
+                '$count/$total bài',
+                key: const Key('run-progress'),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  color: GymColors.heroMid,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child: LinearProgressIndicator(
+                    value: total == 0 ? 0 : count / total,
+                    minHeight: 8,
+                    color: GymColors.vibrantGreen,
+                    backgroundColor: GymColors.vibrantGreen.withValues(
+                      alpha: 0.14,
                     ),
                   ),
                 ),
               ),
-            if (_err('exercises') != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 10),
-                child: Text(
-                  _err('exercises')!,
-                  style: TextStyle(color: scheme.error),
-                ),
-              ),
-            for (final e in _draft.exercises)
-              _exerciseCard(e, includedKeys.indexOf(e.key)),
-            if (_draft.isNewFree || _draft.isEdit) ...[
-              if (_draft.exercises.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: Text(
-                    'Chưa có bài nào. Bấm "Thêm bài" để chọn từ thư viện.',
-                    key: const Key('log-empty-hint'),
-                    style: TextStyle(color: scheme.onSurfaceVariant),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            startedAt != null
+                ? 'Tích bài đã tập xong; bấm vào bài để xem hướng dẫn và sửa số hiệp.'
+                : 'Ghi muộn cho ngày đã qua: lưu theo ngày của lịch, không ghi giờ.',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Lỗi (từ app hoặc server) của bài thứ [index] trong danh sách gửi, gom thành dòng chữ.
+  List<String> _rowErrors(int index) {
+    if (index < 0) return const [];
+    final prefix = 'exercises[$index]';
+    final setPath = RegExp(r'^\.sets\[(\d+)\]');
+    return [
+      for (final entry in _errors.entries)
+        if (entry.key.startsWith('$prefix.'))
+          switch (setPath.firstMatch(entry.key.substring(prefix.length))) {
+            final m? => 'Hiệp ${int.parse(m.group(1)!) + 1}: ${entry.value}',
+            null => entry.value,
+          },
+    ];
+  }
+
+  Widget _runRow(DraftLogExercise e, int index) {
+    final scheme = Theme.of(context).colorScheme;
+    final errors = _rowErrors(index);
+    return Padding(
+      key: Key('run-row-${e.key}'),
+      padding: const EdgeInsets.only(top: 10),
+      child: GymCard(
+        padding: EdgeInsets.zero,
+        borderColor: e.included
+            ? GymColors.vibrantGreen.withValues(alpha: 0.45)
+            : null,
+        child: InkWell(
+          key: Key('run-open-${e.key}'),
+          borderRadius: BorderRadius.circular(16),
+          onTap: _busy ? null : () => _openRun(e),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(10, 10, 4, 10),
+            child: Row(
+              children: [
+                ExerciseThumbnail(url: e.thumbnailUrl, size: 52),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        e.name,
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        runPlanText(e),
+                        style: const TextStyle(
+                          color: GymColors.heroMid,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12.5,
+                        ),
+                      ),
+                      if (e.included && e.adjusted)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 3),
+                          child: Text(
+                            'đã chỉnh · ${e.sets.length} hiệp',
+                            key: Key('run-adjusted-${e.key}'),
+                            style: const TextStyle(
+                              color: GymColors.tealAccent,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12,
+                              fontStyle: FontStyle.italic,
+                            ),
+                          ),
+                        ),
+                      for (final message in errors)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 3),
+                          child: Text(
+                            message,
+                            style: TextStyle(
+                              color: scheme.error,
+                              fontSize: 12.5,
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: OutlinedButton.icon(
-                  key: const Key('log-add-exercise'),
-                  onPressed: _busy ? null : _addExercise,
-                  icon: const Icon(Icons.add_rounded),
-                  label: const Text('Thêm bài'),
+                Checkbox(
+                  key: Key('run-check-${e.key}'),
+                  activeColor: GymColors.vibrantGreen,
+                  value: e.included,
+                  onChanged: _busy ? null : (v) => _toggleRun(e, v ?? false),
                 ),
-              ),
-            ],
-            const SizedBox(height: 14),
-            GymCard(
-              padding: const EdgeInsets.all(16),
-              child: TextField(
-                key: const Key('log-note'),
-                controller: _note,
-                maxLines: 3,
-                maxLength: LogLimits.noteMax,
-                enabled: !_busy,
-                onChanged: (_) => _changed(),
-                decoration: gymInputDecoration(
-                  context,
-                  labelText: 'Ghi chú (tùy chọn)',
-                  prefixIcon: Icons.notes_rounded,
-                ).copyWith(errorText: _err('note')),
-              ),
+              ],
             ),
-            const SizedBox(height: 16),
-            BusyButton(
-              key: const Key('log-submit'),
-              busy: _busy,
-              onPressed: _submit,
-              label: _draft.isEdit ? 'Lưu thay đổi' : 'Hoàn thành buổi tập',
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -751,19 +1016,20 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
                 s.reps = v;
                 _changed();
               },
-              decoration: gymInputDecoration(
-                context,
-                labelText: 'Số lần',
-                hintText: e.targetReps?.toString(),
-              ).copyWith(
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 12,
-                ),
-                errorText: _err('$path.reps'),
-                errorMaxLines: 2,
-              ),
+              decoration:
+                  gymInputDecoration(
+                    context,
+                    labelText: 'Số lần',
+                    hintText: e.targetReps?.toString(),
+                  ).copyWith(
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
+                    errorText: _err('$path.reps'),
+                    errorMaxLines: 2,
+                  ),
             ),
           ),
           const SizedBox(width: 8),
@@ -779,19 +1045,20 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
                 s.weight = v;
                 _changed();
               },
-              decoration: gymInputDecoration(
-                context,
-                labelText: 'Tạ (kg)',
-                hintText: '0 = không tạ',
-              ).copyWith(
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 12,
-                ),
-                errorText: _err('$path.weightKg'),
-                errorMaxLines: 2,
-              ),
+              decoration:
+                  gymInputDecoration(
+                    context,
+                    labelText: 'Tạ (kg)',
+                    hintText: '0 = không tạ',
+                  ).copyWith(
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
+                    errorText: _err('$path.weightKg'),
+                    errorMaxLines: 2,
+                  ),
             ),
           ),
           IconButton(

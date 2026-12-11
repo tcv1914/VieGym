@@ -1,0 +1,263 @@
+[
+ {
+  "id": "3642",
+  "name_en": "weighted stretch lunge",
+  "equipment": "weighted",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart.",
+   "Take a step forward with your right foot, keeping your back straight.",
+   "Lower your body by bending your knees until your right thigh is parallel to the ground.",
+   "Push through your right heel to return to the starting position.",
+   "Repeat with your left leg.",
+   "Continue alternating legs for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0856",
+  "name_en": "weighted svend press",
+  "equipment": "weighted",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "shoulders",
+   "triceps"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and hold a weight plate in front of your chest with both hands.",
+   "Keep your elbows slightly bent and your palms facing each other.",
+   "Press the weight plate straight out in front of you, fully extending your arms.",
+   "Pause for a moment at the end of the movement, then slowly bring the weight plate back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1754",
+  "name_en": "weighted three bench dips",
+  "equipment": "weighted",
+  "target": "triceps",
+  "secondary_muscles": [
+   "chest",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Sit on the edge of a bench with your hands gripping the edge, fingers pointing forward.",
+   "Walk your feet forward, sliding your butt off the bench and supporting your weight with your arms.",
+   "Lower your body by bending your elbows, keeping your back close to the bench.",
+   "Pause for a moment at the bottom, then push yourself back up to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1755",
+  "name_en": "weighted tricep dips",
+  "equipment": "weighted",
+  "target": "triceps",
+  "secondary_muscles": [
+   "chest",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Sit on the edge of a bench or chair with your hands gripping the edge next to your hips.",
+   "Slide your butt off the front of the bench with your legs extended in front of you.",
+   "Keep your back close to the bench and your elbows slightly bent.",
+   "Lower your body by bending your elbows until your upper arms are parallel to the floor.",
+   "Push yourself back up to the starting position by straightening your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1767",
+  "name_en": "weighted triceps dip on high parallel bars",
+  "equipment": "weighted",
+  "target": "triceps",
+  "secondary_muscles": [
+   "chest",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Position yourself between two parallel bars with your hands gripping the bars and your arms fully extended.",
+   "Bend your elbows and lower your body until your upper arms are parallel to the ground.",
+   "Pause for a moment, then push through your palms to straighten your arms and return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0857",
+  "name_en": "wheel rollerout",
+  "equipment": "wheel roller",
+  "target": "abs",
+  "secondary_muscles": [
+   "lower back"
+  ],
+  "steps_en": [
+   "Kneel on the floor and place the wheel roller in front of you.",
+   "Place your hands on the handles of the wheel roller and extend your arms straight out in front of you.",
+   "Engage your core muscles and slowly roll the wheel forward, keeping your back straight and your abs tight.",
+   "Continue rolling forward until your body is fully extended and your arms are overhead.",
+   "Pause for a moment, then slowly roll the wheel back towards your knees, maintaining control and keeping your abs engaged.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3637",
+  "name_en": "wheel run",
+  "equipment": "body weight",
+  "target": "cardiovascular system",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Start in a plank position with your hands on the wheel and your body straight.",
+   "Engage your core and start rolling the wheel forward by extending your arms.",
+   "Continue rolling until your body is fully extended and your arms are overhead.",
+   "Reverse the movement by pulling the wheel back towards your body, using your core and arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1429",
+  "name_en": "wide grip pull-up",
+  "equipment": "body weight",
+  "target": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Hang from a pull-up bar with your palms facing away from you and your hands wider than shoulder-width apart.",
+   "Engage your core and squeeze your shoulder blades together.",
+   "Pull your body up towards the bar until your chin is above the bar.",
+   "Lower your body back down to the starting position with control.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1367",
+  "name_en": "wide grip rear pull-up",
+  "equipment": "body weight",
+  "target": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Grab the pull-up bar with a wide overhand grip, hands slightly wider than shoulder-width apart.",
+   "Hang from the bar with your arms fully extended and your body straight.",
+   "Engage your back muscles and pull your body up towards the bar, leading with your chest.",
+   "Continue pulling until your chin is above the bar.",
+   "Pause for a moment at the top, then slowly lower your body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1311",
+  "name_en": "wide hand push up",
+  "equipment": "body weight",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Start in a high plank position with your hands wider than shoulder-width apart.",
+   "Keep your body in a straight line from head to toe.",
+   "Lower your chest towards the ground by bending your elbows, keeping them close to your sides.",
+   "Push through your palms to extend your arms and return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "2363",
+  "name_en": "wide-grip chest dip on high parallel bars",
+  "equipment": "body weight",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Position yourself on the parallel bars with your arms fully extended and your body suspended in the air.",
+   "Lean forward slightly and lower your body by bending your elbows until your chest is just above the bars.",
+   "Pause for a moment, then push yourself back up to the starting position by straightening your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0858",
+  "name_en": "wind sprints",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Find an open space or a track to perform the exercise.",
+   "Start by standing with your feet shoulder-width apart.",
+   "Begin running as fast as you can, pumping your arms and driving your knees up.",
+   "Continue sprinting for a specific distance or time period.",
+   "Rest and repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1604",
+  "name_en": "world greatest stretch",
+  "equipment": "body weight",
+  "target": "hamstrings",
+  "secondary_muscles": [
+   "glutes",
+   "quadriceps",
+   "calves"
+  ],
+  "steps_en": [
+   "Start in a lunge position with your right foot forward and your left foot back.",
+   "Place your hands on the ground on either side of your right foot.",
+   "Lower your left knee to the ground and extend your right leg, keeping your right foot flat on the ground.",
+   "Rotate your torso to the right, reaching your right arm up towards the ceiling.",
+   "Hold this position for a few seconds, then return to the starting position.",
+   "Switch sides and repeat the stretch with your left foot forward."
+  ]
+ },
+ {
+  "id": "1428",
+  "name_en": "wrist circles",
+  "equipment": "body weight",
+  "target": "forearms",
+  "secondary_muscles": [
+   "hands",
+   "wrists"
+  ],
+  "steps_en": [
+   "Extend your arms straight out in front of you.",
+   "Make a fist with both hands.",
+   "Rotate your wrists in a circular motion, keeping your arms still.",
+   "Continue the wrist circles for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0859",
+  "name_en": "wrist rollerer",
+  "equipment": "weighted",
+  "target": "forearms",
+  "secondary_muscles": [
+   "biceps",
+   "triceps"
+  ],
+  "steps_en": [
+   "Attach a weight to one end of a rope or bar.",
+   "Hold the other end of the rope or bar with both hands, palms facing down.",
+   "Stand with your feet shoulder-width apart and your arms fully extended in front of you.",
+   "Slowly roll the weight up towards your hands by flexing your wrists.",
+   "Pause for a moment at the top, then slowly lower the weight back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ }
+]

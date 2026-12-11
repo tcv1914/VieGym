@@ -1,0 +1,12 @@
+flowchart LR
+    U["«actor»<br/>Người dùng"]
+    subgraph VG["Hệ thống VieGym"]
+        c1(["Ghi cân nặng theo ngày"])
+        c2(["Xem lịch sử và biểu đồ cân nặng"])
+        c3(["Xóa số đo cân nặng"])
+        c4(["Cập nhật hồ sơ và tính lại mục tiêu"])
+    end
+    U --- c1
+    U --- c2
+    U --- c3
+    c4 -.->|"«extend»<br/>người dùng xác nhận"| c1

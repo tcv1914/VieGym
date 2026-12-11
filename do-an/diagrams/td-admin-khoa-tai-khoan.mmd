@@ -1,0 +1,35 @@
+%%{init: {"sequence": {"actorMargin": 8, "width": 115, "wrap": true, "messageMargin": 24, "noteMargin": 6, "boxMargin": 6, "messageFontSize": 15, "actorFontSize": 15, "noteFontSize": 14}}}%%
+sequenceDiagram
+  actor A as Quản trị viên
+  participant UP as UsersPage (React)
+  participant AC as AdminController
+  participant AU as AdminUserService
+  participant UR as UserRepository
+  participant SS as SessionService
+  participant AA as AdminAudit
+  A->>UP: Chọn tài khoản, nhập lý do, bấm Khóa
+  UP->>AC: PUT /api/v1/admin/users/{id}/status
+  AC->>AU: setStatus(adminId, userId, request)
+  alt Tự khóa chính mình
+    AU-->>AC: ApiException 422 CANNOT_CHANGE_OWN_STATUS
+    AC-->>UP: 422
+  else Người khác
+    AU->>UR: findForUpdate(userId)
+    alt Không tìm thấy
+      AU-->>AC: ApiException 404 NOT_FOUND
+      AC-->>UP: 404
+    else Tài khoản có role ADMIN
+      AU-->>AC: ApiException 422 ADMIN_ACCOUNT_PROTECTED
+      AC-->>UP: 422
+    else Khóa nhưng thiếu lý do
+      AU-->>AC: ApiException 400 VALIDATION_ERROR (reason)
+      AC-->>UP: 400
+    else Hợp lệ
+      AU->>UR: user.setLocked(true), flush()
+      AU->>SS: revokeAllOfUser(userId)
+      AU->>AA: record(adminId, LOCK, USER, userId, reason)
+      AU-->>AC: AdminUserItem (status = LOCKED)
+      AC-->>UP: 200
+      Note over UP: Access token cũ bị từ chối ở request kế tiếp vì phiên đã thu hồi
+    end
+  end

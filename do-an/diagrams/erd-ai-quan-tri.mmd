@@ -1,0 +1,81 @@
+erDiagram
+  users ||--o{ ai_conversations : "sở hữu"
+  ai_conversations ||--o{ ai_messages : "gồm"
+  users ||--o{ ai_chat_requests : "gửi"
+  ai_conversations ||--o{ ai_chat_requests : "thuộc"
+  ai_messages ||--|| ai_chat_requests : "câu hỏi (user_message_id)"
+  ai_messages |o--o| ai_chat_requests : "câu trả lời (assistant_message_id)"
+  ai_messages ||--o{ ai_message_sources : "nguồn đã gửi"
+  users ||--o{ ai_insights : "đánh giá, gợi ý"
+  users ||--o{ admin_audit_logs : "thực hiện (actor_id)"
+  ai_conversations {
+    uuid id PK
+    uuid user_id FK
+    varchar title
+    timestamptz last_message_at
+  }
+  ai_messages {
+    uuid id PK
+    uuid conversation_id FK
+    varchar role
+    text content
+    timestamptz created_at
+  }
+  ai_chat_requests {
+    uuid id PK
+    uuid user_id FK
+    uuid client_request_id
+    uuid conversation_id FK
+    uuid user_message_id FK
+    uuid assistant_message_id FK
+    varchar status
+    varchar error_code
+    smallint attempt_count
+    varchar model
+    integer prompt_tokens
+    integer completion_tokens
+    timestamptz completed_at
+  }
+  ai_message_sources {
+    uuid message_id PK, FK
+    varchar chunk_id PK
+    smallint rank
+    real similarity
+    boolean cited
+  }
+  ai_insights {
+    uuid id PK
+    uuid user_id FK
+    varchar domain
+    date insight_date
+    varchar kind
+    jsonb request_json
+    jsonb result_json
+    varchar status
+    varchar error_code
+    smallint ai_call_count
+    timestamptz applied_at
+    uuid client_request_id
+    varchar model
+  }
+  kb_chunks {
+    varchar id PK
+    varchar doc_id
+    text heading
+    text content
+    text source_name
+    varchar review_status
+    char content_hash
+    vector embedding
+    tsvector search_tsv
+  }
+  admin_audit_logs {
+    uuid id PK
+    uuid actor_id FK
+    varchar action
+    varchar entity_type
+    uuid entity_id
+    varchar reason
+    varchar changed_fields
+    timestamptz created_at
+  }

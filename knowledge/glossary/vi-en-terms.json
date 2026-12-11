@@ -1,0 +1,4437 @@
+{
+ "$meta": {
+  "source_name": "VieGym curated glossary",
+  "source_url": null,
+  "license": "internal",
+  "retrieved_at": "2026-11-30",
+  "evidence": "CURATED"
+ },
+ "items": [
+  {
+   "kind": "body_part",
+   "en": "back",
+   "vi": [
+    "lưng",
+    "cơ lưng",
+    "vùng lưng"
+   ]
+  },
+  {
+   "kind": "body_part",
+   "en": "cardio",
+   "vi": [
+    "tim mạch",
+    "cardio",
+    "aerobic",
+    "bài tập hô hấp tim mạch"
+   ]
+  },
+  {
+   "kind": "body_part",
+   "en": "chest",
+   "vi": [
+    "ngực",
+    "cơ ngực",
+    "vùng ngực"
+   ]
+  },
+  {
+   "kind": "body_part",
+   "en": "lower arms",
+   "vi": [
+    "cẳng tay",
+    "tay dưới",
+    "cánh tay dưới"
+   ]
+  },
+  {
+   "kind": "body_part",
+   "en": "lower legs",
+   "vi": [
+    "cẳng chân",
+    "bắp chân",
+    "chân dưới"
+   ]
+  },
+  {
+   "kind": "body_part",
+   "en": "neck",
+   "vi": [
+    "cổ",
+    "vùng cổ",
+    "cơ cổ"
+   ]
+  },
+  {
+   "kind": "body_part",
+   "en": "shoulders",
+   "vi": [
+    "vai",
+    "cơ vai",
+    "cầu vai",
+    "vùng vai"
+   ]
+  },
+  {
+   "kind": "body_part",
+   "en": "upper arms",
+   "vi": [
+    "cánh tay trên",
+    "bắp tay",
+    "tay trên"
+   ]
+  },
+  {
+   "kind": "body_part",
+   "en": "upper legs",
+   "vi": [
+    "đùi",
+    "chân trên",
+    "cơ đùi",
+    "vùng đùi"
+   ]
+  },
+  {
+   "kind": "body_part",
+   "en": "waist",
+   "vi": [
+    "bụng",
+    "eo",
+    "vùng bụng",
+    "vùng eo",
+    "cơ bụng"
+   ]
+  },
+  {
+   "kind": "equipment",
+   "en": "assisted",
+   "vi": [
+    "có trợ lực",
+    "máy trợ lực",
+    "hỗ trợ"
+   ]
+  },
+  {
+   "kind": "equipment",
+   "en": "band",
+   "vi": [
+    "dây kháng lực",
+    "dây đàn hồi",
+    "dây band"
+   ]
+  },
+  {
+   "kind": "equipment",
+   "en": "barbell",
+   "vi": [
+    "tạ đòn",
+    "đòn tạ",
+    "thanh tạ",
+    "tạ thanh"
+   ]
+  },
+  {
+   "kind": "equipment",
+   "en": "body weight",
+   "vi": [
+    "trọng lượng cơ thể",
+    "tay không",
+    "không dụng cụ",
+    "calisthenics"
+   ]
+  },
+  {
+   "kind": "equipment",
+   "en": "bosu ball",
+   "vi": [
+    "bóng bosu",
+    "nửa bóng thăng bằng",
+    "bosu"
+   ]
+  },
+  {
+   "kind": "equipment",
+   "en": "cable",
+   "vi": [
+    "máy cáp",
+    "cáp",
+    "dây cáp",
+    "máy kéo cáp",
+    "cable machine"
+   ]
+  },
+  {
+   "kind": "equipment",
+   "en": "dumbbell",
+   "vi": [
+    "tạ đơn",
+    "tạ tay",
+    "tạ cầm tay",
+    "quả tạ đơn"
+   ]
+  },
+  {
+   "kind": "equipment",
+   "en": "elliptical machine",
+   "vi": [
+    "máy elip",
+    "máy tập elliptical",
+    "máy chạy elip"
+   ]
+  },
+  {
+   "kind": "equipment",
+   "en": "ez barbell",
+   "vi": [
+    "thanh ez",
+    "tạ đòn ez",
+    "đòn ez",
+    "tạ đòn cong"
+   ]
+  },
+  {
+   "kind": "equipment",
+   "en": "hammer",
+   "vi": [
+    "tạ búa",
+    "máy hammer strength",
+    "búa"
+   ]
+  },
+  {
+   "kind": "equipment",
+   "en": "kettlebell",
+   "vi": [
+    "tạ ấm",
+    "tạ chuông",
+    "kettlebell",
+    "tạ bình"
+   ]
+  },
+  {
+   "kind": "equipment",
+   "en": "leverage machine",
+   "vi": [
+    "máy đòn bẩy",
+    "máy tập có đòn bẩy",
+    "máy tập tạ",
+    "máy tập"
+   ]
+  },
+  {
+   "kind": "equipment",
+   "en": "medicine ball",
+   "vi": [
+    "bóng tạ",
+    "bóng medicine",
+    "bóng nặng"
+   ]
+  },
+  {
+   "kind": "equipment",
+   "en": "olympic barbell",
+   "vi": [
+    "tạ đòn olympic",
+    "đòn olympic",
+    "đòn tạ olympic"
+   ]
+  },
+  {
+   "kind": "equipment",
+   "en": "resistance band",
+   "vi": [
+    "dây kháng lực",
+    "dây kéo kháng lực",
+    "dây đàn hồi",
+    "dây tập gym"
+   ]
+  },
+  {
+   "kind": "equipment",
+   "en": "roller",
+   "vi": [
+    "con lăn",
+    "foam roller",
+    "ống lăn"
+   ]
+  },
+  {
+   "kind": "equipment",
+   "en": "rope",
+   "vi": [
+    "dây thừng",
+    "dây nhảy",
+    "dây chão",
+    "dây kéo"
+   ]
+  },
+  {
+   "kind": "equipment",
+   "en": "skierg machine",
+   "vi": [
+    "máy trượt tuyết",
+    "máy skierg",
+    "máy ski"
+   ]
+  },
+  {
+   "kind": "equipment",
+   "en": "sled machine",
+   "vi": [
+    "máy xe trượt",
+    "máy sled",
+    "máy đạp đùi xe trượt"
+   ]
+  },
+  {
+   "kind": "equipment",
+   "en": "smith machine",
+   "vi": [
+    "máy smith",
+    "giàn smith",
+    "khung smith",
+    "máy tạ đòn cố định"
+   ]
+  },
+  {
+   "kind": "equipment",
+   "en": "stability ball",
+   "vi": [
+    "bóng thăng bằng",
+    "bóng tập gym",
+    "bóng yoga",
+    "swiss ball"
+   ]
+  },
+  {
+   "kind": "equipment",
+   "en": "stationary bike",
+   "vi": [
+    "xe đạp tập",
+    "xe đạp tại chỗ",
+    "máy đạp xe",
+    "xe đạp thể dục"
+   ]
+  },
+  {
+   "kind": "equipment",
+   "en": "stepmill machine",
+   "vi": [
+    "máy leo cầu thang",
+    "máy bước bậc thang",
+    "stepmill"
+   ]
+  },
+  {
+   "kind": "equipment",
+   "en": "tire",
+   "vi": [
+    "lốp xe",
+    "bánh xe tập",
+    "lốp tập gym"
+   ]
+  },
+  {
+   "kind": "equipment",
+   "en": "trap bar",
+   "vi": [
+    "tạ lục giác",
+    "đòn lục giác",
+    "trap bar",
+    "thanh hex"
+   ]
+  },
+  {
+   "kind": "equipment",
+   "en": "upper body ergometer",
+   "vi": [
+    "máy đạp tay",
+    "máy tập thân trên",
+    "máy quay tay"
+   ]
+  },
+  {
+   "kind": "equipment",
+   "en": "weighted",
+   "vi": [
+    "có tạ thêm",
+    "đeo tạ",
+    "thêm tạ",
+    "tạ phụ trọng"
+   ]
+  },
+  {
+   "kind": "equipment",
+   "en": "wheel roller",
+   "vi": [
+    "bánh xe tập bụng",
+    "con lăn bụng",
+    "ab wheel",
+    "bánh lăn bụng"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "abductors",
+   "vi": [
+    "cơ dạng hông",
+    "cơ dạng đùi",
+    "mông ngoài",
+    "đùi ngoài"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "abs",
+   "vi": [
+    "cơ bụng",
+    "bụng",
+    "bụng 6 múi",
+    "sáu múi",
+    "six pack",
+    "cơ thẳng bụng"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "adductors",
+   "vi": [
+    "cơ khép đùi",
+    "đùi trong",
+    "cơ khép hông",
+    "cơ đùi trong"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "biceps",
+   "vi": [
+    "bắp tay trước",
+    "cơ nhị đầu",
+    "tay trước",
+    "bắp tay",
+    "bi",
+    "cơ nhị đầu cánh tay"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "calves",
+   "vi": [
+    "bắp chân",
+    "cơ bắp chân",
+    "chuối chân"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "cardiovascular system",
+   "vi": [
+    "hệ tim mạch",
+    "tim mạch",
+    "tim phổi",
+    "sức bền tim phổi"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "delts",
+   "vi": [
+    "cơ delta",
+    "cơ vai",
+    "cầu vai",
+    "vai",
+    "cơ tam giác vai"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "forearms",
+   "vi": [
+    "cẳng tay",
+    "cơ cẳng tay",
+    "tay dưới"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "glutes",
+   "vi": [
+    "mông",
+    "cơ mông",
+    "cơ mông lớn",
+    "mông to"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "hamstrings",
+   "vi": [
+    "đùi sau",
+    "cơ đùi sau",
+    "gân kheo",
+    "bắp đùi sau",
+    "cơ gân kheo"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "lats",
+   "vi": [
+    "xô",
+    "cơ xô",
+    "lưng xô",
+    "cơ lưng xô",
+    "cơ lưng rộng",
+    "cánh lưng",
+    "xô lưng"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "levator scapulae",
+   "vi": [
+    "cơ nâng vai",
+    "cơ nâng xương bả vai",
+    "cơ nâng bả vai"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "pectorals",
+   "vi": [
+    "cơ ngực",
+    "ngực",
+    "ngực lớn",
+    "cơ ngực lớn",
+    "pec",
+    "pecs"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "quads",
+   "vi": [
+    "đùi trước",
+    "cơ tứ đầu đùi",
+    "cơ đùi trước",
+    "bắp đùi trước",
+    "đùi",
+    "quad"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "serratus anterior",
+   "vi": [
+    "cơ răng cưa trước",
+    "cơ răng cưa",
+    "cơ cánh cung"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "spine",
+   "vi": [
+    "cột sống",
+    "cơ dựng sống",
+    "cơ cột sống"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "traps",
+   "vi": [
+    "cơ thang",
+    "cầu vai trên",
+    "cơ cổ vai gáy",
+    "cổ vai gáy",
+    "thang",
+    "trap"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "triceps",
+   "vi": [
+    "bắp tay sau",
+    "cơ tam đầu",
+    "tay sau",
+    "cơ tam đầu cánh tay",
+    "ba đầu"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "upper back",
+   "vi": [
+    "lưng trên",
+    "lưng giữa",
+    "cơ lưng trên",
+    "cơ lưng giữa"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "abdominals",
+   "vi": [
+    "cơ bụng",
+    "bụng",
+    "cơ thẳng bụng",
+    "vùng bụng"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "ankle stabilizers",
+   "vi": [
+    "cơ ổn định cổ chân",
+    "cơ giữ cổ chân",
+    "cơ ổn định mắt cá"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "ankles",
+   "vi": [
+    "cổ chân",
+    "mắt cá chân",
+    "mắt cá"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "back",
+   "vi": [
+    "lưng",
+    "cơ lưng",
+    "vùng lưng",
+    "cánh lưng"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "brachialis",
+   "vi": [
+    "cơ cánh tay trước",
+    "cơ cánh tay",
+    "cơ cánh tay sâu"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "chest",
+   "vi": [
+    "ngực",
+    "cơ ngực",
+    "vùng ngực"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "core",
+   "vi": [
+    "cơ lõi",
+    "core",
+    "vùng lõi",
+    "cơ trung tâm"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "deltoids",
+   "vi": [
+    "cơ delta",
+    "cơ vai",
+    "cơ tam giác vai",
+    "cầu vai"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "feet",
+   "vi": [
+    "bàn chân",
+    "chân",
+    "cơ bàn chân"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "grip muscles",
+   "vi": [
+    "cơ cầm nắm",
+    "lực nắm",
+    "lực bóp tay",
+    "sức nắm"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "groin",
+   "vi": [
+    "háng",
+    "vùng háng",
+    "cơ háng",
+    "bẹn"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "hands",
+   "vi": [
+    "bàn tay",
+    "tay",
+    "cơ bàn tay"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "hip flexors",
+   "vi": [
+    "cơ gập hông",
+    "cơ gấp hông",
+    "cơ hông trước",
+    "cơ đai chậu"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "inner thighs",
+   "vi": [
+    "đùi trong",
+    "cơ đùi trong",
+    "cơ khép đùi"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "latissimus dorsi",
+   "vi": [
+    "cơ lưng rộng",
+    "xô",
+    "lưng xô",
+    "cơ xô"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "lower abs",
+   "vi": [
+    "bụng dưới",
+    "cơ bụng dưới"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "lower back",
+   "vi": [
+    "lưng dưới",
+    "cơ lưng dưới",
+    "thắt lưng",
+    "vùng thắt lưng",
+    "eo lưng"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "obliques",
+   "vi": [
+    "cơ liên sườn",
+    "cơ chéo bụng",
+    "bụng chéo",
+    "cơ bụng chéo",
+    "bụng bên"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "quadriceps",
+   "vi": [
+    "cơ tứ đầu đùi",
+    "đùi trước",
+    "cơ đùi trước",
+    "bắp đùi trước"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "rear deltoids",
+   "vi": [
+    "vai sau",
+    "cơ delta sau",
+    "delta sau",
+    "cơ vai sau",
+    "cầu vai sau"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "rhomboids",
+   "vi": [
+    "cơ trám",
+    "cơ thoi",
+    "cơ trám lưng"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "rotator cuff",
+   "vi": [
+    "cơ xoay vai",
+    "chóp xoay vai",
+    "cơ chóp xoay"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "shins",
+   "vi": [
+    "ống chân",
+    "cẳng chân trước",
+    "xương ống chân"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "shoulders",
+   "vi": [
+    "vai",
+    "cơ vai",
+    "cầu vai"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "soleus",
+   "vi": [
+    "cơ dép",
+    "cơ bắp chân sâu",
+    "cơ soleus"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "sternocleidomastoid",
+   "vi": [
+    "cơ ức đòn chũm",
+    "cơ cổ bên"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "trapezius",
+   "vi": [
+    "cơ thang",
+    "cơ cổ vai gáy",
+    "cầu vai trên",
+    "cơ thang lưng"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "upper chest",
+   "vi": [
+    "ngực trên",
+    "cơ ngực trên",
+    "ngực lớn phần trên"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "wrist extensors",
+   "vi": [
+    "cơ duỗi cổ tay",
+    "cơ duỗi cẳng tay",
+    "cơ mặt sau cẳng tay"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "wrist flexors",
+   "vi": [
+    "cơ gập cổ tay",
+    "cơ gập cẳng tay",
+    "cơ mặt trước cẳng tay"
+   ]
+  },
+  {
+   "kind": "muscle",
+   "en": "wrists",
+   "vi": [
+    "cổ tay",
+    "khớp cổ tay",
+    "vùng cổ tay"
+   ]
+  },
+  {
+   "kind": "joint",
+   "en": "shoulder",
+   "vi": [
+    "vai",
+    "khớp vai",
+    "khớp bả vai"
+   ]
+  },
+  {
+   "kind": "joint",
+   "en": "elbow",
+   "vi": [
+    "khuỷu tay",
+    "khớp khuỷu",
+    "khuỷu",
+    "cùi chỏ"
+   ]
+  },
+  {
+   "kind": "joint",
+   "en": "wrist",
+   "vi": [
+    "cổ tay",
+    "khớp cổ tay"
+   ]
+  },
+  {
+   "kind": "joint",
+   "en": "neck",
+   "vi": [
+    "cổ",
+    "khớp cổ",
+    "cột sống cổ",
+    "đốt sống cổ"
+   ]
+  },
+  {
+   "kind": "joint",
+   "en": "upper_back",
+   "vi": [
+    "lưng trên",
+    "cột sống ngực",
+    "lưng giữa",
+    "đốt sống ngực"
+   ]
+  },
+  {
+   "kind": "joint",
+   "en": "lower_back",
+   "vi": [
+    "lưng dưới",
+    "thắt lưng",
+    "cột sống thắt lưng",
+    "đốt sống thắt lưng"
+   ]
+  },
+  {
+   "kind": "joint",
+   "en": "hip",
+   "vi": [
+    "hông",
+    "khớp hông",
+    "khớp háng",
+    "vùng hông"
+   ]
+  },
+  {
+   "kind": "joint",
+   "en": "knee",
+   "vi": [
+    "đầu gối",
+    "khớp gối",
+    "gối",
+    "khớp đầu gối"
+   ]
+  },
+  {
+   "kind": "joint",
+   "en": "ankle",
+   "vi": [
+    "cổ chân",
+    "khớp cổ chân",
+    "mắt cá chân",
+    "khớp mắt cá"
+   ]
+  },
+  {
+   "kind": "movement_pattern",
+   "en": "horizontal_push",
+   "vi": [
+    "đẩy ngang",
+    "đẩy ngực",
+    "chuyển động đẩy ngang"
+   ]
+  },
+  {
+   "kind": "movement_pattern",
+   "en": "vertical_push",
+   "vi": [
+    "đẩy dọc",
+    "đẩy vai",
+    "đẩy qua đầu",
+    "đẩy tạ lên cao"
+   ]
+  },
+  {
+   "kind": "movement_pattern",
+   "en": "horizontal_pull",
+   "vi": [
+    "kéo ngang",
+    "chèo",
+    "chèo tạ"
+   ]
+  },
+  {
+   "kind": "movement_pattern",
+   "en": "vertical_pull",
+   "vi": [
+    "kéo dọc",
+    "kéo xà",
+    "kéo xô",
+    "kéo xuống"
+   ]
+  },
+  {
+   "kind": "movement_pattern",
+   "en": "squat",
+   "vi": [
+    "gánh đùi",
+    "squat",
+    "ngồi xổm",
+    "gập gối ngồi xuống"
+   ]
+  },
+  {
+   "kind": "movement_pattern",
+   "en": "hinge",
+   "vi": [
+    "gập hông",
+    "bản lề hông",
+    "hip hinge",
+    "kéo tạ",
+    "deadlift kiểu gập hông"
+   ]
+  },
+  {
+   "kind": "movement_pattern",
+   "en": "lunge",
+   "vi": [
+    "bước chùng",
+    "lunge",
+    "chùng chân",
+    "tách chân"
+   ]
+  },
+  {
+   "kind": "movement_pattern",
+   "en": "carry",
+   "vi": [
+    "xách tạ",
+    "mang tạ",
+    "cầm tạ đi",
+    "đi bộ xách tạ"
+   ]
+  },
+  {
+   "kind": "movement_pattern",
+   "en": "core_flexion",
+   "vi": [
+    "gập bụng",
+    "gập thân",
+    "crunch",
+    "gập cơ bụng"
+   ]
+  },
+  {
+   "kind": "movement_pattern",
+   "en": "core_anti_extension",
+   "vi": [
+    "chống ưỡn lưng",
+    "giữ thân cứng",
+    "plank",
+    "chống võng lưng"
+   ]
+  },
+  {
+   "kind": "movement_pattern",
+   "en": "core_rotation",
+   "vi": [
+    "xoay thân",
+    "xoay bụng",
+    "xoay người",
+    "chống xoay"
+   ]
+  },
+  {
+   "kind": "movement_pattern",
+   "en": "elbow_flexion",
+   "vi": [
+    "gập khuỷu tay",
+    "cuốn tạ",
+    "cuốn tay trước"
+   ]
+  },
+  {
+   "kind": "movement_pattern",
+   "en": "elbow_extension",
+   "vi": [
+    "duỗi khuỷu tay",
+    "duỗi tay",
+    "duỗi tay sau"
+   ]
+  },
+  {
+   "kind": "movement_pattern",
+   "en": "shoulder_raise",
+   "vi": [
+    "nâng vai",
+    "nâng ngang",
+    "nâng tạ trước",
+    "dang vai"
+   ]
+  },
+  {
+   "kind": "movement_pattern",
+   "en": "shoulder_shrug",
+   "vi": [
+    "nhún vai",
+    "nhún cầu vai",
+    "nhún cổ vai gáy"
+   ]
+  },
+  {
+   "kind": "movement_pattern",
+   "en": "calf_raise",
+   "vi": [
+    "nhón gót",
+    "nâng bắp chân",
+    "kiễng gót"
+   ]
+  },
+  {
+   "kind": "movement_pattern",
+   "en": "knee_extension",
+   "vi": [
+    "duỗi gối",
+    "duỗi đùi",
+    "đá đùi trước"
+   ]
+  },
+  {
+   "kind": "movement_pattern",
+   "en": "knee_flexion",
+   "vi": [
+    "gập gối",
+    "gập đùi sau",
+    "cuốn đùi sau"
+   ]
+  },
+  {
+   "kind": "movement_pattern",
+   "en": "hip_abduction",
+   "vi": [
+    "dạng hông",
+    "dạng chân",
+    "dạng đùi"
+   ]
+  },
+  {
+   "kind": "movement_pattern",
+   "en": "hip_adduction",
+   "vi": [
+    "khép hông",
+    "khép chân",
+    "khép đùi"
+   ]
+  },
+  {
+   "kind": "movement_pattern",
+   "en": "hip_extension_isolation",
+   "vi": [
+    "duỗi hông",
+    "đá chân sau",
+    "đẩy hông",
+    "đá mông ra sau"
+   ]
+  },
+  {
+   "kind": "movement_pattern",
+   "en": "wrist_forearm",
+   "vi": [
+    "cẳng tay",
+    "cổ tay",
+    "tập cẳng tay",
+    "cuốn cổ tay"
+   ]
+  },
+  {
+   "kind": "movement_pattern",
+   "en": "neck",
+   "vi": [
+    "cổ",
+    "tập cổ",
+    "cơ cổ",
+    "xoay cổ"
+   ]
+  },
+  {
+   "kind": "movement_pattern",
+   "en": "cardio",
+   "vi": [
+    "cardio",
+    "tim mạch",
+    "chạy bộ",
+    "bài tập tim mạch",
+    "aerobic"
+   ]
+  },
+  {
+   "kind": "movement_pattern",
+   "en": "mobility",
+   "vi": [
+    "linh hoạt",
+    "dẻo dai",
+    "giãn cơ",
+    "vận động khớp",
+    "tầm vận động"
+   ]
+  },
+  {
+   "kind": "movement_pattern",
+   "en": "other",
+   "vi": [
+    "khác",
+    "các động tác khác",
+    "không phân loại"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "protein",
+   "vi": [
+    "đạm",
+    "protein",
+    "chất đạm",
+    "đạm động vật",
+    "đạm thực vật"
+   ],
+   "note": "4 kcal/g; xây dựng và sửa chữa cơ."
+  },
+  {
+   "kind": "nutrition",
+   "en": "carbohydrate",
+   "vi": [
+    "tinh bột",
+    "carb",
+    "carbs",
+    "carbohydrate",
+    "đường bột",
+    "chất bột đường"
+   ],
+   "note": "4 kcal/g; nguồn năng lượng chính khi tập."
+  },
+  {
+   "kind": "nutrition",
+   "en": "fat",
+   "vi": [
+    "chất béo",
+    "béo",
+    "lipid",
+    "mỡ",
+    "fat"
+   ],
+   "note": "9 kcal/g."
+  },
+  {
+   "kind": "nutrition",
+   "en": "dietary fiber",
+   "vi": [
+    "chất xơ",
+    "xơ",
+    "xơ dinh dưỡng",
+    "chất xơ thực phẩm"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "calorie",
+   "vi": [
+    "calo",
+    "calorie",
+    "kcal",
+    "năng lượng",
+    "ca-lo"
+   ],
+   "note": "1 kcal = 1 calo dinh dưỡng."
+  },
+  {
+   "kind": "nutrition",
+   "en": "kilocalorie",
+   "vi": [
+    "kcal",
+    "kilocalo",
+    "ki-lô-calo"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "TDEE",
+   "vi": [
+    "tdee",
+    "tổng năng lượng tiêu hao mỗi ngày",
+    "năng lượng tiêu hao hằng ngày",
+    "tổng calo tiêu hao"
+   ],
+   "note": "Total Daily Energy Expenditure."
+  },
+  {
+   "kind": "nutrition",
+   "en": "BMR",
+   "vi": [
+    "bmr",
+    "chuyển hóa cơ bản",
+    "năng lượng chuyển hóa cơ bản",
+    "calo nghỉ ngơi"
+   ],
+   "note": "Basal Metabolic Rate."
+  },
+  {
+   "kind": "nutrition",
+   "en": "RMR",
+   "vi": [
+    "rmr",
+    "chuyển hóa lúc nghỉ",
+    "năng lượng lúc nghỉ"
+   ],
+   "note": "Resting Metabolic Rate."
+  },
+  {
+   "kind": "nutrition",
+   "en": "BMI",
+   "vi": [
+    "bmi",
+    "chỉ số khối cơ thể",
+    "chỉ số bmi"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "body fat percentage",
+   "vi": [
+    "phần trăm mỡ cơ thể",
+    "tỷ lệ mỡ",
+    "body fat",
+    "% mỡ",
+    "tỉ lệ mỡ cơ thể"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "lean body mass",
+   "vi": [
+    "khối lượng nạc",
+    "cơ nạc",
+    "khối lượng không mỡ"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "calorie deficit",
+   "vi": [
+    "thâm hụt calo",
+    "thiếu calo",
+    "ăn ít hơn tiêu hao",
+    "deficit"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "calorie surplus",
+   "vi": [
+    "dư calo",
+    "thừa calo",
+    "ăn nhiều hơn tiêu hao",
+    "surplus"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "maintenance calories",
+   "vi": [
+    "calo duy trì",
+    "calo giữ cân",
+    "duy trì cân nặng"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "cutting",
+   "vi": [
+    "cutting",
+    "giảm mỡ",
+    "siết cơ",
+    "cut",
+    "giai đoạn giảm mỡ"
+   ],
+   "note": "Giai đoạn thâm hụt calo để giảm mỡ, giữ cơ."
+  },
+  {
+   "kind": "nutrition",
+   "en": "bulking",
+   "vi": [
+    "bulking",
+    "tăng cơ",
+    "bulk",
+    "lên ký",
+    "giai đoạn tăng cơ"
+   ],
+   "note": "Giai đoạn dư calo để tăng cơ."
+  },
+  {
+   "kind": "nutrition",
+   "en": "recomposition",
+   "vi": [
+    "recomp",
+    "tái cấu trúc cơ thể",
+    "vừa giảm mỡ vừa tăng cơ"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "weight loss",
+   "vi": [
+    "giảm cân",
+    "xuống cân",
+    "giảm ký"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "weight gain",
+   "vi": [
+    "tăng cân",
+    "lên cân",
+    "tăng ký"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "macronutrients",
+   "vi": [
+    "macro",
+    "macros",
+    "chất dinh dưỡng đa lượng",
+    "tỉ lệ macro"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "micronutrients",
+   "vi": [
+    "micro",
+    "vi chất",
+    "vi chất dinh dưỡng",
+    "chất dinh dưỡng vi lượng"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "vitamin",
+   "vi": [
+    "vitamin",
+    "sinh tố",
+    "vi-ta-min"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "mineral",
+   "vi": [
+    "khoáng chất",
+    "chất khoáng",
+    "khoáng"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "whey protein",
+   "vi": [
+    "whey",
+    "đạm whey",
+    "sữa whey",
+    "bột whey"
+   ],
+   "note": "Thực phẩm bổ sung đạm từ sữa."
+  },
+  {
+   "kind": "nutrition",
+   "en": "creatine",
+   "vi": [
+    "creatine",
+    "cre",
+    "creatin"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "BCAA",
+   "vi": [
+    "bcaa",
+    "axit amin chuỗi nhánh",
+    "amino chuỗi nhánh"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "amino acid",
+   "vi": [
+    "axit amin",
+    "amino"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "pre-workout",
+   "vi": [
+    "pre workout",
+    "tiền tập",
+    "trước khi tập",
+    "bột pre"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "post-workout",
+   "vi": [
+    "post workout",
+    "sau tập",
+    "bữa sau tập"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "meal prep",
+   "vi": [
+    "chuẩn bị bữa ăn",
+    "nấu sẵn",
+    "nấu trước"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "clean eating",
+   "vi": [
+    "ăn sạch",
+    "eat clean",
+    "ăn lành mạnh"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "cheat meal",
+   "vi": [
+    "cheat meal",
+    "bữa ăn tự do",
+    "bữa ăn xả"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "intermittent fasting",
+   "vi": [
+    "nhịn ăn gián đoạn",
+    "if 16 8",
+    "nhịn ăn ngắt quãng"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "hydration",
+   "vi": [
+    "uống nước",
+    "cấp nước",
+    "bù nước",
+    "đủ nước"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "water intake",
+   "vi": [
+    "lượng nước uống",
+    "uống bao nhiêu nước",
+    "nhu cầu nước"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "glycemic index",
+   "vi": [
+    "chỉ số đường huyết",
+    "gi",
+    "chỉ số gi"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "saturated fat",
+   "vi": [
+    "chất béo bão hòa",
+    "mỡ bão hòa",
+    "béo bão hòa"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "unsaturated fat",
+   "vi": [
+    "chất béo không bão hòa",
+    "béo không bão hòa",
+    "chất béo tốt"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "omega-3",
+   "vi": [
+    "omega 3",
+    "omega-3",
+    "dầu cá"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "cholesterol",
+   "vi": [
+    "cholesterol",
+    "mỡ máu"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "sodium",
+   "vi": [
+    "natri",
+    "muối",
+    "độ mặn"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "sugar",
+   "vi": [
+    "đường",
+    "đường tinh luyện",
+    "ăn ngọt"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "added sugar",
+   "vi": [
+    "đường thêm",
+    "đường bổ sung",
+    "đường tự do"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "complex carbohydrates",
+   "vi": [
+    "tinh bột phức hợp",
+    "carb phức",
+    "tinh bột tốt",
+    "carb chậm"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "simple carbohydrates",
+   "vi": [
+    "tinh bột đơn",
+    "đường đơn",
+    "carb nhanh",
+    "carb đơn"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "high-protein diet",
+   "vi": [
+    "ăn nhiều đạm",
+    "chế độ giàu đạm",
+    "high protein"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "low-carb diet",
+   "vi": [
+    "ăn ít carb",
+    "low carb",
+    "chế độ ít tinh bột"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "ketogenic diet",
+   "vi": [
+    "keto",
+    "chế độ keto",
+    "ketogenic"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "portion size",
+   "vi": [
+    "khẩu phần",
+    "khẩu phần ăn",
+    "lượng ăn mỗi bữa",
+    "phần ăn"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "meal plan",
+   "vi": [
+    "thực đơn",
+    "kế hoạch bữa ăn",
+    "thực đơn tập gym"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "meal timing",
+   "vi": [
+    "thời điểm ăn",
+    "ăn mấy bữa",
+    "giờ ăn",
+    "chia bữa"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "nutrition facts",
+   "vi": [
+    "giá trị dinh dưỡng",
+    "nhãn dinh dưỡng",
+    "bảng thành phần",
+    "thành phần dinh dưỡng"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "thermic effect of food",
+   "vi": [
+    "hiệu ứng nhiệt của thức ăn",
+    "tef",
+    "tiêu hao năng lượng khi tiêu hóa"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "RDA",
+   "vi": [
+    "nhu cầu khuyến nghị",
+    "rda",
+    "lượng khuyến nghị hằng ngày"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "protein per kg body weight",
+   "vi": [
+    "đạm theo cân nặng",
+    "g đạm trên kg",
+    "gram đạm mỗi kg"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "electrolytes",
+   "vi": [
+    "điện giải",
+    "chất điện giải",
+    "bù điện giải"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "caffeine",
+   "vi": [
+    "caffeine",
+    "cà phê",
+    "cafein"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "multivitamin",
+   "vi": [
+    "vitamin tổng hợp",
+    "multivitamin"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "mass gainer",
+   "vi": [
+    "sữa tăng cân",
+    "mass gainer",
+    "bột tăng cân",
+    "gainer"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "underweight",
+   "vi": [
+    "thiếu cân",
+    "gầy",
+    "cân nặng thấp"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "overweight",
+   "vi": [
+    "thừa cân",
+    "thừa ký"
+   ]
+  },
+  {
+   "kind": "nutrition",
+   "en": "obesity",
+   "vi": [
+    "béo phì",
+    "mập phì"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "repetition",
+   "vi": [
+    "rep",
+    "lần lặp",
+    "số lần",
+    "lặp lại",
+    "reps"
+   ],
+   "note": "Một lần thực hiện động tác."
+  },
+  {
+   "kind": "general",
+   "en": "set",
+   "vi": [
+    "set",
+    "hiệp",
+    "đợt",
+    "set tập",
+    "hiệp tập"
+   ],
+   "note": "Một nhóm các rep liên tiếp."
+  },
+  {
+   "kind": "general",
+   "en": "rest between sets",
+   "vi": [
+    "nghỉ giữa hiệp",
+    "thời gian nghỉ",
+    "nghỉ giữa set",
+    "nghỉ giữa các hiệp"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "RPE",
+   "vi": [
+    "rpe",
+    "mức độ gắng sức",
+    "thang gắng sức"
+   ],
+   "note": "Rate of Perceived Exertion."
+  },
+  {
+   "kind": "general",
+   "en": "RIR",
+   "vi": [
+    "rir",
+    "số rep còn lại",
+    "reps in reserve",
+    "còn mấy rep"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "1RM",
+   "vi": [
+    "1rm",
+    "một lần lặp tối đa",
+    "mức tạ tối đa một lần",
+    "one rep max"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "progressive overload",
+   "vi": [
+    "tăng tải dần",
+    "quá tải tiến triển",
+    "progressive overload",
+    "tăng tạ dần"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "warm-up",
+   "vi": [
+    "khởi động",
+    "khởi động trước tập",
+    "warm up",
+    "làm nóng cơ"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "cool-down",
+   "vi": [
+    "thả lỏng",
+    "hạ nhiệt",
+    "cool down",
+    "thư giãn sau tập"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "stretching",
+   "vi": [
+    "giãn cơ",
+    "kéo giãn",
+    "stretching",
+    "duỗi cơ"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "form",
+   "vi": [
+    "form",
+    "tư thế",
+    "kỹ thuật",
+    "form tập",
+    "tư thế chuẩn",
+    "đúng kỹ thuật"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "muscle hypertrophy",
+   "vi": [
+    "lên cơ",
+    "phì đại cơ",
+    "tăng cơ",
+    "hypertrophy",
+    "to cơ",
+    "xây cơ"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "muscle atrophy",
+   "vi": [
+    "teo cơ",
+    "mất cơ",
+    "giảm cơ"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "strength",
+   "vi": [
+    "sức mạnh",
+    "tăng sức mạnh",
+    "strength",
+    "tập sức mạnh"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "endurance",
+   "vi": [
+    "sức bền",
+    "độ bền",
+    "endurance",
+    "sức bền cơ"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "recovery",
+   "vi": [
+    "hồi phục",
+    "phục hồi",
+    "recovery",
+    "thời gian phục hồi"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "rest day",
+   "vi": [
+    "ngày nghỉ",
+    "nghỉ tập",
+    "ngày không tập",
+    "rest day"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "training split",
+   "vi": [
+    "lịch tập chia nhóm cơ",
+    "chia ngày tập",
+    "split",
+    "chia lịch tập"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "full body workout",
+   "vi": [
+    "tập toàn thân",
+    "full body",
+    "toàn thân",
+    "bài tập toàn thân"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "push pull legs",
+   "vi": [
+    "push pull legs",
+    "ppl",
+    "đẩy kéo chân",
+    "lịch đẩy kéo chân"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "upper lower split",
+   "vi": [
+    "thân trên thân dưới",
+    "upper lower",
+    "chia trên dưới"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "compound exercise",
+   "vi": [
+    "bài tập đa khớp",
+    "bài compound",
+    "compound",
+    "bài tập phức hợp"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "isolation exercise",
+   "vi": [
+    "bài tập đơn khớp",
+    "bài cô lập",
+    "isolation",
+    "bài tập cô lập"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "bodyweight training",
+   "vi": [
+    "tập tay không",
+    "calisthenics",
+    "tập không dụng cụ"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "superset",
+   "vi": [
+    "superset",
+    "siêu hiệp",
+    "tập kết hợp hai bài",
+    "super set"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "drop set",
+   "vi": [
+    "drop set",
+    "giảm tạ liên tiếp",
+    "hạ tạ",
+    "dropset"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "failure",
+   "vi": [
+    "đuối sức",
+    "tập đến lúc kiệt",
+    "tập tới mức không nâng nổi",
+    "failure"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "tempo",
+   "vi": [
+    "nhịp độ",
+    "tempo",
+    "nhịp điệu mỗi rep",
+    "tốc độ nâng hạ"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "range of motion",
+   "vi": [
+    "biên độ chuyển động",
+    "tầm vận động",
+    "biên độ",
+    "rom"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "time under tension",
+   "vi": [
+    "thời gian cơ chịu căng",
+    "tut",
+    "thời gian chịu tải"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "muscle soreness",
+   "vi": [
+    "đau cơ",
+    "mỏi cơ",
+    "đau nhức cơ",
+    "doms"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "overtraining",
+   "vi": [
+    "tập quá sức",
+    "tập quá nhiều",
+    "overtraining"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "deload",
+   "vi": [
+    "tuần giảm tải",
+    "deload",
+    "giảm khối lượng tập"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "plateau",
+   "vi": [
+    "chững lại",
+    "plateau",
+    "hết tiến bộ",
+    "bị chững"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "personal record",
+   "vi": [
+    "kỷ lục cá nhân",
+    "pr",
+    "kỷ lục",
+    "pb"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "workout",
+   "vi": [
+    "buổi tập",
+    "buổi tập luyện",
+    "workout",
+    "bài tập hôm nay"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "workout program",
+   "vi": [
+    "giáo án tập",
+    "chương trình tập",
+    "lịch tập",
+    "plan tập",
+    "giáo án"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "workout log",
+   "vi": [
+    "nhật ký tập",
+    "lịch sử tập",
+    "log tập",
+    "nhật ký luyện tập"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "beginner",
+   "vi": [
+    "người mới",
+    "mới tập",
+    "tập sự",
+    "beginner",
+    "newbie",
+    "gà mờ"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "intermediate",
+   "vi": [
+    "trung cấp",
+    "tập vài năm",
+    "intermediate"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "advanced",
+   "vi": [
+    "nâng cao",
+    "lâu năm",
+    "advanced",
+    "người tập lâu năm"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "personal trainer",
+   "vi": [
+    "huấn luyện viên",
+    "hlv",
+    "pt",
+    "huấn luyện viên cá nhân",
+    "trainer"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "gym",
+   "vi": [
+    "phòng gym",
+    "phòng tập",
+    "gym",
+    "phòng tập thể hình"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "spotter",
+   "vi": [
+    "người bảo hộ",
+    "người đỡ tạ",
+    "spotter"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "grip",
+   "vi": [
+    "cách cầm",
+    "kiểu cầm",
+    "grip",
+    "độ rộng cầm"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "pump",
+   "vi": [
+    "căng cơ",
+    "bơm cơ",
+    "pump",
+    "cảm giác căng cơ"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "mind-muscle connection",
+   "vi": [
+    "kết nối cơ-não",
+    "tập trung vào cơ",
+    "cảm nhận cơ",
+    "mind muscle"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "body composition",
+   "vi": [
+    "thành phần cơ thể",
+    "tỉ lệ cơ mỡ"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "lean",
+   "vi": [
+    "gọn gàng",
+    "lean",
+    "săn chắc",
+    "body gọn"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "bulky",
+   "vi": [
+    "to con",
+    "bulky",
+    "cơ bắp to",
+    "body to"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "skinny fat",
+   "vi": [
+    "gầy bụng phệ",
+    "skinny fat",
+    "gầy nhưng mỡ"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "training weight",
+   "vi": [
+    "mức tạ",
+    "trọng lượng tạ",
+    "tạ nặng",
+    "khối lượng tạ"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "volume",
+   "vi": [
+    "khối lượng tập",
+    "volume",
+    "tổng khối lượng",
+    "tổng tải trọng"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "intensity",
+   "vi": [
+    "cường độ",
+    "mức nặng",
+    "intensity",
+    "độ nặng của tạ"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "frequency",
+   "vi": [
+    "tần suất tập",
+    "frequency",
+    "số buổi mỗi tuần",
+    "tập mấy buổi"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "lockout",
+   "vi": [
+    "duỗi hết khuỷu",
+    "lock out",
+    "duỗi thẳng tay",
+    "khóa khớp"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "kilogram",
+   "vi": [
+    "kg",
+    "ký",
+    "ki lô",
+    "cân"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "pound",
+   "vi": [
+    "lb",
+    "pound",
+    "cân anh",
+    "bảng"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "cardio session",
+   "vi": [
+    "buổi cardio",
+    "chạy bộ",
+    "tập cardio",
+    "tập tim mạch"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "HIIT",
+   "vi": [
+    "hiit",
+    "tập cường độ cao ngắt quãng",
+    "tập ngắt quãng",
+    "tập cường độ cao"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "LISS",
+   "vi": [
+    "liss",
+    "cardio cường độ thấp",
+    "cardio nhẹ",
+    "đi bộ dài"
+   ]
+  },
+  {
+   "kind": "general",
+   "en": "streak",
+   "vi": [
+    "chuỗi ngày tập",
+    "streak",
+    "chuỗi tập liên tiếp",
+    "ngày tập liên tục"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "push-up",
+   "vi": [
+    "hít đất",
+    "chống đẩy",
+    "push up"
+   ],
+   "exercise_ids": [
+    "0662",
+    "3211",
+    "0806",
+    "0259"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "diamond push-up",
+   "vi": [
+    "chống đẩy kim cương",
+    "hít đất kim cương"
+   ],
+   "exercise_ids": [
+    "0283"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "close-grip push-up",
+   "vi": [
+    "hít đất tay hẹp",
+    "chống đẩy tay hẹp"
+   ],
+   "exercise_ids": [
+    "0259",
+    "0490"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "decline push-up",
+   "vi": [
+    "hít đất chân cao",
+    "chống đẩy dốc xuống"
+   ],
+   "exercise_ids": [
+    "0279"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "incline push-up",
+   "vi": [
+    "hít đất tay cao",
+    "chống đẩy dốc lên"
+   ],
+   "exercise_ids": [
+    "0493"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "pike push-up",
+   "vi": [
+    "hít đất pike",
+    "chống đẩy vai"
+   ],
+   "exercise_ids": [
+    "1296",
+    "3662"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "handstand push-up",
+   "vi": [
+    "hít đất trồng cây chuối",
+    "chống đẩy trồng chuối"
+   ],
+   "exercise_ids": [
+    "0471"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "wall push-up",
+   "vi": [
+    "hít đất vào tường"
+   ],
+   "exercise_ids": [
+    "0659",
+    "0658"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "barbell bench press",
+   "vi": [
+    "đẩy ngực tạ đòn",
+    "bench press",
+    "đẩy ngực ngang"
+   ],
+   "exercise_ids": [
+    "0025",
+    "0122"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "dumbbell bench press",
+   "vi": [
+    "đẩy ngực tạ đơn",
+    "đẩy tạ đơn ngực"
+   ],
+   "exercise_ids": [
+    "0289"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "incline barbell bench press",
+   "vi": [
+    "đẩy ngực trên tạ đòn",
+    "đẩy ngực dốc lên"
+   ],
+   "exercise_ids": [
+    "0047"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "incline dumbbell bench press",
+   "vi": [
+    "đẩy ngực trên tạ đơn",
+    "đẩy tạ đơn dốc lên"
+   ],
+   "exercise_ids": [
+    "0314"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "decline bench press",
+   "vi": [
+    "đẩy ngực dưới",
+    "đẩy ngực dốc xuống"
+   ],
+   "exercise_ids": [
+    "0033",
+    "1256",
+    "0301",
+    "0753",
+    "1309"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "smith machine bench press",
+   "vi": [
+    "đẩy ngực máy smith"
+   ],
+   "exercise_ids": [
+    "0748"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "chest press machine",
+   "vi": [
+    "máy đẩy ngực",
+    "ép ngực máy"
+   ],
+   "exercise_ids": [
+    "0577",
+    "0576",
+    "1299",
+    "1479"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "dumbbell fly",
+   "vi": [
+    "ép ngực tạ đơn",
+    "dang ngực tạ đơn",
+    "fly"
+   ],
+   "exercise_ids": [
+    "0308",
+    "0319"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "cable fly",
+   "vi": [
+    "ép ngực cáp",
+    "kéo cáp ngực",
+    "cable crossover"
+   ],
+   "exercise_ids": [
+    "0227",
+    "1269",
+    "1270",
+    "0155"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "pec deck",
+   "vi": [
+    "máy ép ngực",
+    "ép ngực máy butterfly",
+    "peck deck"
+   ],
+   "exercise_ids": [
+    "0596"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "dips",
+   "vi": [
+    "xà kép",
+    "nhún xà kép",
+    "hít xà kép"
+   ],
+   "exercise_ids": [
+    "0251",
+    "1430",
+    "2462",
+    "0814",
+    "0019",
+    "1755",
+    "0009"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "bench dip",
+   "vi": [
+    "nhún tay sau ghế",
+    "dips ghế"
+   ],
+   "exercise_ids": [
+    "0129",
+    "1399",
+    "0812"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "pull-up",
+   "vi": [
+    "kéo xà",
+    "hít xà",
+    "xà đơn"
+   ],
+   "exercise_ids": [
+    "0652",
+    "1429"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "chin-up",
+   "vi": [
+    "kéo xà ngược tay",
+    "chin up"
+   ],
+   "exercise_ids": [
+    "1326"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "assisted pull-up",
+   "vi": [
+    "kéo xà có trợ lực",
+    "kéo xà máy trợ lực"
+   ],
+   "exercise_ids": [
+    "0017",
+    "0572"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "lat pulldown",
+   "vi": [
+    "kéo xô",
+    "kéo cáp xuống",
+    "kéo xà cáp",
+    "lat pull down"
+   ],
+   "exercise_ids": [
+    "0198",
+    "0197",
+    "2330",
+    "0579",
+    "0245",
+    "0673",
+    "0150"
+   ],
+   "note": "Nhóm lat pulldown và biến thể pulldown trong dataset."
+  },
+  {
+   "kind": "exercise",
+   "en": "close-grip lat pulldown",
+   "vi": [
+    "kéo xô tay hẹp"
+   ],
+   "exercise_ids": [
+    "0974",
+    "3117"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "wide-grip lat pulldown",
+   "vi": [
+    "kéo xô tay rộng"
+   ],
+   "exercise_ids": [
+    "1325",
+    "0205",
+    "1347"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "barbell deadlift",
+   "vi": [
+    "deadlift",
+    "kéo tạ đòn",
+    "nâng tạ chết",
+    "kéo đất"
+   ],
+   "exercise_ids": [
+    "0032"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "romanian deadlift",
+   "vi": [
+    "deadlift chân thẳng",
+    "rdl",
+    "kéo tạ rumani"
+   ],
+   "exercise_ids": [
+    "0085",
+    "1459"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "sumo deadlift",
+   "vi": [
+    "deadlift sumo",
+    "kéo tạ sumo"
+   ],
+   "exercise_ids": [
+    "0117"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "trap bar deadlift",
+   "vi": [
+    "deadlift tạ lục giác",
+    "kéo tạ trap bar"
+   ],
+   "exercise_ids": [
+    "0811"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "dumbbell deadlift",
+   "vi": [
+    "kéo tạ đơn",
+    "deadlift tạ đơn"
+   ],
+   "exercise_ids": [
+    "0300",
+    "1459"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "stiff-leg deadlift",
+   "vi": [
+    "deadlift chân cứng",
+    "kéo chân thẳng"
+   ],
+   "exercise_ids": [
+    "1009",
+    "1023",
+    "0432"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "barbell bent over row",
+   "vi": [
+    "chèo tạ đòn",
+    "kéo tạ đòn cúi người",
+    "bent over row"
+   ],
+   "exercise_ids": [
+    "0027",
+    "0118"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "dumbbell row",
+   "vi": [
+    "chèo tạ đơn",
+    "kéo tạ đơn một tay"
+   ],
+   "exercise_ids": [
+    "0293",
+    "0292"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "seated cable row",
+   "vi": [
+    "chèo cáp ngồi",
+    "kéo cáp ngồi",
+    "kéo cáp sau"
+   ],
+   "exercise_ids": [
+    "0861",
+    "0180",
+    "1323",
+    "0239",
+    "1350",
+    "0588"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "t-bar row",
+   "vi": [
+    "chèo tạ chữ t",
+    "t bar row"
+   ],
+   "exercise_ids": [
+    "0606",
+    "1349"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "machine row",
+   "vi": [
+    "chèo máy",
+    "kéo máy"
+   ],
+   "exercise_ids": [
+    "1350",
+    "0574",
+    "0606",
+    "0581"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "inverted row",
+   "vi": [
+    "chèo ngược",
+    "kéo xà thấp",
+    "chèo thân người"
+   ],
+   "exercise_ids": [
+    "0499",
+    "2300",
+    "2298",
+    "0497",
+    "0498"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "barbell squat",
+   "vi": [
+    "squat",
+    "gánh đùi",
+    "gánh tạ",
+    "squat tạ đòn",
+    "gánh tạ đòn"
+   ],
+   "exercise_ids": [
+    "0043",
+    "1461",
+    "1462"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "front squat",
+   "vi": [
+    "squat trước",
+    "gánh đùi trước"
+   ],
+   "exercise_ids": [
+    "0042",
+    "0029",
+    "1433",
+    "0533"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "goblet squat",
+   "vi": [
+    "squat goblet",
+    "squat ôm tạ"
+   ],
+   "exercise_ids": [
+    "1760",
+    "0534"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "bodyweight squat",
+   "vi": [
+    "squat tay không",
+    "gánh đùi tay không",
+    "squat không tạ"
+   ],
+   "exercise_ids": [
+    "1705",
+    "1685"
+   ],
+   "note": "Dataset không có squat tay không thuần; chỉ có biến thể squat on bosu ball / squat to overhead reach."
+  },
+  {
+   "kind": "exercise",
+   "en": "smith machine squat",
+   "vi": [
+    "squat máy smith"
+   ],
+   "exercise_ids": [
+    "0770",
+    "3281"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "sumo squat",
+   "vi": [
+    "squat sumo",
+    "squat chân rộng"
+   ],
+   "exercise_ids": [
+    "3142"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "bulgarian split squat",
+   "vi": [
+    "squat tách chân kiểu bulgaria",
+    "squat chân sau kê ghế"
+   ],
+   "exercise_ids": [
+    "0410",
+    "0099"
+   ],
+   "note": "Dataset ghi là single leg split squat."
+  },
+  {
+   "kind": "exercise",
+   "en": "split squat",
+   "vi": [
+    "squat tách chân"
+   ],
+   "exercise_ids": [
+    "2368",
+    "2810"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "jump squat",
+   "vi": [
+    "squat bật nhảy",
+    "nhảy squat"
+   ],
+   "exercise_ids": [
+    "0514",
+    "0513",
+    "0053"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "hack squat",
+   "vi": [
+    "squat máy hack"
+   ],
+   "exercise_ids": [
+    "0046",
+    "0741",
+    "0743",
+    "0755"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "pistol squat",
+   "vi": [
+    "squat một chân"
+   ],
+   "exercise_ids": [
+    "0544",
+    "0411",
+    "1759"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "leg press",
+   "vi": [
+    "đạp đùi",
+    "máy đạp đùi",
+    "đạp chân"
+   ],
+   "exercise_ids": [
+    "1463",
+    "1425",
+    "2287",
+    "0760",
+    "2611",
+    "0739",
+    "1464"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "leg extension",
+   "vi": [
+    "đá đùi trước",
+    "máy đá đùi",
+    "duỗi đùi"
+   ],
+   "exercise_ids": [
+    "0585",
+    "3007"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "leg curl",
+   "vi": [
+    "gập đùi sau",
+    "cuốn đùi sau",
+    "máy gập đùi"
+   ],
+   "exercise_ids": [
+    "0586",
+    "0599",
+    "0582",
+    "3195"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "walking lunge",
+   "vi": [
+    "bước chùng đi bộ",
+    "lunge đi bộ"
+   ],
+   "exercise_ids": [
+    "1460"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "lunge",
+   "vi": [
+    "bước chùng",
+    "lunge",
+    "chùng chân"
+   ],
+   "exercise_ids": [
+    "0336",
+    "0054",
+    "3470",
+    "3635"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "reverse lunge",
+   "vi": [
+    "bước chùng lùi",
+    "lunge lùi"
+   ],
+   "exercise_ids": [
+    "0078",
+    "0077",
+    "0381"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "side lunge",
+   "vi": [
+    "bước chùng ngang",
+    "lunge ngang"
+   ],
+   "exercise_ids": [
+    "1410"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "step-up",
+   "vi": [
+    "bước lên bục",
+    "step up",
+    "bước ghế"
+   ],
+   "exercise_ids": [
+    "0431",
+    "0114"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "hip thrust",
+   "vi": [
+    "đẩy hông",
+    "hip thrust",
+    "đẩy mông"
+   ],
+   "exercise_ids": [
+    "3236",
+    "1409",
+    "3562"
+   ],
+   "note": "Dataset ghi barbell glute bridge / hip thrusts."
+  },
+  {
+   "kind": "exercise",
+   "en": "glute bridge",
+   "vi": [
+    "cầu mông",
+    "nâng hông"
+   ],
+   "exercise_ids": [
+    "3561",
+    "3523",
+    "3013",
+    "1409",
+    "3562"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "donkey kick",
+   "vi": [
+    "đá mông",
+    "đá chân sau",
+    "kickback mông"
+   ],
+   "exercise_ids": [],
+   "note": "Dataset không có donkey kick mông; gần nhất xem cable kickback."
+  },
+  {
+   "kind": "exercise",
+   "en": "cable kickback",
+   "vi": [
+    "đá chân sau cáp",
+    "kickback cáp"
+   ],
+   "exercise_ids": [
+    "0860",
+    "0228"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "hip abduction machine",
+   "vi": [
+    "máy dạng hông",
+    "dạng chân",
+    "máy tập mông ngoài"
+   ],
+   "exercise_ids": [
+    "0597",
+    "3006",
+    "1774",
+    "0710"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "hip adduction machine",
+   "vi": [
+    "máy khép hông",
+    "khép chân",
+    "máy khép đùi"
+   ],
+   "exercise_ids": [
+    "0598",
+    "0168",
+    "3667",
+    "1775"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "standing calf raise",
+   "vi": [
+    "nhón gót đứng",
+    "nâng bắp chân đứng",
+    "tập bắp chân"
+   ],
+   "exercise_ids": [
+    "1372",
+    "0417",
+    "0605",
+    "0773",
+    "1373"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "seated calf raise",
+   "vi": [
+    "nhón gót ngồi",
+    "nâng bắp chân ngồi"
+   ],
+   "exercise_ids": [
+    "0088",
+    "1371",
+    "1379",
+    "0594"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "barbell overhead press",
+   "vi": [
+    "đẩy vai tạ đòn",
+    "nâng tạ vai",
+    "đẩy tạ qua đầu",
+    "military press"
+   ],
+   "exercise_ids": [
+    "0091",
+    "1456",
+    "1457",
+    "0086"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "dumbbell shoulder press",
+   "vi": [
+    "đẩy vai tạ đơn",
+    "nâng tạ đơn vai"
+   ],
+   "exercise_ids": [
+    "0405",
+    "0404",
+    "0426",
+    "0361",
+    "0360"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "arnold press",
+   "vi": [
+    "đẩy vai arnold"
+   ],
+   "exercise_ids": [
+    "2137",
+    "0287",
+    "0523"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "machine shoulder press",
+   "vi": [
+    "máy đẩy vai"
+   ],
+   "exercise_ids": [
+    "0603",
+    "0869",
+    "2318"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "lateral raise",
+   "vi": [
+    "nâng tạ ngang",
+    "dang vai",
+    "nâng vai bên",
+    "vai giữa"
+   ],
+   "exercise_ids": [
+    "0334",
+    "0178",
+    "0584"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "front raise",
+   "vi": [
+    "nâng tạ trước",
+    "nâng vai trước"
+   ],
+   "exercise_ids": [
+    "0310",
+    "0309",
+    "0041",
+    "0040",
+    "0162",
+    "0978",
+    "0107",
+    "0335"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "rear delt fly",
+   "vi": [
+    "dang vai sau",
+    "ép vai sau",
+    "vai sau"
+   ],
+   "exercise_ids": [
+    "0075",
+    "2292",
+    "0202",
+    "0203",
+    "0993",
+    "0225",
+    "0240",
+    "0359"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "face pull",
+   "vi": [
+    "kéo cáp mặt",
+    "face pull"
+   ],
+   "exercise_ids": [],
+   "note": "Dataset không có bài face pull chính xác; bài gần nhất là cable rear delt row (with rope) id 0203."
+  },
+  {
+   "kind": "exercise",
+   "en": "upright row",
+   "vi": [
+    "kéo tạ đứng",
+    "kéo tạ thẳng đứng"
+   ],
+   "exercise_ids": [
+    "0120",
+    "0119",
+    "0121",
+    "0123",
+    "0246",
+    "0363",
+    "0437",
+    "1765"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "shrug",
+   "vi": [
+    "nhún vai tạ đòn",
+    "nhún vai"
+   ],
+   "exercise_ids": [
+    "0095",
+    "0406",
+    "0220",
+    "0604",
+    "0767"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "barbell curl",
+   "vi": [
+    "cuốn tạ đòn",
+    "cuốn tạ tay",
+    "curl tạ đòn",
+    "tay trước tạ đòn"
+   ],
+   "exercise_ids": [
+    "0031",
+    "2407"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "dumbbell curl",
+   "vi": [
+    "cuốn tạ đơn",
+    "curl tạ đơn",
+    "cuốn tạ tay trước"
+   ],
+   "exercise_ids": [
+    "0294",
+    "0285",
+    "0416"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "hammer curl",
+   "vi": [
+    "cuốn tạ búa",
+    "curl búa",
+    "cuốn tạ cầm dọc"
+   ],
+   "exercise_ids": [
+    "0313",
+    "1659",
+    "0312",
+    "2402",
+    "0165",
+    "0298",
+    "1657"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "preacher curl",
+   "vi": [
+    "cuốn tạ ghế nghiêng",
+    "curl ghế preacher"
+   ],
+   "exercise_ids": [
+    "0059",
+    "0070",
+    "1633",
+    "0195",
+    "0372",
+    "1673",
+    "0592",
+    "1614"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "concentration curl",
+   "vi": [
+    "cuốn tạ tập trung",
+    "curl tập trung"
+   ],
+   "exercise_ids": [
+    "0297",
+    "1631",
+    "0976"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "incline dumbbell curl",
+   "vi": [
+    "cuốn tạ ghế dốc"
+   ],
+   "exercise_ids": [
+    "0315",
+    "0318",
+    "0317"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "ez-bar curl",
+   "vi": [
+    "cuốn tạ ez",
+    "curl thanh ez"
+   ],
+   "exercise_ids": [
+    "0447",
+    "0446",
+    "0451"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "cable curl",
+   "vi": [
+    "cuốn cáp",
+    "curl cáp"
+   ],
+   "exercise_ids": [
+    "0868",
+    "0165"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "reverse curl",
+   "vi": [
+    "cuốn ngược",
+    "curl ngược tay"
+   ],
+   "exercise_ids": [
+    "0080",
+    "0206",
+    "0425",
+    "0429"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "wrist curl",
+   "vi": [
+    "cuốn cổ tay",
+    "gập cổ tay"
+   ],
+   "exercise_ids": [
+    "0126",
+    "0125",
+    "0358",
+    "1415",
+    "0364",
+    "0365",
+    "0366",
+    "1441"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "triceps pushdown",
+   "vi": [
+    "ép cáp tay sau",
+    "kéo cáp tay sau",
+    "đẩy cáp tay sau",
+    "pushdown"
+   ],
+   "exercise_ids": [
+    "1723",
+    "0201",
+    "0199",
+    "0200",
+    "0241",
+    "2405"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "skull crusher",
+   "vi": [
+    "đẩy tạ nằm tay sau",
+    "skull crusher",
+    "nằm đẩy trán"
+   ],
+   "exercise_ids": [
+    "0060",
+    "0061",
+    "0351"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "overhead triceps extension",
+   "vi": [
+    "duỗi tay sau qua đầu",
+    "đẩy tạ sau đầu"
+   ],
+   "exercise_ids": [
+    "0092",
+    "0109",
+    "0194",
+    "1722",
+    "1724",
+    "1727",
+    "1738"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "triceps kickback",
+   "vi": [
+    "đá tạ tay sau",
+    "kickback tay sau"
+   ],
+   "exercise_ids": [
+    "1728",
+    "1739",
+    "1742",
+    "0333",
+    "1734",
+    "0420"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "close-grip bench press",
+   "vi": [
+    "đẩy ngực tay hẹp"
+   ],
+   "exercise_ids": [
+    "0030",
+    "2432",
+    "0751"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "plank",
+   "vi": [
+    "plank",
+    "tư thế tấm ván",
+    "chống khuỷu tay",
+    "gồng bụng"
+   ],
+   "exercise_ids": [
+    "0464",
+    "3665",
+    "2135"
+   ],
+   "note": "Dataset chỉ có các biến thể plank, không có plank cơ bản."
+  },
+  {
+   "kind": "exercise",
+   "en": "side plank",
+   "vi": [
+    "plank nghiêng",
+    "plank ngang"
+   ],
+   "exercise_ids": [
+    "3544",
+    "3664",
+    "1775"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "crunch",
+   "vi": [
+    "gập bụng",
+    "crunch"
+   ],
+   "exercise_ids": [
+    "0267",
+    "0271",
+    "0272",
+    "0274",
+    "0175",
+    "0212",
+    "0226",
+    "0874"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "sit-up",
+   "vi": [
+    "gập bụng ngồi dậy",
+    "sit up",
+    "gập bụng"
+   ],
+   "exercise_ids": [
+    "0735",
+    "3679",
+    "0001",
+    "0282",
+    "3670"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "bicycle crunch",
+   "vi": [
+    "gập bụng đạp xe",
+    "crunch xe đạp"
+   ],
+   "exercise_ids": [
+    "0972",
+    "0003"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "reverse crunch",
+   "vi": [
+    "gập bụng ngược"
+   ],
+   "exercise_ids": [
+    "0873",
+    "0242",
+    "0872",
+    "2206",
+    "0807"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "leg raise",
+   "vi": [
+    "nâng chân",
+    "gập bụng dưới",
+    "nâng chân nằm"
+   ],
+   "exercise_ids": [
+    "0620",
+    "2963",
+    "1002"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "hanging leg raise",
+   "vi": [
+    "treo xà nâng chân",
+    "nâng chân treo xà"
+   ],
+   "exercise_ids": [
+    "0472",
+    "0475",
+    "1761",
+    "0011"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "knee raise",
+   "vi": [
+    "nâng gối"
+   ],
+   "exercise_ids": [
+    "0011",
+    "0010",
+    "1761"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "russian twist",
+   "vi": [
+    "xoay người kiểu nga",
+    "xoay bụng",
+    "russian twist"
+   ],
+   "exercise_ids": [
+    "0687",
+    "0846",
+    "0845",
+    "2371",
+    "0211"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "cable woodchop",
+   "vi": [
+    "bổ củi cáp",
+    "woodchop"
+   ],
+   "exercise_ids": [
+    "0243",
+    "0862",
+    "0244"
+   ],
+   "note": "Dataset chỉ có biến thể cable twist gần nghĩa; không có tên woodchop chính xác."
+  },
+  {
+   "kind": "exercise",
+   "en": "ab wheel rollout",
+   "vi": [
+    "lăn bánh xe bụng",
+    "con lăn bụng",
+    "ab wheel"
+   ],
+   "exercise_ids": [
+    "0971",
+    "0084",
+    "0083",
+    "0103",
+    "0796",
+    "0857"
+   ],
+   "note": "Thiết bị wheel roller."
+  },
+  {
+   "kind": "exercise",
+   "en": "mountain climber",
+   "vi": [
+    "leo núi tại chỗ",
+    "mountain climber"
+   ],
+   "exercise_ids": [
+    "2466",
+    "0630"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "dead bug",
+   "vi": [
+    "con bọ chết",
+    "dead bug"
+   ],
+   "exercise_ids": [
+    "0276"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "bird dog",
+   "vi": [
+    "chó chim",
+    "bird dog"
+   ],
+   "exercise_ids": [],
+   "note": "Dataset không có bài này."
+  },
+  {
+   "kind": "exercise",
+   "en": "superman",
+   "vi": [
+    "bài tập superman",
+    "nằm sấp nâng tay chân",
+    "superman"
+   ],
+   "exercise_ids": [],
+   "note": "Dataset không có bài superman nằm sấp."
+  },
+  {
+   "kind": "exercise",
+   "en": "back extension",
+   "vi": [
+    "duỗi lưng",
+    "hyperextension",
+    "gập lưng",
+    "ghế la mã"
+   ],
+   "exercise_ids": [
+    "0489",
+    "0488",
+    "0573",
+    "1314",
+    "0593"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "good morning",
+   "vi": [
+    "chào buổi sáng",
+    "good morning"
+   ],
+   "exercise_ids": [
+    "0044",
+    "0090",
+    "0115",
+    "3759",
+    "0749"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "farmer's walk",
+   "vi": [
+    "xách tạ đi bộ",
+    "farmer walk",
+    "đi bộ xách tạ"
+   ],
+   "exercise_ids": [
+    "2133"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "kettlebell swing",
+   "vi": [
+    "vung tạ ấm",
+    "kettlebell swing",
+    "vung tạ chuông"
+   ],
+   "exercise_ids": [
+    "0549"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "burpee",
+   "vi": [
+    "burpee",
+    "nằm sấp bật nhảy"
+   ],
+   "exercise_ids": [
+    "1160",
+    "1201"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "jumping jack",
+   "vi": [
+    "nhảy dang tay chân",
+    "jumping jack"
+   ],
+   "exercise_ids": [
+    "3224"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "jump rope",
+   "vi": [
+    "nhảy dây"
+   ],
+   "exercise_ids": [
+    "2612"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "high knee",
+   "vi": [
+    "chạy nâng cao đùi",
+    "nâng gối cao"
+   ],
+   "exercise_ids": [
+    "3636"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "box jump",
+   "vi": [
+    "nhảy lên hộp",
+    "box jump"
+   ],
+   "exercise_ids": [
+    "1374"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "treadmill run",
+   "vi": [
+    "chạy bộ máy",
+    "chạy trên máy"
+   ],
+   "exercise_ids": [
+    "0685",
+    "0684",
+    "3666"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "walking",
+   "vi": [
+    "đi bộ",
+    "đi bộ nhanh"
+   ],
+   "exercise_ids": [
+    "3666",
+    "2311"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "stationary bike",
+   "vi": [
+    "đạp xe tại chỗ",
+    "xe đạp tập",
+    "đạp xe"
+   ],
+   "exercise_ids": [
+    "2138",
+    "0798",
+    "2331"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "elliptical machine",
+   "vi": [
+    "máy tập elip",
+    "máy elliptical"
+   ],
+   "exercise_ids": [
+    "2141"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "stair climber",
+   "vi": [
+    "máy leo cầu thang",
+    "leo cầu thang"
+   ],
+   "exercise_ids": [
+    "2311"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "rowing machine",
+   "vi": [
+    "máy chèo thuyền",
+    "chèo thuyền"
+   ],
+   "exercise_ids": [
+    "2142"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "battle rope",
+   "vi": [
+    "dây thừng chiến đấu",
+    "battle rope",
+    "vung dây thừng"
+   ],
+   "exercise_ids": [
+    "0128"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "clean and press",
+   "vi": [
+    "giật tạ lên vai và đẩy"
+   ],
+   "exercise_ids": [
+    "0028",
+    "0648"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "snatch",
+   "vi": [
+    "giật tạ",
+    "snatch"
+   ],
+   "exercise_ids": [
+    "0067",
+    "3888",
+    "0529",
+    "0542",
+    "0776"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "cable pull-through",
+   "vi": [
+    "kéo cáp qua chân"
+   ],
+   "exercise_ids": [
+    "0991",
+    "0196",
+    "2808"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "pullover",
+   "vi": [
+    "kéo tạ qua đầu",
+    "pullover",
+    "ép xô"
+   ],
+   "exercise_ids": [
+    "0073",
+    "0022",
+    "0375",
+    "1294",
+    "1295",
+    "0433"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "straight-arm pulldown",
+   "vi": [
+    "kéo cáp tay thẳng",
+    "kéo xô tay thẳng"
+   ],
+   "exercise_ids": [
+    "0238",
+    "0237",
+    "0433"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "neck extension",
+   "vi": [
+    "duỗi cổ",
+    "tập cổ"
+   ],
+   "exercise_ids": [
+    "1403"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "wall sit",
+   "vi": [
+    "ngồi tựa tường",
+    "wall sit"
+   ],
+   "exercise_ids": []
+  },
+  {
+   "kind": "exercise",
+   "en": "yoga stretch",
+   "vi": [
+    "giãn cơ yoga",
+    "yoga"
+   ],
+   "exercise_ids": [
+    "1494"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "hamstring stretch",
+   "vi": [
+    "giãn cơ đùi sau"
+   ],
+   "exercise_ids": [
+    "1560",
+    "1511",
+    "1576"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "quadriceps stretch",
+   "vi": [
+    "giãn cơ đùi trước"
+   ],
+   "exercise_ids": [
+    "1512",
+    "1713",
+    "1564",
+    "0613"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "chest stretch",
+   "vi": [
+    "giãn cơ ngực"
+   ],
+   "exercise_ids": [
+    "1259",
+    "1272",
+    "1167",
+    "1271"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "child's pose",
+   "vi": [
+    "tư thế em bé",
+    "child pose"
+   ],
+   "exercise_ids": []
+  },
+  {
+   "kind": "exercise",
+   "en": "cat-cow stretch",
+   "vi": [
+    "giãn cột sống mèo bò"
+   ],
+   "exercise_ids": []
+  },
+  {
+   "kind": "exercise",
+   "en": "foam rolling",
+   "vi": [
+    "lăn foam",
+    "lăn bọt xốp",
+    "foam roller"
+   ],
+   "exercise_ids": []
+  },
+  {
+   "kind": "exercise",
+   "en": "hip flexor stretch",
+   "vi": [
+    "giãn cơ hông trước"
+   ],
+   "exercise_ids": [
+    "1559",
+    "1564"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "glute-ham raise",
+   "vi": [
+    "gập đùi sau trên ghế ghd",
+    "glute ham raise",
+    "ghd"
+   ],
+   "exercise_ids": [
+    "3193"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "bear crawl",
+   "vi": [
+    "bò như gấu",
+    "bear crawl"
+   ],
+   "exercise_ids": [
+    "3360"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "thruster",
+   "vi": [
+    "thruster",
+    "squat đẩy tạ qua đầu",
+    "gánh đùi đẩy vai"
+   ],
+   "exercise_ids": [
+    "3305",
+    "0550"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "flutter kicks",
+   "vi": [
+    "đá chân luân phiên nằm",
+    "flutter kick",
+    "đạp chân bơi"
+   ],
+   "exercise_ids": [
+    "0459"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "rope climb",
+   "vi": [
+    "leo dây",
+    "leo dây thừng"
+   ],
+   "exercise_ids": [
+    "0680"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "jackknife sit-up",
+   "vi": [
+    "gập bụng gập dao",
+    "v-up",
+    "gập người chữ v"
+   ],
+   "exercise_ids": [
+    "0507"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "cable crunch",
+   "vi": [
+    "gập bụng cáp",
+    "crunch cáp",
+    "gập bụng máy cáp"
+   ],
+   "exercise_ids": [
+    "0175",
+    "0212",
+    "0226",
+    "0874"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "push press",
+   "vi": [
+    "đẩy vai bật chân",
+    "push press"
+   ],
+   "exercise_ids": [
+    "1700",
+    "0528",
+    "0540"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "kettlebell clean",
+   "vi": [
+    "kéo tạ ấm lên vai",
+    "kettlebell clean"
+   ],
+   "exercise_ids": [
+    "0518",
+    "0525",
+    "0526",
+    "0535",
+    "0537",
+    "0552"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "calf press",
+   "vi": [
+    "đạp bắp chân máy",
+    "calf press",
+    "nhón gót máy đạp"
+   ],
+   "exercise_ids": [
+    "2289",
+    "2335",
+    "0738",
+    "1391",
+    "2334",
+    "1392"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "incline dumbbell row",
+   "vi": [
+    "chèo tạ đơn ghế dốc",
+    "chèo tạ nằm sấp ghế dốc"
+   ],
+   "exercise_ids": [
+    "0327",
+    "1330",
+    "1331"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "scapular push-up",
+   "vi": [
+    "hít đất bả vai",
+    "chống đẩy bả vai"
+   ],
+   "exercise_ids": [
+    "3021"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "side bend",
+   "vi": [
+    "nghiêng người bên",
+    "gập bên",
+    "nghiêng thân"
+   ],
+   "exercise_ids": [
+    "0002",
+    "0222",
+    "0221",
+    "0407",
+    "0850"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "reverse hyperextension",
+   "vi": [
+    "duỗi lưng ngược",
+    "hyperextension ngược"
+   ],
+   "exercise_ids": [
+    "0593"
+   ]
+  },
+  {
+   "kind": "exercise",
+   "en": "lying hip raise",
+   "vi": [
+    "nâng hông nằm",
+    "nâng mông nằm"
+   ],
+   "exercise_ids": [
+    "0865"
+   ]
+  }
+ ]
+}

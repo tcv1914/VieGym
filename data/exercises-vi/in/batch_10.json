@@ -1,0 +1,725 @@
+[
+ {
+  "id": "0212",
+  "name_en": "cable seated crunch",
+  "equipment": "cable",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques"
+  ],
+  "steps_en": [
+   "Sit on a cable machine with your feet flat on the ground and your knees bent.",
+   "Hold the cable handle with both hands and position it behind your head.",
+   "Engage your abs and slowly curl your upper body forward, bringing your chest towards your knees.",
+   "Pause for a moment at the top, then slowly return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1641",
+  "name_en": "cable seated curl",
+  "equipment": "cable",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Sit on a cable machine with your feet flat on the ground and your back straight.",
+   "Grasp the cable attachment with an underhand grip, palms facing up, and your arms fully extended.",
+   "Keeping your upper arms stationary, exhale and curl the cable attachment towards your shoulders, contracting your biceps.",
+   "Pause for a moment at the top of the movement, squeezing your biceps.",
+   "Inhale and slowly lower the cable attachment back to the starting position, fully extending your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0213",
+  "name_en": "cable seated high row (v-bar)",
+  "equipment": "cable",
+  "target": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "rhomboids",
+   "rear deltoids"
+  ],
+  "steps_en": [
+   "Sit on the cable machine with your feet flat on the floor and your knees slightly bent.",
+   "Grasp the v-bar attachment with an overhand grip, palms facing each other, and your hands shoulder-width apart.",
+   "Keep your back straight and lean slightly forward from the hips.",
+   "Pull the v-bar towards your torso by retracting your shoulder blades and squeezing your back muscles.",
+   "Pause for a moment at the peak of the contraction, then slowly release the tension and return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0214",
+  "name_en": "cable seated one arm alternate row",
+  "equipment": "cable",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Sit on a bench facing a cable machine with your feet flat on the ground and knees slightly bent.",
+   "Grasp the handle with one hand and keep your arm fully extended in front of you.",
+   "Pull the handle towards your body, retracting your shoulder blade and keeping your elbow close to your side.",
+   "Pause for a moment at the top of the movement, squeezing your back muscles.",
+   "Slowly release the handle back to the starting position.",
+   "Repeat with the other arm.",
+   "Alternate between arms for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1642",
+  "name_en": "cable seated one arm concentration curl",
+  "equipment": "cable",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Sit on a bench with your feet flat on the floor and your back straight.",
+   "Hold a cable handle with one hand and place your elbow on the inside of your thigh, just above the knee.",
+   "Keep your upper arm stationary and curl the cable handle towards your shoulder while exhaling.",
+   "Pause for a moment at the top of the movement, squeezing your biceps.",
+   "Slowly lower the cable handle back to the starting position while inhaling.",
+   "Repeat for the desired number of repetitions, then switch arms."
+  ]
+ },
+ {
+  "id": "1643",
+  "name_en": "cable seated overhead curl",
+  "equipment": "cable",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Sit on a bench facing the cable machine with your feet flat on the ground.",
+   "Grasp the cable attachment with an underhand grip, palms facing up, and your hands shoulder-width apart.",
+   "Keep your upper arms stationary and your elbows close to your sides.",
+   "Exhale and curl the cable attachment towards your shoulders, contracting your biceps.",
+   "Pause for a moment at the top of the movement, squeezing your biceps.",
+   "Inhale and slowly lower the cable attachment back to the starting position, fully extending your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0215",
+  "name_en": "cable seated rear lateral raise",
+  "equipment": "cable",
+  "target": "delts",
+  "secondary_muscles": [
+   "traps",
+   "rhomboids"
+  ],
+  "steps_en": [
+   "Sit on a bench facing the cable machine with your feet flat on the ground.",
+   "Grasp the cable handles with an overhand grip and extend your arms straight in front of you.",
+   "Keeping your arms straight, slowly raise them out to the sides until they are parallel to the floor.",
+   "Pause for a moment at the top, then slowly lower your arms back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0216",
+  "name_en": "cable seated shoulder internal rotation",
+  "equipment": "cable",
+  "target": "delts",
+  "secondary_muscles": [
+   "rotator cuff",
+   "triceps"
+  ],
+  "steps_en": [
+   "Sit on a bench or chair facing the cable machine with your feet flat on the ground.",
+   "Hold the cable handle with your arm extended straight out in front of you, parallel to the ground.",
+   "Keep your elbow slightly bent and your shoulder blades pulled back and down.",
+   "Slowly rotate your arm inward, bringing the cable handle towards the center of your body.",
+   "Pause for a moment at the end of the movement, then slowly return to the starting position.",
+   "Repeat for the desired number of repetitions, then switch arms."
+  ]
+ },
+ {
+  "id": "2399",
+  "name_en": "cable seated twist",
+  "equipment": "cable",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques"
+  ],
+  "steps_en": [
+   "Sit on a cable machine with your feet flat on the ground and your knees slightly bent.",
+   "Hold the cable handle with both hands and extend your arms straight in front of you.",
+   "Keeping your core engaged, slowly rotate your torso to one side, pulling the cable across your body.",
+   "Pause for a moment at the end of the range of motion, then slowly rotate back to the starting position.",
+   "Repeat on the other side.",
+   "Continue alternating sides for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0218",
+  "name_en": "cable seated wide-grip row",
+  "equipment": "cable",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Sit on the cable row machine with your feet flat on the footrests and your knees slightly bent.",
+   "Grasp the handle with a wide overhand grip, palms facing down.",
+   "Keep your back straight and lean slightly forward from the hips.",
+   "Pull the handle towards your lower chest, squeezing your shoulder blades together.",
+   "Pause for a moment at the peak of the contraction.",
+   "Slowly release the handle back to the starting position, fully extending your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0219",
+  "name_en": "cable shoulder press",
+  "equipment": "cable",
+  "target": "delts",
+  "secondary_muscles": [
+   "triceps",
+   "upper back"
+  ],
+  "steps_en": [
+   "Adjust the cable machine so that the handles are at shoulder height.",
+   "Stand facing away from the machine with your feet shoulder-width apart.",
+   "Grasp the handles with an overhand grip and bring them up to shoulder level, with your elbows bent and pointing outwards.",
+   "Press the handles upwards until your arms are fully extended overhead.",
+   "Pause for a moment at the top, then slowly lower the handles back down to shoulder level.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0220",
+  "name_en": "cable shrug",
+  "equipment": "cable",
+  "target": "traps",
+  "secondary_muscles": [
+   "shoulders"
+  ],
+  "steps_en": [
+   "Stand facing the cable machine with your feet shoulder-width apart.",
+   "Grasp the cable handles with an overhand grip and let your arms hang down in front of you.",
+   "Keeping your arms straight, shrug your shoulders up towards your ears.",
+   "Hold the contraction for a moment, then slowly lower your shoulders back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0222",
+  "name_en": "cable side bend",
+  "equipment": "cable",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and grasp the cable handle with one hand.",
+   "Keep your back straight and your core engaged.",
+   "Slowly bend sideways at the waist, lowering the cable handle towards your knee.",
+   "Pause for a moment, then return to the starting position.",
+   "Repeat on the other side.",
+   "Alternate sides for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0221",
+  "name_en": "cable side bend crunch (bosu ball)",
+  "equipment": "cable",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a cable handle in one hand.",
+   "Place the other hand on your hip.",
+   "Engage your core and slowly bend sideways towards the hand holding the cable, keeping your back straight.",
+   "Pause for a moment at the bottom of the movement, then slowly return to the starting position.",
+   "Repeat for the desired number of repetitions, then switch sides."
+  ]
+ },
+ {
+  "id": "0223",
+  "name_en": "cable side crunch",
+  "equipment": "cable",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques"
+  ],
+  "steps_en": [
+   "Attach a cable handle to a low pulley and stand sideways to the machine.",
+   "Grasp the handle with the hand furthest from the machine and place your other hand on your hip.",
+   "Keep your feet shoulder-width apart and your knees slightly bent.",
+   "With your abs engaged, bend sideways at the waist, bringing your elbow down towards your hip.",
+   "Pause for a moment at the bottom, then slowly return to the starting position.",
+   "Repeat for the desired number of repetitions, then switch sides."
+  ]
+ },
+ {
+  "id": "1717",
+  "name_en": "cable squat row (with rope attachment)",
+  "equipment": "cable",
+  "target": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "rhomboids",
+   "rear deltoids"
+  ],
+  "steps_en": [
+   "Attach a rope to a cable machine at waist height.",
+   "Stand facing the cable machine with your feet shoulder-width apart.",
+   "Bend your knees and lower your body into a squat position, keeping your back straight and chest up.",
+   "Grasp the rope with an overhand grip, with your hands shoulder-width apart.",
+   "Engage your core and pull the rope towards your body, squeezing your shoulder blades together.",
+   "Keep your elbows close to your body and continue pulling until your hands reach your chest.",
+   "Pause for a moment at the top of the movement, then slowly release the rope and extend your arms back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1644",
+  "name_en": "cable squatting curl",
+  "equipment": "cable",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Attach a cable handle to the lowest setting on a cable machine.",
+   "Stand facing the machine with your feet shoulder-width apart.",
+   "Hold the cable handle with an underhand grip, palms facing up, and arms fully extended.",
+   "Lower your body into a squat position, keeping your back straight and knees behind your toes.",
+   "As you squat down, curl the cable handle towards your shoulders, keeping your elbows close to your sides.",
+   "Pause for a moment at the top of the curl, squeezing your biceps.",
+   "Slowly lower the cable handle back to the starting position, fully extending your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0224",
+  "name_en": "cable standing back wrist curl",
+  "equipment": "cable",
+  "target": "forearms",
+  "secondary_muscles": [
+   "biceps",
+   "brachialis"
+  ],
+  "steps_en": [
+   "Stand facing a cable machine with your feet shoulder-width apart.",
+   "Hold the cable handle with an overhand grip, palms facing down.",
+   "Keep your arms straight and your elbows close to your sides.",
+   "Slowly curl your wrists upward, bringing the cable handle towards your body.",
+   "Pause for a moment at the top, then slowly lower the cable handle back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1375",
+  "name_en": "cable standing calf raise",
+  "equipment": "cable",
+  "target": "calves",
+  "secondary_muscles": [
+   "hamstrings",
+   "glutes"
+  ],
+  "steps_en": [
+   "Stand facing a cable machine with your feet shoulder-width apart.",
+   "Hold onto the cable machine handles or attach a cable ankle strap to your ankles.",
+   "Raise your heels off the ground by extending your ankles as high as possible.",
+   "Pause for a moment at the top, then slowly lower your heels back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0225",
+  "name_en": "cable standing cross-over high reverse fly",
+  "equipment": "cable",
+  "target": "delts",
+  "secondary_muscles": [
+   "trapezius",
+   "rhomboids",
+   "rear deltoids"
+  ],
+  "steps_en": [
+   "Attach a D-handle to each side of a cable machine at shoulder height.",
+   "Stand in the middle of the cable machine with your feet shoulder-width apart.",
+   "Grasp the handles with an overhand grip and extend your arms out to the sides, palms facing forward.",
+   "Keep a slight bend in your elbows and maintain a straight back throughout the exercise.",
+   "Engage your shoulder muscles and squeeze your shoulder blades together as you pull the handles towards the front of your body.",
+   "Pause for a moment at the peak of the movement, then slowly return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0226",
+  "name_en": "cable standing crunch",
+  "equipment": "cable",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques"
+  ],
+  "steps_en": [
+   "Attach a cable handle to a high pulley and stand facing away from the machine.",
+   "Hold the handle with both hands and place it behind your head, keeping your elbows bent.",
+   "Stand with your feet shoulder-width apart and your knees slightly bent.",
+   "Keeping your abs engaged, exhale and crunch your torso down towards your knees, bringing your elbows towards your thighs.",
+   "Pause for a moment at the bottom of the movement, then slowly return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0874",
+  "name_en": "cable standing crunch (with rope attachment)",
+  "equipment": "cable",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques"
+  ],
+  "steps_en": [
+   "Attach a rope to a cable machine at chest height.",
+   "Stand facing away from the machine with your feet shoulder-width apart.",
+   "Hold the rope with both hands and bring it behind your head, keeping your elbows bent.",
+   "Engage your abs and slowly crunch your torso forward, bringing your elbows towards your knees.",
+   "Pause for a moment at the top of the crunch, then slowly return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0227",
+  "name_en": "cable standing fly",
+  "equipment": "cable",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "deltoids",
+   "triceps"
+  ],
+  "steps_en": [
+   "Attach the handles to the cables at chest height.",
+   "Stand with your feet shoulder-width apart, facing away from the cable machine.",
+   "Grasp the handles with an overhand grip, palms facing forward.",
+   "Step forward slightly to create tension in the cables.",
+   "Keep your core engaged and your back straight throughout the exercise.",
+   "With a slight bend in your elbows, slowly bring your arms forward and together in front of your chest.",
+   "Squeeze your chest muscles at the peak of the movement.",
+   "Slowly reverse the movement, returning your arms to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0228",
+  "name_en": "cable standing hip extension",
+  "equipment": "cable",
+  "target": "glutes",
+  "secondary_muscles": [
+   "hamstrings",
+   "quadriceps"
+  ],
+  "steps_en": [
+   "Attach a cable to a low pulley and stand facing away from the machine.",
+   "Place the cable around your ankle and stand with your feet shoulder-width apart.",
+   "Keep your core engaged and your back straight throughout the exercise.",
+   "Slowly extend your leg straight back, squeezing your glutes at the top of the movement.",
+   "Pause for a moment, then return to the starting position.",
+   "Repeat for the desired number of repetitions.",
+   "Switch sides and repeat with the other leg."
+  ]
+ },
+ {
+  "id": "0229",
+  "name_en": "cable standing inner curl",
+  "equipment": "cable",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand facing a cable machine with your feet shoulder-width apart.",
+   "Grasp the cable handle with an underhand grip, palms facing up.",
+   "Keep your elbows close to your sides and your upper arms stationary.",
+   "Exhale and curl the cable handle towards your shoulders, contracting your biceps.",
+   "Pause for a moment at the top of the movement, squeezing your biceps.",
+   "Inhale and slowly lower the cable handle back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0230",
+  "name_en": "cable standing lift",
+  "equipment": "cable",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques",
+   "lower back"
+  ],
+  "steps_en": [
+   "Stand facing the cable machine with your feet shoulder-width apart.",
+   "Hold the cable handle with both hands and position it at waist height.",
+   "Engage your core and maintain a straight back throughout the exercise.",
+   "Keeping your arms straight, exhale and lift the cable handle up towards your opposite shoulder, rotating your torso.",
+   "Pause for a moment at the top, then inhale and slowly lower the cable handle back to the starting position.",
+   "Repeat for the desired number of repetitions, then switch sides."
+  ]
+ },
+ {
+  "id": "0231",
+  "name_en": "cable standing one arm triceps extension",
+  "equipment": "cable",
+  "target": "triceps",
+  "secondary_muscles": [
+   "shoulders"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, facing the cable machine.",
+   "Hold the cable handle with your right hand, palm facing down, and position your arm so that it is fully extended and parallel to the ground.",
+   "Keep your elbow stationary and close to your body.",
+   "Slowly bend your elbow, lowering the cable handle towards the back of your head.",
+   "Pause for a moment at the bottom of the movement, then extend your arm back to the starting position.",
+   "Repeat for the desired number of repetitions, then switch sides and perform the exercise with your left arm."
+  ]
+ },
+ {
+  "id": "1376",
+  "name_en": "cable standing one leg calf raise",
+  "equipment": "cable",
+  "target": "calves",
+  "secondary_muscles": [
+   "ankles",
+   "feet"
+  ],
+  "steps_en": [
+   "Stand facing a cable machine with your feet shoulder-width apart.",
+   "Hold onto the cable machine for support.",
+   "Lift one leg off the ground and balance on the other leg.",
+   "Slowly raise your heel off the ground, lifting your body up onto your toes.",
+   "Pause for a moment at the top, then slowly lower your heel back down to the starting position.",
+   "Repeat for the desired number of repetitions, then switch legs."
+  ]
+ },
+ {
+  "id": "0232",
+  "name_en": "cable standing pulldown (with rope)",
+  "equipment": "cable",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Attach a rope to the cable machine at the highest setting.",
+   "Stand facing the machine with your feet shoulder-width apart.",
+   "Grasp the rope with an overhand grip, palms facing down.",
+   "Keep your back straight and core engaged throughout the exercise.",
+   "Pull the rope down towards your thighs, squeezing your biceps.",
+   "Pause for a moment at the bottom, then slowly release the rope back up.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0233",
+  "name_en": "cable standing rear delt row (with rope)",
+  "equipment": "cable",
+  "target": "delts",
+  "secondary_muscles": [
+   "trapezius",
+   "rhomboids",
+   "biceps"
+  ],
+  "steps_en": [
+   "Stand facing a cable machine with your feet shoulder-width apart.",
+   "Hold the cable attachment with both hands, palms facing each other, and step back to create tension in the cable.",
+   "Keep your back straight and your core engaged.",
+   "Pull the cable towards your body, squeezing your shoulder blades together.",
+   "Pause for a moment at the peak of the movement, then slowly release the cable back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1727",
+  "name_en": "cable standing reverse grip one arm overhead tricep extension",
+  "equipment": "cable",
+  "target": "triceps",
+  "secondary_muscles": [
+   "shoulders"
+  ],
+  "steps_en": [
+   "Stand facing away from the cable machine with your feet shoulder-width apart.",
+   "Hold the cable handle with an underhand grip and extend your arm overhead, keeping your elbow close to your head.",
+   "Keep your upper arm stationary and slowly lower the cable handle behind your head by bending your elbow.",
+   "Pause for a moment at the bottom, then extend your arm back to the starting position.",
+   "Repeat for the desired number of repetitions, then switch arms."
+  ]
+ },
+ {
+  "id": "0234",
+  "name_en": "cable standing row (v-bar)",
+  "equipment": "cable",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Stand facing the cable machine with your feet shoulder-width apart.",
+   "Grasp the v-bar attachment with an overhand grip, palms facing down.",
+   "Keep your back straight and your core engaged.",
+   "Pull the v-bar towards your body, squeezing your shoulder blades together.",
+   "Pause for a moment at the peak of the movement, then slowly release the tension and return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0235",
+  "name_en": "cable standing shoulder external rotation",
+  "equipment": "cable",
+  "target": "delts",
+  "secondary_muscles": [
+   "rotator cuff",
+   "trapezius"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and your knees slightly bent.",
+   "Hold the cable handle with your arm extended in front of you, parallel to the ground.",
+   "Keep your elbow slightly bent and your shoulder blades pulled back.",
+   "Slowly rotate your arm outward, away from your body, while keeping your elbow in the same position.",
+   "Pause for a moment at the end of the movement, then slowly return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0236",
+  "name_en": "cable standing twist row (v-bar)",
+  "equipment": "cable",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Attach a v-bar attachment to a cable machine at chest height.",
+   "Stand facing the cable machine with your feet shoulder-width apart.",
+   "Grasp the v-bar with an overhand grip, palms facing down.",
+   "Take a step back to create tension in the cable.",
+   "Keep your back straight and core engaged throughout the exercise.",
+   "Pull the v-bar towards your torso by retracting your shoulder blades and bending your elbows.",
+   "As you pull, twist your torso to one side, squeezing your shoulder blades together.",
+   "Pause for a moment at the top of the movement, feeling the contraction in your upper back.",
+   "Slowly release the tension and return to the starting position, untwisting your torso.",
+   "Repeat the movement for the desired number of repetitions, alternating the twisting direction with each rep."
+  ]
+ },
+ {
+  "id": "1269",
+  "name_en": "cable standing up straight crossovers",
+  "equipment": "cable",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "deltoids",
+   "triceps"
+  ],
+  "steps_en": [
+   "Stand in the middle of a cable machine with your feet shoulder-width apart.",
+   "Hold the handles of the cables with your palms facing down and your arms extended straight out to the sides.",
+   "Keeping your arms straight, bring your hands together in front of your body, crossing them over each other.",
+   "Pause for a moment, then slowly return to the starting position, keeping your arms extended.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0238",
+  "name_en": "cable straight arm pulldown",
+  "equipment": "cable",
+  "target": "lats",
+  "secondary_muscles": [
+   "shoulders",
+   "biceps"
+  ],
+  "steps_en": [
+   "Attach a straight bar to the high pulley of a cable machine.",
+   "Stand facing the machine with your feet shoulder-width apart.",
+   "Grasp the bar with an overhand grip, keeping your arms straight and your palms facing down.",
+   "Engage your lats and pull the bar down towards your thighs, keeping your arms straight throughout the movement.",
+   "Pause for a moment at the bottom, then slowly return the bar to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0237",
+  "name_en": "cable straight arm pulldown (with rope)",
+  "equipment": "cable",
+  "target": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Attach a rope to the cable machine at the highest setting.",
+   "Stand facing the machine with your feet shoulder-width apart.",
+   "Grasp the rope with both hands, palms facing down.",
+   "Extend your arms fully in front of you, keeping your elbows slightly bent.",
+   "Engage your lats and slowly pull the rope down towards your thighs, keeping your arms straight.",
+   "Pause for a moment at the bottom, then slowly release the tension and return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0239",
+  "name_en": "cable straight back seated row",
+  "equipment": "cable",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "forearms",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Sit on the cable row machine with your feet flat on the footrests and your knees slightly bent.",
+   "Grasp the cable handles with an overhand grip, palms facing down.",
+   "Keep your back straight and lean slightly forward from the hips.",
+   "Pull the cable handles towards your body, squeezing your shoulder blades together.",
+   "Pause for a moment at the peak of the movement, then slowly release the handles back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0240",
+  "name_en": "cable supine reverse fly",
+  "equipment": "cable",
+  "target": "delts",
+  "secondary_muscles": [
+   "trapezius",
+   "rhomboids"
+  ],
+  "steps_en": [
+   "Attach a D-handle to a low pulley cable machine and lie face down on a flat bench.",
+   "Grasp the D-handle with each hand, palms facing down, and extend your arms straight out in front of you.",
+   "Keeping your arms straight, raise them out to the sides until they are parallel to the floor.",
+   "Pause for a moment at the top, then slowly lower your arms back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "2464",
+  "name_en": "cable thibaudeau kayak row",
+  "equipment": "cable",
+  "target": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "rhomboids",
+   "rear deltoids"
+  ],
+  "steps_en": [
+   "Attach a cable handle to a low pulley and sit facing the machine with your feet flat on the floor.",
+   "Grasp the handle with your right hand and extend your arm fully, keeping a slight bend in your elbow.",
+   "Lean forward from your hips, keeping your back straight and your abs engaged.",
+   "Pull the handle towards your torso by retracting your shoulder blade and bending your elbow, keeping your arm close to your body.",
+   "Squeeze your back muscles at the top of the movement, then slowly return to the starting position.",
+   "Repeat for the desired number of repetitions, then switch sides and perform with your left arm."
+  ]
+ }
+]

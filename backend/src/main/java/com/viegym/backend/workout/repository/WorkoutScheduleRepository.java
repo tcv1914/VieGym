@@ -36,6 +36,12 @@ public interface WorkoutScheduleRepository extends JpaRepository<WorkoutSchedule
     @Query("select s from WorkoutSchedule s where s.id = :id and s.userId = :userId")
     Optional<WorkoutSchedule> findOwnedForUpdate(UUID id, UUID userId);
 
+    /** Có lịch nào (mọi trạng thái) trỏ vào buổi của giáo án, kể cả buổi archived. */
+    boolean existsByWorkoutDayProgramId(UUID programId);
+
+    @Query("select s from WorkoutSchedule s where s.workoutDay.program.id = :programId and s.status = :status")
+    List<WorkoutSchedule> findByProgramAndStatus(UUID programId, ScheduleStatus status);
+
     boolean existsByWorkoutDayId(UUID workoutDayId);
 
     long countByUserIdAndScheduledDateAndStatusNot(UUID userId, LocalDate date, ScheduleStatus status);

@@ -1,0 +1,41 @@
+%%{init: {"sequence": {"actorMargin": 8, "width": 120, "wrap": true, "messageMargin": 24, "noteMargin": 6, "boxMargin": 6, "messageFontSize": 15, "actorFontSize": 15, "noteFontSize": 14}}}%%
+sequenceDiagram
+  actor U as Người dùng
+  participant SH as ProgramSuggestionSheet
+  participant IC as AiInsightController
+  participant PS as ProgramSuggestionService
+  participant ST as AiInsightStore
+  participant SG as StructuredGenerator
+  participant FA as ai-service (FastAPI + Gemini)
+  participant PF as ProgramFormPage
+  U->>SH: Chọn số buổi/tuần, dụng cụ, thời lượng, bấm "Tạo giáo án"
+  SH->>IC: POST /api/v1/ai/program-suggestions (clientRequestId)
+  IC->>PS: suggest(userId, request)
+  PS->>ST: byClientRequest(userId, clientRequestId)
+  alt Đã có kết quả cùng clientRequestId
+    PS-->>IC: Trả lại bản nháp đã lưu, không gọi AI
+  else Hết 3 lượt gợi ý hôm nay hoặc hết lượt AI
+    PS-->>IC: 429 AI_SUGGESTION_LIMIT hoặc AI_RATE_LIMITED
+  else Cho phép
+    PS->>PS: Lọc ứng viên theo dụng cụ, độ khó, nhóm cơ (mã E1, E2...)
+    PS->>SG: generate(prompt, context, task, schema, validator)
+    SG->>FA: POST /internal/generate (responseSchema)
+    FA-->>SG: JSON theo schema
+    SG->>SG: Kiểm mã bài, số buổi, số bài, sets, reps, nghỉ
+    alt Sai ràng buộc
+      SG->>FA: Gọi lại 1 lần kèm lý do sai
+      FA-->>SG: JSON mới
+    end
+    alt Vẫn sai hoặc AI lỗi
+      SG-->>PS: Failed (AI_INVALID_OUTPUT / AI_UNAVAILABLE)
+      PS-->>IC: 422 hoặc 503
+    else Hợp lệ
+      SG-->>PS: Draft
+      PS->>ST: insert(ai_insights, PROGRAM_SUGGESTION, SUCCEEDED)
+      PS-->>IC: ProgramSuggestion
+      IC-->>SH: 200 bản nháp (buổi, bài, ảnh, lý do)
+      U->>SH: Bấm "Chỉnh và lưu"
+      SH->>PF: Mở form giáo án với bản nháp
+      Note over U,PF: Người dùng sửa rồi lưu qua POST /workout-programs có sẵn
+    end
+  end

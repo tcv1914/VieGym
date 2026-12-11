@@ -1,0 +1,696 @@
+[
+ {
+  "id": "0439",
+  "name_en": "dumbbell zottman curl",
+  "equipment": "dumbbell",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand up straight with a dumbbell in each hand, palms facing your body.",
+   "Keep your elbows close to your torso and rotate your palms to face forward.",
+   "Curl the dumbbells up to your shoulders while keeping your upper arms stationary.",
+   "At the top of the movement, rotate your wrists so that your palms are facing away from your body.",
+   "Slowly lower the dumbbells back to the starting position, rotating your palms back to facing your body.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "2294",
+  "name_en": "dumbbell zottman preacher curl",
+  "equipment": "dumbbell",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Sit on a preacher bench with a dumbbell in each hand, palms facing up and elbows resting on the pad.",
+   "Curl the dumbbells up towards your shoulders, keeping your upper arms stationary and your palms facing up.",
+   "At the top of the curl, rotate your wrists so that your palms are facing down.",
+   "Slowly lower the dumbbells back down to the starting position, rotating your wrists back to the starting position as you do so.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "2189",
+  "name_en": "dumbbells seated triceps extension",
+  "equipment": "dumbbell",
+  "target": "triceps",
+  "secondary_muscles": [
+   "shoulders"
+  ],
+  "steps_en": [
+   "Sit on a bench with your back straight and feet flat on the ground.",
+   "Hold a dumbbell in both hands with an overhand grip, and raise it above your head.",
+   "Bend your elbows and lower the dumbbell behind your head, keeping your upper arms close to your ears.",
+   "Extend your arms and raise the dumbbell back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1167",
+  "name_en": "dynamic chest stretch (male)",
+  "equipment": "body weight",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "shoulders",
+   "triceps"
+  ],
+  "steps_en": [
+   "Stand tall with your feet shoulder-width apart.",
+   "Extend your arms straight out to the sides, parallel to the ground.",
+   "Slowly bring your arms forward, crossing them in front of your body.",
+   "Feel the stretch in your chest muscles.",
+   "Hold the stretch for 10-30 seconds.",
+   "Return to the starting position and repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3287",
+  "name_en": "elbow dips",
+  "equipment": "body weight",
+  "target": "triceps",
+  "secondary_muscles": [
+   "chest",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Sit on the edge of a bench or chair with your hands gripping the edge next to your hips.",
+   "Slide your hips forward off the bench and straighten your legs, keeping your heels on the ground.",
+   "Bend your elbows and lower your body towards the ground, keeping your back close to the bench.",
+   "Pause for a moment at the bottom, then push through your hands to straighten your arms and lift your body back up to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1772",
+  "name_en": "elbow lift - reverse push-up",
+  "equipment": "body weight",
+  "target": "upper back",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Start by lying face down on the ground with your legs extended and your hands placed directly under your shoulders.",
+   "Engage your core and press through your palms to lift your upper body off the ground, keeping your elbows close to your sides.",
+   "Pause at the top for a moment, squeezing your upper back muscles.",
+   "Slowly lower your body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0443",
+  "name_en": "elbow-to-knee",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques"
+  ],
+  "steps_en": [
+   "Start by lying flat on your back with your knees bent and feet flat on the ground.",
+   "Place your hands behind your head with your elbows pointing outwards.",
+   "Engage your abs and lift your upper body off the ground, bringing your right elbow towards your left knee.",
+   "At the same time, bring your left knee towards your right elbow, creating a twisting motion.",
+   "Pause for a moment at the top, then slowly lower your upper body and extend your legs back to the starting position.",
+   "Repeat the movement, this time bringing your left elbow towards your right knee and your right knee towards your left elbow.",
+   "Continue alternating sides for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3292",
+  "name_en": "elevator",
+  "equipment": "body weight",
+  "target": "upper back",
+  "secondary_muscles": [
+   "shoulders",
+   "trapezius"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and your knees slightly bent.",
+   "Place your hands on your hips or cross them in front of your chest.",
+   "Keeping your back straight, slowly bend forward at the waist, lowering your upper body towards the ground.",
+   "Pause for a moment at the bottom, then slowly raise your upper body back up to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1332",
+  "name_en": "exercise ball alternating arm ups",
+  "equipment": "stability ball",
+  "target": "lats",
+  "secondary_muscles": [
+   "shoulders",
+   "core"
+  ],
+  "steps_en": [
+   "Sit on the stability ball with your feet flat on the ground and your back straight.",
+   "Hold a dumbbell in each hand with your palms facing inwards and your arms extended down by your sides.",
+   "Engage your core and slowly lift one arm up towards your shoulder, keeping your elbow slightly bent.",
+   "Pause for a moment at the top, then slowly lower your arm back down to the starting position.",
+   "Repeat the movement with the other arm.",
+   "Continue alternating arms for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1333",
+  "name_en": "exercise ball back extension with arms extended",
+  "equipment": "stability ball",
+  "target": "spine",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ],
+  "steps_en": [
+   "Place the stability ball on the ground and lie face down on top of it, with your hips resting on the ball and your feet against a wall for stability.",
+   "Extend your arms straight out in front of you, with your palms facing down.",
+   "Engage your core and slowly lift your upper body off the ball, keeping your back straight and your neck in line with your spine.",
+   "Pause for a moment at the top, then slowly lower your upper body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1334",
+  "name_en": "exercise ball back extension with hands behind head",
+  "equipment": "stability ball",
+  "target": "spine",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ],
+  "steps_en": [
+   "Place the stability ball on the ground and lie face down on top of it with your hips resting on the ball.",
+   "Position your feet against a wall or other stable surface for support.",
+   "Cross your arms behind your head, with your hands touching the back of your head.",
+   "Engage your core and slowly lift your upper body off the ball, extending your back until your body forms a straight line from your head to your hips.",
+   "Pause for a moment at the top of the movement, then slowly lower your upper body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1335",
+  "name_en": "exercise ball back extension with knees off ground",
+  "equipment": "stability ball",
+  "target": "spine",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ],
+  "steps_en": [
+   "Place the stability ball on the ground and lie face down on top of it, with your hips resting on the ball and your feet against a wall for stability.",
+   "Position your hands behind your head or crossed over your chest.",
+   "Engage your core and slowly lift your upper body off the ball, extending your back until your body forms a straight line from your head to your heels.",
+   "Pause for a moment at the top, then slowly lower your upper body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1336",
+  "name_en": "exercise ball back extension with rotation",
+  "equipment": "stability ball",
+  "target": "spine",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ],
+  "steps_en": [
+   "Start by lying face down on the stability ball with your hips resting on the ball and your feet firmly planted on the ground.",
+   "Place your hands behind your head or cross them over your chest.",
+   "Engage your core and slowly lift your upper body off the ball, extending your back until your body forms a straight line from your head to your heels.",
+   "Pause for a moment at the top, then slowly rotate your torso to one side, keeping your hips and legs stable.",
+   "Return to the center and repeat the rotation to the other side.",
+   "Lower your upper body back down to the starting position and repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1744",
+  "name_en": "exercise ball dip",
+  "equipment": "stability ball",
+  "target": "triceps",
+  "secondary_muscles": [
+   "chest",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Sit on the stability ball with your feet flat on the ground and your knees bent at a 90-degree angle.",
+   "Place your hands on the ball beside your hips, fingers pointing forward.",
+   "Engage your triceps and push through your hands to lift your body off the ball, straightening your arms.",
+   "Lower your body back down by bending your elbows, keeping them close to your sides.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1559",
+  "name_en": "exercise ball hip flexor stretch",
+  "equipment": "stability ball",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings"
+  ],
+  "steps_en": [
+   "Place the stability ball on the ground and kneel in front of it.",
+   "Place your right foot on top of the stability ball, with your knee bent at a 90-degree angle.",
+   "Extend your left leg behind you, keeping it straight.",
+   "Lean forward, pushing your hips towards the stability ball, until you feel a stretch in your right hip flexor.",
+   "Hold the stretch for 20-30 seconds, then switch sides and repeat."
+  ]
+ },
+ {
+  "id": "1338",
+  "name_en": "exercise ball hug",
+  "equipment": "stability ball",
+  "target": "spine",
+  "secondary_muscles": [
+   "shoulders",
+   "chest"
+  ],
+  "steps_en": [
+   "Sit on the stability ball with your feet flat on the ground and your back straight.",
+   "Hold the stability ball with both hands, hugging it close to your chest.",
+   "Engage your core muscles and slowly lean back, keeping your back straight and your feet planted on the ground.",
+   "Continue leaning back until you feel a stretch in your back muscles.",
+   "Hold the position for a few seconds, then slowly return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1339",
+  "name_en": "exercise ball lat stretch",
+  "equipment": "stability ball",
+  "target": "lats",
+  "secondary_muscles": [
+   "shoulders",
+   "triceps"
+  ],
+  "steps_en": [
+   "Sit on a stability ball with your feet flat on the ground and your back straight.",
+   "Hold a dumbbell in one hand and extend your arm straight up overhead.",
+   "Slowly lean to the opposite side, feeling a stretch in your lat muscle.",
+   "Hold the stretch for 20-30 seconds, then return to the starting position.",
+   "Repeat on the other side."
+  ]
+ },
+ {
+  "id": "1341",
+  "name_en": "exercise ball lower back stretch (pyramid)",
+  "equipment": "stability ball",
+  "target": "lats",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ],
+  "steps_en": [
+   "Sit on the stability ball with your feet flat on the ground and your knees bent at a 90-degree angle.",
+   "Slowly walk your feet forward, rolling the ball down your back until your lower back is resting on the ball.",
+   "Place your hands behind your head or cross them over your chest.",
+   "Engage your core and slowly lower your upper body towards the ground, allowing your lower back to stretch over the ball.",
+   "Hold the stretch for a few seconds, then slowly return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1342",
+  "name_en": "exercise ball lying side lat stretch",
+  "equipment": "stability ball",
+  "target": "lats",
+  "secondary_muscles": [
+   "shoulders",
+   "triceps"
+  ],
+  "steps_en": [
+   "Lie on your side with your legs extended and your head supported by the stability ball.",
+   "Place your top arm on the ball for stability.",
+   "Reach your top arm overhead and allow your torso to rotate slightly.",
+   "Feel the stretch in your lat muscles on the side of your body.",
+   "Hold the stretch for 20-30 seconds, then switch sides and repeat."
+  ]
+ },
+ {
+  "id": "1382",
+  "name_en": "exercise ball on the wall calf raise",
+  "equipment": "dumbbell",
+  "target": "calves",
+  "secondary_muscles": [
+   "hamstrings",
+   "quadriceps"
+  ],
+  "steps_en": [
+   "Stand with your back against a wall and place an exercise ball between your lower back and the wall.",
+   "Position your feet shoulder-width apart, with your toes pointing forward.",
+   "Hold a dumbbell in each hand, with your arms extended by your sides.",
+   "Raise your heels off the ground, lifting your body weight onto the balls of your feet.",
+   "Pause for a moment at the top, then slowly lower your heels back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3241",
+  "name_en": "exercise ball on the wall calf raise (tennis ball between ankles)",
+  "equipment": "dumbbell",
+  "target": "calves",
+  "secondary_muscles": [
+   "hamstrings",
+   "quadriceps"
+  ],
+  "steps_en": [
+   "Stand facing a wall with your feet shoulder-width apart.",
+   "Place an exercise ball between the wall and your lower back.",
+   "Hold a dumbbell in each hand, with your arms extended by your sides.",
+   "Place a tennis ball between your ankles.",
+   "Raise your heels off the ground, lifting your body up onto your toes.",
+   "Pause for a moment at the top, then slowly lower your heels back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3240",
+  "name_en": "exercise ball on the wall calf raise (tennis ball between knees)",
+  "equipment": "dumbbell",
+  "target": "calves",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings"
+  ],
+  "steps_en": [
+   "Stand with your back against a wall and place an exercise ball between your lower back and the wall.",
+   "Position your feet shoulder-width apart and slightly in front of you.",
+   "Hold a dumbbell in each hand, with your arms extended by your sides.",
+   "Place a tennis ball between your knees.",
+   "Raise your heels off the ground, lifting your body up onto your toes.",
+   "Pause for a moment at the top, then slowly lower your heels back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1416",
+  "name_en": "exercise ball one leg prone lower body rotation",
+  "equipment": "stability ball",
+  "target": "glutes",
+  "secondary_muscles": [
+   "hamstrings",
+   "quadriceps",
+   "core"
+  ],
+  "steps_en": [
+   "Lie face down on the stability ball with your hips resting on the ball and your legs extended straight behind you.",
+   "Place your hands on the ground in front of you for support.",
+   "Engage your glutes and core muscles to stabilize your body.",
+   "Slowly lift one leg off the ground, keeping it straight and parallel to the floor.",
+   "Rotate your leg outward, away from your body, while keeping your hips and upper body stable.",
+   "Pause for a moment at the end of the rotation, then slowly return your leg to the starting position.",
+   "Repeat the rotation with the other leg.",
+   "Continue alternating legs for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1417",
+  "name_en": "exercise ball one legged diagonal kick hamstring curl",
+  "equipment": "stability ball",
+  "target": "glutes",
+  "secondary_muscles": [
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Start by lying on your back with your legs extended and your heels resting on top of the stability ball.",
+   "Place your arms by your sides for stability.",
+   "Engage your glutes and core muscles to lift your hips off the ground, creating a straight line from your shoulders to your heels.",
+   "Bend your right knee and bring it towards your chest, keeping your left leg extended and your foot flexed.",
+   "Kick your right leg diagonally across your body, extending it fully and engaging your hamstrings.",
+   "Slowly return your right leg to the starting position, maintaining control and stability.",
+   "Repeat the movement with your left leg, alternating sides for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1296",
+  "name_en": "exercise ball pike push up",
+  "equipment": "stability ball",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "shoulders",
+   "triceps",
+   "core"
+  ],
+  "steps_en": [
+   "Start in a push-up position with your hands on the floor and your shins resting on the stability ball.",
+   "Engage your core and lift your hips up towards the ceiling, rolling the ball towards your hands.",
+   "Keep your legs straight and your body in a pike position, forming an inverted V shape.",
+   "Bend your elbows and lower your upper body towards the floor, keeping your head in line with your hands.",
+   "Push through your hands and extend your arms to return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1343",
+  "name_en": "exercise ball prone leg raise",
+  "equipment": "stability ball",
+  "target": "spine",
+  "secondary_muscles": [
+   "abdominals",
+   "glutes"
+  ],
+  "steps_en": [
+   "Lie face down on a mat with your legs extended and your toes resting on top of the stability ball.",
+   "Place your hands on the ground, shoulder-width apart, and engage your core muscles.",
+   "Keeping your legs straight, slowly lift them off the ground, using your lower back and glutes to raise them as high as possible.",
+   "Pause for a moment at the top, then slowly lower your legs back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1560",
+  "name_en": "exercise ball seated hamstring stretch",
+  "equipment": "stability ball",
+  "target": "hamstrings",
+  "secondary_muscles": [
+   "glutes",
+   "lower back"
+  ],
+  "steps_en": [
+   "Sit on the stability ball with your feet flat on the ground and your knees bent at a 90-degree angle.",
+   "Slowly roll the ball forward, walking your feet out until your upper back is resting on the ball and your legs are extended straight in front of you.",
+   "Place your hands on your hips for support.",
+   "Engage your core and slowly lower your upper body towards the ground, keeping your back straight and your chest lifted.",
+   "Stop when you feel a stretch in your hamstrings, and hold the position for 20-30 seconds.",
+   "Slowly return to the starting position by pushing through your heels and using your hamstrings to pull yourself back up.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1745",
+  "name_en": "exercise ball seated triceps stretch",
+  "equipment": "stability ball",
+  "target": "triceps",
+  "secondary_muscles": [
+   "shoulders"
+  ],
+  "steps_en": [
+   "Sit on a stability ball with your feet flat on the ground and your back straight.",
+   "Hold a dumbbell in one hand and extend your arm straight up above your head.",
+   "Bend your elbow and lower the dumbbell behind your head, keeping your upper arm close to your ear.",
+   "Hold the stretch for a few seconds, then return to the starting position.",
+   "Repeat with the other arm."
+  ]
+ },
+ {
+  "id": "1746",
+  "name_en": "exercise ball supine triceps extension",
+  "equipment": "dumbbell",
+  "target": "triceps",
+  "secondary_muscles": [
+   "shoulders"
+  ],
+  "steps_en": [
+   "Sit on an exercise ball with your feet flat on the ground and your knees bent at a 90-degree angle.",
+   "Hold a dumbbell with both hands and extend your arms straight up towards the ceiling.",
+   "Slowly lower the dumbbell behind your head, keeping your elbows close to your ears.",
+   "Pause for a moment, then raise the dumbbell back up to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1747",
+  "name_en": "ez bar french press on exercise ball",
+  "equipment": "ez barbell",
+  "target": "triceps",
+  "secondary_muscles": [
+   "shoulders"
+  ],
+  "steps_en": [
+   "Sit on an exercise ball and hold an EZ barbell with an overhand grip.",
+   "Extend your arms straight up, keeping your elbows close to your head.",
+   "Slowly lower the barbell behind your head by bending your elbows.",
+   "Pause for a moment, then extend your arms back up to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3010",
+  "name_en": "ez bar lying bent arms pullover",
+  "equipment": "ez barbell",
+  "target": "lats",
+  "secondary_muscles": [
+   "triceps",
+   "chest"
+  ],
+  "steps_en": [
+   "Lie flat on a bench with your head at one end and your feet on the floor.",
+   "Hold the EZ barbell with a pronated grip (palms facing away from you) and your hands shoulder-width apart.",
+   "Extend your arms straight above your chest, keeping a slight bend in your elbows.",
+   "Lower the barbell in an arc motion behind your head, maintaining the slight bend in your elbows.",
+   "Pause for a moment, then return the barbell to the starting position by reversing the arc motion.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1748",
+  "name_en": "ez bar lying close grip triceps extension behind head",
+  "equipment": "ez barbell",
+  "target": "triceps",
+  "secondary_muscles": [
+   "shoulders"
+  ],
+  "steps_en": [
+   "Lie flat on a bench with your feet flat on the ground and your head at the end of the bench.",
+   "Hold the ez barbell with a close grip, palms facing up, and extend your arms straight up over your chest.",
+   "Keeping your upper arms stationary, slowly lower the barbell behind your head by bending your elbows.",
+   "Pause for a moment, then extend your arms back up to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1344",
+  "name_en": "ez bar reverse grip bent over row",
+  "equipment": "ez barbell",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and knees slightly bent.",
+   "Hold the ez barbell with an underhand grip, palms facing up, and hands shoulder-width apart.",
+   "Bend forward at the hips, keeping your back straight and chest up, until your torso is almost parallel to the floor.",
+   "Pull the ez barbell towards your lower chest, squeezing your shoulder blades together.",
+   "Pause for a moment at the top, then slowly lower the ez barbell back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1682",
+  "name_en": "ez bar seated close grip concentration curl",
+  "equipment": "ez barbell",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Sit on a bench with your feet flat on the ground and hold an EZ barbell with an underhand grip.",
+   "Rest your elbow on the inside of your thigh, just above the knee.",
+   "Curl the barbell up towards your shoulder while keeping your upper arm stationary.",
+   "Squeeze your biceps at the top of the movement, then slowly lower the barbell back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1749",
+  "name_en": "ez bar standing french press",
+  "equipment": "ez barbell",
+  "target": "triceps",
+  "secondary_muscles": [
+   "shoulders"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and hold the ez barbell with an overhand grip.",
+   "Raise the barbell above your head, fully extending your arms.",
+   "Keeping your upper arms close to your head, slowly lower the barbell behind your head by bending your elbows.",
+   "Pause for a moment, then extend your arms back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0445",
+  "name_en": "ez barbell anti gravity press",
+  "equipment": "ez barbell",
+  "target": "delts",
+  "secondary_muscles": [
+   "triceps",
+   "chest"
+  ],
+  "steps_en": [
+   "Start by standing with your feet shoulder-width apart and holding the ez barbell with an overhand grip.",
+   "Raise the barbell to shoulder height, keeping your elbows slightly bent and your palms facing forward.",
+   "Press the barbell overhead, extending your arms fully.",
+   "Lower the barbell back to shoulder height and repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1627",
+  "name_en": "ez barbell close grip preacher curl",
+  "equipment": "ez barbell",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Sit on a preacher curl bench and place your upper arms on the pad, gripping the ez barbell with an underhand grip.",
+   "Rest your triceps on the pad and fully extend your arms, keeping your back straight.",
+   "Slowly curl the barbell towards your shoulders, contracting your biceps.",
+   "Pause for a moment at the top, squeezing your biceps.",
+   "Lower the barbell back to the starting position, fully extending your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0446",
+  "name_en": "ez barbell close-grip curl",
+  "equipment": "ez barbell",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand up straight with your feet shoulder-width apart and hold the ez barbell with an underhand grip, hands shoulder-width apart.",
+   "Keep your elbows close to your torso and your upper arms stationary throughout the movement.",
+   "Curl the barbell up towards your shoulders, contracting your biceps.",
+   "Pause for a moment at the top, then slowly lower the barbell back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0447",
+  "name_en": "ez barbell curl",
+  "equipment": "ez barbell",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand up straight with your feet shoulder-width apart and hold the ez barbell with an underhand grip, palms facing up.",
+   "Keep your elbows close to your torso and your upper arms stationary throughout the movement.",
+   "Exhale as you curl the barbell up towards your shoulders, contracting your biceps.",
+   "Pause for a moment at the top, then inhale as you slowly lower the barbell back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0448",
+  "name_en": "ez barbell decline close grip face press",
+  "equipment": "ez barbell",
+  "target": "triceps",
+  "secondary_muscles": [
+   "chest",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Lie on a decline bench with your head lower than your feet.",
+   "Grasp the ez barbell with a close grip, palms facing each other.",
+   "Extend your arms straight up above your chest, keeping your elbows close to your body.",
+   "Lower the barbell towards your forehead by bending your elbows.",
+   "Pause for a moment, then press the barbell back up to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ }
+]

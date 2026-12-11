@@ -138,9 +138,8 @@ class _ProgressSectionState extends ConsumerState<ProgressSection> {
             'cao nhất ${kgText(values.reduce((a, b) => a > b ? a : b))} ${metric.unit}. '
             'Chạm một chấm để mở buổi tập.',
             key: const Key('progress-summary'),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: scheme.onSurfaceVariant,
-            ),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: scheme.onSurfaceVariant),
           ),
         ],
       ],
@@ -166,9 +165,9 @@ class ProgressEmpty extends StatelessWidget {
         const SizedBox(height: 10),
         FilledButton.icon(
           key: const Key('progress-free'),
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const LogFormPage.free()),
-          ),
+          onPressed: () => Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const LogFormPage.free())),
           icon: const Icon(Icons.bolt_rounded),
           label: const Text('Tập tự do'),
         ),

@@ -9,12 +9,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.jayway.jsonpath.JsonPath;
 import com.viegym.backend.TestcontainersConfiguration;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,7 +37,9 @@ import org.springframework.test.web.servlet.ResultActions;
 @Import(TestcontainersConfiguration.class)
 class ExerciseLibraryIntegrationTests {
     private static final String PASSWORD = "Matkhau123";
+    // Test tìm/lọc chạy trên 32 bài V5; bài nạp từ dataset (V16, code 'ds-%') tạm ẩn trong mỗi test.
     private static final int SEEDED_ACTIVE = 32;
+    private static final int DATASET_SEEDED = 1295;
     // Bài ẩn khớp mọi bộ lọc của bài "Đẩy ngực với tạ đơn": lộ ra ở đâu là test bắt được.
     private static final UUID INACTIVE_ID = UUID.fromString("00000000-0000-0000-0000-0000000e0699");
     private static final String PUSH_UP_ID = "485e3b1c-daf3-5a2c-9b07-7093d2b0987d";
@@ -55,7 +61,13 @@ class ExerciseLibraryIntegrationTests {
                     'BEGINNER', 'Bước', 'Lỗi', false)
             on conflict (code) do nothing
             """, INACTIVE_ID);
+        jdbc.update("update exercises set is_active = false where code like 'ds-%'");
         access = newAccess();
+    }
+
+    @AfterEach
+    void restoreDatasetExercises() {
+        jdbc.update("update exercises set is_active = true where code like 'ds-%'");
     }
 
     // EX01, EX06 — đi hết các trang: đủ bài active, không trùng, không lẫn bài ẩn.
@@ -213,14 +225,50 @@ class ExerciseLibraryIntegrationTests {
     void seedIsConsistent() {
         List<Map<String, Object>> rows = jdbc.queryForList(
             "select code, name, name_search from exercises where code not like 'test-%'");
-        assertThat(rows).hasSize(SEEDED_ACTIVE);
+        assertThat(rows).hasSize(SEEDED_ACTIVE + DATASET_SEEDED);
         assertThat(rows).allSatisfy(row ->
             assertThat(row.get("name_search")).as((String) row.get("code"))
                 .isEqualTo(SearchText.normalize((String) row.get("name"))));
         assertThat(jdbc.queryForObject("select id::text from exercises where code = 'push-up'", String.class))
             .isEqualTo(PUSH_UP_ID);
         assertThat(jdbc.queryForObject("select count(*) from exercises where media_url is not null", Integer.class))
-            .isEqualTo(29);
+            .isEqualTo(29 + DATASET_SEEDED);
+    }
+
+    // V16 — bài dataset: id = uuid5(NAMESPACE_URL, 'viegym:exercise:' + code), đủ nội dung, media có trong classpath.
+    @Test
+    void datasetSeedIsComplete() throws Exception {
+        List<Map<String, Object>> rows = jdbc.queryForList("select id::text as id, code, instructions, "
+            + "common_mistakes, thumbnail_url, media_url from exercises where code like 'ds-%'");
+        assertThat(rows).hasSize(DATASET_SEEDED);
+        for (Map<String, Object> row : rows) {
+            String code = (String) row.get("code");
+            assertThat(row.get("id")).as(code).isEqualTo(uuid5Url("viegym:exercise:" + code).toString());
+            assertThat((String) row.get("instructions")).as(code).isNotBlank();
+            assertThat(((String) row.get("common_mistakes")).split("\n")).as(code).hasSizeBetween(2, 3);
+            // JPG nằm trong git; GIF không (DB chỉ lưu path, file chép bằng tools/exercise-import/copy_media.py).
+            String thumb = (String) row.get("thumbnail_url");
+            assertThat(getClass().getResource("/static/media/" + thumb)).as(code + " " + thumb).isNotNull();
+            assertThat((String) row.get("media_url")).as(code)
+                .isEqualTo(thumb.substring(0, thumb.length() - 4) + ".gif");
+        }
+
+        restoreDatasetExercises();
+        assertThat(names(Map.of("keyword", "barbell seated calf raise"))).hasSize(2);
+        list(Map.of()).andExpect(jsonPath("$.totalItems").value(SEEDED_ACTIVE + DATASET_SEEDED));
+    }
+
+    private static UUID uuid5Url(String name) throws Exception {
+        MessageDigest sha1 = MessageDigest.getInstance("SHA-1");
+        ByteBuffer ns = ByteBuffer.allocate(16);
+        UUID url = UUID.fromString("6ba7b811-9dad-11d1-80b4-00c04fd430c8"); // NAMESPACE_URL
+        ns.putLong(url.getMostSignificantBits()).putLong(url.getLeastSignificantBits());
+        sha1.update(ns.array());
+        byte[] h = sha1.digest(name.getBytes(StandardCharsets.UTF_8));
+        h[6] = (byte) ((h[6] & 0x0f) | 0x50);
+        h[8] = (byte) ((h[8] & 0x3f) | 0x80);
+        ByteBuffer bb = ByteBuffer.wrap(h, 0, 16);
+        return new UUID(bb.getLong(), bb.getLong());
     }
 
     @Test

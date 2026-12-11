@@ -63,3 +63,13 @@ Nội dung đầy đủ (các bước, lỗi thường gặp) nằm trong migrat
 ## Fixture kiểm thử
 
 Bài inactive chỉ được tạo trong integration test (`ExerciseLibraryIntegrationTests`), không nằm trong seed.
+
+## Nạp toàn bộ exercises-dataset (V16, 2026-12-06)
+
+`V15__seed_dataset_exercises.sql` thêm **1295 bài** còn lại của `exercises-dataset-main` (1324 bài trừ 29 bài đã có trong V5). Tổng thư viện: 1327 bài.
+
+- `code = 'ds-<id dataset>'`, `id = uuid5(NAMESPACE_URL, 'viegym:exercise:' + code)`; cố định, không đổi.
+- Tên/hướng dẫn tiếng Việt là **bản dịch máy chưa duyệt**; "lỗi thường gặp" do AI soạn. `content_source` ghi rõ để admin lọc và duyệt dần. Bản dịch gốc: `data/exercises-vi/out/batch_*.json`.
+- Ánh xạ: `target` → `muscle_group` (pectorals/serratus→CHEST, lats/upper back/traps/spine/levator→BACK, delts→SHOULDERS, biceps/triceps/forearms→ARMS, quads/hamstrings/calves/adductors/abductors→LEGS, glutes→GLUTES, abs→CORE, cardiovascular system→CARDIO). `equipment`: body weight→NONE; dumbbell; barbell/ez/olympic/trap bar→BARBELL; leverage/smith/sled/assisted/máy cardio→MACHINE; cable; band/resistance band→BAND; còn lại (kettlebell, bóng, rope, weighted…)→OTHER. `difficulty` lấy `level` của free-exercise-db khi ghép được (expert→ADVANCED), không thì NONE/MACHINE/BAND/CABLE→BEGINNER, còn lại INTERMEDIATE.
+- Media: 1295 JPG + 1295 GIF trong `static/media/exercises/`, cùng giấy phép Gym visual như V5. DB chỉ lưu path. **JPG (~12 MB) có trong git; GIF (~126 MB) bị `.gitignore`** — sau khi clone (và trước khi build jar/Docker image) chạy `python -I tools/exercise-import/copy_media.py` để chép GIF từ `exercises-dataset-main/`. Thiếu GIF thì API vẫn trả `mediaUrl` nhưng file 404: danh sách vẫn có ảnh JPG, trang chi tiết hiện "Chưa tải được hình minh họa".
+- Sinh lại: `python -I tools/exercise-import/prepare_batches.py` (tạo lô dịch), `check_batch.py all` (kiểm bản dịch), `build_migration.py` (sinh SQL). Không sửa V16 sau khi đã chạy; sửa nội dung bằng migration mới hoặc trang admin.

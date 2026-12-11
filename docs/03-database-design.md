@@ -254,6 +254,7 @@ Ràng buộc: partial UNIQUE (`program_id`, `day_order`) WHERE `archived_at IS N
 | `target_sets` | SMALLINT | 1–10 |
 | `target_reps` | SMALLINT | 1–100 |
 | `rest_seconds` | SMALLINT | 0–600 |
+| `target_weight_kg` | NUMERIC(5,2) NULL | 0–999,99; NULL = chưa đặt, 0 = không dùng tạ ngoài (V22, docs/47 B1) |
 | `created_at`, `updated_at` | TIMESTAMPTZ | Bắt buộc |
 
 Thêm ngày 7: UNIQUE (`workout_day_id`, `exercise_id`) — một bài không lặp trong cùng buổi.
@@ -375,6 +376,7 @@ Ràng buộc: **UNIQUE (`user_id`, `plan_date`)** — một thực đơn/user/ng
 | `carbs_per_serving_snapshot` | NUMERIC(6,2) | |
 | `fat_per_serving_snapshot` | NUMERIC(6,2) | |
 | `data_quality_snapshot` | VARCHAR(10) | [Ngày 10] `SOURCED` \| `ESTIMATED` \| `DEMO` lúc thêm |
+| `eaten_at` | TIMESTAMPTZ | [V21, docs/47 §A] NULL = chưa ăn; có giá trị = thời điểm tích "đã ăn" |
 | `created_at`, `updated_at` | TIMESTAMPTZ | Bắt buộc |
 
 Index: (`meal_plan_id`, `created_at`, `id`), (`food_id`). Thiết kế ngày 10: `23-meal-planner-design.md`.

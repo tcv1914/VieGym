@@ -9,6 +9,7 @@ import com.viegym.backend.health.entity.NutritionTarget;
 import com.viegym.backend.health.repository.NutritionTargetRepository;
 import com.viegym.backend.meal.dto.MealDtos.AddEntryRequest;
 import com.viegym.backend.meal.dto.MealDtos.EntryItem;
+import com.viegym.backend.meal.dto.MealDtos.MealEatenRequest;
 import com.viegym.backend.meal.dto.MealDtos.MealPlanView;
 import com.viegym.backend.meal.dto.MealDtos.Nutrients;
 import com.viegym.backend.meal.dto.MealDtos.UpdateEntryRequest;
@@ -26,6 +27,7 @@ import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -128,6 +130,42 @@ public class MealPlanService {
         return view(userId, plan.getPlanDate(), entryRepository.findByPlan(plan.getId()));
     }
 
+    /** docs/47 §A2: tích/bỏ tích một món; chỉ hôm nay và ngày đã qua. */
+    @Transactional
+    public MealPlanView setEaten(UUID userId, UUID entryId, boolean eaten) {
+        User user = userRepository.findForUpdate(userId).orElseThrow(MealPlanService::userNotFound);
+        MealEntry entry = entryRepository.findOwned(entryId, userId).orElseThrow(MealPlanService::entryNotFound);
+        MealPlan plan = entry.getMealPlan();
+        checkNotFuture(plan.getPlanDate(), today(user));
+        Instant now = now();
+        entry.markEaten(eaten, now);
+        plan.touch(now);
+        entryRepository.flush();
+        return view(userId, plan.getPlanDate(), entryRepository.findByPlan(plan.getId()));
+    }
+
+    /** Đánh dấu mọi món của một bữa; bữa trống → không đổi gì. */
+    @Transactional
+    public MealPlanView setMealEaten(UUID userId, MealEatenRequest request) {
+        User user = userRepository.findForUpdate(userId).orElseThrow(MealPlanService::userNotFound);
+        checkNotFuture(request.date(), today(user));
+        List<MealEntry> meal = entryRepository.findMeal(userId, request.date(), request.mealType());
+        if (!meal.isEmpty()) {
+            Instant now = now();
+            meal.forEach(e -> e.markEaten(request.eaten(), now));
+            meal.get(0).getMealPlan().touch(now);
+            entryRepository.flush();
+        }
+        return get(userId, request.date());
+    }
+
+    private static void checkNotFuture(LocalDate planDate, LocalDate today) {
+        if (planDate.isAfter(today)) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "MEAL_DATE_IN_FUTURE",
+                "Chỉ đánh dấu đã ăn cho hôm nay hoặc ngày đã qua");
+        }
+    }
+
     private MealPlanView view(UUID userId, LocalDate date, List<MealEntry> entries) {
         Map<MealType, List<EntryItem>> meals = new EnumMap<>(MealType.class);
         Map<MealType, MealNutrition> sums = new EnumMap<>(MealType.class);
@@ -136,6 +174,10 @@ public class MealPlanService {
             sums.put(type, MealNutrition.ZERO);
         }
         MealNutrition total = MealNutrition.ZERO;
+        MealNutrition eatenTotal = MealNutrition.ZERO;
+        Map<UUID, String> images = new HashMap<>();
+        foodRepository.findAllById(entries.stream().map(MealEntry::getFoodId).distinct().toList())
+            .forEach(f -> images.put(f.getId(), f.getImageUrl()));
         for (MealEntry e : entries) {
             MealNutrition n = MealNutrition.of(e.getServings(), e.getKcalPerServing(), e.getProteinPerServing(),
                 e.getCarbsPerServing(), e.getFatPerServing());
@@ -143,7 +185,11 @@ public class MealPlanService {
             meals.get(e.getMealType()).add(new EntryItem(e.getId(), e.getFoodId(), e.getFoodName(), e.getMealType(),
                 e.getServingDescription(), e.getServingSize(), e.getServingUnit(), e.getServings(),
                 e.getKcalPerServing(), e.getProteinPerServing(), e.getCarbsPerServing(), e.getFatPerServing(),
-                r.kcal(), r.proteinG(), r.carbsG(), r.fatG(), e.getDataQuality(), e.getCreatedAt()));
+                r.kcal(), r.proteinG(), r.carbsG(), r.fatG(), e.getDataQuality(), e.getCreatedAt(),
+                e.getEatenAt() != null, e.getEatenAt(), images.get(e.getFoodId())));
+            if (e.getEatenAt() != null) {
+                eatenTotal = eatenTotal.plus(n);
+            }
             sums.merge(e.getMealType(), n, MealNutrition::plus);
             total = total.plus(n);
         }
@@ -153,16 +199,18 @@ public class MealPlanService {
         NutritionTarget target = targetRepository.findByUserId(userId).orElse(null);
         Nutrients targets = null;
         Nutrients remaining = null;
+        Nutrients eatenRemaining = null;
         Instant calculatedAt = null;
         if (target != null) {
             MealNutrition t = new MealNutrition(target.getTargetKcal(), target.getProteinG(), target.getCarbsG(),
                 target.getFatG());
             targets = t.rounded();
             remaining = total.remainingOf(t).rounded();
+            eatenRemaining = eatenTotal.remainingOf(t).rounded();
             calculatedAt = target.getCalculatedAt();
         }
         return new MealPlanView(date, entries.size(), meals, mealTotals, total.rounded(), targets, remaining,
-            calculatedAt);
+            calculatedAt, eatenTotal.rounded(), eatenRemaining);
     }
 
     private static void checkWritableDate(LocalDate date, LocalDate today) {

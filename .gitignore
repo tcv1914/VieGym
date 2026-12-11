@@ -40,3 +40,16 @@ secrets/
 
 # Dataset bài tập tải về (không commit)
 exercises-dataset-main/
+
+# GIF bài tập nạp từ exercises-dataset (V16): DB chỉ lưu path, file chép lại bằng
+# python -I tools/exercise-import/copy_media.py. 29 GIF của V5 đã được track từ trước nên không bị ảnh hưởng.
+backend/src/main/resources/static/media/exercises/*.gif
+
+# Tài liệu gốc tải về cho kho tri thức (~300 MB, PDF tháp dinh dưỡng...): không commit
+data/external/
+
+# Đồ án: bỏ node_modules của công cụ dựng và các file Word/PDF xuất ra
+do-an/tools/node_modules/
+do-an/*.docx
+do-an/*.pdf
+/Đatn.pdf

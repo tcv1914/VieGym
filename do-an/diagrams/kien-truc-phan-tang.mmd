@@ -1,0 +1,28 @@
+flowchart TB
+  subgraph CL["Máy khách"]
+    direction LR
+    APP["Ứng dụng Flutter<br/>(presentation – application – data)"]
+    ADM["Trang quản trị React"]
+  end
+  subgraph BE["Backend Spring Boot"]
+    direction TB
+    SEC["Lớp bảo mật<br/>SecurityConfig, SessionJwtConverter"]
+    CTL["Lớp Controller<br/>AuthController, WorkoutLogController, MealPlanController, AiCoachController, AdminController ..."]
+    SVC["Lớp Service<br/>AuthService, SessionService, HealthProfileService, WorkoutLogService, MealPlanService, AiCoachService, AdminFoodService ..."]
+    REP["Lớp Repository (Spring Data JPA)<br/>UserRepository, FoodRepository, WorkoutLogRepository ..."]
+    ENT["Lớp thực thể<br/>User, HealthProfile, WorkoutLog, MealEntry, AiMessage ..."]
+    EXH["GlobalExceptionHandler<br/>ApiException → ApiError"]
+  end
+  DB[("PostgreSQL<br/>Flyway V1–V14")]
+  AIS["ai-service (FastAPI)"]
+  GEM["Gemini API"]
+  APP -->|"HTTPS, JSON, Bearer access token"| SEC
+  ADM -->|"HTTPS, JSON, Bearer access token"| SEC
+  SEC --> CTL
+  CTL --> SVC
+  SVC --> REP
+  REP --> ENT
+  ENT --> DB
+  SVC -.->|"HttpAiClient, X-Internal-Key"| AIS
+  AIS --> GEM
+  CTL -.-> EXH

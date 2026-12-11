@@ -1,0 +1,32 @@
+%%{init: {"sequence": {"actorMargin": 8, "width": 115, "wrap": true, "messageMargin": 24, "noteMargin": 6, "boxMargin": 6, "messageFontSize": 15, "actorFontSize": 15, "noteFontSize": 14}}}%%
+sequenceDiagram
+  actor A as Quản trị viên
+  participant FF as FoodForm (React)
+  participant AC as AdminController
+  participant AF as AdminFoodService
+  participant FR as FoodRepository
+  participant AA as AdminAudit
+  participant LR as AuditLogRepository
+  A->>FF: Sửa món ăn, bấm Lưu (kèm revision đang xem)
+  FF->>AC: PUT /api/v1/admin/foods/{id}
+  Note over AC: Chỉ cho phép role ADMIN
+  AC->>AF: update(adminId, id, request)
+  AF->>FR: findForUpdate(id)
+  alt Không tìm thấy món
+    AF-->>AC: ApiException 404 NOT_FOUND
+    AC-->>FF: 404
+  else request.revision khác food.revision
+    AF-->>AC: ApiException 409 VERSION_CONFLICT (currentRevision)
+    AC-->>FF: 409, yêu cầu tải lại dữ liệu
+  else Revision khớp
+    AF->>AF: AdminAudit.diff(before, after)
+    alt Không có trường nào đổi
+      AF-->>AC: Trả bản hiện tại, không ghi audit
+    else Có thay đổi
+      AF->>FR: food.update(after) (tăng revision), flush()
+      AF->>AA: record(adminId, action, FOOD, foodId, changedFields)
+      AA->>LR: save(AuditLog) (cùng giao dịch)
+      AF-->>AC: AdminFoodDetail (revision mới)
+      AC-->>FF: 200
+    end
+  end

@@ -1,0 +1,717 @@
+[
+ {
+  "id": "3231",
+  "name_en": "two toe touch (male)",
+  "equipment": "body weight",
+  "target": "spine",
+  "secondary_muscles": [
+   "hamstrings",
+   "glutes"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and your arms extended out to the sides.",
+   "Bend forward at the waist, keeping your back straight and your knees slightly bent.",
+   "Reach down towards your toes with both hands, keeping your legs straight.",
+   "Pause for a moment at the bottom, then slowly return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1365",
+  "name_en": "upper back stretch",
+  "equipment": "body weight",
+  "target": "upper back",
+  "secondary_muscles": [
+   "shoulders"
+  ],
+  "steps_en": [
+   "Stand up straight with your feet shoulder-width apart.",
+   "Extend your arms straight in front of you, parallel to the ground.",
+   "Interlace your fingers and rotate your palms away from your body.",
+   "Slowly raise your arms overhead, keeping them straight and parallel to each other.",
+   "As you raise your arms, squeeze your shoulder blades together.",
+   "Hold the stretch for 15-30 seconds, then release and repeat."
+  ]
+ },
+ {
+  "id": "1366",
+  "name_en": "upward facing dog",
+  "equipment": "body weight",
+  "target": "spine",
+  "secondary_muscles": [
+   "shoulders",
+   "chest"
+  ],
+  "steps_en": [
+   "Lie face down on the floor with your legs extended behind you.",
+   "Place your hands on the floor next to your lower ribs, fingers pointing forward.",
+   "Press your hands firmly into the floor and straighten your arms, lifting your torso and thighs off the ground.",
+   "Roll your shoulders back and down, opening your chest and lifting your gaze towards the ceiling.",
+   "Hold this position for a few breaths, then slowly lower your body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3420",
+  "name_en": "v-sit on floor",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "hip flexors"
+  ],
+  "steps_en": [
+   "Sit on the floor with your legs extended in front of you.",
+   "Lean back slightly and lift your legs off the ground, keeping them straight.",
+   "Simultaneously, lift your upper body off the ground and reach your arms towards your legs.",
+   "Hold this position for a few seconds, then slowly lower your upper body and legs back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0826",
+  "name_en": "vertical leg raise (on parallel bars)",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "hip flexors"
+  ],
+  "steps_en": [
+   "Hang from the parallel bars with your arms fully extended and your body straight.",
+   "Engage your core and lift your legs up in front of you, keeping them straight.",
+   "Continue lifting until your legs are parallel to the ground or slightly higher.",
+   "Pause for a moment at the top, then slowly lower your legs back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "2141",
+  "name_en": "walk elliptical cross trainer",
+  "equipment": "elliptical machine",
+  "target": "cardiovascular system",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "glutes",
+   "calves"
+  ],
+  "steps_en": [
+   "Adjust the resistance level and incline of the elliptical machine to your desired settings.",
+   "Step onto the pedals of the machine and grip the handles lightly.",
+   "Begin by pushing down with your feet and pulling the handles towards your body.",
+   "Continue this motion, alternating between pushing and pulling, to simulate a walking or running motion.",
+   "Maintain a steady pace and keep your core engaged throughout the exercise.",
+   "Continue for the desired duration of your cardio workout.",
+   "Gradually decrease the intensity and speed of the machine before stepping off."
+  ]
+ },
+ {
+  "id": "3655",
+  "name_en": "walking high knees lunge",
+  "equipment": "body weight",
+  "target": "cardiovascular system",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "glutes",
+   "calves"
+  ],
+  "steps_en": [
+   "Stand with your feet hip-width apart.",
+   "Lift your right knee up towards your chest as high as you can while balancing on your left leg.",
+   "Step forward with your right foot and lower your body into a lunge position, bending both knees to a 90-degree angle.",
+   "Push off with your right foot and bring your left knee up towards your chest.",
+   "Step forward with your left foot and lower your body into a lunge position.",
+   "Continue alternating legs and lunging forward, keeping your core engaged and maintaining a steady pace.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1460",
+  "name_en": "walking lunge",
+  "equipment": "body weight",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart.",
+   "Take a step forward with your right leg, lowering your body into a lunge position.",
+   "Keep your torso upright and your front knee aligned with your ankle.",
+   "Push off with your right foot and bring your left foot forward, stepping into a lunge position with your left leg.",
+   "Continue alternating legs and walking forward, maintaining a controlled and steady pace.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3666",
+  "name_en": "walking on incline treadmill",
+  "equipment": "leverage machine",
+  "target": "cardiovascular system",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Adjust the incline level on the treadmill to your desired intensity.",
+   "Stand on the treadmill with your feet shoulder-width apart.",
+   "Start walking at a comfortable pace, ensuring that you maintain proper form.",
+   "Engage your core muscles and keep your back straight throughout the exercise.",
+   "Continue walking on the incline treadmill for the desired duration of your cardio workout.",
+   "Gradually decrease the incline and speed of the treadmill to cool down before stopping."
+  ]
+ },
+ {
+  "id": "2311",
+  "name_en": "walking on stepmill",
+  "equipment": "stepmill machine",
+  "target": "cardiovascular system",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "glutes",
+   "calves"
+  ],
+  "steps_en": [
+   "Adjust the stepmill machine to a comfortable level.",
+   "Step onto the machine and place your hands on the handrails for support.",
+   "Start walking by placing one foot on a step and then the other, alternating between legs.",
+   "Maintain an upright posture and engage your core muscles.",
+   "Continue walking for the desired duration or distance.",
+   "Gradually increase the intensity or speed as you become more comfortable with the exercise.",
+   "Remember to cool down and stretch after completing the exercise."
+  ]
+ },
+ {
+  "id": "0830",
+  "name_en": "weighted bench dip",
+  "equipment": "weighted",
+  "target": "triceps",
+  "secondary_muscles": [
+   "chest",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Sit on a bench with your hands gripping the edge, fingers pointing forward.",
+   "Slide your butt off the bench, supporting your weight with your hands.",
+   "Lower your body by bending your elbows until your upper arms are parallel to the floor.",
+   "Push yourself back up to the starting position by straightening your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "2987",
+  "name_en": "weighted close grip chin-up on dip cage",
+  "equipment": "weighted",
+  "target": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand in front of the dip cage and grab the parallel bars with an underhand grip, hands shoulder-width apart.",
+   "Hang from the bars with your arms fully extended, feet off the ground, and body straight.",
+   "Engage your back muscles and pull your body up towards the bars, keeping your elbows close to your sides.",
+   "Continue pulling until your chin is above the bars, then pause for a moment.",
+   "Slowly lower your body back down to the starting position, fully extending your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3643",
+  "name_en": "weighted cossack squats (male)",
+  "equipment": "weighted",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Stand with your feet wider than shoulder-width apart and toes pointing slightly outward.",
+   "Hold a weight in front of your chest with both hands.",
+   "Shift your weight to one side and lower your body by bending the knee of the side you shifted towards, while keeping the other leg straight.",
+   "Go as low as you can while maintaining balance and keeping your chest up.",
+   "Push through the heel of the bent leg to return to the starting position.",
+   "Repeat on the other side, alternating between legs."
+  ]
+ },
+ {
+  "id": "0832",
+  "name_en": "weighted crunch",
+  "equipment": "weighted",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques"
+  ],
+  "steps_en": [
+   "Lie flat on your back with your knees bent and feet flat on the ground.",
+   "Hold a weight plate or dumbbell on your chest.",
+   "Engage your abs and lift your upper body off the ground, curling forward until your shoulder blades are off the ground.",
+   "Pause for a moment at the top, then slowly lower your upper body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3670",
+  "name_en": "weighted decline sit-up",
+  "equipment": "weighted",
+  "target": "abs",
+  "secondary_muscles": [
+   "hip flexors",
+   "lower back"
+  ],
+  "steps_en": [
+   "Lie flat on a decline bench with your feet secured under the foot pads.",
+   "Place your hands behind your head or across your chest.",
+   "Engage your abs and slowly lift your upper body off the bench, curling forward until your torso is perpendicular to the ground.",
+   "Pause for a moment at the top, then slowly lower your upper body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0833",
+  "name_en": "weighted donkey calf raise",
+  "equipment": "weighted",
+  "target": "calves",
+  "secondary_muscles": [
+   "hamstrings",
+   "glutes"
+  ],
+  "steps_en": [
+   "Stand on a raised platform with your toes on the edge and your heels hanging off.",
+   "Hold onto a stable object for support.",
+   "Raise your heels as high as possible by extending your ankles.",
+   "Pause for a moment at the top, then slowly lower your heels back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1310",
+  "name_en": "weighted drop push up",
+  "equipment": "weighted",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Start in a high plank position with your hands slightly wider than shoulder-width apart and your feet together.",
+   "Lower your chest towards the ground, keeping your elbows close to your body.",
+   "Once your chest is just above the ground, explosively push yourself up, lifting your hands off the ground.",
+   "As you push up, quickly move your hands out to the sides and slightly forward, allowing your body to drop down towards the ground.",
+   "Catch yourself with your hands in the wider position and immediately lower your chest towards the ground again.",
+   "Repeat the push-up motion, dropping down and catching yourself with your hands in the narrower position.",
+   "Continue alternating between the wider and narrower hand positions for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "2135",
+  "name_en": "weighted front plank",
+  "equipment": "weighted",
+  "target": "abs",
+  "secondary_muscles": [
+   "shoulders",
+   "lower back"
+  ],
+  "steps_en": [
+   "Start by lying face down on the floor.",
+   "Place your forearms on the ground, with your elbows directly under your shoulders.",
+   "Extend your legs straight out behind you, with your toes on the ground.",
+   "Engage your core and lift your body off the ground, balancing on your forearms and toes.",
+   "Keep your body in a straight line from your head to your heels.",
+   "Hold this position for the desired amount of time.",
+   "Lower your body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0834",
+  "name_en": "weighted front raise",
+  "equipment": "weighted",
+  "target": "delts",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a dumbbell in each hand with your palms facing your thighs.",
+   "Keeping your arms straight, exhale and lift the dumbbells in front of you until they are at shoulder level.",
+   "Pause for a moment at the top, then inhale and slowly lower the dumbbells back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0866",
+  "name_en": "weighted hanging leg-hip raise",
+  "equipment": "weighted",
+  "target": "abs",
+  "secondary_muscles": [
+   "hip flexors",
+   "lower back"
+  ],
+  "steps_en": [
+   "Hang from a pull-up bar with your arms fully extended and your palms facing away from you.",
+   "Engage your core and lift your legs up in front of you, keeping them straight.",
+   "Continue lifting until your legs are parallel to the ground or slightly higher.",
+   "Pause for a moment at the top, then slowly lower your legs back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0835",
+  "name_en": "weighted hyperextension (on stability ball)",
+  "equipment": "weighted",
+  "target": "spine",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ],
+  "steps_en": [
+   "Position yourself face down on a stability ball with your hips resting on the ball and your feet against a wall for stability.",
+   "Place your hands behind your head or cross them over your chest.",
+   "Engage your core and slowly lift your upper body off the ball, extending your back until your body forms a straight line.",
+   "Pause for a moment at the top, then slowly lower your upper body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3641",
+  "name_en": "weighted kneeling step with swing",
+  "equipment": "weighted",
+  "target": "delts",
+  "secondary_muscles": [
+   "triceps",
+   "core"
+  ],
+  "steps_en": [
+   "Start in a kneeling position with your knees hip-width apart and your back straight.",
+   "Hold a weight in each hand, with your arms extended straight down in front of you.",
+   "Engage your core and swing the weights up and overhead, keeping your arms straight.",
+   "Lower the weights back down to the starting position and repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3644",
+  "name_en": "weighted lunge with swing",
+  "equipment": "weighted",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a weight in each hand.",
+   "Take a step forward with your right foot, lowering your body into a lunge position.",
+   "As you lunge forward, swing the weights forward and upward, keeping your arms straight.",
+   "Push off with your right foot and return to the starting position, swinging the weights back down.",
+   "Repeat with your left foot and continue alternating legs for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3286",
+  "name_en": "weighted muscle up",
+  "equipment": "weighted",
+  "target": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "triceps",
+   "shoulders",
+   "chest"
+  ],
+  "steps_en": [
+   "Start by hanging from a pull-up bar with your palms facing away from you and your hands slightly wider than shoulder-width apart.",
+   "Engage your core and pull your body up towards the bar, leading with your chest.",
+   "As you reach the top of the movement, transition your grip so that your palms are facing towards you.",
+   "Continue pulling yourself up until your chest reaches the bar, then pause for a moment.",
+   "Slowly lower yourself back down to the starting position, maintaining control throughout the movement.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3312",
+  "name_en": "weighted muscle up (on bar)",
+  "equipment": "weighted",
+  "target": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "triceps",
+   "shoulders",
+   "forearms"
+  ],
+  "steps_en": [
+   "Start by hanging from a pull-up bar with your palms facing away from you and your hands slightly wider than shoulder-width apart.",
+   "Engage your core and pull your shoulder blades down and back.",
+   "Bend your elbows and pull your chest towards the bar, keeping your body straight.",
+   "Once your chest reaches the bar, push down with your hands and drive your elbows back, lifting your body above the bar.",
+   "Pause at the top of the movement, then slowly lower yourself back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3290",
+  "name_en": "weighted one hand pull up",
+  "equipment": "weighted",
+  "target": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Grab the pull-up bar with an overhand grip, slightly wider than shoulder-width apart.",
+   "Hang from the bar with your arm fully extended and your body straight.",
+   "Engage your core and pull your body up towards the bar by bending your elbow and squeezing your back muscles.",
+   "Continue pulling until your chin is above the bar.",
+   "Lower your body back down to the starting position with control.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0840",
+  "name_en": "weighted overhead crunch (on stability ball)",
+  "equipment": "weighted",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques",
+   "lower back"
+  ],
+  "steps_en": [
+   "Sit on a stability ball with your feet flat on the ground and your knees bent at a 90-degree angle.",
+   "Hold a weight plate or dumbbell with both hands and extend your arms overhead.",
+   "Engage your abs and slowly curl your torso forward, bringing your chest towards your knees.",
+   "Pause for a moment at the top, then slowly lower your torso back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0841",
+  "name_en": "weighted pull-up",
+  "equipment": "weighted",
+  "target": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Grab the pull-up bar with an overhand grip, slightly wider than shoulder-width apart.",
+   "Hang from the bar with your arms fully extended and your body straight.",
+   "Engage your back muscles and pull your body up towards the bar, keeping your elbows close to your body.",
+   "Continue pulling until your chin is above the bar.",
+   "Pause for a moment at the top, then slowly lower your body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0844",
+  "name_en": "weighted round arm",
+  "equipment": "weighted",
+  "target": "delts",
+  "secondary_muscles": [
+   "triceps",
+   "upper back"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and hold a dumbbell in each hand.",
+   "Bend your knees slightly and hinge forward at the hips, keeping your back straight.",
+   "Raise your arms out to the sides, keeping a slight bend in your elbows.",
+   "Continue lifting your arms until they are parallel to the ground.",
+   "Pause for a moment at the top, then slowly lower your arms back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0846",
+  "name_en": "weighted russian twist",
+  "equipment": "weighted",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques",
+   "lower back"
+  ],
+  "steps_en": [
+   "Sit on the ground with your knees bent and your feet flat on the floor.",
+   "Hold a weight or medicine ball with both hands in front of your chest.",
+   "Lean back slightly, keeping your back straight and your core engaged.",
+   "Slowly twist your torso to the right, bringing the weight or medicine ball towards the floor on your right side.",
+   "Pause for a moment, then twist your torso to the left, bringing the weight or medicine ball towards the floor on your left side.",
+   "Continue alternating sides for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0845",
+  "name_en": "weighted russian twist (legs up)",
+  "equipment": "weighted",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques",
+   "hip flexors"
+  ],
+  "steps_en": [
+   "Sit on the ground with your knees bent and feet lifted off the ground, keeping your legs together.",
+   "Hold the weight with both hands in front of your chest, keeping your elbows slightly bent.",
+   "Lean back slightly to engage your core muscles.",
+   "Twist your torso to the right, bringing the weight towards the ground on your right side.",
+   "Pause for a moment, then twist your torso to the left, bringing the weight towards the ground on your left side.",
+   "Continue alternating sides for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "2371",
+  "name_en": "weighted russian twist v. 2",
+  "equipment": "weighted",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques",
+   "lower back"
+  ],
+  "steps_en": [
+   "Sit on the ground with your knees bent and feet flat on the floor.",
+   "Hold the weight with both hands in front of your chest.",
+   "Lean back slightly to engage your core muscles.",
+   "Twist your torso to the right, bringing the weight towards the right side of your body.",
+   "Pause for a moment, then twist your torso to the left, bringing the weight towards the left side of your body.",
+   "Continue alternating sides for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0847",
+  "name_en": "weighted seated bicep curl (on stability ball)",
+  "equipment": "medicine ball",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Sit on a stability ball with your feet flat on the ground and your back straight.",
+   "Hold a medicine ball with an underhand grip, palms facing up, and let your arms hang down by your sides.",
+   "Keeping your upper arms stationary, exhale and curl the medicine ball up towards your shoulders.",
+   "Pause for a moment at the top, squeezing your biceps.",
+   "Inhale and slowly lower the medicine ball back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0849",
+  "name_en": "weighted seated twist (on stability ball)",
+  "equipment": "weighted",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques",
+   "lower back"
+  ],
+  "steps_en": [
+   "Sit on a stability ball with your feet flat on the ground and your knees bent at a 90-degree angle.",
+   "Hold a weight plate or dumbbell with both hands close to your chest.",
+   "Engage your core and slowly rotate your torso to one side, keeping your hips stable.",
+   "Pause for a moment at the end of the rotation, then slowly return to the starting position.",
+   "Repeat the rotation to the other side.",
+   "Continue alternating sides for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0850",
+  "name_en": "weighted side bend (on stability ball)",
+  "equipment": "weighted",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques",
+   "lower back"
+  ],
+  "steps_en": [
+   "Sit on a stability ball with your feet shoulder-width apart and flat on the ground.",
+   "Hold a weight in one hand and place your other hand on your hip.",
+   "Engage your core and slowly bend sideways towards the weighted side, keeping your back straight.",
+   "Pause for a moment at the bottom, then slowly return to the starting position.",
+   "Repeat for the desired number of repetitions, then switch sides."
+  ]
+ },
+ {
+  "id": "0851",
+  "name_en": "weighted sissy squat",
+  "equipment": "weighted",
+  "target": "quads",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and your toes pointing slightly outward.",
+   "Hold a weight in front of your chest with both hands, or place a barbell across your upper back.",
+   "Keeping your chest up and your core engaged, slowly lower your body down by bending at the knees and hips.",
+   "Continue lowering until your thighs are parallel to the ground or as low as you can comfortably go.",
+   "Pause for a moment at the bottom, then push through your heels to return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0852",
+  "name_en": "weighted squat",
+  "equipment": "weighted",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, toes pointing slightly outward.",
+   "Hold a weight in front of your chest or on your shoulders.",
+   "Engage your core and keep your chest up as you lower your hips down and back, as if sitting into a chair.",
+   "Lower until your thighs are parallel to the ground, or as low as you can comfortably go.",
+   "Push through your heels to stand back up, squeezing your glutes at the top.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0853",
+  "name_en": "weighted standing curl",
+  "equipment": "weighted",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and hold a dumbbell in each hand, palms facing forward.",
+   "Keep your elbows close to your torso and exhale as you curl the weights up to shoulder level.",
+   "Pause for a moment at the top, then inhale as you slowly lower the weights back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0854",
+  "name_en": "weighted standing hand squeeze",
+  "equipment": "weighted",
+  "target": "forearms",
+  "secondary_muscles": [
+   "biceps",
+   "triceps"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and hold a weight in each hand.",
+   "Extend your arms straight in front of you, palms facing each other.",
+   "Squeeze your hands together as hard as you can, engaging your forearms.",
+   "Hold the squeeze for a few seconds, then release.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3313",
+  "name_en": "weighted straight bar dip",
+  "equipment": "weighted",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Position yourself between parallel bars with your arms fully extended and your body straight.",
+   "Lower your body by bending your elbows until your upper arms are parallel to the ground.",
+   "Pause for a moment, then push yourself back up to the starting position by straightening your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ }
+]

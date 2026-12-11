@@ -1,0 +1,33 @@
+%%{init: {"sequence": {"actorMargin": 8, "width": 115, "wrap": true, "messageMargin": 24, "noteMargin": 6, "boxMargin": 6, "messageFontSize": 15, "actorFontSize": 15, "noteFontSize": 14}}}%%
+sequenceDiagram
+  participant AP as ApiClient (Flutter)
+  participant AC as AuthController
+  participant SS as SessionService
+  participant RR as RefreshTokenRepository
+  participant TS as TokenService
+  AP->>AP: Gọi API, nhận 401 do access token hết hạn
+  AP->>AC: POST /api/v1/auth/refresh (refreshToken)
+  AC->>SS: refresh(rawToken)
+  SS->>RR: findForUpdate(SHA-256 của token)
+  alt Không tìm thấy token
+    SS-->>AC: ApiException 401 INVALID_REFRESH_TOKEN
+    AC-->>AP: 401, app xóa phiên cục bộ
+  else Token đã consumed
+    SS->>SS: revokeAllOfUser(userId)
+    SS-->>AC: RefreshTokenReusedException
+    AC-->>AP: 401, mọi phiên của user bị thu hồi
+  else Token hết hạn hoặc phiên đã thu hồi
+    SS-->>AC: ApiException 401 INVALID_REFRESH_TOKEN
+    AC-->>AP: 401
+  else Tài khoản LOCKED
+    SS-->>AC: ApiException 403 ACCOUNT_LOCKED
+    AC-->>AP: 403
+  else Hợp lệ
+    SS->>RR: token.consume(now)
+    SS->>TS: newRefreshToken(), issueAccessToken(userId, sessionId)
+    TS-->>SS: cặp token mới trong cùng phiên
+    SS->>RR: save(RefreshToken mới)
+    SS-->>AC: TokenResponse
+    AC-->>AP: 200 token mới
+    AP->>AP: Ghi refresh token mới, gửi lại request ban đầu một lần
+  end

@@ -37,7 +37,7 @@ public final class DashboardDtos {
      * mục tiêu; {@code remaining} âm = vượt. Mục tiêu là mục tiêu hiện tại (NUT-BR09).
      */
     public record Nutrition(int entryCount, Nutrients totals, Nutrients targets, Nutrients remaining,
-                            Instant targetsCalculatedAt) {
+                            Instant targetsCalculatedAt, Nutrients eatenTotals, Nutrients eatenRemaining) {
     }
 
     /**

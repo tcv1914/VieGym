@@ -1,3 +1,5 @@
+import '../../../../core/format/number_format.dart';
+import '../../log/presentation/log_format.dart';
 import '../data/program_models.dart';
 
 /// Bản nháp của form giáo án, giữ trong màn hình (lỗi mạng không mất dữ liệu đã nhập).
@@ -34,6 +36,9 @@ class ProgramDraft {
                 sets: '${e.targetSets}',
                 reps: '${e.targetReps}',
                 rest: '${e.restSeconds}',
+                weight: e.targetWeightKg == null
+                    ? ''
+                    : kgText(e.targetWeightKg!),
               ),
           ],
         ),
@@ -100,14 +105,38 @@ class ProgramDraft {
         if (!seen.add(e.exerciseId)) {
           errors['$path.exerciseId'] = 'Bài tập đã có trong buổi này';
         } else if (!e.active) {
-          errors['$path.exerciseId'] = 'Bài này đã ngừng sử dụng, hãy thay bài khác';
+          errors['$path.exerciseId'] =
+              'Bài này đã ngừng sử dụng, hãy thay bài khác';
         }
-        _range(errors, '$path.targetSets', e.sets, ProgramLimits.setsMin,
-            ProgramLimits.setsMax, 'Số hiệp');
-        _range(errors, '$path.targetReps', e.reps, ProgramLimits.repsMin,
-            ProgramLimits.repsMax, 'Số lần');
-        _range(errors, '$path.restSeconds', e.rest, ProgramLimits.restMin,
-            ProgramLimits.restMax, 'Thời gian nghỉ', unit: ' giây');
+        _range(
+          errors,
+          '$path.targetSets',
+          e.sets,
+          ProgramLimits.setsMin,
+          ProgramLimits.setsMax,
+          'Số hiệp',
+        );
+        _range(
+          errors,
+          '$path.targetReps',
+          e.reps,
+          ProgramLimits.repsMin,
+          ProgramLimits.repsMax,
+          'Số lần',
+        );
+        _range(
+          errors,
+          '$path.restSeconds',
+          e.rest,
+          ProgramLimits.restMin,
+          ProgramLimits.restMax,
+          'Thời gian nghỉ',
+          unit: ' giây',
+        );
+        if (e.weight.trim().isNotEmpty &&
+            parseViDecimal(e.weight, maxDecimals: 2) == null) {
+          errors['$path.targetWeightKg'] = '0–999,99, tối đa 2 số lẻ';
+        }
       }
     }
     return errors;
@@ -145,6 +174,8 @@ class ProgramDraft {
                 'targetSets': parseWholeNumber(e.sets),
                 'targetReps': parseWholeNumber(e.reps),
                 'restSeconds': parseWholeNumber(e.rest),
+                // Trống = chưa đặt: bỏ khóa, server lưu NULL.
+                'targetWeightKg': ?parseViDecimal(e.weight, maxDecimals: 2),
               },
           ],
         },
@@ -177,6 +208,7 @@ class DraftExercise {
     this.sets = '3',
     this.reps = '10',
     this.rest = '60',
+    this.weight = '',
   }) : key = ProgramDraft.newKey();
 
   final int key;
@@ -187,6 +219,9 @@ class DraftExercise {
   String sets;
   String reps;
   String rest;
+
+  /// Tạ (kg) tùy chọn; trống = chưa đặt (docs/47 B3).
+  String weight;
 }
 
 /// "12" → 12; rỗng, số âm, có dấu chấm/phẩy → null.

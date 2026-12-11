@@ -1,0 +1,764 @@
+[
+ {
+  "id": "1759",
+  "name_en": "single leg squat (pistol) male",
+  "equipment": "body weight",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and arms extended in front of you.",
+   "Lift your right foot off the ground and extend it forward.",
+   "Slowly lower your body down by bending your left knee and pushing your hips back.",
+   "Keep your chest up and your back straight as you lower yourself down.",
+   "Lower until your left thigh is parallel to the ground, or as low as you can comfortably go.",
+   "Pause for a moment at the bottom, then push through your left heel to return to the starting position.",
+   "Repeat for the desired number of repetitions, then switch legs."
+  ]
+ },
+ {
+  "id": "1489",
+  "name_en": "sissy squat",
+  "equipment": "body weight",
+  "target": "quads",
+  "secondary_muscles": [
+   "calves",
+   "glutes"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and your toes pointing slightly outward.",
+   "Hold onto a stable object for balance if needed.",
+   "Slowly lower your body by bending your knees and leaning back, keeping your torso upright.",
+   "Continue lowering until your thighs are parallel to the ground or as far as you can comfortably go.",
+   "Pause for a moment, then push through your heels to return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0735",
+  "name_en": "sit-up v. 2",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "hip flexors"
+  ],
+  "steps_en": [
+   "Lie flat on your back with your knees bent and feet flat on the ground.",
+   "Place your hands behind your head with your elbows pointing outwards.",
+   "Engaging your abs, slowly lift your upper body off the ground, curling forward until your torso is at a 45-degree angle.",
+   "Pause for a moment at the top, then slowly lower your upper body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3679",
+  "name_en": "sit-up with arms on chest",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "hip flexors"
+  ],
+  "steps_en": [
+   "Lie flat on your back with your knees bent and feet flat on the ground.",
+   "Cross your arms over your chest.",
+   "Engaging your abs, lift your upper body off the ground towards your knees.",
+   "Pause for a moment at the top, then slowly lower your upper body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3361",
+  "name_en": "skater hops",
+  "equipment": "body weight",
+  "target": "cardiovascular system",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "glutes",
+   "calves"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart.",
+   "Bend your knees slightly and jump to the right, landing on your right foot.",
+   "As you land, swing your left leg behind your right leg and tap the ground with your left toes.",
+   "Immediately jump to the left, landing on your left foot.",
+   "As you land, swing your right leg behind your left leg and tap the ground with your right toes.",
+   "Continue alternating sides, jumping and tapping the ground with each leg.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "2142",
+  "name_en": "ski ergometer",
+  "equipment": "skierg machine",
+  "target": "triceps",
+  "secondary_muscles": [
+   "shoulders",
+   "forearms"
+  ],
+  "steps_en": [
+   "Adjust the seat height and footrests to a comfortable position.",
+   "Grasp the handles with an overhand grip, palms facing down.",
+   "Sit up straight with your feet flat on the footrests.",
+   "Extend your arms straight out in front of you, keeping your elbows slightly bent.",
+   "Engage your triceps and push the handles down towards your thighs.",
+   "Pause for a moment at the bottom, then slowly return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3671",
+  "name_en": "ski step",
+  "equipment": "body weight",
+  "target": "cardiovascular system",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "glutes",
+   "calves"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart.",
+   "Bend your knees slightly and keep your back straight.",
+   "Jump to the right, landing on your right foot while swinging your left leg behind your right leg.",
+   "Immediately jump to the left, landing on your left foot while swinging your right leg behind your left leg.",
+   "Continue alternating jumps from side to side, mimicking a skiing motion.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3304",
+  "name_en": "skin the cat",
+  "equipment": "body weight",
+  "target": "upper back",
+  "secondary_muscles": [
+   "shoulders",
+   "core"
+  ],
+  "steps_en": [
+   "Start by hanging from a bar with your arms fully extended and your body relaxed.",
+   "Engage your core and lift your legs up, bringing your knees towards your chest.",
+   "Continue to lift your legs up and over your head, allowing your body to pass through the arms.",
+   "Once your legs are fully extended over your head, begin to lower them back down towards the starting position.",
+   "As you lower your legs, allow your body to pass back through the arms until you are hanging with your arms fully extended again.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1425",
+  "name_en": "sled 45 degrees one leg press",
+  "equipment": "sled machine",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Adjust the sled machine to a 45-degree angle.",
+   "Sit on the sled machine with your back against the pad and your feet on the footplate.",
+   "Place one foot on the footplate and extend your leg, pushing the sled away from you.",
+   "Slowly bend your knee and lower the sled back to the starting position.",
+   "Repeat with the other leg.",
+   "Continue alternating legs for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0738",
+  "name_en": "sled 45в° calf press",
+  "equipment": "sled machine",
+  "target": "calves",
+  "secondary_muscles": [
+   "hamstrings"
+  ],
+  "steps_en": [
+   "Adjust the sled machine to a 45-degree angle.",
+   "Place your feet on the sled platform with your toes pointing forward.",
+   "Push the sled platform away from you by extending your ankles and calves.",
+   "Pause for a moment at the top, then slowly lower the sled platform back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1464",
+  "name_en": "sled 45в° leg press (back pov)",
+  "equipment": "sled machine",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Adjust the seat of the sled machine so that your knees are at a 45-degree angle.",
+   "Sit on the sled machine with your back against the backrest and your feet shoulder-width apart on the footplate.",
+   "Grip the handles on the sides of the seat for stability.",
+   "Push the footplate away from your body by extending your legs, keeping your heels on the footplate.",
+   "Pause for a moment at the fully extended position.",
+   "Slowly bend your knees and lower the footplate back towards your body, controlling the movement.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1463",
+  "name_en": "sled 45° leg press (side pov)",
+  "equipment": "sled machine",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Adjust the seat of the sled machine so that your knees are at a 90-degree angle when your feet are on the footplate.",
+   "Sit on the sled machine with your back flat against the backrest and your feet shoulder-width apart on the footplate.",
+   "Grip the handles on the sides of the seat for stability.",
+   "Push against the footplate to extend your legs, straightening them completely.",
+   "Pause for a moment at the top, then slowly bend your knees to lower the footplate back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0740",
+  "name_en": "sled 45в° leg wide press",
+  "equipment": "sled machine",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Adjust the sled machine to a 45-degree angle.",
+   "Sit on the sled machine with your back against the pad and your feet on the foot platform.",
+   "Position your feet wider than shoulder-width apart.",
+   "Push against the foot platform to extend your legs and straighten your knees.",
+   "Pause for a moment at the end of the movement, then slowly bend your knees to return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1391",
+  "name_en": "sled calf press on leg press",
+  "equipment": "sled machine",
+  "target": "calves",
+  "secondary_muscles": [
+   "hamstrings",
+   "quadriceps"
+  ],
+  "steps_en": [
+   "Adjust the seat of the leg press machine so that your knees are slightly bent when your feet are on the sled.",
+   "Place your feet shoulder-width apart on the sled, with your toes pointing forward.",
+   "Release the safety handles and push the sled away from you by extending your knees and ankles.",
+   "Pause for a moment at the top of the movement, then slowly lower the sled back down by bending your knees and ankles.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0741",
+  "name_en": "sled closer hack squat",
+  "equipment": "sled machine",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Adjust the sled machine to a comfortable weight and position yourself with your back against the pad.",
+   "Place your feet shoulder-width apart on the platform, toes slightly pointed outwards.",
+   "Grip the handles on the sides of the machine for stability.",
+   "Engage your core and slowly lower your body by bending your knees and hips, keeping your back straight.",
+   "Continue lowering until your thighs are parallel to the ground or slightly below.",
+   "Pause for a moment at the bottom, then push through your heels to extend your legs and return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0742",
+  "name_en": "sled forward angled calf raise",
+  "equipment": "sled machine",
+  "target": "calves",
+  "secondary_muscles": [
+   "hamstrings",
+   "glutes"
+  ],
+  "steps_en": [
+   "Adjust the sled machine to a comfortable weight and position yourself on the machine with your toes on the platform and your heels hanging off.",
+   "Place your hands on the handles or the sides of the machine for support.",
+   "Engage your calves and slowly raise your heels as high as possible, pushing against the resistance of the sled.",
+   "Pause for a moment at the top of the movement, then slowly lower your heels back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0743",
+  "name_en": "sled hack squat",
+  "equipment": "sled machine",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Adjust the sled machine to a comfortable position for your height.",
+   "Stand with your feet shoulder-width apart on the platform, toes slightly pointed outwards.",
+   "Hold onto the handles or bars for stability.",
+   "Lower your body by bending your knees and hips, keeping your back straight and chest up.",
+   "Continue lowering until your thighs are parallel to the ground or slightly below.",
+   "Pause for a moment, then push through your heels to raise your body back up to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "2334",
+  "name_en": "sled lying calf press",
+  "equipment": "sled machine",
+  "target": "calves",
+  "secondary_muscles": [
+   "hamstrings",
+   "glutes"
+  ],
+  "steps_en": [
+   "Adjust the sled machine to a comfortable weight.",
+   "Sit on the sled machine with your back against the pad and your feet on the platform.",
+   "Place your toes and the balls of your feet on the edge of the platform, with your heels hanging off.",
+   "Push the platform away from you by extending your ankles, keeping your knees slightly bent.",
+   "Continue pushing until your calves are fully contracted.",
+   "Hold the contraction for a moment, then slowly lower the platform back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0744",
+  "name_en": "sled lying squat",
+  "equipment": "sled machine",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Adjust the sled machine to a comfortable weight.",
+   "Lie on your back on the sled machine with your feet on the footplate.",
+   "Position your feet shoulder-width apart and slightly angled outwards.",
+   "Grip the handles of the sled machine for stability.",
+   "Engage your glutes and core muscles.",
+   "Push through your heels and extend your legs to lift the sled.",
+   "Lower the sled back down by bending your knees and hips.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1392",
+  "name_en": "sled one leg calf press on leg press",
+  "equipment": "sled machine",
+  "target": "calves",
+  "secondary_muscles": [
+   "hamstrings",
+   "glutes"
+  ],
+  "steps_en": [
+   "Adjust the seat of the leg press machine so that your knees are slightly bent when your feet are on the sled.",
+   "Sit on the machine with your back against the backrest and your feet on the sled, shoulder-width apart.",
+   "Place your toes and the balls of your feet on the sled, keeping your heels off.",
+   "Push the sled forward by extending your ankles, keeping your knees slightly bent.",
+   "Pause for a moment at the top, then slowly lower the sled back down by flexing your ankles.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1496",
+  "name_en": "sledge hammer",
+  "equipment": "hammer",
+  "target": "abs",
+  "secondary_muscles": [
+   "forearms",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and hold the sledge hammer with both hands.",
+   "Engage your core and keep your back straight.",
+   "Swing the sledge hammer down towards the ground, using your core and upper body strength.",
+   "As you swing down, pivot your hips and transfer the force to the hammer.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0746",
+  "name_en": "smith back shrug",
+  "equipment": "smith machine",
+  "target": "traps",
+  "secondary_muscles": [
+   "shoulders"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and your knees slightly bent.",
+   "Grasp the barbell with an overhand grip, hands slightly wider than shoulder-width apart.",
+   "Keep your arms straight and allow the barbell to hang in front of your thighs.",
+   "Lift your shoulders straight up towards your ears, squeezing your traps at the top.",
+   "Hold for a moment, then lower your shoulders back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0747",
+  "name_en": "smith behind neck press",
+  "equipment": "smith machine",
+  "target": "delts",
+  "secondary_muscles": [
+   "triceps",
+   "upper back"
+  ],
+  "steps_en": [
+   "Adjust the seat height of the smith machine so that the bar is at shoulder level.",
+   "Stand with your feet shoulder-width apart and your knees slightly bent.",
+   "Grasp the bar with an overhand grip, slightly wider than shoulder-width apart.",
+   "Lift the bar off the rack and step back, maintaining a stable stance.",
+   "Lower the bar down to the back of your neck, keeping your elbows pointing forward.",
+   "Press the bar up overhead until your arms are fully extended.",
+   "Pause for a moment at the top, then slowly lower the bar back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0748",
+  "name_en": "smith bench press",
+  "equipment": "smith machine",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Adjust the height of the smith machine bar to chest level.",
+   "Lie flat on the bench with your feet firmly planted on the ground.",
+   "Grip the bar with an overhand grip slightly wider than shoulder-width apart.",
+   "Unrack the bar and lower it towards your chest, keeping your elbows tucked in.",
+   "Pause for a moment when the bar touches your chest.",
+   "Push the bar back up to the starting position, fully extending your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0749",
+  "name_en": "smith bent knee good morning",
+  "equipment": "smith machine",
+  "target": "glutes",
+  "secondary_muscles": [
+   "hamstrings",
+   "lower back"
+  ],
+  "steps_en": [
+   "Start by standing with your feet shoulder-width apart, toes pointing forward.",
+   "Place the barbell across your upper back, resting it on your traps.",
+   "Bend your knees slightly and hinge forward at the hips, keeping your back straight.",
+   "Lower your torso until it is parallel to the ground, feeling a stretch in your hamstrings.",
+   "Engage your glutes and hamstrings to raise your torso back up to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1359",
+  "name_en": "smith bent over row",
+  "equipment": "smith machine",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Set up the smith machine with the bar at hip height.",
+   "Stand facing the bar with your feet shoulder-width apart.",
+   "Bend your knees slightly and hinge forward at the hips, keeping your back straight.",
+   "Grasp the bar with an overhand grip, hands slightly wider than shoulder-width apart.",
+   "Pull the bar towards your lower chest, squeezing your shoulder blades together.",
+   "Pause for a moment at the top, then slowly lower the bar back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0750",
+  "name_en": "smith chair squat",
+  "equipment": "smith machine",
+  "target": "quads",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Adjust the height of the smith machine bar to a comfortable position.",
+   "Stand with your feet shoulder-width apart, toes slightly turned out.",
+   "Place the barbell across your upper back, resting it on your traps.",
+   "Engage your core and keep your chest up as you slowly lower your body by bending your knees and hips.",
+   "Continue lowering until your thighs are parallel to the ground, or as low as you can comfortably go.",
+   "Pause for a moment, then push through your heels to return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0751",
+  "name_en": "smith close-grip bench press",
+  "equipment": "smith machine",
+  "target": "triceps",
+  "secondary_muscles": [
+   "chest",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Adjust the seat height and position yourself on the bench with your feet flat on the ground.",
+   "Grasp the barbell with a close grip, slightly narrower than shoulder-width apart.",
+   "Lower the barbell towards your chest, keeping your elbows close to your body.",
+   "Pause for a moment at the bottom, then push the barbell back up to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0752",
+  "name_en": "smith deadlift",
+  "equipment": "smith machine",
+  "target": "glutes",
+  "secondary_muscles": [
+   "hamstrings",
+   "quadriceps",
+   "lower back"
+  ],
+  "steps_en": [
+   "Set up the smith machine with the bar at hip height.",
+   "Stand with your feet shoulder-width apart, toes pointing slightly outward.",
+   "Bend at the hips and knees, keeping your back straight and chest up, and grip the bar with an overhand grip slightly wider than shoulder-width apart.",
+   "Engage your core and lift the bar by extending your hips and knees, keeping the bar close to your body.",
+   "Stand up straight, fully extending your hips and knees.",
+   "Lower the bar back down by bending at the hips and knees, maintaining control and keeping your back straight.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0753",
+  "name_en": "smith decline bench press",
+  "equipment": "smith machine",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Adjust the decline bench to the desired angle.",
+   "Lie down on the bench with your feet secured under the foot pads.",
+   "Grasp the barbell with an overhand grip slightly wider than shoulder-width apart.",
+   "Unrack the barbell and lower it slowly towards your chest, keeping your elbows tucked in.",
+   "Pause for a moment at the bottom, then push the barbell back up to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0754",
+  "name_en": "smith decline reverse-grip press",
+  "equipment": "smith machine",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Adjust the smith machine to a decline position.",
+   "Lie down on the bench with your feet secured under the foot pads.",
+   "Grasp the barbell with a reverse grip, hands slightly wider than shoulder-width apart.",
+   "Unrack the barbell and lower it towards your chest, keeping your elbows tucked in.",
+   "Pause for a moment at the bottom, then push the barbell back up to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1433",
+  "name_en": "smith front squat (clean grip)",
+  "equipment": "smith machine",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves",
+   "core"
+  ],
+  "steps_en": [
+   "Set up the smith machine with the barbell at shoulder height.",
+   "Stand facing the barbell with your feet shoulder-width apart.",
+   "Grasp the barbell with an overhand grip, slightly wider than shoulder-width apart.",
+   "Step back and position the barbell on your front shoulders, resting it on your collarbone and deltoids.",
+   "Keep your chest up, back straight, and core engaged.",
+   "Lower your body by bending at the knees and hips, as if sitting back into a chair.",
+   "Continue lowering until your thighs are parallel to the ground or slightly below.",
+   "Pause for a moment, then push through your heels to return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3281",
+  "name_en": "smith full squat",
+  "equipment": "smith machine",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Set up the smith machine with the barbell at shoulder height.",
+   "Stand with your feet shoulder-width apart, toes slightly turned out.",
+   "Step under the bar and position it across your upper back, resting on your traps.",
+   "Grip the bar with your hands slightly wider than shoulder-width apart.",
+   "Unrack the bar and take a step back, maintaining a stable stance.",
+   "Keeping your chest up and core engaged, initiate the squat by pushing your hips back and bending your knees.",
+   "Lower your body until your thighs are parallel to the ground, or as low as your flexibility allows.",
+   "Pause for a moment at the bottom, then drive through your heels to return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0755",
+  "name_en": "smith hack squat",
+  "equipment": "smith machine",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Adjust the barbell on the smith machine to an appropriate height for your body.",
+   "Stand with your feet shoulder-width apart, toes slightly pointed outwards.",
+   "Position yourself under the barbell, resting it on your upper traps and shoulders.",
+   "Grasp the barbell with an overhand grip, slightly wider than shoulder-width apart.",
+   "Engage your core and keep your chest up as you unrack the barbell.",
+   "Take a step back and position your feet slightly wider than shoulder-width apart.",
+   "Bend your knees and lower your body down, keeping your chest up and back straight.",
+   "Continue descending until your thighs are parallel to the ground or slightly below.",
+   "Pause for a moment at the bottom, then push through your heels to return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0756",
+  "name_en": "smith hip raise",
+  "equipment": "smith machine",
+  "target": "abs",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ],
+  "steps_en": [
+   "Position yourself on the smith machine with your back against the pad and your feet shoulder-width apart.",
+   "Place your hands on the barbell, slightly wider than shoulder-width apart.",
+   "Engage your core and glutes, then push through your heels to raise your hips off the ground.",
+   "Continue lifting until your body forms a straight line from your knees to your shoulders.",
+   "Hold for a moment at the top, then slowly lower your hips back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0757",
+  "name_en": "smith incline bench press",
+  "equipment": "smith machine",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "shoulders",
+   "triceps"
+  ],
+  "steps_en": [
+   "Adjust the bench to a 30-45 degree incline.",
+   "Sit on the bench with your back flat against the pad and feet firmly on the ground.",
+   "Grasp the barbell with an overhand grip slightly wider than shoulder-width apart.",
+   "Unrack the barbell and lower it slowly towards your upper chest, keeping your elbows slightly tucked in.",
+   "Pause for a moment at the bottom, then push the barbell back up to the starting position, fully extending your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0758",
+  "name_en": "smith incline reverse-grip press",
+  "equipment": "smith machine",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Adjust the seat of the smith machine to a comfortable incline angle.",
+   "Sit on the machine with your back against the pad and your feet flat on the ground.",
+   "Grasp the bar with an overhand grip that is slightly wider than shoulder-width apart.",
+   "Unrack the bar and lower it slowly towards your chest, keeping your elbows tucked in.",
+   "Pause for a moment when the bar is just above your chest.",
+   "Push the bar back up to the starting position, fully extending your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0759",
+  "name_en": "smith incline shoulder raises",
+  "equipment": "smith machine",
+  "target": "serratus anterior",
+  "secondary_muscles": [
+   "deltoids",
+   "trapezius"
+  ],
+  "steps_en": [
+   "Adjust the smith machine to an incline position.",
+   "Stand facing the machine with your feet shoulder-width apart.",
+   "Grasp the bar with an overhand grip, slightly wider than shoulder-width apart.",
+   "Keep your back straight and core engaged.",
+   "Raise the barbell up towards the ceiling, leading with your elbows.",
+   "Pause for a moment at the top, then slowly lower the barbell back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0760",
+  "name_en": "smith leg press",
+  "equipment": "smith machine",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Adjust the seat and footplate of the smith machine to a comfortable position.",
+   "Sit on the machine with your back against the backrest and your feet shoulder-width apart on the footplate.",
+   "Grasp the handles or sides of the machine for stability.",
+   "Push the footplate away from you by extending your legs, keeping your back against the backrest.",
+   "Pause for a moment at the fully extended position.",
+   "Slowly bend your knees and lower the footplate back towards you, returning to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1434",
+  "name_en": "smith low bar squat",
+  "equipment": "smith machine",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Set up the smith machine with the barbell at a height that allows you to comfortably rest it on your upper back.",
+   "Stand with your feet shoulder-width apart, toes slightly turned outwards.",
+   "Step under the bar and position it across your upper back, resting it on your traps.",
+   "Grip the bar with your hands slightly wider than shoulder-width apart.",
+   "Unrack the bar by straightening your legs and stepping back from the rack.",
+   "Take a deep breath and brace your core.",
+   "Initiate the squat by pushing your hips back and bending your knees.",
+   "Lower your body until your thighs are parallel to the ground or slightly below.",
+   "Keep your chest up and your back straight throughout the movement.",
+   "Drive through your heels to stand back up, extending your hips and knees.",
+   "Repeat for the desired number of repetitions."
+  ]
+ }
+]

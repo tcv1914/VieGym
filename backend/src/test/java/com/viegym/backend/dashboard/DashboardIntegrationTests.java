@@ -219,6 +219,8 @@ class DashboardIntegrationTests {
             .andExpect(jsonPath("$.nutrition.totals.fatG").value(10.0))
             .andExpect(jsonPath("$.nutrition.targets.kcal").value(Double.parseDouble(target)))
             .andExpect(jsonPath("$.nutrition.remaining.kcal").value(Double.parseDouble(remaining)))
+            .andExpect(jsonPath("$.nutrition.eatenTotals.kcal").value(0.0))
+            .andExpect(jsonPath("$.nutrition.eatenRemaining.kcal").value(Double.parseDouble(target)))
             .andExpect(jsonPath("$.nutrition.targetsCalculatedAt").isNotEmpty())
             .andExpect(jsonPath("$.health.hasProfile").value(true))
             .andExpect(jsonPath("$.health.weightKg").value(65.0))

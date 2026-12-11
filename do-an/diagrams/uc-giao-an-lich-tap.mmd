@@ -1,0 +1,30 @@
+flowchart LR
+    U["«actor»<br/>Người dùng"]
+    subgraph VG["Hệ thống VieGym"]
+        p1(["Xem giáo án mẫu và giáo án của tôi"])
+        p2(["Tạo giáo án từ mẫu"])
+        p3(["Tạo giáo án riêng"])
+        p4(["Sửa giáo án"])
+        p5(["Kích hoạt giáo án"])
+        p6(["Xóa giáo án"])
+        p7(["Hủy các lịch chưa tập của giáo án"])
+        s1(["Xem lịch tập theo tuần"])
+        s5(["Xem lịch tháng và chuỗi ngày tập"])
+        s2(["Tạo lịch tập"])
+        s3(["Dời lịch tập"])
+        s4(["Hủy lịch tập"])
+    end
+    U --- p1
+    U --- p2
+    U --- p3
+    U --- p4
+    U --- p5
+    U --- p6
+    U --- s1
+    U --- s5
+    U --- s2
+    U --- s3
+    U --- s4
+    p2 -.->|"«extend»"| p5
+    p3 -.->|"«extend»"| p5
+    p7 -.->|"«extend»"| p6

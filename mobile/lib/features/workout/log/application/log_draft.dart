@@ -16,6 +16,9 @@ class DraftSet {
   String weight;
 }
 
+/// Nguồn của mức tạ hiển thị ở màn thực hiện (docs/47 B4).
+enum WeightSource { target, last, none }
+
 /// Một bài của buổi. Bỏ chọn = chưa tập, không gửi lên (không tạo hiệp 0 giả).
 class DraftLogExercise {
   DraftLogExercise({
@@ -23,6 +26,10 @@ class DraftLogExercise {
     required this.name,
     this.targetSets,
     this.targetReps,
+    this.restSeconds,
+    this.thumbnailUrl,
+    this.targetWeightKg,
+    this.lastWeightKg,
     this.included = true,
     List<DraftSet>? sets,
   }) : key = LogDraft.newKey(),
@@ -35,8 +42,59 @@ class DraftLogExercise {
   /// Kế hoạch, chỉ để gợi ý.
   final int? targetSets;
   final int? targetReps;
+  final int? restSeconds;
+  final String? thumbnailUrl;
+  final double? targetWeightKg;
+  final double? lastWeightKg;
   bool included;
   final List<DraftSet> sets;
+
+  /// Tạ hiển thị: mức trong giáo án → tạ lần trước → null ("tự chọn").
+  double? get plannedWeight => targetWeightKg ?? lastWeightKg;
+
+  WeightSource get weightSource => targetWeightKg != null
+      ? WeightSource.target
+      : lastWeightKg != null
+      ? WeightSource.last
+      : WeightSource.none;
+
+  /// Mọi hiệp đã có số lần và mức tạ: tích nhanh được mà không cần mở chi tiết.
+  bool get setsFilled =>
+      sets.isNotEmpty &&
+      sets.every((s) => s.reps.trim().isNotEmpty && s.weight.trim().isNotEmpty);
+
+  /// Hiệp theo kế hoạch: targetSets hiệp × targetReps lần × tạ hiển thị (trống nếu "tự chọn").
+  List<DraftSet> plannedSets() {
+    final w = plannedWeight;
+    return [
+      for (var i = 0; i < (targetSets ?? 1); i++)
+        DraftSet(
+          reps: targetReps == null ? '' : '$targetReps',
+          weight: w == null ? '' : kgText(w),
+        ),
+    ];
+  }
+
+  /// Số đã nhập khác kế hoạch (số hiệp, số lần, hoặc tạ khi kế hoạch có tạ) → "đã chỉnh".
+  bool get adjusted {
+    if (targetSets == null || targetReps == null) return false;
+    if (sets.length != targetSets) return true;
+    final w = plannedWeight;
+    for (final s in sets) {
+      if (int.tryParse(s.reps.trim()) != targetReps) return true;
+      if (w != null && parseViDecimal(s.weight, maxDecimals: 2) != w) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// Thay toàn bộ hiệp bằng [values] (từ màn chi tiết bài), giữ key bài.
+  void replaceSets(List<DraftSet> values) {
+    sets
+      ..clear()
+      ..addAll(values);
+  }
 
   /// Ô số lần còn trống được điền số lần dự kiến; mức tạ vẫn để người dùng nhập.
   void fillPlannedReps() {
@@ -89,7 +147,8 @@ class LogDraft {
   }) {
     final s = detail.item;
     final isToday = s.date == DateTime.utc(now.year, now.month, now.day);
-    return LogDraft(
+    // Màn thực hiện (docs/47 B4): bài chưa tích; hiệp điền sẵn theo kế hoạch để tích nhanh.
+    final draft = LogDraft(
       scheduleId: s.id,
       startedAt: isToday ? now : null,
       exercises: [
@@ -99,10 +158,19 @@ class LogDraft {
             name: e.exerciseName,
             targetSets: e.targetSets,
             targetReps: e.targetReps,
-            sets: [for (var i = 0; i < e.targetSets; i++) DraftSet()],
+            restSeconds: e.restSeconds,
+            thumbnailUrl: e.thumbnailUrl,
+            targetWeightKg: e.targetWeightKg,
+            lastWeightKg: e.lastWeightKg,
+            included: false,
+            sets: <DraftSet>[],
           ),
       ],
     );
+    for (final e in draft.exercises) {
+      e.sets.addAll(e.plannedSets());
+    }
+    return draft;
   }
 
   /// Tập tự do: danh sách bài rỗng, ngày mặc định hôm nay.

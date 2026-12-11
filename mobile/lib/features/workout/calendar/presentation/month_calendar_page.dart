@@ -406,9 +406,8 @@ class _DaySheet extends ConsumerWidget {
   final DateTime today;
 
   Future<void> _push(BuildContext context, WidgetRef ref, Widget page) async {
-    await Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => page));
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => page));
     ref.invalidate(daySchedulesProvider(day));
     ref.invalidate(dayLogsProvider(day));
     ref.invalidate(calendarMonthProvider);

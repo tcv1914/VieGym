@@ -10,7 +10,7 @@ name: viegym-staging
 
 services:
   postgres:
-    image: postgres:17
+    image: pgvector/pgvector:pg17-trixie  # Postgres 17 + vector (V17); trixie = cùng glibc với postgres:17 cũ, tránh lệch collation
     environment:
       POSTGRES_DB: viegym_staging
       POSTGRES_USER: viegym_staging

@@ -6,14 +6,18 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/format/date_format.dart';
 import 'package:mobile/core/network/api_client.dart';
+import 'package:mobile/features/ai/insight/data/insight_api.dart';
 import 'package:mobile/features/auth/application/auth_controller.dart';
 import 'package:mobile/features/auth/data/auth_models.dart';
 import 'package:mobile/features/nutrition/food/data/food_api.dart';
 import 'package:mobile/features/nutrition/food/data/food_models.dart';
+import 'package:mobile/features/nutrition/food/presentation/food_detail_page.dart';
 import 'package:mobile/features/nutrition/meal/application/meal_plan_controller.dart';
 import 'package:mobile/features/nutrition/meal/data/meal_api.dart';
 import 'package:mobile/features/nutrition/meal/data/meal_models.dart';
 import 'package:mobile/features/nutrition/meal/presentation/meal_plan_page.dart';
+
+import 'insight_fakes.dart';
 
 class _SignedIn extends AuthController {
   @override
@@ -44,6 +48,7 @@ Map<String, dynamic> _entryJson(
   String id, {
   String meal = 'LUNCH',
   num servings = 1.5,
+  bool eaten = false,
 }) => {
   'id': id,
   'foodId': 'food-a',
@@ -63,6 +68,8 @@ Map<String, dynamic> _entryJson(
   'fatG': 4 * servings,
   'dataQuality': 'SOURCED',
   'createdAt': '2026-11-05T01:00:00Z',
+  'eaten': eaten,
+  'eatenAt': eaten ? '2026-11-05T05:00:00Z' : null,
 };
 
 MealPlan _plan(
@@ -71,6 +78,9 @@ MealPlan _plan(
   Map<String, dynamic>? targets,
 }) {
   final kcal = entries.fold<num>(0, (s, e) => s + (e['kcal'] as num));
+  final eatenKcal = entries
+      .where((e) => e['eaten'] == true)
+      .fold<num>(0, (s, e) => s + (e['kcal'] as num));
   return MealPlan.fromJson({
     'date': isoDate(date),
     'entryCount': entries.length,
@@ -85,6 +95,10 @@ MealPlan _plan(
         ? null
         : _n((targets['kcal'] as num) - kcal, 0, 0, 0),
     'targetsCalculatedAt': targets == null ? null : '2026-11-01T03:00:00Z',
+    'eatenTotals': _n(eatenKcal, 0, 0, 0),
+    'eatenRemaining': targets == null
+        ? null
+        : _n((targets['kcal'] as num) - eatenKcal, 0, 0, 0),
   });
 }
 
@@ -97,6 +111,8 @@ class _FakeMealApi implements MealApi {
   final pending = <String, Completer<MealPlan>>{};
   final plans = <String, MealPlan>{};
   Object? failAdd;
+  Object? failEaten;
+  final eatenCalls = <String>[];
 
   @override
   Future<MealPlan> get(DateTime date) {
@@ -147,6 +163,32 @@ class _FakeMealApi implements MealApi {
   }
 
   @override
+  Future<MealPlan> setEntryEaten(String entryId, bool eaten) async {
+    eatenCalls.add('$entryId=$eaten');
+    return _setEaten((e) => e.id == entryId, eaten);
+  }
+
+  @override
+  Future<MealPlan> setMealEaten(
+    DateTime date,
+    MealType mealType,
+    bool eaten,
+  ) async {
+    eatenCalls.add('${mealType.code}=$eaten');
+    return _setEaten((e) => e.mealType == mealType, eaten);
+  }
+
+  MealPlan _setEaten(bool Function(MealEntry) test, bool eaten) {
+    final error = failEaten;
+    if (error != null) {
+      failEaten = null;
+      throw error;
+    }
+    final key = isoDate(today());
+    return plans[key] = plans[key]!.withEaten(test, eaten);
+  }
+
+  @override
   Future<MealPlan> delete(String entryId) async => _plan(today());
 }
 
@@ -193,6 +235,7 @@ List<Override> _overrides(_FakeMealApi api, {bool signedIn = true}) => [
   ),
   mealApiProvider.overrideWithValue(api),
   foodApiProvider.overrideWithValue(_FakeFoodApi()),
+  insightApiProvider.overrideWithValue(FakeInsightApi()),
 ];
 
 Widget _app(_FakeMealApi api) => ProviderScope(
@@ -347,14 +390,110 @@ void main() {
       final api = _FakeMealApi();
       api.plans[isoDate(today())] = _plan(
         today(),
-        entries: [_entryJson('e1', servings: 10)],
+        entries: [_entryJson('e1', servings: 10, eaten: true)],
         targets: _n(1800, 100, 200, 60),
       );
       await tester.pumpWidget(_app(api));
       await tester.pumpAndSettle();
-      expect(find.text('Đã ăn 2.000 kcal / 1.800 kcal'), findsOneWidget);
+      expect(
+        find.text('Đã ăn 2.000 kcal / Mục tiêu 1.800 kcal'),
+        findsOneWidget,
+      );
       expect(find.text('Vượt 200 kcal so với mục tiêu'), findsOneWidget);
       expect(find.textContaining('So với mục tiêu hiện tại'), findsOneWidget);
+    });
+
+    testWidgets('tích món: tổng đã ăn tăng, kế hoạch giữ nguyên', (
+      tester,
+    ) async {
+      _tall(tester);
+      final api = _FakeMealApi();
+      api.plans[isoDate(today())] = _plan(
+        today(),
+        entries: [_entryJson('e1'), _entryJson('e2', servings: 1)],
+        targets: _n(1800, 100, 200, 60),
+      );
+      await tester.pumpWidget(_app(api));
+      await tester.pumpAndSettle();
+      expect(find.text('Đã ăn 0 kcal / Mục tiêu 1.800 kcal'), findsOneWidget);
+      expect(find.text('Kế hoạch 500 kcal'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('meal-eaten-e1')));
+      await tester.pumpAndSettle();
+      expect(api.eatenCalls, ['e1=true']);
+      expect(find.text('Đã ăn 300 kcal / Mục tiêu 1.800 kcal'), findsOneWidget);
+      expect(find.text('Kế hoạch 500 kcal'), findsOneWidget);
+      expect(find.text('Còn lại 1.500 kcal'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('meal-eaten-e1')));
+      await tester.pumpAndSettle();
+      expect(api.eatenCalls, ['e1=true', 'e1=false']);
+      expect(find.text('Đã ăn 0 kcal / Mục tiêu 1.800 kcal'), findsOneWidget);
+    });
+
+    testWidgets('Đã ăn cả bữa rồi Bỏ đánh dấu', (tester) async {
+      _tall(tester);
+      final api = _FakeMealApi();
+      api.plans[isoDate(today())] = _plan(
+        today(),
+        entries: [_entryJson('e1'), _entryJson('e2', servings: 1)],
+      );
+      await tester.pumpWidget(_app(api));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('meal-eat-all-LUNCH')));
+      await tester.pumpAndSettle();
+      expect(api.eatenCalls, ['LUNCH=true']);
+      expect(find.text('Đã ăn 500 kcal'), findsOneWidget);
+      expect(find.text('Bỏ đánh dấu'), findsOneWidget);
+      for (final id in ['e1', 'e2']) {
+        expect(
+          tester.widget<Checkbox>(find.byKey(Key('meal-eaten-$id'))).value,
+          isTrue,
+        );
+      }
+
+      await tester.tap(find.byKey(const Key('meal-eat-all-LUNCH')));
+      await tester.pumpAndSettle();
+      expect(api.eatenCalls, ['LUNCH=true', 'LUNCH=false']);
+      expect(find.text('Đã ăn 0 kcal'), findsOneWidget);
+    });
+
+    testWidgets('lỗi khi tích: trả lại ô tích và báo lỗi', (tester) async {
+      _tall(tester);
+      final api = _FakeMealApi()..failEaten = const NetworkException();
+      api.plans[isoDate(today())] = _plan(today(), entries: [_entryJson('e1')]);
+      await tester.pumpWidget(_app(api));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('meal-eaten-e1')));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<Checkbox>(find.byKey(const Key('meal-eaten-e1'))).value,
+        isFalse,
+      );
+      expect(find.text('Đã ăn 0 kcal'), findsOneWidget);
+      expect(find.byType(SnackBar), findsOneWidget);
+    });
+
+    testWidgets('ngày tương lai: không tích được', (tester) async {
+      _tall(tester);
+      final api = _FakeMealApi();
+      api.plans[isoDate(addDays(today(), 1))] = _plan(
+        addDays(today(), 1),
+        entries: [_entryJson('e1')],
+      );
+      await tester.pumpWidget(_app(api));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('meal-next-day')));
+      await tester.pumpAndSettle();
+
+      final box = tester.widget<Checkbox>(
+        find.byKey(const Key('meal-eaten-e1')),
+      );
+      expect(box.onChanged, isNull);
+      expect(find.byKey(const Key('meal-eat-all-LUNCH')), findsNothing);
+      expect(api.eatenCalls, isEmpty);
     });
 
     testWidgets('thêm món: chọn món, nhập 1,5 phần, gửi đúng một lần', (
@@ -383,7 +522,7 @@ void main() {
       expect(api.adds.single['date'], isoDate(today()));
       expect(find.byKey(const Key('meal-submit')), findsNothing);
       expect(find.byKey(const Key('meal-entry-e1')), findsOneWidget);
-      expect(find.text('Đã ăn 300 kcal'), findsOneWidget);
+      expect(find.text('Kế hoạch 300 kcal'), findsOneWidget);
     });
 
     testWidgets('mất mạng khi thêm: giữ form, báo kiểm tra, tải lại thực đơn', (
@@ -427,13 +566,26 @@ void main() {
       expect(api.adds, isEmpty);
     });
 
-    testWidgets('sửa mục: chỉ gửi số phần đã đổi', (tester) async {
+    testWidgets('bấm món mở chi tiết món, không mở sheet sửa', (tester) async {
       final api = _FakeMealApi();
       api.plans[isoDate(today())] = _plan(today(), entries: [_entryJson('e1')]);
       await tester.pumpWidget(_app(api));
       await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(const Key('meal-entry-e1')));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(FoodDetailPage), findsOneWidget);
+      expect(find.byKey(const Key('meal-servings')), findsNothing);
+    });
+
+    testWidgets('sửa mục: chỉ gửi số phần đã đổi', (tester) async {
+      final api = _FakeMealApi();
+      api.plans[isoDate(today())] = _plan(today(), entries: [_entryJson('e1')]);
+      await tester.pumpWidget(_app(api));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('meal-edit-e1')));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('meal-servings')), '1');
       await tester.tap(find.byKey(const Key('meal-submit')));

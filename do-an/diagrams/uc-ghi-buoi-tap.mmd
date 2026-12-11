@@ -1,0 +1,28 @@
+flowchart LR
+    U["«actor»<br/>Người dùng"]
+    subgraph VG["Hệ thống VieGym"]
+        w1(["Ghi buổi tập theo lịch"])
+        w6(["Ghi buổi tập tự do"])
+        w2(["Lưu nhật ký từng hiệp"])
+        w3(["Cập nhật lịch sang COMPLETED"])
+        w7(["Sửa buổi tập đã ghi"])
+        w8(["Xóa buổi tập đã ghi"])
+        w4(["Xem lịch sử buổi tập"])
+        w5(["Xem chi tiết một buổi đã tập"])
+        w9(["Xem kỷ lục cá nhân"])
+        w10(["Xem biểu đồ tiến bộ theo bài"])
+    end
+    U --- w1
+    U --- w6
+    U --- w4
+    U --- w5
+    U --- w7
+    U --- w8
+    U --- w9
+    U --- w10
+    w1 -.->|"«include»"| w2
+    w1 -.->|"«include»"| w3
+    w6 -.->|"«include»"| w2
+    w5 -.->|"«extend»"| w4
+    w7 -.->|"«extend»"| w5
+    w8 -.->|"«extend»"| w5

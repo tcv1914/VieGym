@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/format/date_format.dart';
 import '../../../../core/ui/gym_ui.dart';
+import '../../../ai/insight/application/insight_providers.dart';
+import '../../../ai/insight/presentation/training_coach_card.dart';
 import '../../../auth/presentation/logout_button.dart';
 import '../../../dashboard/application/dashboard_providers.dart';
 import '../../calendar/application/calendar_providers.dart';
@@ -36,9 +38,7 @@ class _ScheduleWeekPageState extends ConsumerState<ScheduleWeekPage> {
     final now = today();
     final initial = _monday.isAfter(now) ? _monday : now;
     final created = await Navigator.of(context).push<ScheduleDetail>(
-      MaterialPageRoute(
-        builder: (_) => ScheduleFormPage(initialDate: initial),
-      ),
+      MaterialPageRoute(builder: (_) => ScheduleFormPage(initialDate: initial)),
     );
     if (created == null || !mounted) return;
     ref.invalidate(weekSchedulesProvider);
@@ -48,14 +48,14 @@ class _ScheduleWeekPageState extends ConsumerState<ScheduleWeekPage> {
   }
 
   /// Form tự làm mới lịch tuần/Tổng quan khi lưu; về lại đây thì không cần làm gì thêm.
-  Future<void> _freeWorkout() => Navigator.of(
-    context,
-  ).push(MaterialPageRoute(builder: (_) => const LogFormPage.free()));
+  Future<void> _freeWorkout() =>
+      Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => const LogFormPage.free()));
 
   Future<void> _open(ScheduleItem item) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => ScheduleDetailPage(id: item.id)),
-    );
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => ScheduleDetailPage(id: item.id)));
     ref.invalidate(weekSchedulesProvider);
     ref.invalidate(dashboardProvider);
     ref.invalidate(calendarMonthProvider);
@@ -105,9 +105,9 @@ class _ScheduleWeekPageState extends ConsumerState<ScheduleWeekPage> {
               key: const Key('open-history'),
               tooltip: 'Lịch sử tập',
               visualDensity: VisualDensity.compact,
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const LogHistoryPage()),
-              ),
+              onPressed: () => Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (_) => const LogHistoryPage())),
               icon: const Icon(Icons.history_rounded),
             ),
           ),
@@ -123,9 +123,7 @@ class _ScheduleWeekPageState extends ConsumerState<ScheduleWeekPage> {
               decoration: BoxDecoration(
                 color: Colors.black.withValues(alpha: 0.22),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.14),
-                ),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
               ),
               child: Row(
                 children: [
@@ -210,11 +208,15 @@ class _ScheduleWeekPageState extends ConsumerState<ScheduleWeekPage> {
         ),
         data: (list) => RefreshIndicator(
           color: GymColors.vibrantGreen,
-          onRefresh: () => ref.refresh(weekSchedulesProvider(_monday).future),
+          onRefresh: () {
+            ref.invalidate(trainingInsightProvider);
+            return ref.refresh(weekSchedulesProvider(_monday).future);
+          },
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 96),
             children: [
+              const TrainingCoachCard(),
               if (list.items.isEmpty)
                 Container(
                   margin: const EdgeInsets.only(bottom: 12),
@@ -307,10 +309,7 @@ class _DaySection extends StatelessWidget {
             if (items.isEmpty)
               Text(
                 'Không có buổi tập',
-                style: TextStyle(
-                  color: scheme.onSurfaceVariant,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13),
               ),
             for (final (idx, s) in items.indexed) ...[
               if (idx > 0) const SizedBox(height: 8),

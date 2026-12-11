@@ -1,0 +1,40 @@
+%%{init: {"sequence": {"actorMargin": 10, "width": 130, "wrap": true, "messageMargin": 24, "noteMargin": 6, "boxMargin": 6, "messageFontSize": 15, "actorFontSize": 15, "noteFontSize": 14}}}%%
+sequenceDiagram
+  actor U as Người dùng
+  participant SH as MealSuggestionSheet
+  participant IC as AiInsightController
+  participant MS as MealSuggestionService
+  participant ST as AiInsightStore
+  participant SG as StructuredGenerator
+  participant MP as MealPlanService
+  U->>SH: Chọn số bữa, bữa cần gợi ý, món không ăn
+  SH->>IC: POST /api/v1/ai/meal-suggestions (date, clientRequestId)
+  IC->>MS: suggest(userId, request)
+  MS->>MS: Lọc khoảng 60 món ứng viên, bỏ món không ăn
+  MS->>SG: generate(...) qua POST /internal/generate
+  alt AI lỗi hoặc sai ràng buộc sau khi gọi lại
+    MS-->>IC: 503 hoặc 422 AI_INVALID_OUTPUT
+  else Hợp lệ
+    MS->>MS: Tính tổng kcal, P/C/F từ dữ liệu món, lệch quá 15 phần trăm thì chỉnh khẩu phần
+    MS->>ST: insert(ai_insights, MEAL_SUGGESTION, SUCCEEDED)
+    MS-->>IC: MealSuggestion
+    IC-->>SH: 200 bản nháp theo bữa, tổng và mục tiêu
+  end
+  U->>SH: Bấm "Áp dụng"
+  SH->>IC: POST /api/v1/ai/meal-suggestions/{id}/apply
+  IC->>MS: apply(userId, id)
+  Note over MS,MP: Một giao dịch, khóa users
+  MS->>ST: findOwnedForUpdate(id, userId)
+  alt Không tồn tại hoặc của người khác
+    MS-->>IC: 404 NOT_FOUND
+  else Đã áp dụng
+    MS-->>IC: 409 SUGGESTION_ALREADY_APPLIED
+  else Chưa áp dụng
+    loop Mỗi món trong gợi ý
+      MS->>MP: add(userId, AddEntryRequest)
+    end
+    MS->>ST: markApplied(id, now)
+    MS-->>IC: MealPlanView
+    IC-->>SH: 200 thực đơn của ngày
+    SH->>U: "Đã thêm gợi ý vào thực đơn"
+  end

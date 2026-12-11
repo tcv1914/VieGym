@@ -62,6 +62,8 @@ Map<String, dynamic> _json(
   Map<String, dynamic>? totals,
   Map<String, dynamic>? targets,
   Map<String, dynamic>? remaining,
+  Map<String, dynamic>? eatenTotals,
+  Map<String, dynamic>? eatenRemaining,
   List<Map<String, dynamic>> today = const [],
   Map<String, dynamic>? next,
   int scheduled = 3,
@@ -87,6 +89,8 @@ Map<String, dynamic> _json(
       'targets': targets,
       'remaining': remaining,
       'targetsCalculatedAt': targets == null ? null : '2026-11-01T03:00:00Z',
+      'eatenTotals': eatenTotals ?? totals ?? _n(500, 25, 75, 10),
+      'eatenRemaining': eatenRemaining ?? remaining,
     },
     'training': {
       'today': today,
@@ -133,6 +137,14 @@ class _FakeDashboardApi implements DashboardApi {
 
 class _FakeMealApi implements MealApi {
   final gets = <String>[];
+
+  @override
+  Future<MealPlan> setEntryEaten(String entryId, bool eaten) =>
+      throw UnimplementedError();
+
+  @override
+  Future<MealPlan> setMealEaten(DateTime date, MealType t, bool eaten) =>
+      throw UnimplementedError();
 
   MealPlan _plan(DateTime date) => MealPlan.fromJson({
     'date': isoDate(date),
@@ -182,10 +194,7 @@ ProviderContainer _container(_FakeDashboardApi api, [_FakeMealApi? meal]) {
   return c;
 }
 
-Future<void> _pumpPage(
-  WidgetTester tester,
-  ProviderContainer c,
-) async {
+Future<void> _pumpPage(WidgetTester tester, ProviderContainer c) async {
   tester.view.physicalSize = const Size(1080, 3200);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -283,7 +292,7 @@ void main() {
       expect(find.text('Xin chào, Minh'), findsOneWidget);
       expect(find.byKey(const Key('dashboard-no-meal')), findsOneWidget);
       expect(find.byKey(const Key('dashboard-no-target')), findsOneWidget);
-      expect(find.text('0 kcal'), findsOneWidget);
+      expect(find.text('Đã ăn 0 kcal'), findsOneWidget);
       expect(find.textContaining('/ 0 kcal'), findsNothing);
       expect(find.byKey(const Key('dashboard-remaining')), findsNothing);
       expect(find.byKey(const Key('dashboard-add-meal')), findsOneWidget);
@@ -291,7 +300,10 @@ void main() {
       expect(find.byKey(const Key('dashboard-add-schedule')), findsOneWidget);
       expect(find.textContaining('chưa có lịch'), findsOneWidget);
       expect(find.byKey(const Key('dashboard-no-next')), findsOneWidget);
-      expect(find.byKey(const Key('dashboard-complete-profile')), findsOneWidget);
+      expect(
+        find.byKey(const Key('dashboard-complete-profile')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('D02: số server trả, kcal số nguyên, BMI không diễn giải', (
@@ -302,14 +314,17 @@ void main() {
           d,
           targets: _n(2791.6, 117, 406.4, 77.5),
           remaining: _n(2291.6, 92, 331.4, 67.5),
+          eatenTotals: _n(300, 15, 45, 6),
+          eatenRemaining: _n(2491.6, 102, 361.4, 71.5),
           today: [_schedule('s1', d, status: 'COMPLETED', logId: 'log-1')],
           completed: 1,
         );
       await _pumpPage(tester, _container(api));
 
-      expect(find.text('500 / 2.792 kcal'), findsOneWidget);
-      expect(find.text('Còn lại 2.292 kcal'), findsOneWidget);
-      expect(find.text('25,0 / 117,0 g'), findsOneWidget);
+      expect(find.text('Đã ăn 300 / 2.792 kcal'), findsOneWidget);
+      expect(find.text('Kế hoạch 500 kcal'), findsOneWidget);
+      expect(find.text('Còn lại 2.492 kcal'), findsOneWidget);
+      expect(find.text('15,0 / 117,0 g'), findsOneWidget);
       expect(find.textContaining('1/3 buổi hoàn thành'), findsOneWidget);
       expect(find.text('Đã xong'), findsOneWidget);
       expect(find.text('Cân nặng 65 kg (theo hồ sơ)'), findsOneWidget);
@@ -330,7 +345,7 @@ void main() {
         );
       await _pumpPage(tester, _container(api));
 
-      expect(find.text('2.500 / 2.000 kcal'), findsOneWidget);
+      expect(find.text('Đã ăn 2.500 / 2.000 kcal'), findsOneWidget);
       expect(find.text('Vượt 500 kcal'), findsOneWidget);
       final bar = tester.widget<LinearProgressIndicator>(
         find.descendant(
@@ -345,13 +360,13 @@ void main() {
       final api = _FakeDashboardApi();
       final c = _container(api);
       await _pumpPage(tester, c);
-      expect(find.text('500 kcal'), findsOneWidget);
+      expect(find.text('Đã ăn 500 kcal'), findsOneWidget);
 
       api.fail = const NetworkException();
       c.invalidate(dashboardProvider);
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('dashboard-stale')), findsOneWidget);
-      expect(find.text('500 kcal'), findsOneWidget);
+      expect(find.text('Đã ăn 500 kcal'), findsOneWidget);
 
       api.fail = null;
       await tester.tap(find.text('Thử lại'));
@@ -366,7 +381,7 @@ void main() {
       api.fail = null;
       await tester.tap(find.text('Thử lại'));
       await tester.pumpAndSettle();
-      expect(find.text('500 kcal'), findsOneWidget);
+      expect(find.text('Đã ăn 500 kcal'), findsOneWidget);
     });
 
     testWidgets('Thêm món: sang tab Thực đơn đúng ngày đang xem', (
@@ -414,51 +429,59 @@ void main() {
   });
 
   group('Provider', () {
-    test('Đổi ngày khi đang tải: response ngày cũ không ghi vào ngày mới', () async {
-      final api = _FakeDashboardApi();
-      final c = _container(api);
-      final d1 = addDays(today(), -1);
-      final d2 = addDays(today(), -2);
-      final slow = api.pending[isoDate(d1)] = Completer();
-      c.listen(dashboardProvider((userId: 'u1', date: d1)), (_, _) {});
-      await c.read(authControllerProvider.future);
-      final second = c.read(dashboardProvider((userId: 'u1', date: d2)).future);
-      expect((await second).date, d2);
+    test(
+      'Đổi ngày khi đang tải: response ngày cũ không ghi vào ngày mới',
+      () async {
+        final api = _FakeDashboardApi();
+        final c = _container(api);
+        final d1 = addDays(today(), -1);
+        final d2 = addDays(today(), -2);
+        final slow = api.pending[isoDate(d1)] = Completer();
+        c.listen(dashboardProvider((userId: 'u1', date: d1)), (_, _) {});
+        await c.read(authControllerProvider.future);
+        final second = c.read(
+          dashboardProvider((userId: 'u1', date: d2)).future,
+        );
+        expect((await second).date, d2);
 
-      slow.complete(Dashboard.fromJson(_json(d1)));
-      final first = await c.read(
-        dashboardProvider((userId: 'u1', date: d1)).future,
-      );
-      expect(first.date, d1);
-      expect(
-        c.read(dashboardProvider((userId: 'u1', date: d2))).value!.date,
-        d2,
-      );
-    });
+        slow.complete(Dashboard.fromJson(_json(d1)));
+        final first = await c.read(
+          dashboardProvider((userId: 'u1', date: d1)).future,
+        );
+        expect(first.date, d1);
+        expect(
+          c.read(dashboardProvider((userId: 'u1', date: d2))).value!.date,
+          d2,
+        );
+      },
+    );
 
-    test('D07: đổi tài khoản → khóa cũ không còn trả dữ liệu, ngày về hôm nay', () async {
-      final api = _FakeDashboardApi();
-      final c = _container(api);
-      await c.read(authControllerProvider.future);
-      c.listen(dashboardDateProvider, (_, _) {});
-      c.read(dashboardDateProvider.notifier).set(addDays(today(), -3));
+    test(
+      'D07: đổi tài khoản → khóa cũ không còn trả dữ liệu, ngày về hôm nay',
+      () async {
+        final api = _FakeDashboardApi();
+        final c = _container(api);
+        await c.read(authControllerProvider.future);
+        c.listen(dashboardDateProvider, (_, _) {});
+        c.read(dashboardDateProvider.notifier).set(addDays(today(), -3));
 
-      final oldKey = (userId: 'u1', date: today());
-      c.listen(dashboardProvider(oldKey), (_, _) {});
-      await c.read(dashboardProvider(oldKey).future);
+        final oldKey = (userId: 'u1', date: today());
+        c.listen(dashboardProvider(oldKey), (_, _) {});
+        await c.read(dashboardProvider(oldKey).future);
 
-      (c.read(authControllerProvider.notifier) as _Auth).switchTo('u2');
-      await Future<void>.delayed(Duration.zero);
-      expect(c.read(dashboardDateProvider), today());
-      await expectLater(
-        c.read(dashboardProvider(oldKey).future),
-        throwsA(isA<SessionExpiredException>()),
-      );
-      final b = await c.read(
-        dashboardProvider((userId: 'u2', date: today())).future,
-      );
-      expect(b.date, today());
-    });
+        (c.read(authControllerProvider.notifier) as _Auth).switchTo('u2');
+        await Future<void>.delayed(Duration.zero);
+        expect(c.read(dashboardDateProvider), today());
+        await expectLater(
+          c.read(dashboardProvider(oldKey).future),
+          throwsA(isA<SessionExpiredException>()),
+        );
+        final b = await c.read(
+          dashboardProvider((userId: 'u2', date: today())).future,
+        );
+        expect(b.date, today());
+      },
+    );
 
     test('D06: thêm món ở thực đơn → Tổng quan tải lại', () async {
       final api = _FakeDashboardApi();

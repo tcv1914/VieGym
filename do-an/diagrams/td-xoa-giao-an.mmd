@@ -1,0 +1,31 @@
+%%{init: {"sequence": {"actorMargin": 10, "width": 130, "wrap": true, "messageMargin": 24, "noteMargin": 6, "boxMargin": 6, "messageFontSize": 15, "actorFontSize": 15, "noteFontSize": 14}}}%%
+sequenceDiagram
+  actor U as Người dùng
+  participant PD as ProgramDetailPage
+  participant PC as WorkoutProgramController
+  participant PS as WorkoutProgramService
+  participant UR as UserRepository
+  participant PR as WorkoutProgramRepository
+  participant SR as WorkoutScheduleRepository
+  U->>PD: Bấm "Xóa giáo án", xác nhận hộp thoại
+  PD->>PC: DELETE /api/v1/workout-programs/{id}
+  PC->>PS: delete(userId, id)
+  PS->>UR: findForUpdate(userId)
+  PS->>PR: findByIdAndUserIdAndDeletedAtIsNull(id, userId)
+  alt Giáo án mẫu, của người khác hoặc đã xóa
+    PS-->>PC: ApiException 404 NOT_FOUND
+    PC-->>PD: 404
+  else Giáo án hợp lệ
+    PS->>SR: existsByWorkoutDayProgramId(id)
+    alt Chưa có lịch nào trỏ vào các buổi
+      PS->>PR: delete(program) (xóa hẳn, cascade buổi và bài)
+    else Đã có lịch
+      PS->>SR: findByProgramAndStatus(id, SCHEDULED)
+      PS->>SR: schedule.cancel(now) cho từng lịch chưa tập
+      PS->>PR: program.markDeleted(now) (deleted_at = now, is_active = false)
+      Note over PS,SR: Lịch COMPLETED, CANCELLED và nhật ký tập giữ nguyên
+    end
+    PS-->>PC: hoàn tất (cùng một giao dịch)
+    PC-->>PD: 204 No Content
+    PD->>U: Quay về danh sách, tải lại giáo án, lịch tuần, thẻ AI
+  end

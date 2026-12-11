@@ -47,6 +47,29 @@ class MealApi {
     ))!,
   );
 
+  /// Tích/bỏ tích một món (docs/47 §A2); ngày tương lai → 422 MEAL_DATE_IN_FUTURE.
+  Future<MealPlan> setEntryEaten(String entryId, bool eaten) async =>
+      MealPlan.fromJson(
+        (await _auth.authorizedRequest(
+          'PUT',
+          '$_base/entries/${Uri.encodeComponent(entryId)}/eaten',
+          body: {'eaten': eaten},
+        ))!,
+      );
+
+  /// Tích/bỏ tích cả bữa trong ngày.
+  Future<MealPlan> setMealEaten(
+    DateTime date,
+    MealType mealType,
+    bool eaten,
+  ) async => MealPlan.fromJson(
+    (await _auth.authorizedRequest(
+      'PUT',
+      '$_base/eaten',
+      body: {'date': isoDate(date), 'mealType': mealType.code, 'eaten': eaten},
+    ))!,
+  );
+
   Future<MealPlan> delete(String entryId) async => MealPlan.fromJson(
     (await _auth.authorizedRequest(
       'DELETE',

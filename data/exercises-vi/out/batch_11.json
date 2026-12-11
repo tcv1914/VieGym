@@ -1,0 +1,680 @@
+[
+ {
+  "id": "0241",
+  "name_vi": "Đẩy tay sau cáp với thanh chữ V (Cable Triceps Pushdown (V-bar))",
+  "steps_vi": [
+   "Gắn thanh chữ V vào máy cáp ở vị trí cao nhất.",
+   "Đứng quay mặt về máy cáp, hai chân rộng bằng vai.",
+   "Nắm thanh chữ V bằng tay úp, lòng bàn tay hướng xuống và hai tay cách nhau bằng vai.",
+   "Giữ khuỷu sát hông và cánh tay trên đứng yên suốt bài tập.",
+   "Siết cơ tay sau và thở ra khi đẩy thanh chữ V xuống cho đến khi hai tay duỗi thẳng hoàn toàn.",
+   "Dừng một chút ở đáy động tác, siết cơ tay sau.",
+   "Hít vào khi từ từ đưa thanh chữ V về vị trí ban đầu, giữ kiểm soát.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Khuỷu tay bung ra khỏi thân.",
+   "Nghiêng người đè xuống để lấy đà.",
+   "Không duỗi hết tay ở đáy."
+  ]
+ },
+ {
+  "id": "2405",
+  "name_vi": "Đẩy tay sau cáp thanh chữ V có đai cố định tay (Cable Triceps Pushdown (V-bar) (With Arm Blaster))",
+  "steps_vi": [
+   "Gắn thanh chữ V vào máy cáp ở vị trí cao nhất.",
+   "Đứng quay mặt về máy cáp, hai chân rộng bằng vai.",
+   "Nắm thanh chữ V bằng tay úp, lòng bàn tay hướng xuống và hai tay cách nhau bằng vai.",
+   "Giữ khuỷu sát hông và cánh tay trên đứng yên suốt bài tập.",
+   "Siết cơ tay sau và thở ra khi đẩy thanh chữ V xuống cho đến khi hai tay duỗi thẳng hoàn toàn.",
+   "Dừng một chút ở đáy động tác, siết cơ tay sau.",
+   "Hít vào khi từ từ đưa thanh chữ V về vị trí ban đầu, giữ kiểm soát.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Cánh tay trên di chuyển theo, không áp vào đai.",
+   "Nghiêng người đè xuống để lấy đà.",
+   "Không duỗi hết tay ở đáy."
+  ]
+ },
+ {
+  "id": "0242",
+  "name_vi": "Gập bụng ngược co gối với cáp (Cable Tuck Reverse Crunch)",
+  "steps_vi": [
+   "Gắn cáp vào ròng rọc thấp và nằm ngửa trên thảm.",
+   "Nắm cáp bằng hai tay và duỗi thẳng hai tay lên trên ngực.",
+   "Gập gối và nâng chân lên, đưa gối về phía ngực.",
+   "Đồng thời cuốn xương chậu lên về phía ngực, nâng hông khỏi sàn.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ chân và hông về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Vung chân để lấy đà.",
+   "Kéo cáp bằng tay thay vì siết cơ bụng.",
+   "Hạ hông rơi mạnh xuống thảm."
+  ]
+ },
+ {
+  "id": "0243",
+  "name_vi": "Xoay thân với cáp (Cable Twist)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, quay mặt về máy cáp.",
+   "Cầm tay cầm cáp bằng hai tay trước ngực, giữ hai tay hơi gập.",
+   "Siết cơ bụng và xoay thân sang phải, kéo cáp ngang qua người.",
+   "Dừng một chút ở cuối động tác, cảm nhận cơ bụng và cơ liên sườn co lại.",
+   "Từ từ trở về vị trí ban đầu, chống lại lực kéo của cáp.",
+   "Lặp lại động tác sang bên trái.",
+   "Tiếp tục đổi bên đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Chỉ vung tay mà không xoay thân.",
+   "Giật mạnh cáp để lấy đà.",
+   "Hông xoay theo thay vì giữ ổn định."
+  ]
+ },
+ {
+  "id": "0862",
+  "name_vi": "Xoay thân với cáp lên xuống (Cable Twist (Up-down))",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, quay mặt về máy cáp.",
+   "Cầm tay cầm cáp bằng hai tay trước ngực, giữ hai tay hơi gập.",
+   "Siết cơ bụng và từ từ xoay thân sang một bên, giữ hông và chân ổn định.",
+   "Dừng một chút ở cuối biên độ xoay, rồi từ từ trở về vị trí ban đầu.",
+   "Lặp lại động tác xoay sang bên đối diện.",
+   "Tiếp tục đổi bên đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Hông và chân xoay theo.",
+   "Giật mạnh cáp để lấy đà.",
+   "Chỉ vung tay mà không xoay thân."
+  ]
+ },
+ {
+  "id": "0244",
+  "name_vi": "Kéo cáp xoay người (Cable Twisting Pull)",
+  "steps_vi": [
+   "Gắn tay cầm cáp vào ròng rọc thấp và đứng quay mặt về máy.",
+   "Nắm tay cầm bằng tay trái và lùi ra xa máy, duỗi thẳng hoàn toàn tay.",
+   "Đặt hai chân rộng bằng vai, gối hơi gập.",
+   "Giữ lưng thẳng và siết cơ bụng suốt bài tập.",
+   "Kéo tay cầm về phía thân, đồng thời xoay thân sang phải.",
+   "Siết cơ lưng ở cuối động tác.",
+   "Từ từ trở về vị trí ban đầu, giữ lực căng trên cáp.",
+   "Lặp lại đủ số lần mong muốn, rồi đổi bên và thực hiện với tay phải."
+  ],
+  "mistakes_vi": [
+   "Gù lưng khi kéo và xoay.",
+   "Giật mạnh cáp để lấy đà.",
+   "Chỉ kéo bằng tay mà không xoay thân."
+  ]
+ },
+ {
+  "id": "1645",
+  "name_vi": "Cuốn cáp hai tay trên ghế dốc lên (Cable Two Arm Curl On Incline Bench)",
+  "steps_vi": [
+   "Ngồi trên ghế dốc lên, lưng tựa vào đệm và bàn chân đặt phẳng trên sàn.",
+   "Nắm tay cầm cáp bằng tay ngửa, lòng bàn tay hướng lên và hai tay duỗi thẳng hoàn toàn.",
+   "Giữ cánh tay trên đứng yên, thở ra và cuốn tay cầm về phía vai trong khi siết cơ nhị đầu.",
+   "Dừng một chút ở đỉnh động tác, siết cơ nhị đầu.",
+   "Hít vào và từ từ hạ tay cầm về vị trí ban đầu, duỗi thẳng hoàn toàn hai tay.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Đẩy khuỷu tay ra trước khi cuốn.",
+   "Nhấc lưng khỏi ghế để lấy đà.",
+   "Không duỗi hết tay ở đáy."
+  ]
+ },
+ {
+  "id": "1728",
+  "name_vi": "Đá tay sau cáp hai tay (Cable Two Arm Tricep Kickback)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai và gối hơi gập.",
+   "Cầm mỗi tay một tay cầm cáp, lòng bàn tay hướng vào trong và khuỷu gập 90 độ.",
+   "Giữ cánh tay trên đứng yên, duỗi cẳng tay ra sau cho đến khi hai tay duỗi thẳng hoàn toàn.",
+   "Dừng một chút, rồi từ từ trở về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Cánh tay trên rơi thấp xuống.",
+   "Vung thân để lấy đà.",
+   "Lưng tròn khi cúi người."
+  ]
+ },
+ {
+  "id": "0245",
+  "name_vi": "Kéo xô cáp tay ngửa (Cable Underhand Pulldown)",
+  "steps_vi": [
+   "Chỉnh máy cáp sao cho thanh kéo ở độ cao trên đầu.",
+   "Ngồi xuống ghế và nắm thanh kéo bằng tay ngửa, hai tay rộng hơn vai một chút.",
+   "Giữ lưng thẳng và ngả người ra sau nhẹ.",
+   "Kéo thanh xuống về phía ngực, ép hai bả vai lại.",
+   "Dừng một chút ở đáy động tác, rồi từ từ thả thanh lên về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Ngả người ra sau quá nhiều để lấy đà.",
+   "Nhún vai lên tai.",
+   "Không duỗi hết tay ở vị trí cao."
+  ]
+ },
+ {
+  "id": "1270",
+  "name_vi": "Ép ngực chéo cáp ngực trên (Cable Upper Chest Crossovers)",
+  "steps_vi": [
+   "Gắn tay cầm vào cáp ở ngang tầm ngực.",
+   "Đứng giữa máy cáp, một chân hơi đặt trước chân kia.",
+   "Nắm tay cầm với lòng bàn tay hướng xuống và hai tay dang sang hai bên.",
+   "Giữ khuỷu hơi gập và siết cơ bụng.",
+   "Kéo hai cáp lại với nhau trước ngực và bắt chéo qua nhau.",
+   "Siết cơ ngực ở đỉnh động tác.",
+   "Từ từ thả cáp về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Duỗi khuỷu tay khóa cứng.",
+   "Nghiêng thân để lấy đà.",
+   "Nhún vai lên khi ép."
+  ]
+ },
+ {
+  "id": "1324",
+  "name_vi": "Kéo cáp lưng trên (Cable Upper Row)",
+  "steps_vi": [
+   "Gắn thanh thẳng vào máy cáp ở ngang tầm ngực.",
+   "Đứng quay mặt về máy, hai chân rộng bằng vai.",
+   "Nắm thanh bằng tay úp, hai tay rộng hơn vai một chút.",
+   "Giữ lưng thẳng và siết cơ bụng.",
+   "Kéo thanh về phía ngực trên, ép hai bả vai lại.",
+   "Dừng một chút ở đỉnh động tác.",
+   "Từ từ thả thanh về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Ngả người ra sau để lấy đà.",
+   "Gù lưng khi kéo.",
+   "Nhún vai lên tai."
+  ]
+ },
+ {
+  "id": "0246",
+  "name_vi": "Kéo cáp sát người lên cằm (Cable Upright Row)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, gối hơi gập, nắm tay cầm cáp bằng tay úp.",
+   "Giữ lưng thẳng và siết cơ bụng suốt bài tập.",
+   "Kéo tay cầm cáp thẳng lên về phía cằm, khuỷu tay dẫn đầu.",
+   "Dừng một chút ở trên cùng, ép hai bả vai lại.",
+   "Từ từ hạ tay cầm cáp về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Kéo tay cầm cao quá ngực, nhún vai.",
+   "Ngả người ra sau để lấy đà.",
+   "Khuỷu tay thấp hơn cổ tay."
+  ]
+ },
+ {
+  "id": "1325",
+  "name_vi": "Kéo xô cáp tay rộng ra sau gáy (Cable Wide Grip Rear Pulldown Behind Neck)",
+  "steps_vi": [
+   "Chỉnh máy cáp sao cho thanh kéo ở độ cao trên đầu.",
+   "Ngồi xuống ghế và nắm thanh kéo bằng tay úp rộng.",
+   "Giữ lưng thẳng và ngực mở khi ngả người ra sau nhẹ.",
+   "Kéo thanh xuống về phía ngực trên, ép hai bả vai lại.",
+   "Dừng một chút ở đáy động tác, rồi từ từ thả thanh lên về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Cúi đầu về trước, gù lưng khi kéo.",
+   "Ngả người ra sau quá nhiều để lấy đà.",
+   "Nhún vai lên tai."
+  ]
+ },
+ {
+  "id": "0247",
+  "name_vi": "Cuốn cổ tay với cáp (Cable Wrist Curl)",
+  "steps_vi": [
+   "Gắn thanh thẳng vào máy cáp ròng rọc thấp.",
+   "Đứng quay mặt về máy, hai chân rộng bằng vai.",
+   "Nắm thanh bằng tay ngửa, lòng bàn tay hướng lên và hai tay cách nhau bằng vai.",
+   "Đặt hai cẳng tay lên ghế hoặc đệm, để cổ tay thõng ngoài mép.",
+   "Giữ cẳng tay đứng yên, thở ra và cuốn cổ tay lên hết mức có thể.",
+   "Dừng một chút ở trên cùng, rồi hít vào và từ từ hạ thanh về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Nhấc cẳng tay khỏi đệm.",
+   "Dùng tạ quá nặng làm biên độ ngắn.",
+   "Thả cổ tay xuống nhanh."
+  ]
+ },
+ {
+  "id": "1407",
+  "name_vi": "Giãn bắp chân đẩy tường (Calf Push Stretch With Hands Against Wall)",
+  "steps_vi": [
+   "Đứng quay mặt về tường, hai chân rộng bằng hông.",
+   "Đặt hai tay lên tường ngang tầm vai.",
+   "Bước một chân ra sau, giữ gót chân chạm sàn và chân thẳng.",
+   "Gập nhẹ gối chân trước và nghiêng người về trước, cảm nhận bắp chân căng giãn.",
+   "Giữ tư thế giãn 20-30 giây.",
+   "Đổi chân và lặp lại động tác giãn."
+  ],
+  "mistakes_vi": [
+   "Nhấc gót chân sau khỏi sàn.",
+   "Nảy người trong lúc giãn.",
+   "Gập gối chân sau."
+  ]
+ },
+ {
+  "id": "1377",
+  "name_vi": "Giãn bắp chân tựa tường (Calf Stretch With Hands Against Wall)",
+  "steps_vi": [
+   "Đứng quay mặt về tường, hai chân rộng bằng hông.",
+   "Đặt hai tay lên tường ngang tầm vai.",
+   "Bước chân phải ra sau, giữ gót chân chạm sàn và chân thẳng.",
+   "Gập gối trái và nghiêng người về trước, giữ chân sau thẳng và gót chạm sàn.",
+   "Giữ tư thế giãn 20-30 giây.",
+   "Đổi chân và lặp lại động tác giãn."
+  ],
+  "mistakes_vi": [
+   "Nhấc gót chân sau khỏi sàn.",
+   "Nảy người trong lúc giãn.",
+   "Gập gối chân sau."
+  ]
+ },
+ {
+  "id": "1378",
+  "name_vi": "Giãn bắp chân với dây (Calf Stretch With Rope)",
+  "steps_vi": [
+   "Đứng quay mặt về tường hoặc vật chắc chắn, hai chân rộng bằng hông.",
+   "Cầm hai đầu dây mỗi tay và quàng giữa dây quanh phần bàn chân trước của chân phải.",
+   "Bước chân trái ra sau, giữ gót chân chạm sàn và chân thẳng.",
+   "Nghiêng người về trước, giữ lưng thẳng, và nhẹ nhàng kéo dây để giãn bắp chân.",
+   "Giữ tư thế giãn 20-30 giây, rồi thả ra.",
+   "Lặp lại với chân còn lại."
+  ],
+  "mistakes_vi": [
+   "Kéo dây quá mạnh gây đau.",
+   "Gập gối chân đang giãn.",
+   "Gù lưng khi nghiêng người."
+  ]
+ },
+ {
+  "id": "0248",
+  "name_vi": "Chèo nằm sấp với tạ đòn cong (Cambered Bar Lying Row)",
+  "steps_vi": [
+   "Đặt tạ đòn trên sàn và nằm sấp trên ghế, ngực nhô ra khỏi mép ghế một chút.",
+   "Với tay xuống nắm tạ đòn bằng tay úp, rộng hơn vai một chút.",
+   "Giữ chân duỗi thẳng và bàn chân đặt trên sàn, nhấc tạ đòn khỏi sàn bằng cách duỗi tay.",
+   "Kéo tạ đòn về phía ngực, ép hai bả vai lại.",
+   "Hạ tạ đòn về vị trí ban đầu và lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Nhấc ngực hoặc hông khỏi ghế để lấy đà.",
+   "Nhún vai lên tai.",
+   "Thả tạ đòn rơi nhanh."
+  ]
+ },
+ {
+  "id": "2963",
+  "name_vi": "Nâng chân thẳng trên ghế captain (Captains Chair Straight Leg Raise)",
+  "steps_vi": [
+   "Ngồi trên ghế captain, lưng tựa vào lưng ghế và cẳng tay đặt lên đệm tay.",
+   "Giữ thân trên ổn định và lưng thẳng.",
+   "Siết cơ bụng và nâng hai chân lên phía trước, giữ chân thẳng.",
+   "Tiếp tục nâng cho đến khi chân song song với sàn hoặc cao hết mức thoải mái.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ chân về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Đung đưa thân để lấy đà.",
+   "Lưng dưới võng khỏi ghế.",
+   "Thả chân rơi nhanh."
+  ]
+ },
+ {
+  "id": "1548",
+  "name_vi": "Giãn đùi trước duỗi chân trên ghế (Chair Leg Extended Stretch)",
+  "steps_vi": [
+   "Ngồi mép ghế, lưng thẳng và bàn chân đặt phẳng trên sàn.",
+   "Duỗi một chân thẳng ra phía trước, giữ gót chân chạm sàn.",
+   "Nghiêng người về trước nhẹ, cảm nhận cơ đùi căng giãn.",
+   "Giữ tư thế này 20-30 giây.",
+   "Đổi chân và lặp lại động tác giãn."
+  ],
+  "mistakes_vi": [
+   "Gù lưng khi nghiêng người.",
+   "Nảy người trong lúc giãn.",
+   "Nghiêng người quá sâu gây đau."
+  ]
+ },
+ {
+  "id": "1271",
+  "name_vi": "Giãn ngực và vai trước (Chest And Front Of Shoulder Stretch)",
+  "steps_vi": [
+   "Đứng thẳng, hai chân rộng bằng vai.",
+   "Duỗi thẳng hai tay ra phía trước ngang tầm vai.",
+   "Bắt chéo hai tay trước người, tay phải ở trên tay trái.",
+   "Đan các ngón tay và ép hai lòng bàn tay vào nhau.",
+   "Nhẹ nhàng ép hai bả vai lại và đẩy hai tay ra trước, cảm nhận ngực và vai trước căng giãn.",
+   "Giữ tư thế giãn 20-30 giây, rồi thả ra.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Nhún vai lên tai.",
+   "Ưỡn lưng quá mức.",
+   "Kéo giãn quá mạnh gây đau."
+  ]
+ },
+ {
+  "id": "0251",
+  "name_vi": "Hít xà kép tập ngực (Chest Dip)",
+  "steps_vi": [
+   "Vào vị trí trên xà kép, hai tay duỗi thẳng hoàn toàn và thân thẳng.",
+   "Hạ người bằng cách gập khuỷu tay cho đến khi vai thấp hơn khuỷu tay.",
+   "Đẩy người lên về vị trí ban đầu bằng cách duỗi thẳng tay.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Hạ người quá sâu làm vai bị kéo giãn.",
+   "Đung đưa chân để lấy đà.",
+   "Nhún vai lên tai."
+  ]
+ },
+ {
+  "id": "1430",
+  "name_vi": "Hít xà kép tập ngực trên khung hít xà (Chest Dip (On Dip-pull-up Cage))",
+  "steps_vi": [
+   "Chỉnh thanh xà kép ở độ cao có thể nắm thoải mái.",
+   "Đứng giữa hai thanh và đặt tay lên mỗi thanh, rộng hơn vai một chút.",
+   "Nhảy lên và duỗi thẳng hai tay, đỡ trọng lượng cơ thể trên các thanh.",
+   "Gập gối và bắt chéo cổ chân ra sau.",
+   "Hạ người bằng cách gập khuỷu tay, giữ ngực mở và vai hạ thấp.",
+   "Tiếp tục hạ cho đến khi vai thấp hơn khuỷu tay hoặc cảm thấy ngực căng giãn.",
+   "Đẩy qua lòng bàn tay và duỗi khuỷu tay để nâng người về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Hạ người quá sâu làm vai bị kéo giãn.",
+   "Đung đưa chân để lấy đà.",
+   "Nhún vai lên tai."
+  ]
+ },
+ {
+  "id": "2462",
+  "name_vi": "Hít xà kép tập ngực trên thanh thẳng (Chest Dip On Straight Bar)",
+  "steps_vi": [
+   "Nắm xà kép bằng tay úp, lòng bàn tay hướng xuống và hai tay duỗi thẳng hoàn toàn.",
+   "Gập gối và bắt chéo cổ chân.",
+   "Hạ người bằng cách gập tay cho đến khi vai thấp hơn khuỷu tay.",
+   "Đẩy người lên về vị trí ban đầu bằng cách duỗi thẳng tay.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Hạ người quá sâu làm vai bị kéo giãn.",
+   "Đung đưa chân để lấy đà.",
+   "Nhún vai lên tai."
+  ]
+ },
+ {
+  "id": "1272",
+  "name_vi": "Giãn ngực với bóng tập (Chest Stretch With Exercise Ball)",
+  "steps_vi": [
+   "Ngồi trên bóng thăng bằng, bàn chân đặt phẳng trên sàn và lưng thẳng.",
+   "Cầm bóng tập bằng hai tay và duỗi thẳng hai tay ra phía trước.",
+   "Từ từ đưa bóng tập về phía ngực, cảm nhận cơ ngực căng giãn.",
+   "Giữ tư thế giãn vài giây, rồi từ từ trở về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Mất thăng bằng, lăn bóng.",
+   "Gù lưng khi đưa bóng.",
+   "Kéo giãn quá mạnh gây đau."
+  ]
+ },
+ {
+  "id": "3216",
+  "name_vi": "Hít đất chạm ngực (nam) (Chest Tap Push-up (Male))",
+  "steps_vi": [
+   "Bắt đầu ở tư thế plank cao, hai tay rộng hơn vai một chút và thân thành một đường thẳng.",
+   "Hạ thân về phía sàn bằng cách gập khuỷu tay, giữ khuỷu sát hông.",
+   "Khi hạ người, chạm tay phải vào ngực.",
+   "Đẩy người lên về vị trí ban đầu.",
+   "Lặp lại động tác, lần này chạm tay trái vào ngực.",
+   "Tiếp tục đổi bên đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Võng hông hoặc chổng mông.",
+   "Xoay người khi nhấc tay chạm ngực.",
+   "Hạ người không đủ sâu."
+  ]
+ },
+ {
+  "id": "1326",
+  "name_vi": "Hít xà đơn tay ngửa (Chin-up)",
+  "steps_vi": [
+   "Treo người trên xà đơn, lòng bàn tay hướng về phía mình và hai tay cách nhau bằng vai.",
+   "Siết cơ bụng và kéo người lên xà, ngực dẫn đầu.",
+   "Tiếp tục kéo cho đến khi cằm vượt qua xà.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ người về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Đung đưa chân và thân để lấy đà.",
+   "Không duỗi hết tay ở vị trí thấp.",
+   "Nhún vai lên tai."
+  ]
+ },
+ {
+  "id": "0253",
+  "name_vi": "Hít xà đơn tay song song hẹp (Chin-ups (Narrow Parallel Grip))",
+  "steps_vi": [
+   "Treo người trên xà đơn bằng tay nắm song song hẹp, lòng bàn tay hướng về phía mình.",
+   "Siết cơ lưng và kéo người lên xà, giữ khuỷu sát thân.",
+   "Tiếp tục kéo cho đến khi cằm vượt qua xà.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ người về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Đung đưa chân và thân để lấy đà.",
+   "Khuỷu tay bung ra khỏi thân.",
+   "Không duỗi hết tay ở vị trí thấp."
+  ]
+ },
+ {
+  "id": "0257",
+  "name_vi": "Xoay đầu gối đứng giãn khớp (Circles Knee Stretch)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, hai tay đặt trên hông.",
+   "Gập gối nhẹ và nhấc gót khỏi sàn, giữ thăng bằng bằng phần bàn chân trước.",
+   "Giữ gối gập, xoay hai gối theo vòng tròn, trước theo chiều kim đồng hồ rồi ngược chiều kim đồng hồ.",
+   "Thực hiện động tác đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Xoay gối quá mạnh và nhanh.",
+   "Mất thăng bằng, nghiêng người.",
+   "Hạ gót xuống sàn giữa chừng."
+  ]
+ },
+ {
+  "id": "1273",
+  "name_vi": "Hít đất vỗ tay (Clap Push Up)",
+  "steps_vi": [
+   "Bắt đầu ở tư thế plank cao, hai tay rộng hơn vai một chút.",
+   "Hạ thân về phía sàn bằng cách gập khuỷu tay, giữ cơ bụng siết.",
+   "Đẩy mạnh qua lòng bàn tay để bật người khỏi sàn.",
+   "Khi đang trên không, vỗ hai tay vào nhau trước khi tiếp đất về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Tiếp đất bằng tay duỗi thẳng cứng.",
+   "Võng hông khi bật lên.",
+   "Hạ người không đủ sâu trước khi bật."
+  ]
+ },
+ {
+  "id": "0258",
+  "name_vi": "Hít đất xoay theo mặt đồng hồ (Clock Push-up)",
+  "steps_vi": [
+   "Bắt đầu ở tư thế plank cao, hai tay ngay dưới vai và thân thành một đường thẳng.",
+   "Hạ thân về phía sàn bằng cách gập khuỷu tay, giữ khuỷu sát hông.",
+   "Khi hạ người, xoay thân sang trái, duỗi thẳng tay trái ra bên.",
+   "Đẩy người lên về vị trí ban đầu, đồng thời xoay thân về giữa.",
+   "Lặp lại động tác hít đất, lần này xoay thân sang phải và duỗi tay phải ra bên.",
+   "Tiếp tục đổi bên sau mỗi lần lặp."
+  ],
+  "mistakes_vi": [
+   "Võng hông hoặc chổng mông.",
+   "Xoay quá mức làm mất thăng bằng.",
+   "Hạ người không đủ sâu."
+  ]
+ },
+ {
+  "id": "1327",
+  "name_vi": "Hít xà đơn tay ngửa hẹp (Close Grip Chin-up)",
+  "steps_vi": [
+   "Nắm xà đơn bằng tay ngửa, lòng bàn tay hướng về phía mình và hai tay cách nhau bằng vai.",
+   "Treo người trên xà, hai tay duỗi thẳng hoàn toàn và chân không chạm sàn.",
+   "Siết cơ lưng và kéo người lên xà, giữ khuỷu sát thân.",
+   "Tiếp tục kéo cho đến khi cằm vượt qua xà.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ người về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Đung đưa chân và thân để lấy đà.",
+   "Khuỷu tay bung ra khỏi thân.",
+   "Không duỗi hết tay ở vị trí thấp."
+  ]
+ },
+ {
+  "id": "2398",
+  "name_vi": "Hít đất tay hẹp trên đầu gối (Close-grip Push-up (On Knees))",
+  "steps_vi": [
+   "Bắt đầu ở tư thế chống tay và quỳ gối, hai tay cách nhau bằng vai và hai gối rộng bằng hông.",
+   "Hạ thân trên về phía sàn bằng cách gập khuỷu tay, giữ khuỷu sát hông.",
+   "Dừng một chút khi ngực ở ngay trên sàn.",
+   "Đẩy qua lòng bàn tay để duỗi thẳng tay và trở về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Võng hông hoặc chổng mông.",
+   "Khuỷu tay bung rộng ra hai bên.",
+   "Hạ người không đủ sâu."
+  ]
+ },
+ {
+  "id": "0260",
+  "name_vi": "Gập bụng cuộn kén (Cocoons)",
+  "steps_vi": [
+   "Nằm ngửa, hai gối gập và bàn chân đặt phẳng trên sàn.",
+   "Đặt hai tay sau đầu, khuỷu tay hướng ra ngoài.",
+   "Siết cơ bụng, từ từ nâng thân trên khỏi sàn, cuốn về phía trước cho đến khi thân tạo góc 45 độ.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ thân trên về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Kéo cổ về trước bằng tay.",
+   "Vung người để lấy đà.",
+   "Nhấc bàn chân khỏi sàn."
+  ]
+ },
+ {
+  "id": "1468",
+  "name_vi": "Chạm mũi chân xoay người tư thế con cua (Crab Twist Toe Touch)",
+  "steps_vi": [
+   "Bắt đầu ngồi trên sàn, hai gối gập và bàn chân đặt phẳng trên sàn.",
+   "Đặt hai tay ra sau, các ngón hướng về phía bàn chân, rồi nhấc hông khỏi sàn.",
+   "Duỗi một chân thẳng ra phía trước, đồng thời đưa tay đối diện về phía mũi chân.",
+   "Trở về vị trí ban đầu và lặp lại ở bên còn lại.",
+   "Tiếp tục đổi bên đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Để hông võng xuống sàn.",
+   "Xoay người quá nhanh, mất kiểm soát.",
+   "Khóa cứng khuỷu tay chống."
+  ]
+ },
+ {
+  "id": "0262",
+  "name_vi": "Gập bụng chéo người (Cross Body Crunch)",
+  "steps_vi": [
+   "Nằm ngửa, hai gối gập và bàn chân đặt phẳng trên sàn.",
+   "Đặt hai tay sau đầu, khuỷu tay hướng ra ngoài.",
+   "Siết cơ bụng, nâng thân trên khỏi sàn và xoay để đưa khuỷu tay phải về phía gối trái.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ thân trên về vị trí ban đầu.",
+   "Lặp lại ở bên còn lại, đưa khuỷu tay trái về phía gối phải.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Kéo cổ về trước bằng tay.",
+   "Chỉ đưa khuỷu tay mà không xoay thân.",
+   "Vung người để lấy đà."
+  ]
+ },
+ {
+  "id": "0267",
+  "name_vi": "Gập bụng tay duỗi qua đầu (Crunch (Hands Overhead))",
+  "steps_vi": [
+   "Nằm ngửa, hai gối gập và bàn chân đặt phẳng trên sàn.",
+   "Duỗi thẳng hai tay lên trên đầu.",
+   "Siết cơ bụng, nâng thân trên khỏi sàn, cuốn về phía gối.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ thân trên về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Vung tay để lấy đà.",
+   "Kéo cổ về trước.",
+   "Nhấc bàn chân khỏi sàn."
+  ]
+ },
+ {
+  "id": "0271",
+  "name_vi": "Gập bụng trên bóng thăng bằng (Crunch (On Stability Ball))",
+  "steps_vi": [
+   "Ngồi trên bóng thăng bằng, bàn chân đặt phẳng trên sàn và gối gập 90 độ.",
+   "Ngả người ra sau trên bóng cho đến khi lưng dưới được đỡ và thân trên song song với sàn.",
+   "Đặt hai tay sau đầu hoặc bắt chéo trước ngực.",
+   "Siết cơ bụng và nâng thân trên về phía gối, cuốn thân về phía trước.",
+   "Dừng một chút ở đỉnh động tác, rồi từ từ hạ thân trên về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Kéo cổ về trước bằng tay.",
+   "Mất thăng bằng, lăn bóng.",
+   "Vung người để lấy đà."
+  ]
+ },
+ {
+  "id": "0272",
+  "name_vi": "Gập bụng trên bóng thăng bằng tay thẳng (Crunch (On Stability Ball, Arms Straight))",
+  "steps_vi": [
+   "Ngồi trên bóng thăng bằng, bàn chân đặt phẳng trên sàn và gối gập 90 độ.",
+   "Ngả người ra sau trên bóng cho đến khi lưng dưới được đỡ và thân trên song song với sàn.",
+   "Đặt hai tay sau đầu hoặc bắt chéo trước ngực.",
+   "Siết cơ bụng và nâng thân trên khỏi bóng, cuốn vai về phía hông.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ thân trên về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Kéo cổ về trước bằng tay.",
+   "Mất thăng bằng, lăn bóng.",
+   "Vung người để lấy đà."
+  ]
+ },
+ {
+  "id": "0274",
+  "name_vi": "Gập bụng trên sàn (Crunch Floor)",
+  "steps_vi": [
+   "Nằm ngửa, hai gối gập và bàn chân đặt phẳng trên sàn.",
+   "Đặt hai tay sau đầu, khuỷu tay hướng ra ngoài.",
+   "Siết cơ bụng và nâng vai khỏi sàn, cuốn về phía gối.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ vai về vị trí ban đầu.",
+   "Lặp lại đủ số lần mong muốn."
+  ],
+  "mistakes_vi": [
+   "Kéo cổ về trước bằng tay.",
+   "Vung người để lấy đà.",
+   "Nâng cả lưng khỏi sàn thay vì chỉ cuốn vai."
+  ]
+ }
+]

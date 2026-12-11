@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/ui/gym_ui.dart';
+import '../../../ai/insight/application/insight_providers.dart';
 import '../../../dashboard/application/dashboard_providers.dart';
 import '../../../exercise/presentation/exercise_media.dart';
 import '../../calendar/application/calendar_providers.dart';
@@ -48,9 +49,59 @@ class _ProgramDetailPageState extends ConsumerState<ProgramDetailPage> {
       await ref.read(programApiProvider).activate(program.id);
       ref.invalidate(myProgramsProvider);
       ref.invalidate(programDetailProvider(program.id));
+      // Đổi giáo án đang dùng → nhắc nhở/đánh giá/gợi ý AI và lịch phải tải lại.
+      ref.invalidate(trainingInsightProvider);
+      ref.invalidate(weekSchedulesProvider);
+      ref.invalidate(dashboardProvider);
       if (mounted) {
         showSnack(context, 'Đã đặt "${program.name}" làm giáo án đang dùng');
       }
+    } catch (e) {
+      if (mounted) showSnack(context, e.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _delete(ProgramDetail program) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Xóa giáo án?'),
+        content: Text(
+          'Xóa “${program.name}”? Các buổi đã xếp lịch chưa tập sẽ bị hủy. '
+          'Lịch sử tập vẫn được giữ.',
+        ),
+        actions: [
+          TextButton(
+            key: const Key('program-delete-cancel'),
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Giữ lại'),
+          ),
+          FilledButton(
+            key: const Key('program-delete-confirm'),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Xóa'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+
+    setState(() => _busy = true);
+    try {
+      await ref.read(programApiProvider).delete(program.id);
+      ref.invalidate(myProgramsProvider);
+      ref.invalidate(weekSchedulesProvider);
+      ref.invalidate(dashboardProvider);
+      ref.invalidate(calendarMonthProvider);
+      ref.invalidate(trainingInsightProvider);
+      if (!mounted) return;
+      showSnack(context, 'Đã xóa "${program.name}"');
+      Navigator.of(context).pop();
     } catch (e) {
       if (mounted) showSnack(context, e.toString());
     } finally {
@@ -107,8 +158,7 @@ class _ProgramDetailPageState extends ConsumerState<ProgramDetailPage> {
             if (p.isTemplate)
               const _Banner(
                 icon: Icons.info_outline_rounded,
-                text:
-                    'Giáo án mẫu chỉ để xem. Dùng mẫu sẽ tạo bản của bạn để sửa và xếp lịch.',
+                text: 'Giáo án mẫu chỉ để xem. Dùng mẫu sẽ tạo bản của bạn để sửa và xếp lịch.',
               )
             else if (p.isActive)
               const _Banner(
@@ -148,6 +198,20 @@ class _ProgramDetailPageState extends ConsumerState<ProgramDetailPage> {
                 icon: Icons.star_rounded,
                 label: 'Đặt làm giáo án đang dùng',
               ),
+            if (!p.isTemplate)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: OutlinedButton.icon(
+                  key: const Key('program-delete'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Theme.of(context).colorScheme.error,
+                    minimumSize: const Size.fromHeight(50),
+                  ),
+                  onPressed: _busy ? null : () => _delete(p),
+                  icon: const Icon(Icons.delete_outline_rounded),
+                  label: const Text('Xóa giáo án'),
+                ),
+              ),
           ],
         ),
       ),
@@ -168,9 +232,7 @@ class _Banner extends StatelessWidget {
     decoration: BoxDecoration(
       color: GymColors.vibrantGreen.withValues(alpha: 0.10),
       borderRadius: BorderRadius.circular(14),
-      border: Border.all(
-        color: GymColors.vibrantGreen.withValues(alpha: 0.30),
-      ),
+      border: Border.all(color: GymColors.vibrantGreen.withValues(alpha: 0.30)),
     ),
     child: Row(
       children: [
@@ -242,14 +304,17 @@ class ExerciseLine extends StatelessWidget {
         padding: const EdgeInsets.only(top: 2),
         child: Text(
           e.exerciseActive
-              ? planText(e.targetSets, e.targetReps, e.restSeconds)
+              ? planText(
+                  e.targetSets,
+                  e.targetReps,
+                  e.restSeconds,
+                  weightKg: e.targetWeightKg,
+                )
               : 'Bài đã ngừng sử dụng — cần thay bài khác',
           style: TextStyle(
             fontSize: 12.5,
             fontWeight: FontWeight.w600,
-            color: e.exerciseActive
-                ? GymColors.heroMid
-                : scheme.error,
+            color: e.exerciseActive ? GymColors.heroMid : scheme.error,
           ),
         ),
       ),

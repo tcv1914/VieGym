@@ -1,0 +1,42 @@
+erDiagram
+  users ||--o{ workout_logs : "ghi"
+  workout_schedules |o--o| workout_logs : "hoàn thành (không có nếu tập tự do)"
+  workout_logs ||--o{ workout_log_exercises : "gồm"
+  exercises ||--o{ workout_log_exercises : "được ghi"
+  workout_log_exercises ||--o{ workout_set_logs : "gồm"
+  workout_schedules {
+    uuid id PK
+    varchar status
+  }
+  exercises {
+    uuid id PK
+    varchar name
+  }
+  workout_logs {
+    uuid id PK
+    uuid user_id FK
+    uuid schedule_id FK
+    date workout_date
+    varchar workout_name_snapshot
+    varchar program_name_snapshot
+    timestamptz started_at
+    timestamptz ended_at
+    varchar note
+    uuid client_request_id
+    integer revision
+    timestamptz updated_at
+  }
+  workout_log_exercises {
+    uuid id PK
+    uuid workout_log_id FK
+    uuid exercise_id FK
+    varchar exercise_name_snapshot
+    smallint order_no
+  }
+  workout_set_logs {
+    uuid id PK
+    uuid log_exercise_id FK
+    smallint set_no
+    smallint reps
+    numeric weight_kg
+  }

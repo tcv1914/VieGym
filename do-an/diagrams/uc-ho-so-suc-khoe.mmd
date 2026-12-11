@@ -1,0 +1,10 @@
+flowchart LR
+    U["«actor»<br/>Người dùng"]
+    subgraph VG["Hệ thống VieGym"]
+        h1(["Cập nhật hồ sơ sức khỏe"])
+        h2(["Tính BMI, BMR, TDEE<br/>và mục tiêu dinh dưỡng"])
+        h3(["Xem hồ sơ và chỉ số"])
+    end
+    U --- h1
+    U --- h3
+    h1 -.->|"«include»"| h2

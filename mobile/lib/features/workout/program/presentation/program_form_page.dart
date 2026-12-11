@@ -16,20 +16,27 @@ import 'exercise_picker_page.dart';
 /// Tạo ([initial] null) hoặc sửa giáo án. Lưu cả cấu trúc một lần; pop trả về
 /// [ProgramDetail] đã lưu. Bản nháp nằm trong State: lỗi mạng không mất dữ liệu.
 class ProgramFormPage extends ConsumerStatefulWidget {
-  const ProgramFormPage({super.key, this.initial});
+  const ProgramFormPage({super.key, this.initial, this.initialDraft});
 
   final ProgramDetail? initial;
+
+  /// Bản nháp tạo mới điền sẵn (vd. AI gợi ý giáo án). Lưu vẫn là POST như tạo thường.
+  final ProgramDraft? initialDraft;
 
   @override
   ConsumerState<ProgramFormPage> createState() => _ProgramFormPageState();
 }
 
 class _ProgramFormPageState extends ConsumerState<ProgramFormPage> {
-  late final ProgramDraft _draft = widget.initial == null
-      ? (ProgramDraft()..addDay())
-      : ProgramDraft.fromDetail(widget.initial!);
+  late final ProgramDraft _draft =
+      widget.initialDraft ??
+      (widget.initial == null
+          ? (ProgramDraft()..addDay())
+          : ProgramDraft.fromDetail(widget.initial!));
   Map<String, String> _errors = {};
-  bool _dirty = false;
+
+  /// Bản nháp có sẵn chưa được lưu nên thoát phải hỏi xác nhận.
+  late bool _dirty = widget.initialDraft != null;
   bool _saving = false;
 
   void _changed([String? path]) {
@@ -234,9 +241,8 @@ class _ProgramFormPageState extends ConsumerState<ProgramFormPage> {
                     d.isNew
                         ? 'Số hiệp, số lần và thời gian nghỉ là kế hoạch bạn tự đặt; mọi bài đều tính theo số lần.'
                         : 'Thay đổi chỉ áp cho giáo án và các buổi chưa tập. Buổi bị gỡ vẫn được giữ trong lịch đã xếp.',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: scheme.onSurfaceVariant),
                   ),
                 ],
               ),
@@ -300,14 +306,15 @@ class _ProgramFormPageState extends ConsumerState<ProgramFormPage> {
                     key: Key('day-name-$i'),
                     initialValue: day.name,
                     maxLength: ProgramLimits.nameMax,
-                    decoration: gymInputDecoration(
-                      context,
-                      labelText: 'Tên buổi ${i + 1}',
-                      prefixIcon: Icons.fitness_center_rounded,
-                    ).copyWith(
-                      counterText: '',
-                      errorText: _errors['days[$i].name'],
-                    ),
+                    decoration:
+                        gymInputDecoration(
+                          context,
+                          labelText: 'Tên buổi ${i + 1}',
+                          prefixIcon: Icons.fitness_center_rounded,
+                        ).copyWith(
+                          counterText: '',
+                          errorText: _errors['days[$i].name'],
+                        ),
                     onChanged: (v) {
                       day.name = v;
                       _changed('days[$i].name');
@@ -353,7 +360,8 @@ class _ProgramFormPageState extends ConsumerState<ProgramFormPage> {
                 ),
                 textStyle: const TextStyle(fontWeight: FontWeight.w700),
               ),
-              onPressed: day.exercises.length >= ProgramLimits.maxExercisesPerDay
+              onPressed:
+                  day.exercises.length >= ProgramLimits.maxExercisesPerDay
                   ? null
                   : () => _addExercise(day),
               icon: const Icon(Icons.add_rounded, size: 18),
@@ -414,8 +422,7 @@ class _ProgramFormPageState extends ConsumerState<ProgramFormPage> {
               IconButton(
                 tooltip: 'Bỏ bài',
                 visualDensity: VisualDensity.compact,
-                onPressed: () =>
-                    _restructure(() => day.exercises.removeAt(j)),
+                onPressed: () => _restructure(() => day.exercises.removeAt(j)),
                 icon: const Icon(Icons.close_rounded, size: 20),
               ),
             ],
@@ -447,6 +454,16 @@ class _ProgramFormPageState extends ConsumerState<ProgramFormPage> {
                 e.rest,
                 (v) => e.rest = v,
               ),
+              const SizedBox(width: 8),
+              _number(
+                '$path.targetWeightKg',
+                'Tạ',
+                'kg',
+                e.weight,
+                (v) => e.weight = v,
+                decimal: true,
+                hint: 'Tùy chọn',
+              ),
             ],
           ),
         ],
@@ -459,29 +476,40 @@ class _ProgramFormPageState extends ConsumerState<ProgramFormPage> {
     String label,
     String unit,
     String value,
-    ValueChanged<String> onChanged,
-  ) => Expanded(
+    ValueChanged<String> onChanged, {
+    bool decimal = false,
+    String? hint,
+  }) => Expanded(
     child: TextFormField(
       key: Key(path),
       initialValue: value,
-      keyboardType: TextInputType.number,
-      inputFormatters: [
-        FilteringTextInputFormatter.digitsOnly,
-        LengthLimitingTextInputFormatter(3),
-      ],
-      decoration: gymInputDecoration(
-        context,
-        labelText: label,
-        suffixText: unit,
-      ).copyWith(
-        isDense: true,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 10,
-          vertical: 12,
-        ),
-        errorText: _errors[path],
-        errorMaxLines: 2,
-      ),
+      keyboardType: decimal
+          ? const TextInputType.numberWithOptions(decimal: true)
+          : TextInputType.number,
+      inputFormatters: decimal
+          ? [
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+              LengthLimitingTextInputFormatter(6),
+            ]
+          : [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(3),
+            ],
+      decoration:
+          gymInputDecoration(
+            context,
+            labelText: label,
+            suffixText: unit,
+            hintText: hint,
+          ).copyWith(
+            isDense: true,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 10,
+              vertical: 12,
+            ),
+            errorText: _errors[path],
+            errorMaxLines: 2,
+          ),
       onChanged: (v) {
         onChanged(v);
         _changed(path);

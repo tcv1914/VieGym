@@ -100,7 +100,7 @@ public class DashboardService {
     private Nutrition nutrition(UUID userId, LocalDate date) {
         MealPlanView plan = mealPlanService.get(userId, date);
         return new Nutrition(plan.entryCount(), plan.totals(), plan.targets(), plan.remaining(),
-            plan.targetsCalculatedAt());
+            plan.targetsCalculatedAt(), plan.eatenTotals(), plan.eatenRemaining());
     }
 
     private Training training(UUID userId, LocalDate date, LocalDate today) {

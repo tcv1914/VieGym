@@ -1,0 +1,33 @@
+%%{init: {"sequence": {"actorMargin": 8, "width": 115, "wrap": true, "messageMargin": 24, "noteMargin": 6, "boxMargin": 6, "messageFontSize": 15, "actorFontSize": 15, "noteFontSize": 14}}}%%
+sequenceDiagram
+  actor U as Người dùng
+  participant LF as LogFormPage
+  participant LC as WorkoutLogController
+  participant LS as WorkoutLogService
+  participant UR as UserRepository
+  participant SR as WorkoutScheduleRepository
+  participant LR as WorkoutLogRepository
+  U->>LF: Nhập số hiệp, số lần lặp, mức tạ, bấm Lưu
+  LF->>LC: POST /api/v1/workout-logs (scheduleId, exercises, sets)
+  LC->>LS: create(userId, request)
+  LS->>UR: findForUpdate(userId)
+  LS->>SR: findOwnedForUpdate(scheduleId, userId)
+  alt Lịch không tồn tại hoặc không thuộc user
+    LS-->>LC: ApiException 404 NOT_FOUND
+    LC-->>LF: 404
+  else Lịch đã có WorkoutLog (gửi lặp)
+    LS->>LR: findByScheduleId(scheduleId)
+    LS-->>LC: ApiException 409 WORKOUT_ALREADY_LOGGED (workoutLogId)
+    LC-->>LF: 409 kèm workoutLogId
+    LF->>U: Mở buổi tập đã ghi, không tạo bản ghi thứ hai
+  else Lịch CANCELLED hoặc chưa tới ngày
+    LS-->>LC: ApiException 409 INVALID_STATE
+    LC-->>LF: 409
+  else Hợp lệ
+    LS->>LS: Kiểm tra thời gian, bài tập, số hiệp
+    LS->>LR: save(WorkoutLog + WorkoutLogExercise + WorkoutSetLog)
+    LS->>SR: schedule.complete(now) (status = COMPLETED)
+    LS->>LR: flush() (lỗi ràng buộc thì rollback cả hai)
+    LS-->>LC: LogDetail
+    LC-->>LF: 201 Created
+  end

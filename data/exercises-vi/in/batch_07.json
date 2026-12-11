@@ -1,0 +1,721 @@
+[
+ {
+  "id": "3019",
+  "name_en": "bench pull-ups",
+  "equipment": "body weight",
+  "target": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Position yourself under a bar or a sturdy horizontal surface that is at chest height.",
+   "Grab the bar or surface with an overhand grip, slightly wider than shoulder-width apart.",
+   "Hang with your arms fully extended and your body straight.",
+   "Pull your chest towards the bar or surface by squeezing your shoulder blades together and bending your elbows.",
+   "Continue pulling until your chin is above the bar or surface.",
+   "Lower yourself back down to the starting position with control.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3639",
+  "name_en": "bent knee lying twist (male)",
+  "equipment": "body weight",
+  "target": "glutes",
+  "secondary_muscles": [
+   "obliques",
+   "hip flexors"
+  ],
+  "steps_en": [
+   "Lie flat on your back with your knees bent and feet flat on the ground.",
+   "Extend your arms out to the sides, perpendicular to your body.",
+   "Keeping your knees together, slowly lower them to one side, aiming to touch the ground with your knees.",
+   "Pause for a moment, then engage your core and slowly lift your knees back to the starting position.",
+   "Repeat the movement to the other side.",
+   "Continue alternating sides for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1770",
+  "name_en": "biceps leg concentration curl",
+  "equipment": "body weight",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Sit on a bench with your legs spread apart and your feet flat on the ground.",
+   "Hold a dumbbell in one hand and place your elbow on the inside of your thigh, just above the knee.",
+   "With your palm facing up, curl the dumbbell towards your shoulder while keeping your upper arm stationary.",
+   "Squeeze your biceps at the top of the movement, then slowly lower the dumbbell back to the starting position.",
+   "Repeat for the desired number of repetitions, then switch arms."
+  ]
+ },
+ {
+  "id": "0139",
+  "name_en": "biceps narrow pull-ups",
+  "equipment": "body weight",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Hang from a pull-up bar with your palms facing towards you and your hands shoulder-width apart.",
+   "Engage your core and pull yourself up towards the bar, focusing on using your biceps to lift your body.",
+   "Pause for a moment at the top, then slowly lower yourself back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0140",
+  "name_en": "biceps pull-up",
+  "equipment": "body weight",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Hang from a pull-up bar with your palms facing away from you and your hands shoulder-width apart.",
+   "Engage your core and pull yourself up by bending your elbows, bringing your chest towards the bar.",
+   "Pause at the top of the movement, then slowly lower yourself back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0137",
+  "name_en": "body-up",
+  "equipment": "body weight",
+  "target": "triceps",
+  "secondary_muscles": [
+   "chest",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Start by placing your hands on a raised surface, such as a bench or parallel bars, with your palms facing down and fingers pointing forward.",
+   "Extend your legs out in front of you, keeping your heels on the ground and your body straight.",
+   "Lower your body by bending your elbows, keeping them close to your sides, until your upper arms are parallel to the ground.",
+   "Pause for a moment, then push through your palms to straighten your arms and lift your body back up to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3543",
+  "name_en": "bodyweight drop jump squat",
+  "equipment": "body weight",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart.",
+   "Lower your body into a squat position by bending your knees and pushing your hips back.",
+   "Jump up explosively, extending your hips, knees, and ankles.",
+   "While in mid-air, quickly bring your feet together.",
+   "Land softly on the balls of your feet and immediately drop back into a squat position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3544",
+  "name_en": "bodyweight incline side plank",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Start by lying on your side with your legs extended and stacked on top of each other.",
+   "Place your forearm on the ground directly below your shoulder, with your elbow bent at a 90-degree angle.",
+   "Engage your core and lift your hips off the ground, creating a straight line from your head to your feet.",
+   "Hold this position for the desired amount of time.",
+   "Lower your hips back down to the ground and repeat on the other side."
+  ]
+ },
+ {
+  "id": "1771",
+  "name_en": "bodyweight kneeling triceps extension",
+  "equipment": "body weight",
+  "target": "triceps",
+  "secondary_muscles": [
+   "shoulders",
+   "chest"
+  ],
+  "steps_en": [
+   "Kneel down on the ground with your knees hip-width apart.",
+   "Place your hands on the ground in front of you, shoulder-width apart, fingers pointing forward.",
+   "Extend your legs straight behind you, balancing on your toes and hands, forming a straight line from head to heels.",
+   "Bend your elbows and lower your upper body towards the ground, keeping your elbows close to your sides.",
+   "Pause for a moment at the bottom, then push through your hands to straighten your arms and return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1769",
+  "name_en": "bodyweight side lying biceps curl",
+  "equipment": "body weight",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Lie on your side with your legs extended and your head supported by your arm.",
+   "Hold your upper arm against your side and bend your elbow to curl your forearm towards your shoulder.",
+   "Pause for a moment at the top, then slowly lower your forearm back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3168",
+  "name_en": "bodyweight squatting row",
+  "equipment": "body weight",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding onto a sturdy object or suspension trainer with your arms extended.",
+   "Lower your body into a squat position, keeping your back straight and your knees behind your toes.",
+   "From the squat position, pull your body up towards the object or suspension trainer, squeezing your shoulder blades together.",
+   "Pause for a moment at the top, then slowly lower your body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3167",
+  "name_en": "bodyweight squatting row (with towel)",
+  "equipment": "body weight",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, holding a towel in front of you with your palms facing down.",
+   "Bend your knees and lower your body into a squat position, keeping your back straight and your chest up.",
+   "As you lower into the squat, simultaneously pull the towel towards your chest, squeezing your shoulder blades together.",
+   "Pause for a moment at the bottom of the squat, then slowly return to the starting position while extending your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3156",
+  "name_en": "bodyweight standing close-grip one arm row",
+  "equipment": "body weight",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, knees slightly bent, and hold a dumbbell in one hand with a neutral grip.",
+   "Bend forward at the hips, keeping your back straight and your core engaged.",
+   "Pull the dumbbell up towards your chest, keeping your elbow close to your body and squeezing your shoulder blades together.",
+   "Pause for a moment at the top, then slowly lower the dumbbell back down to the starting position.",
+   "Repeat for the desired number of repetitions, then switch sides."
+  ]
+ },
+ {
+  "id": "3158",
+  "name_en": "bodyweight standing close-grip row",
+  "equipment": "body weight",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and knees slightly bent.",
+   "Bend forward at the waist, keeping your back straight and your core engaged.",
+   "Extend your arms straight in front of you, gripping the bar or handles with a close grip.",
+   "Pull the bar or handles towards your body, squeezing your shoulder blades together.",
+   "Pause for a moment at the top of the movement, then slowly release and return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3162",
+  "name_en": "bodyweight standing one arm row",
+  "equipment": "body weight",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, knees slightly bent, and hold a dumbbell in one hand.",
+   "Bend forward at the hips, keeping your back straight and your core engaged.",
+   "Let the dumbbell hang straight down in front of you, with your arm fully extended.",
+   "Pull the dumbbell up towards your chest, keeping your elbow close to your body.",
+   "Squeeze your shoulder blades together at the top of the movement.",
+   "Lower the dumbbell back down to the starting position.",
+   "Repeat for the desired number of repetitions, then switch sides."
+  ]
+ },
+ {
+  "id": "3161",
+  "name_en": "bodyweight standing one arm row (with towel)",
+  "equipment": "body weight",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart, knees slightly bent, and hold a towel with one hand.",
+   "Bend forward at the hips, keeping your back straight and your core engaged.",
+   "Pull the towel towards your chest, squeezing your shoulder blades together.",
+   "Pause for a moment at the top, then slowly lower the towel back to the starting position.",
+   "Repeat for the desired number of repetitions, then switch to the other arm."
+  ]
+ },
+ {
+  "id": "3166",
+  "name_en": "bodyweight standing row",
+  "equipment": "body weight",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and knees slightly bent.",
+   "Grasp a bar or handles with an overhand grip, palms facing down.",
+   "Keep your back straight and core engaged.",
+   "Pull the bar or handles towards your body, squeezing your shoulder blades together.",
+   "Pause for a moment at the top of the movement.",
+   "Slowly release and extend your arms back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3165",
+  "name_en": "bodyweight standing row (with towel)",
+  "equipment": "body weight",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and hold a towel in front of you with both hands.",
+   "Bend your knees slightly and hinge forward at the hips, keeping your back straight.",
+   "Pull the towel towards your chest, squeezing your shoulder blades together.",
+   "Pause for a moment at the top, then slowly release the tension and return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0138",
+  "name_en": "bottoms-up",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques",
+   "hip flexors"
+  ],
+  "steps_en": [
+   "Lie flat on your back with your legs extended and your arms by your sides.",
+   "Bend your knees and bring them towards your chest, keeping your feet off the ground.",
+   "Engaging your abs, lift your hips off the ground, bringing your knees towards your head.",
+   "Pause for a moment at the top, then slowly lower your hips back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1374",
+  "name_en": "box jump down with one leg stabilization",
+  "equipment": "body weight",
+  "target": "calves",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "glutes"
+  ],
+  "steps_en": [
+   "Stand in front of a box or platform with your feet shoulder-width apart.",
+   "Bend your knees and jump onto the box, landing softly with one foot on the box and the other foot hanging off the edge.",
+   "Stabilize yourself on the box with the foot that is on it, while keeping the other foot off the ground.",
+   "Hold this position for a few seconds, engaging your calf muscles to maintain balance.",
+   "Slowly step down with the foot that is on the box, returning to the starting position.",
+   "Repeat the exercise with the other leg."
+  ]
+ },
+ {
+  "id": "2466",
+  "name_en": "bridge - mountain climber (cross body)",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "glutes",
+   "quadriceps",
+   "hamstrings",
+   "shoulders",
+   "triceps"
+  ],
+  "steps_en": [
+   "Start in a high plank position with your hands directly under your shoulders and your body in a straight line.",
+   "Engage your core and lift your right foot off the ground, bringing your right knee towards your left elbow.",
+   "Return your right foot to the starting position and repeat the movement with your left foot towards your right elbow.",
+   "Continue alternating sides, moving at a controlled pace.",
+   "Keep your hips level and avoid lifting your hips too high or sagging them too low.",
+   "Maintain a steady breathing pattern throughout the exercise.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0870",
+  "name_en": "butt-ups",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondary_muscles": [
+   "hip flexors",
+   "lower back"
+  ],
+  "steps_en": [
+   "Lie flat on your back with your knees bent and feet flat on the ground.",
+   "Place your hands by your sides, palms facing down.",
+   "Engaging your abs, lift your legs off the ground, bringing your knees towards your chest.",
+   "At the top of the movement, squeeze your abs and pause for a moment.",
+   "Slowly lower your legs back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1494",
+  "name_en": "butterfly yoga pose",
+  "equipment": "body weight",
+  "target": "adductors",
+  "secondary_muscles": [
+   "hamstrings",
+   "groin"
+  ],
+  "steps_en": [
+   "Sit on the floor with your legs extended in front of you.",
+   "Bend your knees and bring the soles of your feet together, allowing your knees to fall out to the sides.",
+   "Hold onto your ankles or feet with your hands.",
+   "Sit up tall and lengthen your spine.",
+   "Gently press your knees down towards the floor, feeling a stretch in your inner thighs.",
+   "Hold this position for a few breaths.",
+   "To release, slowly bring your knees back up and extend your legs."
+  ]
+ },
+ {
+  "id": "0148",
+  "name_en": "cable alternate shoulder press",
+  "equipment": "cable",
+  "target": "delts",
+  "secondary_muscles": [
+   "triceps",
+   "upper back"
+  ],
+  "steps_en": [
+   "Stand with your feet shoulder-width apart and grasp the handles of the cable machine with an overhand grip.",
+   "Position your hands at shoulder height, with your palms facing forward.",
+   "Keep your core engaged and your back straight.",
+   "Press one handle up and forward until your arm is fully extended.",
+   "Pause for a moment at the top, then slowly lower the handle back to the starting position.",
+   "Repeat with the other arm.",
+   "Alternate between arms for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0149",
+  "name_en": "cable alternate triceps extension",
+  "equipment": "cable",
+  "target": "triceps",
+  "secondary_muscles": [
+   "shoulders"
+  ],
+  "steps_en": [
+   "Stand facing the cable machine with your feet shoulder-width apart.",
+   "Hold the cable handle with your right hand and bring your arm up so that your upper arm is parallel to the ground and your elbow is bent at a 90-degree angle.",
+   "Keep your upper arm stationary and extend your forearm backward, fully straightening your arm.",
+   "Pause for a moment, then slowly return to the starting position.",
+   "Repeat with your left arm.",
+   "Continue alternating arms for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "3235",
+  "name_en": "cable assisted inverse leg curl",
+  "equipment": "cable",
+  "target": "hamstrings",
+  "secondary_muscles": [
+   "glutes",
+   "calves"
+  ],
+  "steps_en": [
+   "Adjust the cable machine so that the ankle attachment is at the lowest setting.",
+   "Lie face down on the bench with your legs straight and the ankle attachment secured to your ankles.",
+   "Hold onto the handles of the bench for stability.",
+   "Keeping your upper body stationary, exhale and curl your legs up towards your glutes by flexing your knees.",
+   "Pause for a moment at the top of the movement, squeezing your hamstrings.",
+   "Inhale and slowly lower your legs back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0151",
+  "name_en": "cable bench press",
+  "equipment": "cable",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Adjust the cable machine to chest height and attach the handles.",
+   "Stand facing away from the machine with your feet shoulder-width apart.",
+   "Grasp the handles with an overhand grip and step forward to create tension in the cables.",
+   "Position your feet firmly on the ground and engage your core.",
+   "Bend your elbows and bring your hands to shoulder level, keeping your elbows at a 90-degree angle.",
+   "Push the handles forward, extending your arms fully in front of you.",
+   "Pause for a moment, then slowly reverse the movement, bringing your hands back to shoulder level.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1630",
+  "name_en": "cable close grip curl",
+  "equipment": "cable",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Attach a straight bar to a low pulley cable machine.",
+   "Stand facing the machine with your feet shoulder-width apart and your knees slightly bent.",
+   "Grasp the bar with an underhand grip, hands shoulder-width apart.",
+   "Keep your elbows close to your sides and your upper arms stationary throughout the exercise.",
+   "Exhale and curl the bar up towards your shoulders, contracting your biceps.",
+   "Pause for a moment at the top of the movement, squeezing your biceps.",
+   "Inhale and slowly lower the bar back to the starting position, fully extending your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1631",
+  "name_en": "cable concentration curl",
+  "equipment": "cable",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Sit on a bench or chair with your feet flat on the floor and your knees slightly bent.",
+   "Hold the cable handle with an underhand grip and rest your elbow against the inside of your thigh.",
+   "Keeping your upper arm stationary, exhale and curl the cable handle towards your shoulder while contracting your biceps.",
+   "Pause for a moment at the top of the movement, then inhale and slowly lower the cable handle back to the starting position.",
+   "Repeat for the desired number of repetitions, then switch arms."
+  ]
+ },
+ {
+  "id": "0152",
+  "name_en": "cable concentration extension (on knee)",
+  "equipment": "cable",
+  "target": "triceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Sit on a bench or chair with your knees bent and feet flat on the ground.",
+   "Hold the cable handle with your right hand and place your elbow on the inside of your right knee.",
+   "Extend your arm fully, keeping your elbow stationary and close to your knee.",
+   "Pause for a moment at the top, then slowly lower your arm back to the starting position.",
+   "Repeat for the desired number of repetitions, then switch sides."
+  ]
+ },
+ {
+  "id": "0153",
+  "name_en": "cable cross-over lateral pulldown",
+  "equipment": "cable",
+  "target": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "rhomboids",
+   "rear deltoids"
+  ],
+  "steps_en": [
+   "Attach a cable handle to each side of a cable machine at shoulder height.",
+   "Stand in the middle of the machine with your feet shoulder-width apart.",
+   "Grasp the handles with an overhand grip and step back to create tension in the cables.",
+   "Lean forward slightly from the hips, keeping your back straight and your chest up.",
+   "Pull the handles down and across your body, squeezing your shoulder blades together.",
+   "Pause for a moment at the bottom of the movement, then slowly return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0154",
+  "name_en": "cable cross-over revers fly",
+  "equipment": "cable",
+  "target": "delts",
+  "secondary_muscles": [
+   "rhomboids",
+   "trapezius"
+  ],
+  "steps_en": [
+   "Attach a D-handle to each low pulley cable and stand in the middle of the cable crossover machine.",
+   "Grasp the handles with a pronated grip (palms facing down) and take a step forward, positioning your feet shoulder-width apart.",
+   "Bend your knees slightly and lean forward at the waist, keeping your back straight and your abs engaged.",
+   "With your arms extended out to the sides and slightly bent at the elbows, exhale and squeeze your shoulder blades together as you pull the cables back and upward in a reverse fly motion.",
+   "Pause for a moment at the peak contraction, then inhale and slowly return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0155",
+  "name_en": "cable cross-over variation",
+  "equipment": "cable",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "deltoids",
+   "triceps"
+  ],
+  "steps_en": [
+   "Adjust the cable pulleys to chest height.",
+   "Stand in the center of the cable machine with one foot in front of the other.",
+   "Grasp the handles with your palms facing down and your arms extended out to the sides.",
+   "Take a step forward, keeping your arms slightly bent.",
+   "With a slight bend in your elbows, bring your hands together in front of your chest.",
+   "Pause for a moment, then slowly return your arms back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0157",
+  "name_en": "cable deadlift",
+  "equipment": "cable",
+  "target": "glutes",
+  "secondary_muscles": [
+   "hamstrings",
+   "quadriceps",
+   "lower back"
+  ],
+  "steps_en": [
+   "Stand facing the cable machine with your feet shoulder-width apart.",
+   "Bend at the hips and knees, lowering your torso until your back is parallel to the ground.",
+   "Grasp the cable handles with an overhand grip, keeping your arms straight and your shoulders back.",
+   "Engage your glutes and hamstrings to lift the cable handles, extending your hips and standing up straight.",
+   "Pause for a moment at the top, then slowly lower the cable handles back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0158",
+  "name_en": "cable decline fly",
+  "equipment": "cable",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "shoulders",
+   "triceps"
+  ],
+  "steps_en": [
+   "Adjust the cable machine to a decline position.",
+   "Stand facing away from the machine with your feet shoulder-width apart.",
+   "Hold the handles with your palms facing forward and your arms extended straight out in front of you.",
+   "Keeping a slight bend in your elbows, open your arms out to the sides in a controlled motion.",
+   "Pause for a moment at the fully extended position, then slowly return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1260",
+  "name_en": "cable decline one arm press",
+  "equipment": "cable",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Adjust the cable machine to a decline position.",
+   "Stand facing away from the machine and grab the handle with one hand.",
+   "Position yourself with your back against the decline bench and your arm extended straight in front of you.",
+   "Bend your elbow and lower the handle towards your chest while keeping your upper arm stationary.",
+   "Pause for a moment at the bottom, then push the handle back up to the starting position.",
+   "Repeat for the desired number of repetitions, then switch arms."
+  ]
+ },
+ {
+  "id": "1261",
+  "name_en": "cable decline press",
+  "equipment": "cable",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "steps_en": [
+   "Adjust the cable machine to a decline position.",
+   "Sit on the decline bench facing the cable machine.",
+   "Grasp the handles with an overhand grip and position them at chest level.",
+   "Keep your feet flat on the ground and your back firmly against the bench.",
+   "Exhale and push the handles away from your body, extending your arms fully.",
+   "Pause for a moment at the end of the movement, squeezing your chest muscles.",
+   "Inhale and slowly return the handles back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0159",
+  "name_en": "cable decline seated wide-grip row",
+  "equipment": "cable",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Sit on the decline bench facing the cable machine with your feet securely placed on the footrests.",
+   "Grasp the cable attachment with a wide overhand grip, palms facing down.",
+   "Lean back slightly, keeping your back straight and your core engaged.",
+   "Pull the cable towards your lower chest, squeezing your shoulder blades together.",
+   "Pause for a moment at the peak of the contraction, then slowly release the cable back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "1632",
+  "name_en": "cable drag curl",
+  "equipment": "cable",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "steps_en": [
+   "Stand facing a cable machine with your feet shoulder-width apart.",
+   "Grasp the cable attachment with an underhand grip, palms facing up, and arms fully extended.",
+   "Keeping your upper arms stationary, exhale and curl the cable attachment towards your shoulders by contracting your biceps.",
+   "Pause for a moment at the top of the movement, squeezing your biceps.",
+   "Inhale and slowly lower the cable attachment back to the starting position, fully extending your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "0160",
+  "name_en": "cable floor seated wide-grip row",
+  "equipment": "cable",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "steps_en": [
+   "Sit on the floor with your legs extended and your back straight.",
+   "Attach a cable handle to a low pulley and position the cable machine behind you.",
+   "Grasp the handle with a wide overhand grip, palms facing down.",
+   "Lean back slightly, keeping your back straight and your chest lifted.",
+   "Pull the handle towards your waist, squeezing your shoulder blades together.",
+   "Pause for a moment at the top of the movement, then slowly release the handle back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ }
+]

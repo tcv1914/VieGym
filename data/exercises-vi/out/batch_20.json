@@ -1,0 +1,674 @@
+[
+ {
+  "id": "2186",
+  "name_vi": "Duỗi tay sau dốc xuống với tạ đòn EZ (EZ Barbell Decline Triceps Extension)",
+  "steps_vi": [
+   "Nằm trên ghế dốc xuống, đầu thấp hơn chân, hai chân được cố định.",
+   "Nắm tạ đòn EZ bằng cách nắm úp, hai tay rộng bằng vai.",
+   "Duỗi thẳng hoàn toàn hai tay, giữ khuỷu tay sát đầu.",
+   "Từ từ hạ tạ về phía trán bằng cách gập khuỷu tay.",
+   "Dừng một chút, rồi duỗi tay đưa tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Khuỷu tay bè ra hai bên.",
+   "Hạ tạ quá nhanh về phía trán.",
+   "Cánh tay trên di chuyển thay vì đứng yên."
+  ]
+ },
+ {
+  "id": "0449",
+  "name_vi": "Duỗi tay sau ghế dốc lên với tạ đòn EZ (EZ Barbell Incline Triceps Extension)",
+  "steps_vi": [
+   "Chỉnh ghế dốc lên góc 45 độ.",
+   "Ngồi trên ghế, lưng tựa vào đệm, nắm tạ đòn EZ bằng cách nắm úp.",
+   "Duỗi thẳng hoàn toàn hai tay lên trên đầu, giữ khuỷu tay sát đầu.",
+   "Hạ tạ ra sau đầu bằng cách gập khuỷu tay, giữ cánh tay trên đứng yên.",
+   "Dừng một chút, rồi duỗi tay đưa tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Khuỷu tay bè ra hai bên.",
+   "Ưỡn lưng khỏi đệm khi đẩy tạ.",
+   "Hạ tạ quá nhanh."
+  ]
+ },
+ {
+  "id": "0450",
+  "name_vi": "Đẩy ngực kiểu JM với tạ đòn EZ (EZ Barbell JM Bench Press)",
+  "steps_vi": [
+   "Nằm ngửa trên ghế phẳng, hai bàn chân đặt phẳng trên sàn, lưng áp sát ghế.",
+   "Nắm tạ đòn EZ bằng cách nắm úp, rộng hơn vai một chút.",
+   "Hạ tạ về phía ngực, giữ khuỷu tay sát thân.",
+   "Đẩy tạ về vị trí ban đầu, duỗi hoàn toàn hai tay.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Khuỷu tay bè ra hai bên.",
+   "Nâng hông khỏi ghế khi đẩy.",
+   "Nảy tạ khỏi ngực để lấy đà."
+  ]
+ },
+ {
+  "id": "0451",
+  "name_vi": "Cuốn tạ đòn EZ nắm úp (EZ Barbell Reverse Grip Curl)",
+  "steps_vi": [
+   "Đứng thẳng, hai chân rộng bằng vai, nắm tạ đòn EZ bằng cách nắm úp.",
+   "Giữ khuỷu tay sát thân và cánh tay trên đứng yên trong suốt động tác.",
+   "Thở ra và cuốn tạ lên bằng cách siết cơ tay.",
+   "Tiếp tục nâng cho đến khi cơ tay co hết cỡ và tạ ngang vai.",
+   "Giữ tư thế co cơ một chút và siết cơ tay.",
+   "Hít vào và từ từ hạ tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Gập cổ tay quá mức khi cuốn tạ.",
+   "Vung người để lấy đà.",
+   "Khuỷu tay trôi ra trước."
+  ]
+ },
+ {
+  "id": "0452",
+  "name_vi": "Cuốn tạ đòn EZ nắm úp trên ghế preacher (EZ Barbell Reverse Grip Preacher Curl)",
+  "steps_vi": [
+   "Ngồi trên ghế preacher, ngực tựa vào đệm, hai bàn chân đặt phẳng trên sàn.",
+   "Nắm tạ đòn EZ bằng cách nắm úp, hai tay rộng bằng vai.",
+   "Đặt cánh tay trên lên đệm, để cẳng tay buông xuống.",
+   "Giữ cánh tay trên đứng yên, thở ra và cuốn tạ về phía vai.",
+   "Dừng một chút ở trên cùng, rồi hít vào và từ từ hạ tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Nhấc khuỷu tay khỏi đệm.",
+   "Gập cổ tay quá mức.",
+   "Thả tạ nhanh ở pha hạ."
+  ]
+ },
+ {
+  "id": "1458",
+  "name_vi": "Cuốn tạ đòn EZ ngồi (EZ Barbell Seated Curls)",
+  "steps_vi": [
+   "Ngồi trên ghế, hai bàn chân đặt phẳng trên sàn, lưng thẳng.",
+   "Nắm tạ đòn EZ bằng cách nắm ngửa, lòng bàn tay hướng lên, hai tay rộng bằng vai.",
+   "Tì cánh tay trên lên đùi, để tạ buông xuống phía trước.",
+   "Giữ cánh tay trên đứng yên, thở ra và cuốn tạ về phía vai.",
+   "Dừng một chút ở trên cùng, siết cơ tay trước.",
+   "Hít vào và từ từ hạ tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Nhấc khuỷu tay khỏi đùi.",
+   "Ngả người ra sau để lấy đà.",
+   "Hạ tạ quá nhanh."
+  ]
+ },
+ {
+  "id": "0453",
+  "name_vi": "Duỗi tay sau ngồi với tạ đòn EZ (EZ Barbell Seated Triceps Extension)",
+  "steps_vi": [
+   "Ngồi trên ghế, lưng thẳng, hai bàn chân đặt phẳng trên sàn.",
+   "Nắm tạ đòn EZ bằng cách nắm úp, hai tay rộng bằng vai.",
+   "Nâng tạ lên trên đầu, duỗi thẳng hoàn toàn hai tay.",
+   "Giữ cánh tay trên đứng yên, hạ tạ ra sau đầu bằng cách gập khuỷu tay.",
+   "Dừng một chút, rồi duỗi tay nâng tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Khuỷu tay bè ra hai bên.",
+   "Ưỡn lưng quá mức khi nâng tạ.",
+   "Hạ tạ quá nhanh."
+  ]
+ },
+ {
+  "id": "0454",
+  "name_vi": "Cuốn tạ đòn EZ kiểu nhện (EZ Barbell Spider Curl)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, nắm tạ đòn EZ bằng cách nắm ngửa, lòng bàn tay hướng lên.",
+   "Tì cánh tay trên lên ghế preacher hoặc bóng thăng bằng, để khuỷu tay buông xuống.",
+   "Giữ cánh tay trên đứng yên, thở ra và cuốn tạ về phía vai.",
+   "Dừng một chút ở trên cùng, siết cơ tay trước.",
+   "Hít vào và từ từ hạ tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Nhấc khuỷu tay khỏi điểm tựa.",
+   "Vung người để lấy đà.",
+   "Hạ tạ quá nhanh, không duỗi hết tay."
+  ]
+ },
+ {
+  "id": "1628",
+  "name_vi": "Cuốn tạ đòn EZ kiểu nhện, biến thể 2 (EZ Barbell Spider Curl)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, nắm tạ đòn EZ bằng cách nắm ngửa, lòng bàn tay hướng lên.",
+   "Tì cánh tay trên lên ghế preacher hoặc bóng thăng bằng, để khuỷu tay buông xuống.",
+   "Giữ cánh tay trên đứng yên, thở ra và cuốn tạ về phía vai.",
+   "Dừng một chút ở trên cùng, siết cơ tay trước.",
+   "Hít vào và từ từ hạ tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Nhấc khuỷu tay khỏi điểm tựa.",
+   "Vung người để lấy đà.",
+   "Hạ tạ quá nhanh, không duỗi hết tay."
+  ]
+ },
+ {
+  "id": "2404",
+  "name_vi": "Cuốn tạ đòn EZ có miếng đỡ tay (EZ-bar Biceps Curl (With Arm Blaster))",
+  "steps_vi": [
+   "Đứng thẳng, hai chân rộng bằng vai, nắm tạ đòn EZ bằng cách nắm ngửa, lòng bàn tay hướng lên.",
+   "Đặt cánh tay trên sát miếng đỡ tay (arm blaster) và giữ đứng yên trong suốt động tác.",
+   "Giữ khuỷu tay sát thân, thở ra và cuốn tạ về phía vai.",
+   "Dừng một chút ở trên cùng, siết cơ tay trước.",
+   "Hít vào và từ từ hạ tạ về vị trí ban đầu, duỗi hoàn toàn hai tay.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Nâng khuỷu tay khỏi miếng đỡ.",
+   "Nhún vai khi cuốn tạ.",
+   "Không duỗi hết tay ở vị trí thấp."
+  ]
+ },
+ {
+  "id": "2432",
+  "name_vi": "Đẩy ngực tay hẹp với tạ đòn EZ (EZ-bar Close-grip Bench Press)",
+  "steps_vi": [
+   "Nằm ngửa trên ghế phẳng, hai bàn chân đặt phẳng trên sàn, lưng áp sát ghế.",
+   "Nắm tạ đòn EZ bằng tay hẹp, hai tay rộng bằng vai, lòng bàn tay hướng ra trước.",
+   "Nhấc tạ khỏi giá và giữ ngay phía trên ngực, hai tay duỗi thẳng hoàn toàn.",
+   "Từ từ hạ tạ về phía ngực, giữ khuỷu tay sát thân.",
+   "Dừng một chút khi tạ chạm ngực.",
+   "Đẩy tạ về vị trí ban đầu, duỗi hoàn toàn hai tay.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Khuỷu tay bè ra hai bên.",
+   "Nảy tạ khỏi ngực để lấy đà.",
+   "Nâng hông khỏi ghế khi đẩy."
+  ]
+ },
+ {
+  "id": "2741",
+  "name_vi": "Cuốn tạ đòn EZ đứng tay rộng (EZ-barbell Standing Wide Grip Biceps Curl)",
+  "steps_vi": [
+   "Đứng thẳng, hai chân rộng bằng vai, nắm tạ đòn EZ bằng cách nắm ngửa, hai tay rộng hơn vai.",
+   "Giữ khuỷu tay sát thân và cánh tay trên đứng yên trong suốt động tác.",
+   "Cuốn tạ về phía vai bằng cách siết cơ tay trước.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Vung người để lấy đà.",
+   "Khuỷu tay trôi ra ngoài hoặc ra trước.",
+   "Hạ tạ quá nhanh."
+  ]
+ },
+ {
+  "id": "2133",
+  "name_vi": "Đi bộ mang tạ (Farmers Walk)",
+  "steps_vi": [
+   "Đứng thẳng, mỗi tay cầm một tạ đơn, lòng bàn tay hướng vào hai bên thân.",
+   "Giữ lưng thẳng và vai ra sau.",
+   "Bước những bước ngắn, có kiểm soát về phía trước, giữ tư thế thẳng.",
+   "Tiếp tục đi trong quãng đường hoặc thời gian mong muốn.",
+   "Khi kết thúc, dừng lại và cẩn thận hạ tạ xuống hai bên."
+  ],
+  "mistakes_vi": [
+   "Cúi lưng hoặc gù vai về phía trước.",
+   "Nghiêng người sang một bên theo tạ.",
+   "Bước quá dài, đi vội."
+  ]
+ },
+ {
+  "id": "0455",
+  "name_vi": "Cuốn ngón tay với tạ đòn (Finger Curls)",
+  "steps_vi": [
+   "Ngồi trên ghế, hai bàn chân đặt phẳng trên sàn, nắm tạ đòn bằng cách nắm ngửa, lòng bàn tay hướng lên.",
+   "Tì cẳng tay lên đùi, để cổ tay thòng ra khỏi mép đùi.",
+   "Từ từ cuốn các ngón tay về phía lòng bàn tay, siết chặt thanh tạ.",
+   "Giữ co cơ một chút, rồi từ từ thả các ngón tay về vị trí ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Dùng tạ quá nặng làm tạ tuột khỏi tay.",
+   "Nhấc cẳng tay khỏi đùi.",
+   "Thả ngón tay quá nhanh."
+  ]
+ },
+ {
+  "id": "3303",
+  "name_vi": "Cờ người (Flag)",
+  "steps_vi": [
+   "Nắm một cột thẳng đứng bằng hai tay, lòng bàn tay hướng vào nhau, hai tay duỗi thẳng hoàn toàn.",
+   "Siết cơ bụng và nâng chân khỏi sàn, giữ chân thẳng.",
+   "Dùng lực cơ bụng và thân trên nâng chân cho đến khi song song với sàn.",
+   "Giữ tư thế này càng lâu càng tốt, giữ thân thẳng hàng.",
+   "Từ từ hạ chân về vị trí ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Võng hông, thân không thẳng hàng.",
+   "Gập gối để nâng chân dễ hơn.",
+   "Nhún vai lên sát tai."
+  ]
+ },
+ {
+  "id": "0456",
+  "name_vi": "Gập bụng co gối (Flexion Leg Sit Up (Bent Knee))",
+  "steps_vi": [
+   "Nằm ngửa, gập gối, hai bàn chân đặt phẳng trên sàn.",
+   "Đặt hai tay sau đầu, khuỷu tay hướng ra ngoài.",
+   "Siết cơ bụng, từ từ nâng thân trên khỏi sàn, cuốn người về phía trước cho đến khi thân tạo góc 45 độ.",
+   "Đồng thời nhấc chân khỏi sàn, gập gối đưa về phía ngực.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ thân trên và chân về vị trí ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Kéo cổ bằng hai tay.",
+   "Dùng đà để bật người lên.",
+   "Hạ người nhanh, thả rơi xuống sàn."
+  ]
+ },
+ {
+  "id": "0457",
+  "name_vi": "Gập bụng co chân, tay duỗi thẳng (Flexion Leg Sit Up (Straight Arm))",
+  "steps_vi": [
+   "Nằm ngửa, hai chân duỗi, hai tay duỗi thẳng qua đầu.",
+   "Siết cơ bụng, nâng thân trên khỏi sàn đồng thời đưa chân về phía ngực.",
+   "Đưa hai tay về phía mũi chân khi nâng thân trên và chân.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ thân trên và chân về vị trí ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Vung tay để lấy đà.",
+   "Nhấc lưng dưới khỏi sàn quá mức.",
+   "Hạ người nhanh, thả rơi xuống sàn."
+  ]
+ },
+ {
+  "id": "0458",
+  "name_vi": "Ép ngực nằm sàn với tạ đòn (Floor Fly (With Barbell))",
+  "steps_vi": [
+   "Nằm ngửa trên sàn, gập gối, hai bàn chân đặt phẳng trên sàn.",
+   "Nắm tạ đòn bằng cách nắm úp, hai tay duỗi thẳng lên trên ngực.",
+   "Từ từ hạ tạ ra hai bên, giữ khuỷu tay hơi gập.",
+   "Hạ tạ cho đến khi cánh tay song song với sàn, cảm nhận ngực được kéo giãn.",
+   "Dừng một chút, rồi siết cơ ngực để đưa tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Duỗi thẳng hoặc gập khuỷu tay thay đổi trong lúc hạ tạ.",
+   "Hạ tạ quá nhanh, không kiểm soát.",
+   "Dùng tạ quá nặng làm mất kiểm soát."
+  ]
+ },
+ {
+  "id": "0459",
+  "name_vi": "Đá chân liên tục nằm ngửa (Flutter Kicks)",
+  "steps_vi": [
+   "Nằm ngửa, hai chân duỗi, hai tay đặt dọc hai bên thân.",
+   "Siết cơ bụng và nhấc chân khỏi sàn khoảng 15 cm (6 inch).",
+   "Giữ chân thẳng, luân phiên nâng một chân cao hơn chân kia một chút.",
+   "Tiếp tục chuyển động đá nhẹ này đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Võng lưng dưới khỏi sàn.",
+   "Gập gối khi đá.",
+   "Nín thở khi đá chân."
+  ]
+ },
+ {
+  "id": "1472",
+  "name_vi": "Nhảy về phía trước (Forward Jump)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai.",
+   "Gập gối, hạ người xuống tư thế squat.",
+   "Vung hai tay ra sau để lấy đà.",
+   "Bật nhảy về phía trước mạnh mẽ, duỗi hông, gối và cổ chân.",
+   "Tiếp đất nhẹ nhàng bằng phần bàn chân trước và nhảy tiếp ngay.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Tiếp đất cứng, khóa thẳng đầu gối.",
+   "Gối chụm vào trong khi tiếp đất.",
+   "Cúi gập người quá mức khi bật."
+  ]
+ },
+ {
+  "id": "3470",
+  "name_vi": "Chùng chân về trước (Forward Lunge (Male))",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng hông, hai tay đặt lên hông.",
+   "Bước một bước lớn về phía trước bằng chân phải, hạ người vào tư thế chùng chân.",
+   "Gập gối phải khoảng 90 độ, giữ gối thẳng hàng với cổ chân.",
+   "Đẩy bằng chân phải để trở về vị trí ban đầu.",
+   "Lặp lại với chân trái, luân phiên hai bên đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Gối trước vượt quá mũi chân hoặc chụm vào trong.",
+   "Nghiêng người về phía trước.",
+   "Bước quá ngắn hoặc quá dài làm mất thăng bằng."
+  ]
+ },
+ {
+  "id": "3194",
+  "name_vi": "Squat Frankenstein (Frankenstein Squat)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, cầm tạ đòn trước thân với hai tay duỗi thẳng.",
+   "Giữ lưng thẳng, hạ người bằng cách gập gối và hông, như ngồi xuống ghế.",
+   "Tiếp tục hạ cho đến khi đùi song song với sàn, hoặc thấp nhất trong khả năng thoải mái.",
+   "Dừng một chút, rồi đẩy qua gót chân để trở về vị trí ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Cong lưng hoặc gù vai khi hạ người.",
+   "Gối chụm vào trong.",
+   "Gót chân nhấc khỏi sàn."
+  ]
+ },
+ {
+  "id": "2429",
+  "name_vi": "Gập bụng kiểu ếch (Frog Crunch)",
+  "steps_vi": [
+   "Nằm ngửa, gập gối, hai bàn chân đặt phẳng trên sàn.",
+   "Đặt hai tay sau đầu, khuỷu tay hướng ra ngoài.",
+   "Siết cơ bụng, nâng thân trên khỏi sàn, cuốn người về phía trước cho đến khi thân tạo góc 45 độ.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ thân trên về vị trí ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Kéo cổ bằng hai tay.",
+   "Dùng đà để bật người lên.",
+   "Hạ người nhanh, thả rơi xuống sàn."
+  ]
+ },
+ {
+  "id": "3301",
+  "name_vi": "Planche kiểu ếch (Frog Planche)",
+  "steps_vi": [
+   "Vào tư thế hít đất, hai tay rộng bằng vai, hai chân khép lại.",
+   "Gập khuỷu tay, hạ người về phía sàn, giữ lưng thẳng.",
+   "Khi hạ người, nhấc chân khỏi sàn và đưa gối về phía ngực.",
+   "Giữ tư thế này vài giây, rồi duỗi chân ra và đẩy người về vị trí ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Võng lưng hoặc chổng mông.",
+   "Nhún vai, mất vững cổ tay.",
+   "Đẩy lên giật mạnh khi duỗi chân."
+  ]
+ },
+ {
+  "id": "3296",
+  "name_vi": "Front lever (Front Lever)",
+  "steps_vi": [
+   "Treo người trên xà đơn bằng cách nắm úp, hai tay rộng bằng vai.",
+   "Siết cơ bụng, kéo hai bả vai xuống và ra sau.",
+   "Gập gối và co chân về phía ngực.",
+   "Đồng thời nâng chân lên và duỗi thẳng ra trước, giữ thân song song với sàn.",
+   "Giữ tư thế này càng lâu càng tốt, hướng đến tư thế front lever hoàn chỉnh.",
+   "Khi kết thúc, từ từ hạ chân và trở về vị trí ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Võng hông, thân không thẳng hàng.",
+   "Gập khuỷu tay thay vì giữ tay thẳng.",
+   "Hạ chân đột ngột."
+  ]
+ },
+ {
+  "id": "3295",
+  "name_vi": "Front lever theo số lần (Front Lever Reps)",
+  "steps_vi": [
+   "Treo người trên xà đơn bằng cách nắm úp, lòng bàn tay hướng ra xa.",
+   "Siết cơ bụng, kéo hai bả vai xuống và ra sau.",
+   "Giữ thân thẳng, nâng chân lên cho đến khi song song với sàn.",
+   "Giữ tư thế này càng lâu càng tốt, hướng đến 10-20 giây.",
+   "Từ từ hạ chân về vị trí ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Võng hông, thân không thẳng hàng.",
+   "Gập khuỷu tay thay vì giữ tay thẳng.",
+   "Hạ chân đột ngột."
+  ]
+ },
+ {
+  "id": "0464",
+  "name_vi": "Plank trước kèm xoay thân (Front Plank With Twist)",
+  "steps_vi": [
+   "Vào tư thế plank cao, hai tay ngay dưới vai, thân thẳng từ đầu đến chân.",
+   "Siết cơ bụng và cơ mông để giữ vững tư thế.",
+   "Xoay thân sang phải, nâng tay phải lên và duỗi về phía trần nhà.",
+   "Giữ hông và chân ổn định khi xoay.",
+   "Giữ một chút, rồi trở về vị trí ban đầu.",
+   "Lặp lại động tác xoay sang bên trái.",
+   "Tiếp tục đổi bên đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Võng hông hoặc chổng mông.",
+   "Xoay hông và chân theo thân.",
+   "Xoay quá nhanh, giật mạnh."
+  ]
+ },
+ {
+  "id": "3315",
+  "name_vi": "Maltese hoàn chỉnh (Full Maltese)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, hai tay duỗi thẳng sang hai bên.",
+   "Từ từ nghiêng người ra trước, giữ tay thẳng, cho đến khi thân trên song song với sàn.",
+   "Siết cơ bụng và giữ tư thế vài giây.",
+   "Trở về vị trí ban đầu bằng cách đẩy qua chân và đứng thẳng lên.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Cong lưng khi nghiêng người.",
+   "Khóa cứng đầu gối.",
+   "Nghiêng người quá nhanh, mất thăng bằng."
+  ]
+ },
+ {
+  "id": "3299",
+  "name_vi": "Planche hoàn chỉnh (Full Planche)",
+  "steps_vi": [
+   "Vào tư thế hít đất, hai tay rộng bằng vai, các ngón tay hướng ra trước.",
+   "Siết cơ bụng, từ từ dồn trọng lượng ra trước, nhấc chân khỏi sàn.",
+   "Tiếp tục dồn trọng lượng ra trước cho đến khi thân song song với sàn, giữ thăng bằng trên hai tay.",
+   "Giữ tư thế này càng lâu càng tốt, giữ thân thẳng hàng.",
+   "Từ từ hạ chân xuống sàn và trở về vị trí ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Võng hông hoặc chổng mông.",
+   "Gập khuỷu tay thay vì giữ tay thẳng.",
+   "Hạ chân đột ngột."
+  ]
+ },
+ {
+  "id": "3327",
+  "name_vi": "Hít đất planche hoàn chỉnh (Full Planche Push-up)",
+  "steps_vi": [
+   "Vào tư thế hít đất, hai tay đặt rộng hơn vai một chút.",
+   "Siết cơ bụng và hạ người xuống sàn, giữ khuỷu tay sát hai bên thân.",
+   "Khi hạ người, nghiêng thân ra trước và nhấc chân khỏi sàn, giữ thăng bằng trên hai tay.",
+   "Tiếp tục hạ cho đến khi ngực gần chạm sàn.",
+   "Đẩy bằng hai tay, duỗi thẳng tay để nâng người về vị trí ban đầu.",
+   "Giữ thân thẳng từ đầu đến gót chân trong suốt động tác.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Võng hông hoặc chổng mông.",
+   "Khuỷu tay bè ra hai bên.",
+   "Hạ người đột ngột, thiếu kiểm soát."
+  ]
+ },
+ {
+  "id": "0466",
+  "name_vi": "Kéo xà ngực chạm xà kiểu Gironda (Gironda Sternum Chin)",
+  "steps_vi": [
+   "Đứng đối diện thanh xà cao, hai chân rộng bằng vai.",
+   "Với tay lên nắm xà bằng cách nắm úp, rộng hơn vai một chút.",
+   "Treo người trên xà, hai tay duỗi thẳng và thân thẳng.",
+   "Siết cơ xô và cơ tay trước để kéo ngực lên về phía xà, dẫn đầu bằng xương ức.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ người về vị trí ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Đung đưa người để lấy đà.",
+   "Không kéo đủ cao để ngực lên gần xà.",
+   "Hạ người quá nhanh."
+  ]
+ },
+ {
+  "id": "3561",
+  "name_vi": "Cầu mông bước chân (Glute Bridge March)",
+  "steps_vi": [
+   "Nằm ngửa, gập gối, hai bàn chân đặt phẳng trên sàn.",
+   "Siết cơ mông, nâng hông khỏi sàn, tạo đường thẳng từ gối đến vai.",
+   "Giữ hông nâng, nhấc một bàn chân khỏi sàn và đưa gối về phía ngực.",
+   "Hạ bàn chân về sàn và lặp lại với chân còn lại.",
+   "Tiếp tục đổi chân như bước đi, vẫn giữ tư thế cầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Hông tụt xuống hoặc xoay lệch khi nhấc chân.",
+   "Ưỡn lưng quá mức.",
+   "Bước chân quá nhanh."
+  ]
+ },
+ {
+  "id": "3523",
+  "name_vi": "Cầu mông hai chân trên ghế (Glute Bridge Two Legs On Bench (Male))",
+  "steps_vi": [
+   "Ngồi ở mép ghế, lưng tựa vào ghế, hai bàn chân đặt phẳng trên sàn.",
+   "Đặt hai tay lên ghế cạnh hông để hỗ trợ.",
+   "Siết cơ mông và gân kheo, nâng hông khỏi ghế cho đến khi thân tạo đường thẳng từ gối đến vai.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ hông về vị trí ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Ưỡn lưng quá mức ở đỉnh động tác.",
+   "Gối chụm vào trong hoặc bè ra.",
+   "Hạ hông quá nhanh."
+  ]
+ },
+ {
+  "id": "3193",
+  "name_vi": "Nâng thân gân kheo – mông (Glute-ham Raise)",
+  "steps_vi": [
+   "Chỉnh máy glute-ham raise cho vừa với cơ thể.",
+   "Nằm sấp trên máy, hai mắt cá chân được cố định.",
+   "Đặt hai tay lên ngực hoặc bắt chéo trước ngực.",
+   "Siết gân kheo và cơ mông để nâng thân trên lên phía trần nhà.",
+   "Tiếp tục nâng cho đến khi thân thẳng hàng từ đầu đến gót chân.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ thân về vị trí ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Ưỡn lưng quá mức ở đỉnh động tác.",
+   "Dùng đà để nâng người.",
+   "Hạ người quá nhanh."
+  ]
+ },
+ {
+  "id": "0467",
+  "name_vi": "Kéo xà cằm kiểu Gorilla (Gorilla Chin)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, gối hơi gập.",
+   "Nắm xà đơn bằng cách nắm úp, rộng hơn vai một chút.",
+   "Treo người trên xà, hai tay duỗi thẳng và lòng bàn tay hướng ra xa.",
+   "Siết cơ bụng và kéo người lên về phía xà cho đến khi cằm vượt qua xà.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ người về vị trí ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Đung đưa người để lấy đà.",
+   "Kéo không đủ cao để cằm qua xà.",
+   "Hạ người quá nhanh."
+  ]
+ },
+ {
+  "id": "0469",
+  "name_vi": "Gập bụng co chân (Groin Crunch)",
+  "steps_vi": [
+   "Nằm ngửa, gập gối, hai bàn chân đặt phẳng trên sàn.",
+   "Đặt hai tay sau đầu, khuỷu tay hướng ra ngoài.",
+   "Siết cơ bụng, nhấc chân khỏi sàn và đưa gối về phía ngực.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ chân về vị trí ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Kéo cổ bằng hai tay.",
+   "Dùng đà để đưa chân lên.",
+   "Thả rơi chân xuống sàn."
+  ]
+ },
+ {
+  "id": "1383",
+  "name_vi": "Nhón gót trên máy hack (Hack Calf Raise)",
+  "steps_vi": [
+   "Chỉnh máy hack về mức tạ thoải mái.",
+   "Đứng trên máy, ngón chân đặt trên bệ, gót chân thòng ra ngoài.",
+   "Nắm tay cầm để giữ vững.",
+   "Nhón gót lên hết mức bằng cách đẩy qua phần bàn chân trước.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ gót về vị trí ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Nảy gót ở vị trí thấp để lấy đà.",
+   "Gập gối khi nhón gót.",
+   "Không nhón cao hết biên độ."
+  ]
+ },
+ {
+  "id": "1384",
+  "name_vi": "Nhón gót một chân trên máy hack (Hack One Leg Calf Raise)",
+  "steps_vi": [
+   "Chỉnh máy hack về mức tạ phù hợp.",
+   "Đứng trên máy bằng một chân, chân kia nhấc khỏi sàn.",
+   "Nắm tay cầm để giữ vững.",
+   "Nhón gót lên hết mức, nâng người lên bằng phần bàn chân trước.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ gót về vị trí ban đầu.",
+   "Lặp lại đủ số lần.",
+   "Đổi chân và lặp lại bài tập."
+  ],
+  "mistakes_vi": [
+   "Nảy gót ở vị trí thấp để lấy đà.",
+   "Gập gối khi nhón gót.",
+   "Mất thăng bằng, dựa nhiều vào tay cầm."
+  ]
+ },
+ {
+  "id": "3221",
+  "name_vi": "Squat nửa gối (Half Knee Bends (Male))",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai.",
+   "Gập gối, hạ người xuống như ngồi lùi vào ghế.",
+   "Giữ ngực thẳng và dồn trọng lượng lên gót chân.",
+   "Dừng một chút ở điểm thấp nhất, rồi đẩy qua gót chân để trở về vị trí ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Gối chụm vào trong.",
+   "Gót chân nhấc khỏi sàn.",
+   "Cong lưng hoặc gù vai khi hạ người."
+  ]
+ },
+ {
+  "id": "3202",
+  "name_vi": "Gập bụng nửa chừng (Half Sit-up (Male))",
+  "steps_vi": [
+   "Nằm ngửa, gập gối, hai bàn chân đặt phẳng trên sàn.",
+   "Đặt hai tay sau đầu, khuỷu tay hướng ra ngoài.",
+   "Siết cơ bụng, từ từ nâng thân trên khỏi sàn, cuốn người về phía trước cho đến khi thân tạo góc 45 độ.",
+   "Dừng một chút ở trên cùng, rồi từ từ hạ thân trên về vị trí ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Kéo cổ bằng hai tay.",
+   "Dùng đà để bật người lên.",
+   "Hạ người nhanh, thả rơi xuống sàn."
+  ]
+ }
+]

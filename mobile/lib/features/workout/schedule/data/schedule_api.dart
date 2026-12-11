@@ -23,7 +23,10 @@ class ScheduleApi {
   }
 
   Future<ScheduleDetail> detail(String id) async => ScheduleDetail.fromJson(
-    (await _auth.authorizedRequest('GET', '$_base/${Uri.encodeComponent(id)}'))!,
+    (await _auth.authorizedRequest(
+      'GET',
+      '$_base/${Uri.encodeComponent(id)}',
+    ))!,
   );
 
   Future<ScheduleDetail> create({

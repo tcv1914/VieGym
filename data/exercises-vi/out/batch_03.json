@@ -1,0 +1,680 @@
+[
+ {
+  "id": "1004",
+  "name_vi": "Squat với dây kháng lực (Band Squat)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, dây kháng lực đặt ngay phía trên đầu gối.",
+   "Giữ ngực cao và siết cơ lõi, đẩy hông ra sau và gập gối để hạ người xuống tư thế squat.",
+   "Đảm bảo gối hướng theo mũi chân và trọng lượng dồn vào gót chân.",
+   "Dừng một nhịp ở điểm thấp nhất, rồi đạp qua gót chân để trở về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Gối cụp vào trong, ép lại dây.",
+   "Nhấc gót chân khỏi sàn.",
+   "Gù lưng hoặc cúi người ra trước."
+  ]
+ },
+ {
+  "id": "1003",
+  "name_vi": "Squat kết hợp chèo với dây kháng lực (Band Squat Row)",
+  "steps_vi": [
+   "Móc dây kháng lực vào điểm neo chắc chắn ở ngang eo.",
+   "Đứng đối diện điểm neo, hai chân rộng bằng vai.",
+   "Cầm tay cầm dây với hai lòng bàn tay hướng vào nhau, hai tay duỗi ra trước.",
+   "Gập gối và hạ người xuống tư thế squat, giữ lưng thẳng và ngực cao.",
+   "Từ tư thế squat, kéo tay cầm dây về phía người, ép hai xương bả vai lại gần nhau.",
+   "Dừng một nhịp ở đỉnh, rồi từ từ thả dây và trở về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Gù lưng hoặc cúi người ra trước khi squat.",
+   "Gối cụp vào trong.",
+   "Kéo dây bằng đà thay vì dùng cơ lưng."
+  ]
+ },
+ {
+  "id": "1005",
+  "name_vi": "Gập bụng đứng với dây kháng lực (Band Standing Crunch)",
+  "steps_vi": [
+   "Móc dây kháng lực vào điểm neo chắc chắn ở ngang eo.",
+   "Đứng quay lưng về điểm neo, hai chân rộng bằng vai.",
+   "Cầm dây bằng hai tay và đưa lên ngực, khuỷu tay gập và sát thân.",
+   "Siết cơ bụng và từ từ gập người ra trước, đưa ngực về phía gối.",
+   "Dừng một nhịp ở đỉnh động tác gập, rồi từ từ trở về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Gập từ hông thay vì cuộn cột sống.",
+   "Kéo dây bằng tay thay vì dùng cơ bụng.",
+   "Để dây kéo mình ngả ra sau khi trở về."
+  ]
+ },
+ {
+  "id": "1022",
+  "name_vi": "Chèo vai sau đứng với dây kháng lực (Band Standing Rear Delt Row)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai và đặt dây dưới hai bàn chân.",
+   "Cầm tay cầm dây với hai lòng bàn tay hướng vào nhau, hai tay duỗi ra trước.",
+   "Hơi gập gối và nghiêng người từ hông, giữ lưng thẳng.",
+   "Kéo dây về phía ngực, ép hai xương bả vai lại gần nhau.",
+   "Dừng một nhịp ở đỉnh, rồi từ từ thả dây và trở về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Gù lưng khi cúi người.",
+   "Nhún vai lên tai khi kéo.",
+   "Ngả người lên xuống để lấy đà."
+  ]
+ },
+ {
+  "id": "1007",
+  "name_vi": "Gập bụng xoay người đứng với dây kháng lực (Band Standing Twisting Crunch)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, quàng dây quanh lưng trên và bắt chéo trước ngực.",
+   "Cầm hai đầu dây bằng tay, khuỷu tay gập và sát hai bên thân.",
+   "Siết cơ bụng và xoay thân sang một bên, đưa khuỷu tay về phía gối đối diện.",
+   "Dừng một nhịp, rồi trở về tư thế ban đầu.",
+   "Lặp lại ở bên còn lại.",
+   "Tiếp tục đổi bên đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Chỉ vung khuỷu tay mà không xoay thân.",
+   "Mất thăng bằng do làm quá nhanh.",
+   "Kéo cổ bằng tay."
+  ]
+ },
+ {
+  "id": "1008",
+  "name_vi": "Bước lên bục với dây kháng lực (Band Step-up)",
+  "steps_vi": [
+   "Đặt dây kháng lực quanh hai đùi, ngay phía trên đầu gối.",
+   "Đứng đối diện bục hoặc ghế, hai chân rộng bằng hông.",
+   "Bước chân phải lên bục, đạp qua gót chân.",
+   "Duỗi chân trái ra sau, giữ thẳng.",
+   "Hạ bàn chân trái về lại sàn.",
+   "Lặp lại với chân trái bước lên bục.",
+   "Tiếp tục đổi chân đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Gối trụ cụp vào trong, ép lại dây.",
+   "Đạp chân dưới để lấy đà thay vì dùng chân trên bục.",
+   "Ngả người ra trước quá nhiều."
+  ]
+ },
+ {
+  "id": "1009",
+  "name_vi": "Deadlift chân cứng với dây kháng lực (Band Stiff Leg Deadlift)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai và đặt dây quanh hai cổ chân.",
+   "Cầm dây bằng hai tay trước đùi, lòng bàn tay hướng về phía người.",
+   "Giữ lưng thẳng và siết cơ lõi, gập người từ hông và từ từ hạ thân trên xuống.",
+   "Khi hạ, đẩy hông ra sau và cho phép gối hơi gập.",
+   "Hạ dây xuống phía sàn, cảm nhận gân kheo được kéo giãn.",
+   "Dừng một nhịp ở điểm thấp nhất, rồi siết cơ mông và gân kheo để đưa thân trên về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Gù lưng khi cúi người.",
+   "Gập gối nhiều biến động tác thành squat.",
+   "Ưỡn lưng quá mức ở đỉnh."
+  ]
+ },
+ {
+  "id": "1023",
+  "name_vi": "Deadlift chân cứng lưng thẳng với dây kháng lực (Band Straight Back Stiff Leg Deadlift)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai và đặt dây quanh hai đùi.",
+   "Cầm dây bằng hai tay trước đùi, lòng bàn tay hướng về phía người.",
+   "Giữ lưng thẳng và gối hơi gập, gập người từ hông và hạ dây xuống phía sàn.",
+   "Cảm nhận gân kheo được kéo giãn khi hạ dây.",
+   "Siết cơ mông và gân kheo để đưa thân về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Gù lưng khi cúi người.",
+   "Gập gối nhiều biến động tác thành squat.",
+   "Ưỡn lưng quá mức ở đỉnh."
+  ]
+ },
+ {
+  "id": "1010",
+  "name_vi": "Deadlift chân thẳng với dây kháng lực (Band Straight Leg Deadlift)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai và đặt dây quanh hai bàn chân.",
+   "Cầm dây bằng hai tay, lòng bàn tay hướng về phía người, hai tay duỗi thẳng.",
+   "Siết cơ lõi và giữ gối hơi gập.",
+   "Từ từ gập người từ hông, giữ lưng thẳng và ngực cao.",
+   "Hạ dây xuống phía sàn trong khi giữ chân thẳng.",
+   "Dừng một nhịp ở điểm thấp nhất, rồi siết cơ mông và gân kheo để trở về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Gù lưng khi cúi người.",
+   "Khóa cứng gối thay vì giữ gối hơi mềm.",
+   "Kéo dây bằng tay thay vì dùng hông."
+  ]
+ },
+ {
+  "id": "1012",
+  "name_vi": "Đẩy vai xoay người với dây kháng lực (Band Twisting Overhead Press)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai và đặt dây dưới hai bàn chân.",
+   "Cầm tay cầm dây ngang vai, lòng bàn tay hướng ra trước.",
+   "Siết cơ lõi và đẩy dây lên trên đầu, duỗi thẳng hoàn toàn hai tay.",
+   "Khi đẩy, xoay thân sang một bên, giữ hông ổn định.",
+   "Dừng một nhịp ở đỉnh, rồi trở về tư thế ban đầu.",
+   "Lặp lại động tác đẩy và xoay sang bên đối diện.",
+   "Tiếp tục đổi bên đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Xoay cả hông thay vì chỉ xoay thân trên.",
+   "Võng lưng khi đẩy lên.",
+   "Đẩy quá nhanh, mất kiểm soát."
+  ]
+ },
+ {
+  "id": "1369",
+  "name_vi": "Nâng bắp chân hai chân với dây kháng lực, dây dưới cả hai chân, bản 2 (Band Two Legs Calf Raise - (Band Under Both Legs) V. 2)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai và đặt dây kháng lực dưới cả hai bàn chân.",
+   "Cầm hai đầu dây bằng tay để giữ vững.",
+   "Nhấc gót chân khỏi sàn càng cao càng tốt bằng cơ bắp chân.",
+   "Dừng một nhịp ở đỉnh, rồi từ từ hạ gót chân về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Nảy lên xuống để lấy đà.",
+   "Bàn chân lật vào trong hoặc ra ngoài.",
+   "Không nhấc gót đủ cao."
+  ]
+ },
+ {
+  "id": "1013",
+  "name_vi": "Kéo xuống tay ngửa với dây kháng lực (Band Underhand Pulldown)",
+  "steps_vi": [
+   "Móc dây kháng lực vào điểm neo cao như xà đơn hoặc thanh xà chắc chắn.",
+   "Đứng đối diện điểm neo, hai chân rộng bằng vai.",
+   "Nắm dây bằng tay ngửa, hai tay rộng hơn vai một chút.",
+   "Duỗi hết tay lên trên đầu, giữ khuỷu tay hơi gập.",
+   "Siết cơ lưng xô và kéo dây xuống về phía ngực, ép hai xương bả vai lại gần nhau.",
+   "Dừng một nhịp ở điểm thấp nhất, rồi từ từ thả dây về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Ngả người ra sau để lấy đà.",
+   "Nhún vai lên tai, không hạ bả vai.",
+   "Thả dây lên quá nhanh, không kiểm soát."
+  ]
+ },
+ {
+  "id": "1014",
+  "name_vi": "Gập bụng chữ V với dây kháng lực (Band V-up)",
+  "steps_vi": [
+   "Nằm ngửa, hai chân thẳng, hai tay duỗi qua đầu và cầm dây kháng lực.",
+   "Siết cơ bụng, đồng thời nâng chân và thân trên khỏi sàn, đưa tay về phía mũi chân.",
+   "Dừng một nhịp ở đỉnh, rồi từ từ hạ chân và thân trên về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Giật người bằng đà thay vì dùng cơ bụng.",
+   "Võng lưng dưới khỏi sàn khi hạ.",
+   "Gập gối nhiều khi nâng chân."
+  ]
+ },
+ {
+  "id": "1015",
+  "name_vi": "Pallof press dọc với dây kháng lực (Band Vertical Pallof Press)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai và quấn dây quanh vật chắc chắn ở ngang ngực.",
+   "Cầm dây bằng hai tay và bước ra xa điểm neo để tạo lực căng.",
+   "Đứng vuông góc với điểm neo, nghiêng một bên người về phía dây.",
+   "Duỗi thẳng hai tay ra trước, giữ hai tay ở ngang ngực.",
+   "Siết cơ lõi và đẩy dây ra xa ngực, duỗi thẳng hoàn toàn hai tay.",
+   "Giữ tư thế vài giây, rồi từ từ đưa dây về ngực.",
+   "Lặp lại đủ số lần rồi đổi bên."
+  ],
+  "mistakes_vi": [
+   "Để thân bị dây kéo xoay theo.",
+   "Nghiêng người hoặc ngả ra sau khi đẩy.",
+   "Nín thở hoặc đẩy quá nhanh."
+  ]
+ },
+ {
+  "id": "1016",
+  "name_vi": "Cuốn cổ tay với dây kháng lực (Band Wrist Curl)",
+  "steps_vi": [
+   "Ngồi trên ghế, hai bàn chân đặt phẳng trên sàn.",
+   "Cầm dây bằng hai tay, lòng bàn tay hướng lên và đặt cẳng tay lên đùi.",
+   "Từ từ cuốn cổ tay lên, siết cơ cẳng tay.",
+   "Dừng một nhịp ở đỉnh, rồi từ từ hạ cổ tay về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Nhấc cẳng tay khỏi đùi.",
+   "Làm quá nhanh, biên độ ngắn.",
+   "Dùng lực kháng quá nặng làm mất kiểm soát cổ tay."
+  ]
+ },
+ {
+  "id": "1017",
+  "name_vi": "Nâng tay chữ Y với dây kháng lực (Band Y-raise)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, cầm dây trước đùi với hai lòng bàn tay hướng vào trong.",
+   "Giữ tay thẳng và nâng lên cao, sang hai bên tạo hình chữ Y với cơ thể.",
+   "Ép hai xương bả vai lại gần nhau ở đỉnh động tác.",
+   "Từ từ hạ hai tay về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Nhún vai lên tai khi nâng tay.",
+   "Võng lưng khi nâng tay lên cao.",
+   "Dùng đà thân người để nâng."
+  ]
+ },
+ {
+  "id": "0023",
+  "name_vi": "Cuốn tạ đòn luân phiên (Barbell Alternate Biceps Curl)",
+  "steps_vi": [
+   "Đứng thẳng, hai chân rộng bằng vai, mỗi tay cầm một tạ đòn, lòng bàn tay hướng ra trước.",
+   "Giữ cánh tay trên đứng yên và thở ra khi cuốn tạ, siết cơ tay trước.",
+   "Tiếp tục nâng tạ đến khi cơ tay trước co hoàn toàn và tạ ngang vai.",
+   "Giữ tư thế co cơ một nhịp ngắn, siết cơ tay trước.",
+   "Hít vào và từ từ hạ tạ về tư thế ban đầu.",
+   "Lặp lại đủ số lần, đổi tay luân phiên."
+  ],
+  "mistakes_vi": [
+   "Đung đưa thân người để lấy đà.",
+   "Đưa khuỷu tay ra trước khi cuốn.",
+   "Thả tạ xuống quá nhanh."
+  ]
+ },
+ {
+  "id": "0024",
+  "name_vi": "Squat trước ngực với tạ đòn trên ghế (Barbell Bench Front Squat)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, tạ đòn đặt trên phần ngực trên, ngay dưới xương đòn.",
+   "Nắm tạ bằng tay úp, giữ khuỷu tay cao và cánh tay trên song song với sàn.",
+   "Hạ người xuống tư thế squat bằng cách gập gối và hông, giữ lưng thẳng và ngực cao.",
+   "Dừng một nhịp ở điểm thấp nhất, rồi đạp qua gót chân để trở về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Khuỷu tay chúi xuống làm tạ trượt.",
+   "Gù lưng khi đứng lên.",
+   "Gối cụp vào trong."
+  ]
+ },
+ {
+  "id": "0026",
+  "name_vi": "Squat với tạ đòn trên ghế (Barbell Bench Squat)",
+  "steps_vi": [
+   "Đặt tạ đòn lên giá squat ở độ cao ngang ngực.",
+   "Đứng quay lưng về giá, hai chân rộng bằng vai.",
+   "Gập gối và hạ người xuống tư thế squat, giữ lưng thẳng và ngực cao.",
+   "Nắm tạ bằng tay úp, rộng hơn vai một chút.",
+   "Nhấc tạ khỏi giá và bước lùi, đảm bảo hai chân vẫn rộng bằng vai.",
+   "Hạ người xuống tư thế squat, giữ gối thẳng hàng với mũi chân.",
+   "Dừng một nhịp ở điểm thấp nhất, rồi đạp qua gót chân để trở về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Gù lưng hoặc cúi người ra trước.",
+   "Gối cụp vào trong.",
+   "Nhấc gót chân khỏi sàn."
+  ]
+ },
+ {
+  "id": "1316",
+  "name_vi": "Kéo tạ đòn qua đầu, tay gập (Barbell Bent Arm Pullover)",
+  "steps_vi": [
+   "Nằm ngửa trên ghế phẳng, đầu ở một đầu ghế và hai bàn chân đặt trên sàn.",
+   "Cầm tạ đòn với tay rộng bằng vai và duỗi thẳng tay phía trên ngực.",
+   "Hạ tạ ra sau đầu, giữ tay hơi gập.",
+   "Dừng một nhịp, rồi nâng tạ về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Gập khuỷu tay nhiều thành tập tay sau.",
+   "Võng lưng khỏi ghế khi hạ tạ.",
+   "Hạ tạ xuống quá sâu, vai bị kéo căng quá mức."
+  ]
+ },
+ {
+  "id": "0027",
+  "name_vi": "Chèo tạ đòn cúi người (Barbell Bent Over Row)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, gối hơi gập.",
+   "Gập người từ hông, giữ lưng thẳng và ngực cao.",
+   "Nắm tạ đòn bằng tay úp, rộng hơn vai một chút.",
+   "Kéo tạ về phía ngực dưới bằng cách ép hai xương bả vai lại và siết cơ lưng.",
+   "Dừng một nhịp ở đỉnh, rồi từ từ hạ tạ về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Gù lưng hoặc thân nhấp nhô lên xuống để lấy đà.",
+   "Kéo tạ bằng tay mà không ép bả vai.",
+   "Đứng thẳng thân lên khi kéo."
+  ]
+ },
+ {
+  "id": "2407",
+  "name_vi": "Cuốn tay trước với tạ đòn và giá đỡ cánh tay (Barbell Biceps Curl (With Arm Blaster))",
+  "steps_vi": [
+   "Đứng thẳng, hai chân rộng bằng vai, cầm tạ đòn bằng tay ngửa.",
+   "Đặt cánh tay trên vào giá đỡ cánh tay, giữ khuỷu tay sát thân.",
+   "Giữ cánh tay trên đứng yên, thở ra và cuốn tạ, siết cơ tay trước.",
+   "Tiếp tục nâng tạ đến khi cơ tay trước co hoàn toàn và tạ ngang vai.",
+   "Giữ tư thế co cơ một nhịp ngắn, siết cơ tay trước.",
+   "Hít vào và từ từ hạ tạ về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Nhấc khuỷu tay khỏi giá đỡ.",
+   "Đung đưa thân người để lấy đà.",
+   "Thả tạ xuống quá nhanh."
+  ]
+ },
+ {
+  "id": "0028",
+  "name_vi": "Cử đẩy kiểu clean and press với tạ đòn (Barbell Clean And Press)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, tạ đòn đặt trên sàn trước mặt.",
+   "Gập gối và gập người từ hông để hạ xuống, nắm tạ bằng tay úp, rộng hơn vai một chút.",
+   "Đạp qua gót chân và duỗi hông, gối để nhấc tạ khỏi sàn, giữ tạ sát người.",
+   "Khi tạ tới đùi, duỗi hông mạnh, nhún vai và kéo tạ lên về phía ngực.",
+   "Khi tạ tới ngang ngực, nhanh chóng luồn người xuống dưới và đỡ tạ ngang vai, khuỷu tay hướng ra trước, lòng bàn tay hướng lên.",
+   "Từ tư thế đỡ tạ, đẩy tạ lên trên đầu bằng cách duỗi thẳng hai tay.",
+   "Hạ tạ về tư thế ban đầu và lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Gù lưng khi nhấc tạ khỏi sàn.",
+   "Kéo tạ bằng tay trước khi duỗi hông.",
+   "Võng lưng quá mức khi đẩy tạ qua đầu."
+  ]
+ },
+ {
+  "id": "0029",
+  "name_vi": "Squat trước với tạ đòn, kiểu nắm clean (Barbell Clean-grip Front Squat)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, tạ đòn đặt trên ngực trên, khuỷu tay hướng ra trước.",
+   "Hạ người bằng cách gập gối và đẩy hông ra sau, như đang ngồi xuống ghế.",
+   "Giữ ngực cao và lưng thẳng khi hạ, không để gối vượt quá mũi chân quá nhiều.",
+   "Tiếp tục hạ đến khi đùi song song với sàn hoặc xuống thấp hết mức thoải mái.",
+   "Dừng một nhịp ở điểm thấp nhất, rồi đạp qua gót chân để đứng lên, duỗi hông và gối.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Khuỷu tay chúi xuống làm tạ trượt.",
+   "Gù lưng ở điểm thấp nhất.",
+   "Gối cụp vào trong."
+  ]
+ },
+ {
+  "id": "0030",
+  "name_vi": "Đẩy ngực tay hẹp với tạ đòn (Barbell Close-grip Bench Press)",
+  "steps_vi": [
+   "Nằm ngửa trên ghế phẳng, hai bàn chân đặt phẳng trên sàn và lưng tựa sát ghế.",
+   "Nắm tạ đòn bằng tay hẹp, hơi hẹp hơn vai.",
+   "Nhấc tạ khỏi giá và từ từ hạ về phía ngực, giữ khuỷu tay sát thân.",
+   "Dừng một nhịp khi tạ chạm ngực.",
+   "Đẩy tạ trở lại tư thế ban đầu, duỗi thẳng hoàn toàn hai tay.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Nảy đòn khỏi ngực để lấy đà.",
+   "Để khuỷu tay mở rộng ra hai bên.",
+   "Nhấc mông khỏi ghế khi đẩy."
+  ]
+ },
+ {
+  "id": "0031",
+  "name_vi": "Cuốn tay trước với tạ đòn (Barbell Curl)",
+  "steps_vi": [
+   "Đứng thẳng, hai chân rộng bằng vai, cầm tạ đòn bằng tay ngửa, lòng bàn tay hướng ra trước.",
+   "Giữ khuỷu tay sát thân và thở ra khi cuốn tạ, siết cơ tay trước.",
+   "Tiếp tục nâng tạ đến khi cơ tay trước co hoàn toàn và tạ ngang vai.",
+   "Giữ tư thế co cơ một nhịp ngắn, siết cơ tay trước.",
+   "Hít vào và từ từ hạ tạ về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Đung đưa thân người để lấy đà.",
+   "Đưa khuỷu tay ra trước khi cuốn.",
+   "Thả tạ xuống quá nhanh."
+  ]
+ },
+ {
+  "id": "0033",
+  "name_vi": "Đẩy ngực dốc xuống với tạ đòn (Barbell Decline Bench Press)",
+  "steps_vi": [
+   "Nằm trên ghế dốc xuống, hai chân cố định, đầu thấp hơn hông.",
+   "Nắm tạ đòn bằng tay úp, rộng hơn vai một chút.",
+   "Nhấc tạ khỏi giá và từ từ hạ về phía ngực, giữ khuỷu tay khép.",
+   "Dừng một nhịp ở điểm thấp nhất, rồi đẩy tạ trở lại tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Nảy đòn khỏi ngực để lấy đà.",
+   "Đẩy tạ lệch quỹ đạo, không thẳng đường.",
+   "Để khuỷu tay mở ngang quá rộng."
+  ]
+ },
+ {
+  "id": "0034",
+  "name_vi": "Kéo tạ đòn qua đầu, tay gập, ghế dốc xuống (Barbell Decline Bent Arm Pullover)",
+  "steps_vi": [
+   "Nằm trên ghế dốc xuống, đầu thấp hơn hông và hai chân cố định.",
+   "Cầm tạ đòn bằng tay úp (lòng bàn tay hướng ra xa) và duỗi thẳng tay phía trên ngực.",
+   "Hạ tạ ra sau đầu có kiểm soát, giữ tay hơi gập.",
+   "Dừng một nhịp, rồi nâng tạ về tư thế ban đầu bằng cách co cơ lưng xô.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Gập khuỷu tay nhiều thành tập tay sau.",
+   "Hạ tạ xuống quá sâu, vai bị kéo căng quá mức.",
+   "Thân người trượt trên ghế khi nâng tạ."
+  ]
+ },
+ {
+  "id": "0035",
+  "name_vi": "Đẩy tạ đòn qua trán tay hẹp, ghế dốc xuống (Barbell Decline Close Grip To Skull Press)",
+  "steps_vi": [
+   "Nằm trên ghế dốc xuống, đầu thấp hơn chân, cầm tạ đòn bằng tay hẹp.",
+   "Hạ tạ về phía trán bằng cách gập khuỷu tay, giữ cánh tay trên đứng yên.",
+   "Dừng một nhịp, rồi duỗi tay đẩy tạ trở lại tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Để khuỷu tay mở rộng ra hai bên.",
+   "Đưa cánh tay trên đi theo tạ thay vì giữ cố định.",
+   "Hạ tạ quá nhanh về phía trán."
+  ]
+ },
+ {
+  "id": "1255",
+  "name_vi": "Kéo tạ đòn qua đầu, ghế dốc xuống (Barbell Decline Pullover)",
+  "steps_vi": [
+   "Nằm trên ghế dốc xuống, đầu thấp hơn hông và hai chân cố định.",
+   "Cầm tạ đòn bằng tay úp (lòng bàn tay hướng ra xa), hai tay rộng hơn vai một chút.",
+   "Duỗi hai tay phía trên ngực, giữ khuỷu tay hơi gập.",
+   "Hạ tạ theo đường vòng cung ra sau đầu, cảm nhận ngực và vai được kéo giãn.",
+   "Dừng một nhịp, rồi đưa tạ về tư thế ban đầu bằng cách đảo ngược chuyển động.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Gập khuỷu tay nhiều thành tập tay sau.",
+   "Hạ tạ xuống quá sâu, vai bị kéo căng quá mức.",
+   "Thân người trượt trên ghế khi nâng tạ."
+  ]
+ },
+ {
+  "id": "0036",
+  "name_vi": "Đẩy ngực tay rộng với tạ đòn, ghế dốc xuống (Barbell Decline Wide-grip Press)",
+  "steps_vi": [
+   "Nằm trên ghế dốc xuống, hai chân cố định, đầu thấp hơn hông.",
+   "Nắm tạ đòn bằng tay rộng, rộng hơn vai một chút.",
+   "Hạ tạ về ngực, giữ khuỷu tay hướng ra hai bên.",
+   "Đẩy tạ trở lại tư thế ban đầu, duỗi thẳng hoàn toàn hai tay.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Nảy đòn khỏi ngực để lấy đà.",
+   "Nắm quá rộng làm vai chịu căng thẳng.",
+   "Đẩy tạ lệch quỹ đạo, không thẳng đường."
+  ]
+ },
+ {
+  "id": "0037",
+  "name_vi": "Kéo tạ đòn qua đầu tay rộng, ghế dốc xuống (Barbell Decline Wide-grip Pullover)",
+  "steps_vi": [
+   "Nằm trên ghế dốc xuống, đầu thấp hơn hông và hai chân cố định.",
+   "Cầm tạ đòn bằng tay rộng và duỗi thẳng tay phía trên ngực.",
+   "Hạ tạ ra sau đầu có kiểm soát, giữ tay thẳng.",
+   "Dừng một nhịp, rồi nâng tạ về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Gập khuỷu tay nhiều khi hạ tạ.",
+   "Hạ tạ xuống quá sâu, vai bị kéo căng quá mức.",
+   "Thân người trượt trên ghế khi nâng tạ."
+  ]
+ },
+ {
+  "id": "0038",
+  "name_vi": "Cuốn kéo lê với tạ đòn (Barbell Drag Curl)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, cầm tạ đòn bằng tay ngửa, lòng bàn tay hướng lên.",
+   "Để tạ buông thẳng tay trước đùi.",
+   "Giữ cánh tay trên đứng yên, cuốn tạ lên về phía ngực bằng cách co cơ tay trước.",
+   "Dừng một nhịp ở đỉnh, rồi từ từ hạ tạ về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Để tạ rời xa thân người thay vì kéo sát dọc thân.",
+   "Đung đưa thân người để lấy đà.",
+   "Thả tạ xuống quá nhanh."
+  ]
+ },
+ {
+  "id": "1370",
+  "name_vi": "Nâng bắp chân với tạ đòn đặt sàn (Barbell Floor Calf Raise)",
+  "steps_vi": [
+   "Đặt tạ đòn trên sàn phía trước.",
+   "Đứng với nửa bàn chân trước trên mép tạ, gót chân thả ra ngoài.",
+   "Nắm vào vật vững chắc để giữ thăng bằng nếu cần.",
+   "Nhấc gót chân lên càng cao càng tốt, dùng cơ bắp chân nâng người.",
+   "Dừng một nhịp ở đỉnh, rồi từ từ hạ gót chân về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Nảy lên xuống để lấy đà.",
+   "Bàn chân lật vào trong hoặc ra ngoài.",
+   "Không nhấc gót đủ cao."
+  ]
+ },
+ {
+  "id": "0039",
+  "name_vi": "Squat trước ngực với tạ đòn (Barbell Front Chest Squat)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, mũi chân hơi mở ra ngoài.",
+   "Giữ tạ đòn trước ngực, hai tay rộng bằng vai, khuỷu tay hướng ra trước.",
+   "Siết cơ lõi và giữ ngực cao khi hạ người xuống tư thế squat, đẩy hông ra sau và gập gối.",
+   "Hạ đến khi đùi song song với sàn hoặc xuống thấp hết mức thoải mái.",
+   "Dừng một nhịp ở điểm thấp nhất, rồi đạp qua gót chân để trở về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Khuỷu tay chúi xuống làm tạ trượt.",
+   "Gù lưng ở điểm thấp nhất.",
+   "Gối cụp vào trong."
+  ]
+ },
+ {
+  "id": "0041",
+  "name_vi": "Nâng tạ đòn ra trước (Barbell Front Raise)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, cầm tạ đòn trước đùi bằng tay úp.",
+   "Giữ tay thẳng và nâng tạ ra trước, lên cao đến ngang vai.",
+   "Dừng một nhịp ở đỉnh, rồi từ từ hạ tạ về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Ngả người ra sau để lấy đà.",
+   "Nâng tay cao quá vai.",
+   "Gập khuỷu tay nhiều."
+  ]
+ },
+ {
+  "id": "0040",
+  "name_vi": "Nâng tạ đòn ra trước kết hợp kéo qua đầu (Barbell Front Raise And Pullover)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, cầm tạ đòn bằng tay úp, lòng bàn tay hướng xuống.",
+   "Giữ tay thẳng và nâng tạ ra trước đến ngang vai.",
+   "Dừng một nhịp ở đỉnh, rồi từ từ hạ tạ về tư thế ban đầu.",
+   "Tiếp theo, hạ tạ ra sau đầu, giữ tay thẳng.",
+   "Dừng một nhịp ở điểm thấp nhất, rồi nâng tạ về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Ngả người ra sau để lấy đà.",
+   "Võng lưng khi đưa tạ ra sau đầu.",
+   "Gập khuỷu tay nhiều."
+  ]
+ },
+ {
+  "id": "0042",
+  "name_vi": "Squat trước với tạ đòn (Barbell Front Squat)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, mũi chân hơi mở ra ngoài.",
+   "Giữ tạ đòn trước vai, đặt trên xương đòn và vai.",
+   "Siết cơ lõi và giữ ngực cao khi hạ người xuống tư thế squat, đẩy hông ra sau và gập gối.",
+   "Hạ đến khi đùi song song với sàn hoặc xuống thấp hết mức thoải mái.",
+   "Dừng một nhịp ở điểm thấp nhất, rồi đạp qua gót chân để trở về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Khuỷu tay chúi xuống làm tạ trượt.",
+   "Gù lưng ở điểm thấp nhất.",
+   "Gối cụp vào trong."
+  ]
+ },
+ {
+  "id": "1461",
+  "name_vi": "Squat sâu với tạ đòn, nhìn từ phía sau (Barbell Full Squat (Back Pov))",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, mũi chân hơi mở ra ngoài.",
+   "Đặt tạ đòn ngang lưng trên, tựa trên cơ cầu vai hoặc vai sau.",
+   "Siết cơ lõi và giữ ngực cao khi bắt đầu hạ người.",
+   "Gập gối và hông, đẩy hông ra sau và xuống như đang ngồi xuống ghế.",
+   "Hạ người đến khi đùi song song với sàn hoặc thấp hơn một chút.",
+   "Giữ gối thẳng hàng với mũi chân và trọng lượng dồn vào gót chân.",
+   "Đạp qua gót chân để đứng lên, duỗi hông và gối.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Gối cụp vào trong.",
+   "Gù lưng hoặc cúi người ra trước.",
+   "Nhấc gót chân khỏi sàn."
+  ]
+ },
+ {
+  "id": "1462",
+  "name_vi": "Squat sâu với tạ đòn, nhìn từ bên hông (Barbell Full Squat (Side Pov))",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, mũi chân hơi mở ra ngoài.",
+   "Đặt tạ đòn ngang lưng trên, tựa trên cơ cầu vai hoặc vai sau.",
+   "Siết cơ lõi và giữ ngực cao khi bắt đầu hạ người.",
+   "Gập gối và hông, đẩy hông ra sau và xuống như đang ngồi xuống ghế.",
+   "Hạ người đến khi đùi song song với sàn hoặc thấp hơn một chút.",
+   "Giữ gối thẳng hàng với mũi chân và trọng lượng dồn vào gót chân.",
+   "Đạp qua gót chân để đứng lên, duỗi hông và gối.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Gối cụp vào trong.",
+   "Gù lưng hoặc cúi người ra trước.",
+   "Nhấc gót chân khỏi sàn."
+  ]
+ }
+]

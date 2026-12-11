@@ -59,6 +59,16 @@ viegym:
     per-minute: 5
     per-day: 50
     history-size: 10
+    # RAG văn bản (docs/44): truy xuất kb_chunks trước khi gọi chat; lỗi truy xuất → hỏi như không có RAG.
+    rag:
+      enabled: ${AI_RAG_ENABLED:true}
+      top-k: 5
+      candidate-k: 20
+      # Hiệu chỉnh bằng tools/knowledge/eval_retrieval.py (docs/44 §5).
+      min-similarity: 0.68
+      # Mọi chunk hiện là DRAFT; đặt false khi kho đã duyệt để chỉ dùng REVIEWED.
+      allow-draft: true
+      embed-timeout: 5s
   login-limit:
     # BR-A09 (ngày 17): đăng nhập sai quá 5 lần/email hoặc 20 lần/IP trong 15 phút → 429, chờ rồi thử lại.
     max-failures-per-email: 5

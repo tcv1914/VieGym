@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -50,6 +51,13 @@ public class WorkoutProgramController {
     public ProgramDetail update(@AuthenticationPrincipal AuthenticatedUser currentUser, @PathVariable UUID id,
                                 @Valid @RequestBody ProgramRequest request) {
         return service.update(currentUser.userId(), id, request);
+    }
+
+    /** docs/46 §1: xóa hẳn nếu chưa có lịch, ngược lại xóa mềm. */
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@AuthenticationPrincipal AuthenticatedUser currentUser, @PathVariable UUID id) {
+        service.delete(currentUser.userId(), id);
     }
 
     /** Bổ sung so với docs/05 ngày 2: kích hoạt mà không gửi lại cả giáo án. */

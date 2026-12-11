@@ -1,0 +1,670 @@
+[
+ {
+  "id": "1473",
+  "name_vi": "Nhảy lùi (Backward Jump)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai.",
+   "Hơi gập gối và bật nhảy lùi ra sau, đẩy bằng cả hai chân.",
+   "Tiếp đất nhẹ nhàng bằng nửa bàn chân trước, gập gối để giảm lực chấn.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Tiếp đất bằng chân thẳng cứng, không gập gối.",
+   "Ngả người ra sau mất thăng bằng.",
+   "Gối đổ vào trong khi tiếp đất."
+  ]
+ },
+ {
+  "id": "0020",
+  "name_vi": "Đứng trên ván thăng bằng (Balance Board)",
+  "steps_vi": [
+   "Đặt ván thăng bằng trên mặt phẳng.",
+   "Bước một chân lên ván, đặt chân ở chính giữa.",
+   "Từ từ chuyển trọng lượng sang chân trên ván, giữ cơ lõi siết chặt.",
+   "Giữ thăng bằng và ổn định trong khoảng thời gian mong muốn.",
+   "Lặp lại với chân còn lại."
+  ],
+  "mistakes_vi": [
+   "Khóa cứng gối thay vì giữ gối hơi mềm.",
+   "Nhìn xuống chân thay vì nhìn thẳng phía trước.",
+   "Gồng người quá mức, nín thở."
+  ]
+ },
+ {
+  "id": "0968",
+  "name_vi": "Cuốn tay trước luân phiên với dây kháng lực (Band Alternating Biceps Curl)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, nắm dây kháng lực bằng tay ngửa.",
+   "Giữ khuỷu tay sát hai bên thân, từ từ cuốn một tay lên về phía vai, siết cơ tay trước ở đỉnh.",
+   "Hạ tay về tư thế ban đầu rồi lặp lại với tay còn lại.",
+   "Tiếp tục đổi tay đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Đung đưa thân người để lấy đà.",
+   "Đưa khuỷu tay ra trước khi cuốn.",
+   "Thả dây quá nhanh, không kiểm soát."
+  ]
+ },
+ {
+  "id": "0969",
+  "name_vi": "Gập bụng chữ V luân phiên với dây kháng lực (Band Alternating V-up)",
+  "steps_vi": [
+   "Nằm ngửa, hai chân thẳng, hai tay duỗi qua đầu và cầm dây kháng lực.",
+   "Siết cơ bụng, đồng thời nâng chân và thân trên khỏi sàn, đưa tay về phía mũi chân.",
+   "Khi hạ chân và thân trên xuống, đổi vị trí hai chân, bắt chéo chân này qua chân kia.",
+   "Lặp lại động tác, đổi vị trí chân sau mỗi lần.",
+   "Tiếp tục đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Giật người bằng đà thay vì dùng cơ bụng.",
+   "Võng lưng dưới khỏi sàn khi hạ.",
+   "Gập gối nhiều khi nâng chân."
+  ]
+ },
+ {
+  "id": "0970",
+  "name_vi": "Hít xà có dây kháng lực hỗ trợ (Band Assisted Pull-up)",
+  "steps_vi": [
+   "Móc dây kháng lực vào xà đơn hoặc điểm neo chắc chắn.",
+   "Bước chân lên dây và nắm xà bằng tay úp, rộng hơn vai một chút.",
+   "Treo người với hai tay duỗi thẳng, siết cơ lõi, vai hạ xuống và ra sau.",
+   "Kéo người lên về phía xà bằng cách ép hai xương bả vai lại gần nhau và đưa khuỷu tay xuống về phía hông.",
+   "Tiếp tục kéo đến khi cằm vượt qua xà, rồi từ từ hạ người về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Dùng chân đạp dây nảy người lên.",
+   "Nhún vai lên tai, không hạ bả vai.",
+   "Hạ người xuống quá nhanh."
+  ]
+ },
+ {
+  "id": "0971",
+  "name_vi": "Lăn bánh xe có dây kháng lực hỗ trợ (Band Assisted Wheel Rollerout)",
+  "steps_vi": [
+   "Quỳ trên sàn và nắm hai tay cầm của dây bằng hai tay, lòng bàn tay hướng xuống.",
+   "Đặt dây trên sàn phía trước và để hai tay rộng bằng vai.",
+   "Siết cơ lõi, từ từ lăn bánh xe ra trước, duỗi người hết mức trong khi vẫn kiểm soát.",
+   "Dừng một nhịp ở điểm xa nhất, rồi từ từ lăn bánh xe về phía gối.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Võng lưng dưới khi lăn ra xa.",
+   "Đẩy mông ra sau thay vì giữ thân thẳng.",
+   "Lăn quá xa vượt khả năng kiểm soát."
+  ]
+ },
+ {
+  "id": "1254",
+  "name_vi": "Đẩy ngực với dây kháng lực (Band Bench Press)",
+  "steps_vi": [
+   "Nằm ngửa trên ghế phẳng, hai bàn chân đặt phẳng trên sàn và lưng tựa sát ghế.",
+   "Nắm tay cầm dây kháng lực bằng tay úp, rộng hơn vai một chút.",
+   "Duỗi thẳng hai tay, đẩy dây ra xa ngực.",
+   "Từ từ hạ dây về ngực, giữ khuỷu tay gập khoảng 90 độ.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Nảy ra khỏi ngực để lấy đà.",
+   "Để khuỷu tay mở ngang quá rộng.",
+   "Nhấc mông khỏi ghế khi đẩy."
+  ]
+ },
+ {
+  "id": "0980",
+  "name_vi": "Duỗi hông cúi người với dây kháng lực (Band Bent-over Hip Extension)",
+  "steps_vi": [
+   "Gắn dây kháng lực vào điểm neo chắc chắn ở ngang cổ chân.",
+   "Đứng quay lưng về điểm neo, hai chân rộng bằng vai.",
+   "Bước lùi để tạo lực căng cho dây, giữ gối hơi gập.",
+   "Gập người từ hông và nghiêng về trước, giữ cột sống trung lập.",
+   "Duỗi chân phải thẳng ra sau, siết cơ mông ở đỉnh.",
+   "Hạ chân phải về lại rồi lặp lại với chân trái.",
+   "Tiếp tục đổi chân đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Võng lưng dưới khi đá chân ra sau.",
+   "Xoay hông, hông không giữ ngang.",
+   "Đung đưa chân thay vì siết cơ mông."
+  ]
+ },
+ {
+  "id": "0972",
+  "name_vi": "Gập bụng đạp xe với dây kháng lực (Band Bicycle Crunch)",
+  "steps_vi": [
+   "Nằm ngửa, hai tay đặt sau đầu, hai gối co.",
+   "Nhấc hai bàn chân khỏi sàn, đưa gối phải về phía ngực và đồng thời xoay thân để khuỷu tay trái chạm gối phải.",
+   "Duỗi thẳng chân phải, đưa gối trái về phía ngực và xoay thân để khuỷu tay phải chạm gối trái.",
+   "Tiếp tục đổi bên xoay thân như đạp xe, giữ cơ lõi siết suốt động tác.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Kéo cổ bằng tay thay vì xoay thân bằng cơ bụng.",
+   "Đạp quá nhanh, chỉ đưa chân mà không xoay thân.",
+   "Võng lưng dưới khỏi sàn khi duỗi chân."
+  ]
+ },
+ {
+  "id": "0974",
+  "name_vi": "Kéo xuống tay hẹp với dây kháng lực (Band Close-grip Pulldown)",
+  "steps_vi": [
+   "Móc dây kháng lực vào điểm neo cao như xà đơn hoặc thanh xà chắc chắn.",
+   "Đứng đối diện điểm neo, nắm dây bằng tay ngửa, hai tay rộng bằng vai.",
+   "Bước lùi để tạo lực căng, hai chân rộng bằng hông.",
+   "Siết cơ lõi, giữ lưng thẳng và kéo dây xuống về phía ngực, ép hai xương bả vai lại gần nhau.",
+   "Dừng một nhịp ở điểm thấp nhất, rồi từ từ thả dây về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Ngả người ra sau để lấy đà.",
+   "Nhún vai lên tai, không hạ bả vai.",
+   "Thả dây lên quá nhanh, không kiểm soát."
+  ]
+ },
+ {
+  "id": "0975",
+  "name_vi": "Hít đất tay hẹp với dây kháng lực (Band Close-grip Push-up)",
+  "steps_vi": [
+   "Vòng dây kháng lực quanh hai cánh tay trên, ngay phía trên khuỷu tay.",
+   "Vào tư thế hít đất, hai tay ngay dưới vai, thân thẳng từ đầu đến gót chân.",
+   "Gập khuỷu tay và hạ ngực xuống sàn, giữ khuỷu tay sát hai bên thân.",
+   "Đẩy bằng lòng bàn tay để duỗi tay và trở về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Võng hông hoặc chổng mông, thân không thẳng.",
+   "Để khuỷu tay mở rộng ra hai bên.",
+   "Hạ không đủ sâu."
+  ]
+ },
+ {
+  "id": "0976",
+  "name_vi": "Cuốn tay trước tập trung với dây kháng lực (Band Concentration Curl)",
+  "steps_vi": [
+   "Ngồi trên ghế hoặc ghế đẩu, hai chân dang rộng, bàn chân đặt phẳng trên sàn.",
+   "Cầm một đầu dây bằng tay và giẫm đầu còn lại bằng chân cùng bên.",
+   "Hơi nghiêng người ra trước và tựa khuỷu tay vào mặt trong đùi, ngay trên đầu gối.",
+   "Lòng bàn tay hướng lên, từ từ cuốn tay về phía vai, giữ cánh tay trên đứng yên.",
+   "Dừng một nhịp ở đỉnh, rồi từ từ hạ tay về tư thế ban đầu.",
+   "Lặp lại đủ số lần rồi đổi bên."
+  ],
+  "mistakes_vi": [
+   "Nhấc khuỷu tay khỏi đùi.",
+   "Ngả người ra sau để lấy đà.",
+   "Thả tay xuống quá nhanh."
+  ]
+ },
+ {
+  "id": "3117",
+  "name_vi": "Kéo xuống tay hẹp ngồi, dây cố định phía sau (Band Fixed Back Close Grip Pulldown)",
+  "steps_vi": [
+   "Móc dây kháng lực vào điểm cố định phía trên như xà đơn hoặc thanh xà chắc chắn.",
+   "Ngồi trên ghế đối diện dây, hai bàn chân đặt phẳng trên sàn, gối gập.",
+   "Nắm dây bằng tay hẹp, lòng bàn tay hướng về phía người.",
+   "Giữ lưng thẳng và siết cơ lõi.",
+   "Kéo dây xuống về phía ngực, ép hai xương bả vai lại gần nhau.",
+   "Dừng một nhịp ở điểm thấp nhất, cảm nhận cơ lưng xô co lại.",
+   "Từ từ thả dây về tư thế ban đầu, giữ kiểm soát suốt động tác.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Ngả người ra sau để lấy đà.",
+   "Nhún vai lên tai, không hạ bả vai.",
+   "Thả dây lên quá nhanh, không kiểm soát."
+  ]
+ },
+ {
+  "id": "3116",
+  "name_vi": "Kéo xuống tay ngửa, dây cố định phía sau (Band Fixed Back Underhand Pulldown)",
+  "steps_vi": [
+   "Móc dây kháng lực vào điểm neo chắc chắn phía trên đầu.",
+   "Đứng đối diện điểm neo, hai chân rộng bằng vai.",
+   "Nắm dây bằng tay ngửa, hai tay rộng hơn vai một chút.",
+   "Bước lùi để tạo lực căng, giữ hai tay duỗi thẳng hoàn toàn.",
+   "Siết cơ lõi và ép hai xương bả vai lại gần nhau.",
+   "Kéo dây xuống về phía ngực, dẫn dắt bằng khuỷu tay.",
+   "Dừng một nhịp ở điểm thấp nhất, cảm nhận cơ lưng xô co lại.",
+   "Từ từ thả dây về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Ngả người ra sau để lấy đà.",
+   "Nhún vai lên tai, không hạ bả vai.",
+   "Thả dây lên quá nhanh, không kiểm soát."
+  ]
+ },
+ {
+  "id": "0977",
+  "name_vi": "Nâng dây sang trước (Band Front Lateral Raise)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, cầm dây kháng lực trước đùi, lòng bàn tay hướng xuống.",
+   "Giữ tay thẳng và nâng dây lên phía trước đến khi tay song song với sàn.",
+   "Dừng một nhịp ở đỉnh, rồi từ từ hạ dây về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Ngả người ra sau để lấy đà.",
+   "Nâng tay cao quá vai.",
+   "Gập khuỷu tay quá nhiều."
+  ]
+ },
+ {
+  "id": "0978",
+  "name_vi": "Nâng dây ra trước (Band Front Raise)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, cầm dây kháng lực trước đùi, lòng bàn tay hướng xuống.",
+   "Giữ tay thẳng, từ từ nâng tay ra trước đến khi song song với sàn.",
+   "Dừng một nhịp ở đỉnh, rồi từ từ hạ tay về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Ngả người ra sau để lấy đà.",
+   "Nâng tay cao quá vai.",
+   "Nhún vai lên khi nâng."
+  ]
+ },
+ {
+  "id": "1408",
+  "name_vi": "Nâng hông với dây kháng lực (Band Hip Lift)",
+  "steps_vi": [
+   "Nằm ngửa, hai gối co, bàn chân đặt phẳng trên sàn.",
+   "Đặt dây kháng lực ngay phía trên đầu gối.",
+   "Siết cơ mông và cơ lõi.",
+   "Đạp gót chân xuống sàn và nâng hông khỏi sàn, siết cơ mông ở đỉnh.",
+   "Dừng một nhịp ở đỉnh, rồi từ từ hạ hông về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Võng lưng dưới thay vì nâng bằng cơ mông.",
+   "Để hai gối cụp vào trong.",
+   "Hạ hông xuống quá nhanh."
+  ]
+ },
+ {
+  "id": "0979",
+  "name_vi": "Pallof press ngang với dây kháng lực (Band Horizontal Pallof Press)",
+  "steps_vi": [
+   "Móc dây kháng lực vào điểm neo chắc chắn ở ngang eo.",
+   "Đứng vuông góc với điểm neo, hai chân rộng bằng vai.",
+   "Nắm tay cầm dây bằng hai tay và bước ra xa điểm neo để tạo lực căng.",
+   "Đưa hai tay về ngực, giữ khuỷu tay gập và sát thân.",
+   "Siết cơ lõi và giữ tư thế đứng vững.",
+   "Duỗi thẳng hai tay ra trước, đẩy dây ra xa người.",
+   "Giữ tư thế duỗi vài giây, tập trung giữ lực căng ở cơ lõi.",
+   "Từ từ đưa hai tay về ngực, chống lại lực kéo của dây.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Để thân bị dây kéo xoay theo.",
+   "Nghiêng người hoặc ngả ra sau khi đẩy.",
+   "Nín thở hoặc đẩy quá nhanh."
+  ]
+ },
+ {
+  "id": "0981",
+  "name_vi": "Gập bụng dao xếp với dây kháng lực (Band Jack Knife Sit-up)",
+  "steps_vi": [
+   "Nằm ngửa, hai chân thẳng, hai tay duỗi qua đầu và cầm dây kháng lực.",
+   "Siết cơ bụng, đồng thời nâng chân và thân trên, đưa hai tay về phía bàn chân.",
+   "Dừng một nhịp ở đỉnh, rồi từ từ hạ chân và thân trên về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Giật người bằng đà thay vì dùng cơ bụng.",
+   "Gập gối quá nhiều.",
+   "Võng lưng dưới khi hạ."
+  ]
+ },
+ {
+  "id": "0983",
+  "name_vi": "Kéo xuống một tay quỳ với dây kháng lực (Band Kneeling One Arm Pulldown)",
+  "steps_vi": [
+   "Móc dây kháng lực vào điểm neo chắc chắn phía trên đầu.",
+   "Quỳ xuống và cầm dây bằng một tay, lòng bàn tay hướng xuống.",
+   "Duỗi hết tay lên trên đầu, giữ khuỷu tay hơi gập.",
+   "Siết cơ lưng xô và kéo dây xuống về phía hông, đưa khuỷu tay về phía xương sườn.",
+   "Dừng một nhịp ở điểm thấp nhất, rồi từ từ thả dây về tư thế ban đầu.",
+   "Lặp lại đủ số lần rồi đổi bên."
+  ],
+  "mistakes_vi": [
+   "Nghiêng hoặc xoay thân để lấy đà.",
+   "Nhún vai lên tai, không hạ bả vai.",
+   "Thả dây lên quá nhanh."
+  ]
+ },
+ {
+  "id": "0985",
+  "name_vi": "Gập bụng xoay người quỳ với dây kháng lực (Band Kneeling Twisting Crunch)",
+  "steps_vi": [
+   "Móc dây kháng lực vào điểm neo chắc chắn ở ngang eo.",
+   "Quỳ quay lưng về điểm neo và cầm dây bằng hai tay, khuỷu tay gập sát hai bên thân.",
+   "Siết cơ bụng và từ từ xoay thân sang một bên, đưa hai tay về phía hông đối diện.",
+   "Dừng một nhịp, rồi từ từ trở về tư thế ban đầu.",
+   "Lặp lại ở bên còn lại.",
+   "Tiếp tục đổi bên đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Chỉ vung tay mà không xoay thân.",
+   "Xoay hông thay vì xoay thân trên.",
+   "Làm quá nhanh, mất kiểm soát."
+  ]
+ },
+ {
+  "id": "0984",
+  "name_vi": "Xoay trong hông nằm với dây kháng lực (Band Lying Hip Internal Rotation)",
+  "steps_vi": [
+   "Nằm ngửa, hai chân thẳng và dây kháng lực vòng quanh hai bàn chân.",
+   "Gập gối và đưa về phía ngực, giữ hai bàn chân khép sát.",
+   "Từ từ xoay hai gối ra ngoài, tách xa nhau, vẫn giữ hai bàn chân khép sát.",
+   "Dừng một nhịp ở cuối biên độ xoay, rồi từ từ trở về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Xoay bằng cả hông và lưng dưới.",
+   "Để hai bàn chân tách rời nhau.",
+   "Làm quá nhanh, thiếu kiểm soát."
+  ]
+ },
+ {
+  "id": "1002",
+  "name_vi": "Nâng chân thẳng nằm với dây kháng lực (Band Lying Straight Leg Raise)",
+  "steps_vi": [
+   "Nằm ngửa, hai chân thẳng và khép sát.",
+   "Quấn dây quanh lòng bàn chân và cầm hai đầu dây bằng tay.",
+   "Siết cơ bụng và nâng hai chân khỏi sàn đến khi vuông góc với sàn.",
+   "Dừng một nhịp ở đỉnh, rồi từ từ hạ chân về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Võng lưng dưới khỏi sàn khi hạ chân.",
+   "Gập gối khi nâng chân.",
+   "Hạ chân rơi nhanh, mất kiểm soát."
+  ]
+ },
+ {
+  "id": "0986",
+  "name_vi": "Cuốn tay trước một tay trên đầu với dây kháng lực (Band One Arm Overhead Biceps Curl)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai và giẫm một đầu dây dưới bàn chân.",
+   "Cầm đầu còn lại bằng tay duỗi thẳng qua đầu, lòng bàn tay hướng ra trước.",
+   "Giữ cánh tay trên đứng yên, cuốn cẳng tay về phía vai, siết cơ tay trước.",
+   "Dừng một nhịp ở đỉnh, rồi từ từ hạ cẳng tay về tư thế ban đầu.",
+   "Lặp lại đủ số lần rồi đổi tay."
+  ],
+  "mistakes_vi": [
+   "Khuỷu tay đổ ra trước hoặc ra sau.",
+   "Võng lưng khi cuốn.",
+   "Thả tay xuống quá nhanh."
+  ]
+ },
+ {
+  "id": "0987",
+  "name_vi": "Squat tách chân một tay một chân với dây kháng lực (Band One Arm Single Leg Split Squat)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng hông và vòng dây kháng lực quanh hai cổ chân.",
+   "Đưa một chân ra sau, đặt mu bàn chân lên ghế hoặc bục phía sau.",
+   "Một tay nắm vào vật cố định để giữ thăng bằng.",
+   "Gập chân trụ và hạ người xuống tư thế squat, giữ gối thẳng hàng với mũi chân.",
+   "Đạp qua gót chân để trở về tư thế ban đầu.",
+   "Lặp lại đủ số lần rồi đổi chân."
+  ],
+  "mistakes_vi": [
+   "Gối trước đổ vào trong.",
+   "Ngả người ra trước quá nhiều.",
+   "Dồn trọng lượng vào chân sau thay vì chân trước."
+  ]
+ },
+ {
+  "id": "0988",
+  "name_vi": "Chèo thấp một tay đứng với dây kháng lực (Band One Arm Standing Low Row)",
+  "steps_vi": [
+   "Móc dây kháng lực vào điểm neo ổn định ở ngang eo.",
+   "Đứng đối diện điểm neo, hai chân rộng bằng vai.",
+   "Cầm dây bằng một tay, lòng bàn tay hướng vào trong, rồi bước lùi để tạo lực căng.",
+   "Hơi gập gối và nghiêng người từ hông, giữ lưng thẳng.",
+   "Kéo dây về phía eo, ép hai xương bả vai lại gần nhau.",
+   "Dừng một nhịp ở đỉnh, rồi từ từ thả dây về tư thế ban đầu.",
+   "Lặp lại đủ số lần rồi đổi bên."
+  ],
+  "mistakes_vi": [
+   "Xoay thân khi kéo.",
+   "Gù lưng khi cúi người.",
+   "Thả dây lên quá nhanh."
+  ]
+ },
+ {
+  "id": "0989",
+  "name_vi": "Đẩy ngực xoay người một tay với dây kháng lực (Band One Arm Twisting Chest Press)",
+  "steps_vi": [
+   "Móc dây kháng lực vào điểm neo chắc chắn ở ngang ngực.",
+   "Đứng nghiêng người về phía điểm neo và nắm dây bằng một tay.",
+   "Bước ra xa điểm neo để tạo lực căng.",
+   "Đặt hai chân rộng bằng vai và hơi gập gối.",
+   "Đưa tay cầm dây vắt ngang cơ thể về phía vai đối diện.",
+   "Giữ lực căng của dây, đẩy tay ra trước và ra xa người, duỗi thẳng tay.",
+   "Từ từ trở về tư thế ban đầu và lặp lại đủ số lần.",
+   "Đổi bên và lặp lại với tay còn lại."
+  ],
+  "mistakes_vi": [
+   "Để thân bị dây kéo xoay mất kiểm soát.",
+   "Nhún vai lên khi đẩy.",
+   "Đẩy quá nhanh, không kiểm soát khi quay về."
+  ]
+ },
+ {
+  "id": "0990",
+  "name_vi": "Chèo ngồi xoay người một tay với dây kháng lực (Band One Arm Twisting Seated Row)",
+  "steps_vi": [
+   "Ngồi trên ghế, hai bàn chân đặt phẳng trên sàn, lưng thẳng.",
+   "Cầm dây bằng một tay và duỗi thẳng tay ra trước.",
+   "Giữ lưng thẳng, kéo dây về phía người bằng cách gập khuỷu tay và ép hai xương bả vai lại gần nhau.",
+   "Đồng thời xoay thân về phía bên tay kéo.",
+   "Dừng một nhịp ở đỉnh, rồi từ từ thả dây về tư thế ban đầu.",
+   "Lặp lại đủ số lần rồi đổi tay."
+  ],
+  "mistakes_vi": [
+   "Gù lưng khi kéo.",
+   "Nhún vai lên tai khi kéo.",
+   "Thả dây về quá nhanh."
+  ]
+ },
+ {
+  "id": "0991",
+  "name_vi": "Kéo dây qua chân (Band Pull Through)",
+  "steps_vi": [
+   "Móc dây kháng lực vào điểm neo chắc chắn sát sàn.",
+   "Đứng quay lưng về điểm neo, hai chân rộng bằng vai.",
+   "Bước tới trước để tạo lực căng cho dây, giữ gối hơi gập.",
+   "Gập người từ hông và đẩy mông ra sau, giữ gối hơi gập.",
+   "Hạ thân đến khi song song với sàn, cảm nhận gân kheo được kéo giãn.",
+   "Đẩy hông ra trước và siết cơ mông để trở về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Gù lưng khi cúi người.",
+   "Biến động tác thành squat, gập gối quá nhiều.",
+   "Ưỡn lưng quá mức ở đỉnh."
+  ]
+ },
+ {
+  "id": "0992",
+  "name_vi": "Gập bụng đẩy tay với dây kháng lực (Band Push Sit-up)",
+  "steps_vi": [
+   "Cố định dây kháng lực chắc chắn vào điểm neo ổn định.",
+   "Nằm ngửa, hai gối co, bàn chân đặt phẳng trên sàn.",
+   "Cầm dây bằng hai tay và duỗi thẳng tay lên phía trần nhà.",
+   "Siết cơ bụng, từ từ nâng thân trên khỏi sàn, cuộn người về phía trước đến khi thân tạo góc 45 độ.",
+   "Dừng một nhịp ở đỉnh, rồi từ từ hạ thân trên về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Giật người bằng đà thay vì dùng cơ bụng.",
+   "Gập tay thay vì giữ tay thẳng lên trần.",
+   "Hạ người xuống quá nhanh."
+  ]
+ },
+ {
+  "id": "0993",
+  "name_vi": "Ép ngực ngược với dây kháng lực (Band Reverse Fly)",
+  "steps_vi": [
+   "Móc dây kháng lực vào vật cố định ở ngang ngực.",
+   "Đứng hai chân rộng bằng vai và cầm dây bằng hai tay trước người.",
+   "Giữ tay thẳng và nâng hai tay sang hai bên đến khi song song với sàn.",
+   "Ép hai xương bả vai lại gần nhau ở đỉnh.",
+   "Từ từ hạ hai tay về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Nhún vai lên tai khi mở tay.",
+   "Ngả người ra sau để lấy đà.",
+   "Gập khuỷu tay quá nhiều."
+  ]
+ },
+ {
+  "id": "0994",
+  "name_vi": "Cuốn cổ tay ngược với dây kháng lực (Band Reverse Wrist Curl)",
+  "steps_vi": [
+   "Ngồi trên ghế, hai bàn chân đặt phẳng trên sàn.",
+   "Nắm dây bằng tay úp, lòng bàn tay hướng xuống và quấn quanh các ngón tay.",
+   "Đặt hai cẳng tay lên đùi, cổ tay thò ra ngoài mép đùi.",
+   "Từ từ cuốn cổ tay lên, siết cơ cẳng tay.",
+   "Dừng một nhịp ở đỉnh, rồi từ từ hạ cổ tay về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Nhấc cẳng tay khỏi đùi.",
+   "Làm quá nhanh, biên độ ngắn.",
+   "Dùng tạ kháng lực quá nặng làm mất kiểm soát cổ tay."
+  ]
+ },
+ {
+  "id": "0996",
+  "name_vi": "Xoay trong hông ngồi với dây kháng lực (Band Seated Hip Internal Rotation)",
+  "steps_vi": [
+   "Ngồi trên ghế, lưng thẳng, hai bàn chân đặt phẳng trên sàn.",
+   "Đặt dây kháng lực quanh hai đùi, ngay phía trên đầu gối.",
+   "Giữ gối gập 90 độ và hai bàn chân rộng bằng vai.",
+   "Siết cơ mông và từ từ xoay hai gối ra ngoài, đẩy chống lại lực cản của dây.",
+   "Dừng một nhịp ở cuối chuyển động, rồi từ từ trở về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Nghiêng người hoặc đổ thân sang bên.",
+   "Nhấc bàn chân khỏi sàn.",
+   "Làm quá nhanh, thiếu kiểm soát."
+  ]
+ },
+ {
+  "id": "1011",
+  "name_vi": "Xoay thân ngồi với dây kháng lực (Band Seated Twist)",
+  "steps_vi": [
+   "Ngồi trên sàn, hai chân duỗi thẳng phía trước, lưng thẳng.",
+   "Quấn dây quanh eo và cầm hai đầu dây bằng hai tay.",
+   "Siết cơ bụng và từ từ xoay thân sang một bên, giữ lưng thẳng và hai bàn chân trên sàn.",
+   "Dừng một nhịp ở cuối chuyển động xoay, rồi từ từ trở về tư thế ban đầu.",
+   "Lặp lại xoay sang bên còn lại.",
+   "Tiếp tục đổi bên đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Gù lưng khi xoay.",
+   "Chỉ xoay vai và tay mà không xoay thân.",
+   "Xoay quá nhanh, giật mạnh."
+  ]
+ },
+ {
+  "id": "0997",
+  "name_vi": "Đẩy vai với dây kháng lực (Band Shoulder Press)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai và đặt dây dưới hai bàn chân.",
+   "Cầm dây với lòng bàn tay hướng ra trước và đưa hai tay lên ngang vai, khuỷu tay gập.",
+   "Đẩy dây lên trên đầu, duỗi thẳng hoàn toàn hai tay.",
+   "Dừng một nhịp ở đỉnh, rồi từ từ hạ dây về ngang vai.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Võng lưng khi đẩy lên.",
+   "Dùng chân nhún để lấy đà.",
+   "Hạ dây quá nhanh."
+  ]
+ },
+ {
+  "id": "1018",
+  "name_vi": "Nhún vai với dây kháng lực (Band Shrug)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, đặt dây dưới hai bàn chân và cầm hai đầu dây bằng tay.",
+   "Giữ tay thẳng và thả lỏng, để dây rủ trước đùi.",
+   "Siết cơ cầu vai bằng cách nhún vai lên, nâng dây cao hết mức.",
+   "Giữ co cơ một nhịp, rồi từ từ hạ vai về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Xoay vai tròn thay vì nhún thẳng lên.",
+   "Gập khuỷu tay để kéo dây.",
+   "Hạ vai xuống quá nhanh."
+  ]
+ },
+ {
+  "id": "0998",
+  "name_vi": "Duỗi tay sau sang ngang với dây kháng lực (Band Side Triceps Extension)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, cầm dây bằng hai tay, lòng bàn tay hướng xuống.",
+   "Duỗi hai tay thẳng sang hai bên, song song với sàn.",
+   "Từ từ gập khuỷu tay, đưa hai tay về phía vai, giữ cánh tay trên đứng yên.",
+   "Dừng một nhịp, rồi từ từ duỗi tay về tư thế ban đầu.",
+   "Lặp lại đủ số lần."
+  ],
+  "mistakes_vi": [
+   "Hạ khuỷu tay xuống khi gập.",
+   "Lấy đà bằng thân người.",
+   "Duỗi tay quá nhanh."
+  ]
+ },
+ {
+  "id": "0999",
+  "name_vi": "Nâng bắp chân một chân với dây kháng lực (Band Single Leg Calf Raise)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng hông và đặt dây quanh nửa bàn chân trước của chân trái.",
+   "Nắm vào vật vững chắc để giữ thăng bằng nếu cần.",
+   "Từ từ nhấc gót chân trái khỏi sàn, dồn trọng lượng lên nửa bàn chân trước.",
+   "Dừng một nhịp ở đỉnh, rồi từ từ hạ gót chân trái về tư thế ban đầu.",
+   "Lặp lại đủ số lần rồi đổi sang chân phải."
+  ],
+  "mistakes_vi": [
+   "Nảy lên xuống để lấy đà.",
+   "Bàn chân lật vào trong hoặc ra ngoài.",
+   "Không nhấc gót đủ cao."
+  ]
+ },
+ {
+  "id": "1000",
+  "name_vi": "Nâng bắp chân ngược một chân với dây kháng lực (Band Single Leg Reverse Calf Raise)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng hông và đặt dây quanh nửa bàn chân trước.",
+   "Nắm vào vật vững chắc để giữ thăng bằng.",
+   "Từ từ nhấc gót chân khỏi sàn, dồn trọng lượng lên nửa bàn chân trước.",
+   "Dừng một nhịp ở đỉnh, rồi từ từ hạ gót chân về tư thế ban đầu.",
+   "Lặp lại đủ số lần rồi đổi sang chân kia."
+  ],
+  "mistakes_vi": [
+   "Nảy lên xuống để lấy đà.",
+   "Bàn chân lật vào trong hoặc ra ngoài.",
+   "Không nhấc gót đủ cao."
+  ]
+ },
+ {
+  "id": "1001",
+  "name_vi": "Squat tách chân một chân với dây kháng lực (Band Single Leg Split Squat)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng hông và vòng dây kháng lực quanh hai cổ chân.",
+   "Bước một bước dài lên trước bằng chân phải và một bước ngắn ra sau bằng chân trái.",
+   "Gập hai gối và hạ người đến khi đùi phải song song với sàn, gối trái cách sàn một chút.",
+   "Đạp qua gót chân phải để trở về tư thế ban đầu.",
+   "Lặp lại ở bên còn lại."
+  ],
+  "mistakes_vi": [
+   "Gối trước đổ vào trong.",
+   "Ngả người ra trước quá nhiều.",
+   "Gót chân trước nhấc khỏi sàn."
+  ]
+ }
+]

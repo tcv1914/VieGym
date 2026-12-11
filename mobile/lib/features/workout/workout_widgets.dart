@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/network/api_client.dart';
 import '../../core/ui/gym_ui.dart';
+import 'log/presentation/log_format.dart';
 
 /// Biểu tượng + thông điệp + nút tùy chọn, cho trạng thái rỗng/lỗi.
 class StatusMessage extends StatelessWidget {
@@ -60,9 +61,11 @@ void showSnack(BuildContext context, String text) {
     ..showSnackBar(SnackBar(content: Text(text)));
 }
 
-/// "3 hiệp × 10 lần · nghỉ 90 giây"
-String planText(int sets, int reps, int restSeconds) =>
-    '$sets hiệp × $reps lần · nghỉ $restSeconds giây';
+/// "3 hiệp × 10 lần · nghỉ 90 giây"; có mức tạ: "3 hiệp × 10 lần · 20 kg · nghỉ 90 giây".
+String planText(int sets, int reps, int restSeconds, {double? weightKg}) =>
+    '$sets hiệp × $reps lần · '
+    '${weightKg == null ? '' : '${kgText(weightKg)} kg · '}'
+    'nghỉ $restSeconds giây';
 
 /// Nút có vòng tải khi đang gửi; [onPressed] null khi bận để không gửi lặp.
 class BusyButton extends StatelessWidget {

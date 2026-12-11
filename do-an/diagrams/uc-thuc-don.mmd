@@ -1,0 +1,21 @@
+flowchart LR
+    U["«actor»<br/>Người dùng"]
+    subgraph VG["Hệ thống VieGym"]
+        n1(["Tìm món ăn"])
+        n2(["Xem chi tiết món ăn"])
+        n3(["Xem thực đơn theo ngày"])
+        n4(["Thêm món vào bữa"])
+        n5(["Sửa khẩu phần hoặc đổi bữa"])
+        n6(["Xóa món khỏi thực đơn"])
+        n7(["Tính lại tổng dinh dưỡng"])
+    end
+    U --- n1
+    U --- n2
+    U --- n3
+    U --- n4
+    U --- n5
+    U --- n6
+    n4 -.->|"«include»"| n1
+    n4 -.->|"«include»"| n7
+    n5 -.->|"«include»"| n7
+    n6 -.->|"«include»"| n7

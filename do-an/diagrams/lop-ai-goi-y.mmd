@@ -1,0 +1,58 @@
+classDiagram
+  direction LR
+  class AiInsightController {
+    +training()
+    +nutrition(date)
+    +suggestProgram(request)
+    +suggestMeals(request)
+    +apply(id)
+  }
+  class InsightService {
+    +training(userId)
+    +nutrition(userId, date)
+    +suggestionsLeft(...)
+  }
+  class ProgramSuggestionService {
+    +suggest(userId, request)
+  }
+  class MealSuggestionService {
+    +suggest(userId, request)
+    +apply(userId, id)
+  }
+  class InsightReminders {
+    +training(snapshot)$
+    +nutrition(snapshot)$
+  }
+  class StructuredGenerator {
+    +generate(prompt, context, task, schema, validator)
+  }
+  class AiQuota {
+    +require(user, now)
+  }
+  class AiInsightStore {
+    +insert(row)
+    +byClientRequest(userId, id)
+    +markApplied(id, now)
+  }
+  class AiClient {
+    <<interface>>
+    +chat(Call)
+    +embedQuery(text)
+    +generate(GenerateCall)
+  }
+  class KnowledgeRetriever {
+    +retrieve(requestId, queryText)
+  }
+  AiInsightController --> InsightService
+  AiInsightController --> ProgramSuggestionService
+  AiInsightController --> MealSuggestionService
+  InsightService --> InsightReminders
+  InsightService --> StructuredGenerator
+  ProgramSuggestionService --> StructuredGenerator
+  MealSuggestionService --> StructuredGenerator
+  InsightService --> AiQuota
+  InsightService --> AiInsightStore
+  ProgramSuggestionService --> AiInsightStore
+  MealSuggestionService --> AiInsightStore
+  StructuredGenerator --> AiClient
+  KnowledgeRetriever --> AiClient

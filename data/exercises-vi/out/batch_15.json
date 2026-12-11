@@ -1,0 +1,666 @@
+[
+ {
+  "id": "0350",
+  "name_vi": "Cuốn tạ đơn nằm ngửa (Dumbbell Lying Supine Curl)",
+  "steps_vi": [
+   "Nằm ngửa trên ghế phẳng, hai tay cầm tạ đơn, lòng bàn tay hướng lên, tay duỗi thẳng hoàn toàn.",
+   "Giữ cánh tay trên cố định, thở ra và cuốn tạ lên trong khi siết cơ nhị đầu.",
+   "Tiếp tục nâng tạ cho tới khi cơ nhị đầu co hết mức và tạ ngang vai.",
+   "Giữ ở vị trí co cơ một chút và siết cơ nhị đầu.",
+   "Hít vào và từ từ hạ tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Nhấc cánh tay trên khi cuốn.",
+   "Dùng đà vung tạ.",
+   "Không duỗi hết tay ở điểm thấp."
+  ]
+ },
+ {
+  "id": "0351",
+  "name_vi": "Duỗi tay sau nằm với tạ đơn (Dumbbell Lying Triceps Extension)",
+  "steps_vi": [
+   "Nằm ngửa trên ghế phẳng, hai tay cầm tạ đơn, lòng bàn tay hướng vào nhau.",
+   "Duỗi thẳng hai tay lên trên ngực, giữ khuỷu tay sát thân.",
+   "Hạ tạ xuống về phía trán bằng cách gập khuỷu tay.",
+   "Dừng một chút, rồi duỗi tay trở lại vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Khuỷu tay mở rộng sang hai bên.",
+   "Cánh tay trên đung đưa.",
+   "Hạ tạ quá nhanh về phía trán."
+  ]
+ },
+ {
+  "id": "1662",
+  "name_vi": "Cuốn tạ đơn nằm kiểu rộng (Dumbbell Lying Wide Curl)",
+  "steps_vi": [
+   "Nằm ngửa trên ghế phẳng, hai tay cầm tạ đơn, lòng bàn tay hướng lên, tay duỗi thẳng hoàn toàn.",
+   "Giữ cánh tay trên cố định, thở ra và cuốn tạ lên trong khi siết cơ nhị đầu.",
+   "Tiếp tục nâng tạ cho tới khi cơ nhị đầu co hết mức và tạ ngang vai.",
+   "Giữ ở vị trí co cơ một chút và siết cơ nhị đầu.",
+   "Hít vào và từ từ hạ tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Nhấc cánh tay trên khi cuốn.",
+   "Dùng đà vung tạ.",
+   "Không duỗi hết tay ở điểm thấp."
+  ]
+ },
+ {
+  "id": "0352",
+  "name_vi": "Đẩy ngực nằm ngang nắm trung tính với tạ đơn (Dumbbell Neutral Grip Bench Press)",
+  "steps_vi": [
+   "Nằm ngửa trên ghế phẳng, hai chân đặt phẳng trên sàn, lưng áp sát ghế.",
+   "Hai tay cầm tạ đơn kiểu nắm trung tính (lòng bàn tay hướng vào nhau), duỗi thẳng tay lên trên ngực.",
+   "Từ từ hạ tạ xuống ngực, giữ khuỷu tay sát thân.",
+   "Dừng một chút ở điểm thấp, rồi đẩy tạ trở lại vị trí ban đầu, duỗi thẳng hoàn toàn hai tay.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Khuỷu tay mở quá rộng.",
+   "Nảy tạ khỏi ngực để lấy đà.",
+   "Ưỡn lưng khỏi ghế."
+  ]
+ },
+ {
+  "id": "1285",
+  "name_vi": "Ép ngực ghế phẳng một tay với tạ đơn (Dumbbell One Arm Bench Fly)",
+  "steps_vi": [
+   "Ngồi trên ghế phẳng, một tay cầm tạ đơn đặt lên đùi.",
+   "Nằm ngả ra ghế, giữ tạ tì vào đùi.",
+   "Dùng tay còn lại hỗ trợ nâng tạ lên vị trí bắt đầu.",
+   "Giữ tạ ngay phía trên vai, tay duỗi, lòng bàn tay hướng vào trong.",
+   "Hạ tạ sang bên theo vòng cung rộng, giữ khuỷu tay hơi gập.",
+   "Dừng khi tay song song với sàn, rồi đảo chiều đưa tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định, rồi đổi tay và lặp lại."
+  ],
+  "mistakes_vi": [
+   "Xoay thân người theo tạ.",
+   "Hạ tạ quá thấp.",
+   "Khóa thẳng khuỷu tay."
+  ]
+ },
+ {
+  "id": "1286",
+  "name_vi": "Ép ngực một tay với tạ đơn trên bóng thăng bằng (Dumbbell One Arm Chest Fly On Exercise Ball)",
+  "steps_vi": [
+   "Ngồi trên bóng thăng bằng, một tay cầm tạ đơn, hai chân đặt phẳng trên sàn.",
+   "Bước chân ra trước, lăn bóng cho tới khi lưng trên được bóng đỡ, đầu, cổ và vai nằm ngoài bóng.",
+   "Duỗi thẳng tay cầm tạ lên trên ngực, lòng bàn tay hướng vào trong.",
+   "Từ từ hạ tạ sang bên, giữ khuỷu tay hơi gập.",
+   "Dừng một chút khi tay song song với sàn.",
+   "Siết cơ ngực để đưa tạ trở lại vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định, rồi đổi tay."
+  ],
+  "mistakes_vi": [
+   "Để người xoay hoặc trượt trên bóng.",
+   "Võng hông xuống.",
+   "Hạ tay quá thấp."
+  ]
+ },
+ {
+  "id": "0353",
+  "name_vi": "Cuốn tạ đơn tập trung một tay trên bóng thăng bằng (Dumbbell One Arm Concentration Curl (On Stability Ball))",
+  "steps_vi": [
+   "Ngồi trên bóng thăng bằng, hai chân đặt phẳng trên sàn, đầu gối gập góc 90 độ.",
+   "Một tay cầm tạ đơn, lòng bàn tay hướng lên, tay duỗi xuống sàn.",
+   "Đặt khuỷu tay lên mặt trong đùi, ngay trên đầu gối.",
+   "Giữ cánh tay trên cố định, thở ra và cuốn tạ lên hướng vai trong khi siết cơ nhị đầu.",
+   "Dừng một chút ở điểm cao nhất, rồi hít vào và từ từ hạ tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định, rồi đổi tay và lặp lại."
+  ],
+  "mistakes_vi": [
+   "Đung đưa thân người để lấy đà.",
+   "Khuỷu tay trượt khỏi đùi.",
+   "Mất thăng bằng vì ngồi lệch trên bóng."
+  ]
+ },
+ {
+  "id": "1287",
+  "name_vi": "Đẩy ngực dốc xuống một tay với tạ đơn (Dumbbell One Arm Decline Chest Press)",
+  "steps_vi": [
+   "Nằm trên ghế dốc xuống, một tay cầm tạ đơn đặt trên ngực.",
+   "Đặt chân phẳng trên sàn và giữ lưng áp sát ghế.",
+   "Duỗi tay đẩy tạ lên phía trần nhà, duỗi thẳng hoàn toàn khuỷu tay.",
+   "Dừng một chút ở điểm cao nhất, rồi từ từ hạ tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định, rồi đổi sang tay kia."
+  ],
+  "mistakes_vi": [
+   "Xoay thân người khi đẩy.",
+   "Hạ tạ quá nhanh.",
+   "Khuỷu tay mở quá xa thân."
+  ]
+ },
+ {
+  "id": "1288",
+  "name_vi": "Ép ngực một tay với tạ đơn trên bóng thăng bằng (Dumbbell One Arm Fly On Exercise Ball)",
+  "steps_vi": [
+   "Ngồi trên bóng thăng bằng, một tay cầm tạ đơn, hai chân đặt phẳng trên sàn.",
+   "Bước chân ra trước và lăn người xuống cho tới khi lưng trên tựa vào bóng.",
+   "Duỗi thẳng tay cầm tạ lên trên ngực, lòng bàn tay hướng vào trong.",
+   "Từ từ hạ tạ sang bên, giữ khuỷu tay hơi gập.",
+   "Dừng một chút, rồi siết cơ ngực đưa tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định, rồi đổi tay."
+  ],
+  "mistakes_vi": [
+   "Để người xoay trên bóng.",
+   "Võng hông xuống.",
+   "Hạ tạ quá sâu."
+  ]
+ },
+ {
+  "id": "1736",
+  "name_vi": "Duỗi tay sau kiểu Pháp một tay trên bóng thăng bằng (Dumbbell One Arm French Press On Exercise Ball)",
+  "steps_vi": [
+   "Ngồi trên bóng thăng bằng, hai chân đặt phẳng trên sàn, lưng thẳng.",
+   "Một tay cầm tạ đơn, lòng bàn tay hướng lên, khuỷu tay gập góc 90 độ.",
+   "Duỗi thẳng tay lên phía trần nhà, giữ khuỷu tay cố định.",
+   "Từ từ hạ tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định, rồi đổi tay."
+  ],
+  "mistakes_vi": [
+   "Khuỷu tay trôi sang bên.",
+   "Ngả lưng ra sau khi duỗi.",
+   "Hạ tạ quá nhanh."
+  ]
+ },
+ {
+  "id": "1663",
+  "name_vi": "Cuốn búa trên ghế Scott một tay với tạ đơn (Dumbbell One Arm Hammer Preacher Curl)",
+  "steps_vi": [
+   "Ngồi trên ghế Scott, một tay cầm tạ đơn, cánh tay trên đặt trên đệm.",
+   "Cầm tạ kiểu trung tính (lòng bàn tay hướng vào người).",
+   "Giữ cánh tay trên cố định, thở ra và cuốn tạ lên hướng vai.",
+   "Dừng một chút ở điểm cao nhất, siết cơ nhị đầu.",
+   "Hít vào và từ từ hạ tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định, rồi đổi tay."
+  ],
+  "mistakes_vi": [
+   "Nhấc khuỷu tay khỏi đệm.",
+   "Thả tạ rơi nhanh ở điểm thấp.",
+   "Ngả người ra sau để lấy đà."
+  ]
+ },
+ {
+  "id": "1621",
+  "name_vi": "Đẩy kiểu búa một tay với tạ đơn trên bóng thăng bằng (Dumbbell One Arm Hammer Press On Exercise Ball)",
+  "steps_vi": [
+   "Ngồi trên bóng thăng bằng, hai chân đặt phẳng trên sàn, lưng thẳng.",
+   "Một tay cầm tạ đơn, lòng bàn tay hướng vào trong, khuỷu tay gập góc 90 độ.",
+   "Đặt tay còn lại lên hông để giữ thăng bằng.",
+   "Đẩy tạ lên, duỗi thẳng hoàn toàn tay.",
+   "Dừng một chút ở điểm cao nhất, rồi từ từ hạ tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định, rồi đổi tay."
+  ],
+  "mistakes_vi": [
+   "Nghiêng người sang một bên khi đẩy.",
+   "Mất thăng bằng trên bóng.",
+   "Hạ tạ quá nhanh."
+  ]
+ },
+ {
+  "id": "1289",
+  "name_vi": "Đẩy ngực dốc lên một tay với tạ đơn (Dumbbell One Arm Incline Chest Press)",
+  "steps_vi": [
+   "Chỉnh ghế dốc lên góc 45 độ.",
+   "Ngồi trên ghế, lưng áp vào đệm, hai chân đặt phẳng trên sàn.",
+   "Một tay cầm tạ đơn kiểu nắm úp, đặt lên vai.",
+   "Đẩy tạ lên và ra xa thân người, duỗi thẳng hoàn toàn tay.",
+   "Dừng một chút ở điểm cao nhất, rồi từ từ hạ tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định, rồi đổi sang tay kia."
+  ],
+  "mistakes_vi": [
+   "Xoay thân người khi đẩy.",
+   "Ưỡn lưng khỏi đệm.",
+   "Hạ tạ quá nhanh."
+  ]
+ },
+ {
+  "id": "0354",
+  "name_vi": "Đá tạ ra sau một tay với tạ đơn (Dumbbell One Arm Kickback)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, tay phải cầm tạ đơn.",
+   "Gập nhẹ đầu gối và gập người từ hông ra trước, giữ lưng thẳng.",
+   "Đưa khuỷu tay phải sát hông, giữ gập góc 90 độ.",
+   "Duỗi thẳng tay phải ra sau, siết cơ tay sau ở điểm cao nhất.",
+   "Từ từ hạ tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định, rồi đổi bên."
+  ],
+  "mistakes_vi": [
+   "Khuỷu tay rơi xuống thấp.",
+   "Vung tạ ra sau để lấy đà.",
+   "Cong lưng khi gập người."
+  ]
+ },
+ {
+  "id": "0355",
+  "name_vi": "Nâng tạ đơn sang ngang một tay (Dumbbell One Arm Lateral Raise)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, một tay cầm tạ đơn, lòng bàn tay hướng vào người.",
+   "Giữ lưng thẳng và siết cơ bụng suốt bài tập.",
+   "Nâng tạ sang ngang, giữ tay thẳng và lòng bàn tay hướng xuống.",
+   "Tiếp tục nâng cho tới khi tay song song với sàn.",
+   "Dừng một chút ở điểm cao nhất, rồi từ từ hạ tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định, rồi đổi sang tay kia."
+  ],
+  "mistakes_vi": [
+   "Nghiêng người để nâng tạ.",
+   "Nâng tạ cao quá vai.",
+   "Nhún vai lên."
+  ]
+ },
+ {
+  "id": "0356",
+  "name_vi": "Nâng tạ đơn sang ngang một tay có tựa (Dumbbell One Arm Lateral Raise With Support)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, một tay cầm tạ đơn, lòng bàn tay hướng vào người.",
+   "Đặt tay còn lại lên bề mặt vững như ghế hoặc tường để tựa.",
+   "Giữ lưng thẳng và siết cơ bụng.",
+   "Nâng tạ sang ngang, giữ tay thẳng và lòng bàn tay hướng xuống.",
+   "Tiếp tục nâng cho tới khi tay song song với sàn.",
+   "Dừng một chút ở điểm cao nhất, rồi từ từ hạ tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định, rồi đổi bên."
+  ],
+  "mistakes_vi": [
+   "Dựa quá nhiều vào tay tựa.",
+   "Nâng tạ cao quá vai.",
+   "Vung người lấy đà."
+  ]
+ },
+ {
+  "id": "1290",
+  "name_vi": "Đẩy ngực một tay với tạ đơn trên bóng thăng bằng (Dumbbell One Arm Press On Exercise Ball)",
+  "steps_vi": [
+   "Ngồi trên bóng thăng bằng, hai chân đặt phẳng trên sàn, đầu gối gập góc 90 độ.",
+   "Một tay cầm tạ đơn đặt ngang vai, khuỷu tay gập, lòng bàn tay hướng ra trước.",
+   "Từ từ đẩy tạ lên cho tới khi tay duỗi thẳng hoàn toàn, giữ cơ bụng siết và thăng bằng trên bóng.",
+   "Dừng một chút ở điểm cao nhất, rồi từ từ hạ tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định, rồi đổi sang tay kia."
+  ],
+  "mistakes_vi": [
+   "Nghiêng người về một bên.",
+   "Mất thăng bằng vì không siết cơ bụng.",
+   "Hạ tạ quá nhanh."
+  ]
+ },
+ {
+  "id": "1665",
+  "name_vi": "Cuốn nhị đầu nằm sấp một tay với tạ đơn (Dumbbell One Arm Prone Curl)",
+  "steps_vi": [
+   "Nằm sấp trên ghế phẳng, một tay cầm tạ đơn, lòng bàn tay hướng xuống.",
+   "Duỗi thẳng hoàn toàn tay, để tay buông thẳng xuống sàn.",
+   "Giữ cánh tay trên cố định, cuốn tạ lên hướng vai bằng cách co cơ nhị đầu.",
+   "Dừng một chút ở điểm cao nhất, rồi từ từ hạ tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định, rồi đổi tay."
+  ],
+  "mistakes_vi": [
+   "Nhấc cánh tay trên khi cuốn.",
+   "Nhấc ngực khỏi ghế để lấy đà.",
+   "Không duỗi hết tay ở điểm thấp."
+  ]
+ },
+ {
+  "id": "1666",
+  "name_vi": "Cuốn búa nằm sấp một tay với tạ đơn (Dumbbell One Arm Prone Hammer Curl)",
+  "steps_vi": [
+   "Nằm sấp trên ghế phẳng, một tay cầm tạ đơn, lòng bàn tay hướng vào người, tay duỗi thẳng hoàn toàn.",
+   "Giữ cánh tay trên cố định và cuốn tạ về phía vai, siết cơ nhị đầu.",
+   "Dừng một chút ở điểm cao nhất, rồi từ từ hạ tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định, rồi đổi tay."
+  ],
+  "mistakes_vi": [
+   "Nhấc cánh tay trên khi cuốn.",
+   "Nhấc ngực khỏi ghế để lấy đà.",
+   "Hạ tạ quá nhanh."
+  ]
+ },
+ {
+  "id": "1291",
+  "name_vi": "Kéo tạ qua đầu một tay trên bóng thăng bằng với tạ đơn (Dumbbell One Arm Pullover On Exercise Ball)",
+  "steps_vi": [
+   "Ngồi trên bóng thăng bằng, hai chân đặt phẳng trên sàn, đầu gối gập góc 90 độ.",
+   "Một tay cầm tạ đơn, duỗi thẳng tay lên trên ngực.",
+   "Từ từ hạ tạ ra sau đầu, giữ tay thẳng.",
+   "Dừng một chút, rồi nâng tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định, rồi đổi tay."
+  ],
+  "mistakes_vi": [
+   "Võng hông xuống.",
+   "Gập khuỷu tay quá nhiều.",
+   "Hạ tạ quá sâu làm ưỡn lưng."
+  ]
+ },
+ {
+  "id": "0358",
+  "name_vi": "Cuốn cổ tay ngược một tay với tạ đơn (Dumbbell One Arm Reverse Wrist Curl)",
+  "steps_vi": [
+   "Ngồi trên ghế dài hoặc ghế, hai chân đặt phẳng trên sàn.",
+   "Một tay cầm tạ đơn kiểu nắm úp, lòng bàn tay hướng xuống.",
+   "Đặt cẳng tay lên đùi, cổ tay thò ra ngoài mép.",
+   "Từ từ hạ tạ xuống sàn bằng cách gập cổ tay.",
+   "Dừng một chút ở điểm thấp, rồi từ từ cuốn cổ tay trở lên.",
+   "Lặp lại đủ số lần quy định, rồi đổi sang tay kia."
+  ],
+  "mistakes_vi": [
+   "Nhấc cẳng tay khỏi đùi.",
+   "Dùng đà vung tạ.",
+   "Dùng tạ quá nặng làm ngắn biên độ cổ tay."
+  ]
+ },
+ {
+  "id": "0359",
+  "name_vi": "Ép ngược một tay với tạ đơn có tựa (Dumbbell One Arm Reverse Fly (With Support))",
+  "steps_vi": [
+   "Ngồi trên ghế, hai chân đặt phẳng trên sàn, lưng thẳng.",
+   "Một tay cầm tạ đơn, lòng bàn tay hướng vào trong.",
+   "Nghiêng người ra trước và đặt tay còn lại lên ghế để tựa.",
+   "Giữ tay hơi gập và nâng sang ngang cho tới khi song song với sàn.",
+   "Dừng một chút ở điểm cao nhất, rồi từ từ hạ tay về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định, rồi đổi tay."
+  ],
+  "mistakes_vi": [
+   "Vung người để nâng tạ.",
+   "Gập khuỷu tay quá nhiều.",
+   "Tròn lưng khi nghiêng người."
+  ]
+ },
+ {
+  "id": "1622",
+  "name_vi": "Đẩy ngực một tay với tạ đơn nắm ngược (Dumbbell One Arm Reverse Grip Press)",
+  "steps_vi": [
+   "Ngồi trên ghế phẳng, một tay cầm tạ đơn, lòng bàn tay hướng về phía thân.",
+   "Đặt chân phẳng trên sàn và giữ lưng thẳng.",
+   "Nâng tạ lên ngang vai, giữ khuỷu tay sát thân.",
+   "Đẩy tạ lên cho tới khi tay duỗi thẳng hoàn toàn.",
+   "Dừng một chút ở điểm cao nhất, rồi từ từ hạ tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định, rồi đổi sang tay kia."
+  ],
+  "mistakes_vi": [
+   "Khuỷu tay mở quá rộng.",
+   "Ưỡn lưng để đẩy tạ.",
+   "Hạ tạ quá nhanh."
+  ]
+ },
+ {
+  "id": "1414",
+  "name_vi": "Cuốn ngược trên ghế Scott một tay với tạ đơn (Dumbbell One Arm Reverse Preacher Curl)",
+  "steps_vi": [
+   "Ngồi trên ghế Scott, ngực áp vào đệm, tay vắt qua mép ghế, cầm tạ đơn kiểu nắm ngửa.",
+   "Từ từ hạ tạ cho tới khi tay duỗi thẳng hoàn toàn.",
+   "Cuốn tạ lên hướng vai, giữ cánh tay trên cố định.",
+   "Siết cơ nhị đầu ở điểm cao nhất, rồi từ từ hạ tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định, rồi đổi tay."
+  ],
+  "mistakes_vi": [
+   "Nhấc khuỷu tay khỏi đệm.",
+   "Thả tạ rơi nhanh ở điểm thấp.",
+   "Ngả người ra sau để lấy đà."
+  ]
+ },
+ {
+  "id": "1667",
+  "name_vi": "Cuốn nhện ngược một tay với tạ đơn (Dumbbell One Arm Reverse Spider Curl)",
+  "steps_vi": [
+   "Đứng thẳng, một tay cầm tạ đơn, lòng bàn tay hướng xuống, tay duỗi thẳng hoàn toàn.",
+   "Giữ cánh tay trên cố định, cuốn tạ lên hướng vai bằng cách gập khuỷu tay.",
+   "Dừng một chút ở điểm cao nhất, rồi từ từ hạ tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định, rồi đổi tay."
+  ],
+  "mistakes_vi": [
+   "Đung đưa thân người để lấy đà.",
+   "Khuỷu tay trôi ra trước.",
+   "Hạ tạ quá nhanh."
+  ]
+ },
+ {
+  "id": "1668",
+  "name_vi": "Cuốn nhị đầu ngồi một tay với tạ đơn trên bóng thăng bằng (Dumbbell One Arm Seated Bicep Curl On Exercise Ball)",
+  "steps_vi": [
+   "Ngồi trên bóng thăng bằng, hai chân đặt phẳng trên sàn, lưng thẳng.",
+   "Một tay cầm tạ đơn, lòng bàn tay hướng lên, tay duỗi thẳng hoàn toàn.",
+   "Giữ cánh tay trên cố định, cuốn tạ về phía vai bằng cách co cơ nhị đầu.",
+   "Dừng một chút ở điểm cao nhất, rồi từ từ hạ tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định, rồi đổi tay."
+  ],
+  "mistakes_vi": [
+   "Đung đưa người trên bóng.",
+   "Khuỷu tay trôi ra trước.",
+   "Mất thăng bằng vì ngồi lệch."
+  ]
+ },
+ {
+  "id": "1669",
+  "name_vi": "Cuốn búa ngồi một tay với tạ đơn (Dumbbell One Arm Seated Hammer Curl)",
+  "steps_vi": [
+   "Ngồi trên ghế, lưng thẳng, hai chân đặt phẳng trên sàn.",
+   "Một tay cầm tạ đơn kiểu trung tính (lòng bàn tay hướng vào nhau).",
+   "Đặt khuỷu tay lên mặt trong đùi, ngay trên đầu gối.",
+   "Giữ cánh tay trên cố định, thở ra và cuốn tạ lên hướng vai.",
+   "Dừng một chút ở điểm cao nhất, siết cơ nhị đầu.",
+   "Hít vào và từ từ hạ tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định, rồi đổi tay."
+  ],
+  "mistakes_vi": [
+   "Khuỷu tay trượt khỏi đùi.",
+   "Ngả người ra sau để lấy đà.",
+   "Hạ tạ quá nhanh."
+  ]
+ },
+ {
+  "id": "1415",
+  "name_vi": "Cuốn cổ tay trung tính ngồi một tay với tạ đơn (Dumbbell One Arm Seated Neutral Wrist Curl)",
+  "steps_vi": [
+   "Ngồi trên ghế, hai chân đặt phẳng trên sàn, một tay cầm tạ đơn, lòng bàn tay hướng lên.",
+   "Đặt cẳng tay lên đùi, để cổ tay thò ra ngoài mép.",
+   "Giữ cẳng tay cố định, cuốn cổ tay lên hết mức có thể.",
+   "Dừng một chút ở điểm cao nhất, rồi từ từ hạ cổ tay về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định, rồi đổi sang tay kia."
+  ],
+  "mistakes_vi": [
+   "Nhấc cẳng tay khỏi đùi.",
+   "Dùng đà vung tạ.",
+   "Dùng tạ quá nặng làm ngắn biên độ."
+  ]
+ },
+ {
+  "id": "0361",
+  "name_vi": "Đẩy vai một tay với tạ đơn (Dumbbell One Arm Shoulder Press)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, một tay cầm tạ đơn ngang vai, lòng bàn tay hướng ra trước.",
+   "Đẩy tạ lên cho tới khi tay duỗi thẳng hoàn toàn trên đầu.",
+   "Dừng một chút ở điểm cao nhất, rồi từ từ hạ tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định, rồi đổi sang tay kia."
+  ],
+  "mistakes_vi": [
+   "Ưỡn lưng hoặc nghiêng người khi đẩy.",
+   "Dùng đà từ chân.",
+   "Hạ tạ quá nhanh."
+  ]
+ },
+ {
+  "id": "0360",
+  "name_vi": "Đẩy vai một tay với tạ đơn, biến thể 2 (Dumbbell One Arm Shoulder Press V. 2)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, một tay cầm tạ đơn ngang vai, lòng bàn tay hướng ra trước.",
+   "Siết cơ bụng và đẩy tạ thẳng lên trên đầu, duỗi thẳng hoàn toàn tay.",
+   "Dừng một chút ở điểm cao nhất, rồi từ từ hạ tạ về ngang vai.",
+   "Lặp lại đủ số lần quy định, rồi đổi sang tay kia."
+  ],
+  "mistakes_vi": [
+   "Ưỡn lưng hoặc nghiêng người khi đẩy.",
+   "Dùng đà từ chân.",
+   "Đẩy tạ lệch ra trước."
+  ]
+ },
+ {
+  "id": "3888",
+  "name_vi": "Giật tạ đơn một tay (Dumbbell One Arm Snatch)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, một tay cầm tạ đơn kiểu nắm úp.",
+   "Gập nhẹ đầu gối và gập người từ hông ra trước, giữ lưng thẳng và ngực mở.",
+   "Hạ tạ xuống sàn, giữ tạ sát cơ thể.",
+   "Bật mạnh duỗi hông, đầu gối và cổ chân, đưa tạ lên theo đường thẳng.",
+   "Khi tạ lên ngang vai, nhanh chóng xoay bàn tay và đẩy tạ lên quá đầu, duỗi thẳng hoàn toàn tay.",
+   "Đón tạ trên đầu với đầu gối và hông hơi gập.",
+   "Hạ tạ về vị trí ban đầu một cách có kiểm soát.",
+   "Lặp lại đủ số lần quy định, rồi đổi sang tay kia."
+  ],
+  "mistakes_vi": [
+   "Cong lưng khi cúi xuống lấy tạ.",
+   "Kéo tạ bằng tay thay vì bật hông.",
+   "Để tạ văng xa khỏi thân người."
+  ]
+ },
+ {
+  "id": "1670",
+  "name_vi": "Cuốn tạ đơn một tay đứng (Dumbbell One Arm Standing Curl)",
+  "steps_vi": [
+   "Đứng thẳng, một tay cầm tạ đơn, lòng bàn tay hướng ra trước, tay duỗi thẳng hoàn toàn.",
+   "Giữ cánh tay trên cố định, thở ra và cuốn tạ lên trong khi siết cơ nhị đầu.",
+   "Tiếp tục nâng tạ cho tới khi cơ nhị đầu co hết mức và tạ ngang vai.",
+   "Giữ ở vị trí co cơ một chút và siết cơ nhị đầu.",
+   "Hít vào và từ từ hạ tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định, rồi đổi tay."
+  ],
+  "mistakes_vi": [
+   "Đung đưa thân người để lấy đà.",
+   "Khuỷu tay trôi ra trước.",
+   "Không duỗi hết tay ở điểm thấp."
+  ]
+ },
+ {
+  "id": "1671",
+  "name_vi": "Cuốn búa đứng với tạ đơn, luân phiên một tay (Dumbbell One Arm Standing Hammer Curl)",
+  "steps_vi": [
+   "Đứng thẳng, hai tay cầm tạ đơn, lòng bàn tay hướng vào thân.",
+   "Giữ khuỷu tay sát thân và cánh tay trên cố định.",
+   "Thở ra và cuốn tạ lên trong khi siết cơ nhị đầu.",
+   "Tiếp tục nâng tạ cho tới khi cơ nhị đầu co hết mức và tạ ngang vai.",
+   "Giữ ở vị trí co cơ một chút và siết cơ nhị đầu.",
+   "Hít vào và từ từ hạ tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Đung đưa thân người để lấy đà.",
+   "Khuỷu tay trôi ra trước.",
+   "Hạ tạ quá nhanh."
+  ]
+ },
+ {
+  "id": "0362",
+  "name_vi": "Duỗi tay sau một tay với tạ đơn trên ghế (Dumbbell One Arm Triceps Extension (On Bench))",
+  "steps_vi": [
+   "Ngồi trên ghế, lưng thẳng, hai chân đặt phẳng trên sàn.",
+   "Một tay cầm tạ đơn, tay còn lại đặt lên ghế để tựa.",
+   "Nâng tạ lên trên đầu, giữ cánh tay trên sát đầu và khuỷu tay hướng ra trước.",
+   "Hạ tạ ra sau đầu bằng cách gập khuỷu tay, giữ cánh tay trên cố định.",
+   "Duỗi tay trở lại vị trí ban đầu, duỗi thẳng hoàn toàn khuỷu tay.",
+   "Lặp lại đủ số lần quy định, rồi đổi tay."
+  ],
+  "mistakes_vi": [
+   "Khuỷu tay mở sang bên.",
+   "Cánh tay trên di chuyển theo tạ.",
+   "Ưỡn lưng khi duỗi tay."
+  ]
+ },
+ {
+  "id": "0363",
+  "name_vi": "Kéo tạ đơn thẳng đứng một tay (Dumbbell One Arm Upright Row)",
+  "steps_vi": [
+   "Đứng hai chân rộng bằng vai, một tay cầm tạ đơn kiểu nắm úp.",
+   "Để tạ buông thẳng tay trước đùi, lòng bàn tay hướng vào người.",
+   "Giữ lưng thẳng và siết cơ bụng, thở ra và kéo tạ thẳng lên hướng cằm, khuỷu tay dẫn đầu.",
+   "Dừng một chút ở điểm cao nhất, rồi hít vào và từ từ hạ tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định, rồi đổi sang tay kia."
+  ],
+  "mistakes_vi": [
+   "Nâng khuỷu tay thấp hơn cổ tay.",
+   "Kéo tạ cao quá ngang ngực lên cằm bằng cách nhún vai.",
+   "Vung người lấy đà."
+  ]
+ },
+ {
+  "id": "0364",
+  "name_vi": "Cuốn cổ tay một tay với tạ đơn (Dumbbell One Arm Wrist Curl)",
+  "steps_vi": [
+   "Ngồi trên ghế dài hoặc ghế, hai chân đặt phẳng trên sàn.",
+   "Một tay cầm tạ đơn kiểu nắm ngửa, đặt cẳng tay lên đùi.",
+   "Duỗi cổ tay để tạ lăn xuống về phía các ngón tay.",
+   "Từ từ cuốn cổ tay lên, đưa tạ về phía cẳng tay.",
+   "Lặp lại đủ số lần quy định, rồi đổi sang tay kia."
+  ],
+  "mistakes_vi": [
+   "Nhấc cẳng tay khỏi đùi.",
+   "Dùng đà vung tạ.",
+   "Dùng tạ quá nặng làm ngắn biên độ."
+  ]
+ },
+ {
+  "id": "1672",
+  "name_vi": "Cuốn Zottman trên ghế Scott một tay với tạ đơn (Dumbbell One Arm Zottman Preacher Curl)",
+  "steps_vi": [
+   "Ngồi trên ghế Scott, một tay cầm tạ đơn kiểu nắm ngửa.",
+   "Đặt cánh tay trên lên đệm ghế, để tay duỗi thẳng hoàn toàn.",
+   "Cuốn tạ lên hướng vai, giữ cánh tay trên cố định.",
+   "Ở điểm cao nhất, xoay cổ tay để lòng bàn tay hướng xuống.",
+   "Từ từ hạ tạ về vị trí ban đầu, rồi xoay cổ tay trở lại như ban đầu.",
+   "Lặp lại đủ số lần quy định, rồi đổi tay."
+  ],
+  "mistakes_vi": [
+   "Nhấc khuỷu tay khỏi đệm.",
+   "Xoay cổ tay vội, không kiểm soát.",
+   "Thả tạ rơi nhanh ở điểm thấp."
+  ]
+ },
+ {
+  "id": "1292",
+  "name_vi": "Ép ngực một chân với tạ đơn trên bóng thăng bằng (Dumbbell One Leg Fly On Exercise Ball)",
+  "steps_vi": [
+   "Ngồi trên bóng thăng bằng, hai tay cầm tạ đơn, lòng bàn tay hướng vào nhau.",
+   "Đặt một chân trên sàn và duỗi thẳng chân còn lại ra trước.",
+   "Hơi nghiêng người ra trước và đưa hai tay sang ngang, giữ khuỷu tay hơi gập.",
+   "Từ từ hạ tạ xuống và ra hai bên, cảm nhận ngực căng giãn.",
+   "Dừng một chút ở điểm thấp, rồi siết cơ ngực đưa tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định, rồi đổi chân và lặp lại."
+  ],
+  "mistakes_vi": [
+   "Mất thăng bằng, lắc người trên bóng.",
+   "Gập khuỷu tay quá nhiều.",
+   "Hạ tạ quá sâu gây căng vai."
+  ]
+ },
+ {
+  "id": "0365",
+  "name_vi": "Cuốn cổ tay trung tính qua ghế với tạ đơn (Dumbbell Over Bench Neutral Wrist Curl)",
+  "steps_vi": [
+   "Ngồi trên ghế, hai chân đặt phẳng trên sàn, hai tay cầm tạ đơn, lòng bàn tay hướng lên.",
+   "Đặt cẳng tay lên ghế, để cổ tay thò ra ngoài mép.",
+   "Giữ cánh tay trên cố định, thở ra và cuốn tạ lên hướng vai.",
+   "Dừng một chút ở điểm cao nhất, rồi hít vào và từ từ hạ tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định."
+  ],
+  "mistakes_vi": [
+   "Nhấc cẳng tay khỏi ghế.",
+   "Dùng đà vung tạ.",
+   "Dùng tạ quá nặng làm ngắn biên độ."
+  ]
+ },
+ {
+  "id": "0366",
+  "name_vi": "Cuốn cổ tay trung tính qua ghế một tay với tạ đơn (Dumbbell Over Bench One Arm Neutral Wrist Curl)",
+  "steps_vi": [
+   "Ngồi trên ghế, một tay cầm tạ đơn, tay vắt qua ghế, lòng bàn tay hướng lên.",
+   "Giữ cánh tay trên cố định và cuốn tạ về phía vai, giữ cổ tay ở tư thế trung tính.",
+   "Dừng một chút ở điểm cao nhất, rồi từ từ hạ tạ về vị trí ban đầu.",
+   "Lặp lại đủ số lần quy định, rồi đổi tay."
+  ],
+  "mistakes_vi": [
+   "Nhấc cẳng tay khỏi ghế.",
+   "Dùng đà vung tạ.",
+   "Cổ tay gập lệch khỏi tư thế trung tính."
+  ]
+ }
+]

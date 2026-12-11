@@ -1,0 +1,26 @@
+flowchart LR
+    A["«actor»<br/>Quản trị viên"]
+    subgraph VG["Hệ thống VieGym"]
+        m0(["Xem tổng quan quản trị"])
+        m1(["Xem danh sách bài tập<br/>(kể cả bài đã ẩn)"])
+        m2(["Thêm bài tập"])
+        m3(["Sửa, ẩn hoặc hiện bài tập"])
+        m4(["Xem danh sách món ăn<br/>(kể cả món đã ẩn)"])
+        m5(["Thêm món ăn"])
+        m6(["Sửa, ẩn hoặc hiện món ăn"])
+        m7(["Tìm kiếm tài khoản người dùng"])
+        m8(["Khóa tài khoản"])
+        m9(["Mở khóa tài khoản"])
+        m10(["Thu hồi phiên đăng nhập"])
+    end
+    A --- m0
+    A --- m1
+    A --- m2
+    A --- m3
+    A --- m4
+    A --- m5
+    A --- m6
+    A --- m7
+    A --- m8
+    A --- m9
+    m8 -.->|"«include»"| m10
