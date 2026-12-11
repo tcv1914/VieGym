@@ -1,0 +1,50 @@
+erDiagram
+  food_categories ||--o{ foods : "phân loại"
+  users ||--o{ meal_plans : "lập thực đơn"
+  meal_plans ||--o{ meal_entries : "gồm"
+  foods ||--o{ meal_entries : "được chọn"
+  food_categories {
+    uuid id PK
+    varchar code UK
+    varchar name
+    smallint sort_order
+  }
+  foods {
+    uuid id PK
+    varchar code UK
+    varchar name
+    varchar name_en
+    varchar name_search
+    uuid category_id FK
+    varchar region
+    numeric serving_size
+    varchar serving_unit
+    varchar serving_description
+    numeric kcal_per_serving
+    numeric protein_per_serving
+    numeric carbs_per_serving
+    numeric fat_per_serving
+    varchar data_quality
+    varchar source
+    boolean is_active
+    integer revision
+  }
+  meal_plans {
+    uuid id PK
+    uuid user_id FK
+    date plan_date
+  }
+  meal_entries {
+    uuid id PK
+    uuid meal_plan_id FK
+    uuid food_id FK
+    integer food_revision
+    varchar meal_type
+    numeric servings
+    varchar food_name_snapshot
+    numeric kcal_per_serving_snapshot
+    numeric protein_per_serving_snapshot
+    numeric carbs_per_serving_snapshot
+    numeric fat_per_serving_snapshot
+    varchar data_quality_snapshot
+  }

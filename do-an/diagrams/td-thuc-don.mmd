@@ -1,0 +1,36 @@
+%%{init: {"sequence": {"actorMargin": 8, "width": 115, "wrap": true, "messageMargin": 24, "noteMargin": 6, "boxMargin": 6, "messageFontSize": 15, "actorFontSize": 15, "noteFontSize": 14}}}%%
+sequenceDiagram
+  actor U as Người dùng
+  participant MP as MealPlanPage
+  participant MC as MealPlanController
+  participant MS as MealPlanService
+  participant UR as UserRepository
+  participant FR as FoodRepository
+  participant PR as MealPlanRepository
+  participant ER as MealEntryRepository
+  U->>MP: Chọn món, bữa ăn, số khẩu phần
+  MP->>MC: POST /api/v1/meal-plans/entries
+  MC->>MS: add(userId, request)
+  MS->>UR: findForUpdate(userId)
+  MS->>FR: findById(foodId)
+  alt Không có món
+    MS-->>MC: ApiException 404 NOT_FOUND
+    MC-->>MP: 404
+  else Món đã bị ẩn
+    MS-->>MC: ApiException 422 FOOD_INACTIVE
+    MC-->>MP: 422
+  else Món hợp lệ
+    MS->>PR: findByUserIdAndPlanDate, tạo MealPlan nếu chưa có
+    MS->>ER: countByMealPlanId(planId)
+    alt Vượt giới hạn số món trong ngày
+      MS-->>MC: ApiException 422 MEAL_PLAN_LIMIT
+      MC-->>MP: 422
+    else Còn chỗ
+      MS->>ER: save(MealEntry) (sao chụp dinh dưỡng của món)
+      MS->>ER: findByPlan(planId)
+      MS->>MS: Tổng kcal/macro, so với mục tiêu, phần còn lại
+      MS-->>MC: MealPlanView
+      MC-->>MP: 201 Created
+      MP->>U: Cập nhật tổng dinh dưỡng trong ngày
+    end
+  end

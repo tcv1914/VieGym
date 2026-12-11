@@ -1,0 +1,39 @@
+erDiagram
+  users ||--o| health_profiles : "có"
+  users ||--o| nutrition_targets : "có"
+  users ||--o{ weight_logs : "ghi"
+  users {
+    uuid id PK
+    varchar email UK
+  }
+  health_profiles {
+    uuid id PK
+    uuid user_id FK
+    varchar sex
+    date date_of_birth
+    numeric height_cm
+    numeric weight_kg
+    varchar activity_level
+    varchar goal
+  }
+  nutrition_targets {
+    uuid id PK
+    uuid user_id FK
+    numeric bmi
+    numeric bmr_kcal
+    numeric tdee_kcal
+    numeric target_kcal
+    numeric protein_g
+    numeric carbs_g
+    numeric fat_g
+    boolean kcal_floor_applied
+    varchar formula_version
+    timestamptz calculated_at
+  }
+  weight_logs {
+    uuid id PK
+    uuid user_id FK
+    date log_date
+    numeric weight_kg
+    varchar note
+  }

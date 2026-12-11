@@ -1,0 +1,20 @@
+flowchart LR
+    U["«actor»<br/>Người dùng"]
+    AI["«actor»<br/>Dịch vụ AI<br/>(Gemini)"]
+    subgraph VG["Hệ thống VieGym"]
+        b1(["Hỏi chatbot AI"])
+        b2(["Tổng hợp ngữ cảnh người dùng"])
+        b6(["Truy xuất kho tri thức (RAG)"])
+        b7(["Trích nguồn tham khảo"])
+        b3(["Thử lại câu hỏi lỗi"])
+        b4(["Xem danh sách hội thoại"])
+        b5(["Xem lịch sử tin nhắn"])
+    end
+    U --- b1
+    U --- b4
+    U --- b5
+    b1 -.->|"«include»"| b2
+    b1 -.->|"«include»"| b6
+    b7 -.->|"«extend»"| b1
+    b3 -.->|"«extend»"| b1
+    b1 --- AI

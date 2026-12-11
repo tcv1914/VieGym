@@ -1,0 +1,41 @@
+%%{init: {"sequence": {"actorMargin": 8, "width": 115, "wrap": true, "messageMargin": 24, "noteMargin": 6, "boxMargin": 6, "messageFontSize": 15, "actorFontSize": 15, "noteFontSize": 14}}}%%
+sequenceDiagram
+  actor U as Người dùng
+  participant LP as LoginPage
+  participant AC as AuthController
+  participant AS as AuthService
+  participant LL as LoginAttemptLimiter
+  participant UR as UserRepository
+  participant SS as SessionService
+  participant TS as TokenService
+  U->>LP: Nhập email, mật khẩu, bấm Đăng nhập
+  LP->>AC: POST /api/v1/auth/login
+  AC->>AS: login(request, clientIp)
+  AS->>LL: retryAfterSeconds(email, ip)
+  alt Đang bị chặn
+    AS-->>AC: ApiException 429 RATE_LIMITED
+    AC-->>LP: 429 kèm Retry-After
+  else Được phép thử
+    AS->>UR: findByEmail(email)
+    UR-->>AS: User hoặc rỗng
+    AS->>AS: passwordEncoder.matches (BCrypt)
+    alt Sai email hoặc mật khẩu
+      AS->>LL: recordFailure(email, ip)
+      AS-->>AC: ApiException 401 INVALID_CREDENTIALS
+      AC-->>LP: 401
+    else Đúng mật khẩu nhưng status = LOCKED
+      AS-->>AC: ApiException 403 ACCOUNT_LOCKED
+      AC-->>LP: 403
+    else Hợp lệ
+      AS->>LL: recordSuccess(email)
+      AS->>SS: start(user)
+      SS->>SS: Lưu AuthSession (hạn 30 ngày)
+      SS->>TS: newRefreshToken(), issueAccessToken(userId, sessionId)
+      TS-->>SS: refresh token ngẫu nhiên, JWT RS256 (hạn 15 phút)
+      SS->>SS: Lưu RefreshToken (chỉ lưu SHA-256)
+      SS-->>AS: TokenResponse
+      AS-->>AC: TokenResponse
+      AC-->>LP: 200 accessToken, refreshToken, user
+      LP->>LP: Lưu refresh token vào secure storage, chuyển màn hình chính
+    end
+  end

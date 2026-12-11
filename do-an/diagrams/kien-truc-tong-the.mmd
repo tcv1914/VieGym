@@ -1,0 +1,18 @@
+flowchart LR
+  U["Người dùng<br/>(Android)"]
+  A["Quản trị viên<br/>(trình duyệt)"]
+  M["Ứng dụng di động<br/>Flutter + Riverpod"]
+  W["Trang quản trị<br/>React + TypeScript"]
+  B["Backend<br/>Spring Boot"]
+  AI["Dịch vụ AI<br/>FastAPI"]
+  DB[("PostgreSQL")]
+  G["Google Gemini"]
+  MP["Mailpit"]
+  U --- M
+  A --- W
+  M -->|"REST/JSON"| B
+  W -->|"REST/JSON"| B
+  B -->|"JDBC"| DB
+  B -->|"HTTP nội bộ"| AI
+  AI -->|"Gemini API"| G
+  B -->|"SMTP"| MP

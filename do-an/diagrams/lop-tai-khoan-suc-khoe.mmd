@@ -1,0 +1,68 @@
+classDiagram
+  direction LR
+  class User {
+    +UUID id
+    +String email
+    +String passwordHash
+    +String fullName
+    +UserRole role
+    +UserStatus status
+    +String timezone
+    +Instant createdAt
+    +Instant updatedAt
+  }
+  class AuthSession {
+    +UUID id
+    +Instant createdAt
+    +Instant expiresAt
+    +Instant revokedAt
+  }
+  class RefreshToken {
+    +UUID id
+    +String tokenHash
+    +Instant createdAt
+    +Instant expiresAt
+    +Instant consumedAt
+    +Instant revokedAt
+  }
+  class PasswordResetToken {
+    +UUID id
+    +String tokenHash
+    +Instant expiresAt
+    +Instant usedAt
+    +int attemptCount
+  }
+  class HealthProfile {
+    +UUID id
+    +Sex sex
+    +LocalDate dateOfBirth
+    +BigDecimal heightCm
+    +BigDecimal weightKg
+    +ActivityLevel activityLevel
+    +Goal goal
+  }
+  class NutritionTarget {
+    +UUID id
+    +BigDecimal bmi
+    +BigDecimal bmrKcal
+    +BigDecimal tdeeKcal
+    +BigDecimal targetKcal
+    +BigDecimal proteinG
+    +BigDecimal carbsG
+    +BigDecimal fatG
+    +boolean kcalFloorApplied
+    +String formulaVersion
+  }
+  class WeightLog {
+    +UUID id
+    +LocalDate logDate
+    +BigDecimal weightKg
+    +String note
+  }
+  User "1" --> "0..*" AuthSession : có
+  AuthSession "1" --> "0..*" RefreshToken : phát hành
+  User "1" --> "0..*" PasswordResetToken : yêu cầu
+  User "1" --> "0..1" HealthProfile : có
+  User "1" --> "0..1" NutritionTarget : có
+  User "1" --> "0..*" WeightLog : ghi
+  HealthProfile ..> NutritionTarget : HealthCalculator tính

@@ -47,3 +47,9 @@ backend/src/main/resources/static/media/exercises/*.gif
 
 # Tài liệu gốc tải về cho kho tri thức (~300 MB, PDF tháp dinh dưỡng...): không commit
 data/external/
+
+# Đồ án: bỏ node_modules của công cụ dựng và các file Word/PDF xuất ra
+do-an/tools/node_modules/
+do-an/*.docx
+do-an/*.pdf
+/Đatn.pdf

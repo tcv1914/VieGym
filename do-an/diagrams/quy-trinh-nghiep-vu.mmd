@@ -1,0 +1,24 @@
+flowchart TD
+    subgraph ND["Quy trình của người dùng"]
+        direction TB
+        S(["Bắt đầu"]) --> A["Đăng ký tài khoản"]
+        A --> B["Đăng nhập"]
+        B --> C["Nhập hồ sơ sức khỏe"]
+        C --> D["Hệ thống tính BMI, BMR, TDEE,<br/>calories và macro mục tiêu"]
+        D --> E["Chọn giáo án mẫu hoặc tạo giáo án riêng"]
+        E --> F["Lập lịch tập theo tuần"]
+        F --> G["Ghi kết quả từng hiệp<br/>và hoàn thành buổi tập"]
+        G --> H["Tìm món ăn Việt Nam<br/>và lập thực đơn theo ngày"]
+        H --> I["Ghi cân nặng theo ngày"]
+        I --> K["Xem dashboard tổng hợp"]
+        K --> L["Hỏi chatbot AI"]
+        L --> M{"Cần điều chỉnh<br/>kế hoạch?"}
+        M -- "Có (người dùng tự thực hiện)" --> N["Điều chỉnh giáo án,<br/>lịch tập hoặc thực đơn"]
+        N --> F
+        M -- "Không" --> Z(["Kết thúc"])
+    end
+    subgraph QT["Quy trình của quản trị viên"]
+        direction TB
+        Q0(["Đăng nhập trang quản trị"]) --> Q1["Quản lý danh mục<br/>bài tập và món ăn"]
+        Q1 --> Q2["Khóa hoặc mở tài khoản người dùng"]
+    end

@@ -1,0 +1,33 @@
+%%{init: {"sequence": {"actorMargin": 10, "width": 130, "wrap": true, "messageMargin": 24, "noteMargin": 6, "boxMargin": 6, "messageFontSize": 15, "actorFontSize": 15, "noteFontSize": 14}}}%%
+sequenceDiagram
+  actor U as Người dùng
+  participant LD as LogDetailPage
+  participant LC as WorkoutLogController
+  participant LS as WorkoutLogService
+  participant UR as UserRepository
+  participant LR as WorkoutLogRepository
+  participant SR as WorkoutScheduleRepository
+  U->>LD: Chọn "Xóa" trong menu, xác nhận
+  LD->>LC: DELETE /api/v1/workout-logs/{id}?revision=N
+  LC->>LS: delete(userId, id, revision)
+  alt Thiếu revision
+    LS-->>LC: ApiException 400 VALIDATION_ERROR
+  else Có revision
+    LS->>UR: findForUpdate(userId)
+    LS->>LR: findOwnedForUpdate(id, userId)
+    alt Không tồn tại hoặc của người khác
+      LS-->>LC: ApiException 404 NOT_FOUND
+    else revision khác bản hiện tại
+      LS-->>LC: ApiException 409 VERSION_CONFLICT (currentRevision)
+      LC-->>LD: 409, báo buổi tập đã được sửa ở nơi khác
+    else Hợp lệ
+      opt Buổi tập theo lịch
+        LS->>SR: findOwnedForUpdate(scheduleId, userId)
+        LS->>SR: schedule.reopen(now) (về SCHEDULED)
+      end
+      LS->>LR: deleteLog(id) (xóa cả bài và hiệp)
+      LS-->>LC: hoàn tất
+      LC-->>LD: 204 No Content
+      LD->>U: Quay lại, tải lại lịch sử, lịch tuần, lịch tháng, Tổng quan
+    end
+  end

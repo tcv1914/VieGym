@@ -1,0 +1,38 @@
+erDiagram
+  users ||--o{ auth_sessions : "có"
+  auth_sessions ||--o{ refresh_tokens : "phát hành"
+  users ||--o{ password_reset_tokens : "yêu cầu"
+  users {
+    uuid id PK
+    varchar email UK
+    varchar password_hash
+    varchar full_name
+    varchar role
+    varchar status
+    varchar timezone
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  auth_sessions {
+    uuid id PK
+    uuid user_id FK
+    timestamptz created_at
+    timestamptz expires_at
+    timestamptz revoked_at
+  }
+  refresh_tokens {
+    uuid id PK
+    uuid session_id FK
+    char token_hash UK
+    timestamptz expires_at
+    timestamptz consumed_at
+    timestamptz revoked_at
+  }
+  password_reset_tokens {
+    uuid id PK
+    uuid user_id FK
+    char token_hash
+    timestamptz expires_at
+    timestamptz used_at
+    smallint attempt_count
+  }

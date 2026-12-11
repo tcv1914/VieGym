@@ -1,0 +1,35 @@
+flowchart LR
+    G["«actor»<br/>Khách"]
+    U["«actor»<br/>Người dùng"]
+    A["«actor»<br/>Quản trị viên"]
+    AI["«actor»<br/>Dịch vụ AI<br/>(Gemini)"]
+    EM["«actor»<br/>Dịch vụ Email"]
+    subgraph VG["Hệ thống VieGym"]
+        g1(["Xác thực tài khoản"])
+        g2(["Quản lý hồ sơ sức khỏe và chỉ số"])
+        g3(["Tra cứu thư viện bài tập"])
+        g4(["Quản lý giáo án và lịch tập"])
+        g5(["Ghi buổi tập, xem lịch sử và tiến bộ"])
+        g6(["Tìm món ăn và lập thực đơn"])
+        g7(["Theo dõi cân nặng"])
+        g8(["Xem dashboard"])
+        g9(["Hỏi chatbot AI"])
+        g11(["Nhận nhắc nhở, đánh giá và gợi ý của AI"])
+        g10(["Quản trị bài tập, món ăn, người dùng"])
+    end
+    G --- g1
+    U --- g1
+    A --- g1
+    U --- g2
+    U --- g3
+    U --- g4
+    U --- g5
+    U --- g6
+    U --- g7
+    U --- g8
+    U --- g9
+    U --- g11
+    A --- g10
+    g9 --- AI
+    g11 --- AI
+    g1 --- EM

@@ -1,0 +1,38 @@
+%%{init: {"sequence": {"actorMargin": 8, "width": 115, "wrap": true, "messageMargin": 24, "noteMargin": 6, "boxMargin": 6, "messageFontSize": 15, "actorFontSize": 15, "noteFontSize": 14}}}%%
+sequenceDiagram
+  actor U as Người dùng
+  participant FP as ForgotPasswordPage
+  participant AC as AuthController
+  participant PS as PasswordResetService
+  participant UR as UserRepository
+  participant TR as PasswordResetTokenRepository
+  participant ML as SmtpResetCodeMailer
+  participant SS as SessionService
+  U->>FP: Nhập email, bấm Gửi mã
+  FP->>AC: POST /api/v1/auth/forgot-password
+  AC->>PS: requestCode(email, clientIp)
+  PS->>UR: findByEmail(email)
+  alt IP vượt giới hạn, email không tồn tại hoặc quá 3 mã/giờ
+    PS-->>AC: Kết thúc êm, không gửi mã
+  else Hợp lệ
+    PS->>UR: findForUpdate(userId)
+    PS->>TR: invalidateAllOfUser, save(mã mới, hash SHA-256)
+    PS-)ML: Sự kiện ResetCodeRequested (gửi email bất đồng bộ)
+  end
+  AC-->>FP: 204 trong mọi trường hợp
+  U->>FP: Nhập mã 6 chữ số và mật khẩu mới
+  FP->>AC: POST /api/v1/auth/reset-password
+  AC->>PS: reset(email, code, newPassword, clientIp)
+  alt IP vượt giới hạn
+    PS-->>AC: ApiException 429 RATE_LIMITED
+    AC-->>FP: 429 kèm Retry-After
+  else Mã sai, hết hạn, đã dùng hoặc email không có
+    PS->>TR: recordFailure (tăng attempt_count, tối đa 5)
+    PS-->>AC: ApiException 400 INVALID_RESET_CODE
+    AC-->>FP: 400
+  else Mã đúng
+    PS->>TR: markUsed, invalidateAllOfUser
+    PS->>UR: user.changePassword(hash BCrypt mới)
+    PS->>SS: revokeAllOfUser(userId)
+    AC-->>FP: 204, yêu cầu đăng nhập lại
+  end

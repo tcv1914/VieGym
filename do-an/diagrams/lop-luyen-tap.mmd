@@ -1,0 +1,76 @@
+classDiagram
+  direction TB
+  class Exercise {
+    +UUID id
+    +String code
+    +String name
+    +MuscleGroup muscleGroup
+    +Equipment equipment
+    +Difficulty difficulty
+    +String instructions
+    +boolean active
+    +int revision
+  }
+  class WorkoutProgram {
+    +UUID id
+    +String name
+    +boolean template
+    +boolean active
+    +int version
+    +Instant deletedAt
+  }
+  class WorkoutDay {
+    +UUID id
+    +int dayOrder
+    +String name
+    +Instant archivedAt
+  }
+  class WorkoutExercise {
+    +UUID id
+    +int orderNo
+    +int targetSets
+    +int targetReps
+    +int restSeconds
+  }
+  class WorkoutSchedule {
+    +UUID id
+    +LocalDate scheduledDate
+    +LocalTime startTime
+    +ScheduleStatus status
+    +String note
+  }
+  class WorkoutLog {
+    +UUID id
+    +LocalDate workoutDate
+    +String workoutNameSnapshot
+    +String programNameSnapshot
+    +Instant startedAt
+    +Instant endedAt
+    +UUID clientRequestId
+    +int revision
+    +Instant updatedAt
+  }
+  class WorkoutLogExercise {
+    +UUID id
+    +String exerciseNameSnapshot
+    +int orderNo
+  }
+  class WorkoutSetLog {
+    +UUID id
+    +int setNo
+    +int reps
+    +BigDecimal weightKg
+  }
+  class User
+  User "1" --> "0..*" WorkoutProgram : sở hữu
+  WorkoutProgram "1" *-- "1..*" WorkoutDay : gồm
+  WorkoutProgram "0..*" --> "0..1" WorkoutProgram : sao chép từ mẫu
+  WorkoutDay "1" *-- "0..*" WorkoutExercise : gồm
+  WorkoutExercise "0..*" --> "1" Exercise : tham chiếu
+  User "1" --> "0..*" WorkoutSchedule : lập lịch
+  WorkoutSchedule "0..*" --> "1" WorkoutDay : theo buổi
+  User "1" --> "0..*" WorkoutLog : ghi
+  WorkoutLog "0..1" --> "0..1" WorkoutSchedule : hoàn thành (không có nếu tập tự do)
+  WorkoutLog "1" *-- "1..*" WorkoutLogExercise : gồm
+  WorkoutLogExercise "0..*" --> "1" Exercise : tham chiếu
+  WorkoutLogExercise "1" *-- "1..*" WorkoutSetLog : gồm

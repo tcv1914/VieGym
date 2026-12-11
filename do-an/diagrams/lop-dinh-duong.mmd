@@ -1,0 +1,46 @@
+classDiagram
+  direction LR
+  class FoodCategory {
+    +UUID id
+    +String code
+    +String name
+    +int sortOrder
+  }
+  class Food {
+    +UUID id
+    +String code
+    +String name
+    +String nameSearch
+    +FoodRegion region
+    +BigDecimal servingSize
+    +String servingUnit
+    +String servingDescription
+    +BigDecimal kcalPerServing
+    +BigDecimal proteinPerServing
+    +BigDecimal carbsPerServing
+    +BigDecimal fatPerServing
+    +DataQuality dataQuality
+    +boolean active
+    +int revision
+  }
+  class MealPlan {
+    +UUID id
+    +LocalDate planDate
+  }
+  class MealEntry {
+    +UUID id
+    +int foodRevision
+    +MealType mealType
+    +BigDecimal servings
+    +String foodNameSnapshot
+    +BigDecimal kcalPerServingSnapshot
+    +BigDecimal proteinPerServingSnapshot
+    +BigDecimal carbsPerServingSnapshot
+    +BigDecimal fatPerServingSnapshot
+    +DataQuality dataQualitySnapshot
+  }
+  class User
+  FoodCategory "1" --> "0..*" Food : phân loại
+  User "1" --> "0..*" MealPlan : lập thực đơn
+  MealPlan "1" *-- "0..*" MealEntry : gồm
+  MealEntry "0..*" --> "1" Food : tham chiếu và sao chụp

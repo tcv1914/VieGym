@@ -1,0 +1,53 @@
+%%{init: {"sequence": {"actorMargin": 8, "width": 115, "wrap": true, "messageMargin": 24, "noteMargin": 6, "boxMargin": 6, "messageFontSize": 15, "actorFontSize": 15, "noteFontSize": 14}}}%%
+sequenceDiagram
+  actor U as Người dùng
+  participant CP as ChatPage
+  participant CS as AiCoachService
+  participant DB as Repository (PostgreSQL)
+  participant AB as AiContextBuilder
+  participant KR as KnowledgeRetriever
+  participant AI as HttpAiClient
+  participant FA as ai-service (FastAPI + Gemini)
+  U->>CP: Nhập câu hỏi, bấm Gửi
+  CP->>CS: POST /api/v1/ai/coach/chat (message, clientRequestId) qua AiCoachController
+  alt AI Coach bị tắt bằng cấu hình
+    CS-->>CP: 503 AI_DISABLED
+  else Hoạt động
+    Note over CS,DB: Giao dịch 1: khóa users, kiểm tra clientRequestId
+    CS->>DB: Tìm AiChatRequest theo (userId, clientRequestId)
+    alt Quá 5 lần/phút hoặc hết lượt AI trong ngày
+      CS-->>CP: 429 RATE_LIMITED kèm Retry-After
+    else Hội thoại đang có câu chờ
+      CS-->>CP: 409 AI_REQUEST_IN_PROGRESS
+    else Cho phép
+      CS->>DB: Lưu AiMessage USER, AiChatRequest PROCESSING
+      CS->>AB: build(user) (hồ sơ, thực đơn, lịch tập, lịch sử)
+      AB-->>CS: AiContext
+      CS->>KR: retrieve(requestId, câu truy vấn)
+      KR->>AI: embedQuery(câu truy vấn)
+      AI->>FA: POST /internal/embed (RETRIEVAL_QUERY)
+      FA-->>AI: vector 768 chiều
+      KR->>DB: SQL lai: cosine trên kb_chunks.embedding + full-text, gộp RRF
+      alt Embed hoặc truy vấn lỗi
+        KR-->>CS: danh sách rỗng (vẫn hỏi như không có RAG)
+      else Có đoạn đủ ngưỡng tương đồng
+        KR-->>CS: tối đa 5 đoạn tri thức
+      end
+      CS->>AI: chat(systemPrompt, context, history, message, knowledge)
+      AI->>FA: POST /internal/chat (X-Internal-Key)
+      alt Gemini lỗi, hết giờ hoặc trả rỗng
+        FA-->>AI: Mã lỗi
+        Note over CS,DB: Giao dịch 2
+        CS->>DB: AiChatRequest FAILED (errorCode)
+        CS-->>CP: 502 AI_UPSTREAM_ERROR hoặc 504 AI_TIMEOUT
+      else Thành công
+        FA-->>AI: Câu trả lời có trích dẫn [n]
+        AI-->>CS: Reply
+        CS->>CS: KnowledgeCitations.apply: bỏ [n] không hợp lệ, thêm "Nguồn tham khảo"
+        Note over CS,DB: Giao dịch 2
+        CS->>DB: Lưu AiMessage ASSISTANT, ai_message_sources, AiChatRequest SUCCEEDED
+        CS-->>CP: 200 câu trả lời
+        CP->>U: Hiển thị câu trả lời kèm nguồn
+      end
+    end
+  end

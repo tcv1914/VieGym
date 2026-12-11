@@ -1,0 +1,22 @@
+flowchart LR
+    G["«actor»<br/>Khách"]
+    U["«actor»<br/>Người dùng"]
+    EM["«actor»<br/>Dịch vụ Email"]
+    subgraph VG["Hệ thống VieGym"]
+        a1(["Đăng ký"])
+        a2(["Đăng nhập"])
+        a3(["Đăng xuất"])
+        a4(["Quên mật khẩu<br/>(yêu cầu mã đặt lại)"])
+        a5(["Đặt mật khẩu mới<br/>bằng mã xác nhận"])
+        a6(["Gửi mã đặt lại qua email"])
+        a7(["Thu hồi phiên đăng nhập"])
+    end
+    G --- a1
+    G --- a2
+    G --- a4
+    G --- a5
+    U --- a3
+    a4 -.->|"«include»"| a6
+    a5 -.->|"«include»"| a7
+    a3 -.->|"«include»"| a7
+    a6 --- EM

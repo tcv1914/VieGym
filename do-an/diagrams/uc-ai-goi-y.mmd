@@ -1,0 +1,27 @@
+flowchart LR
+    U["«actor»<br/>Người dùng"]
+    AI["«actor»<br/>Dịch vụ AI<br/>(Gemini)"]
+    subgraph VG["Hệ thống VieGym"]
+        i1(["Xem nhắc nhở và đánh giá tập luyện"])
+        i2(["Xem nhắc nhở và đánh giá thực đơn"])
+        i3(["Đánh giá lại"])
+        i4(["Tính nhắc nhở bằng quy tắc"])
+        i5(["AI gợi ý giáo án"])
+        i6(["Chỉnh và lưu giáo án từ bản nháp"])
+        i7(["AI gợi ý thực đơn"])
+        i8(["Áp dụng thực đơn gợi ý"])
+    end
+    U --- i1
+    U --- i2
+    U --- i5
+    U --- i7
+    i1 -.->|"«include»"| i4
+    i2 -.->|"«include»"| i4
+    i3 -.->|"«extend»"| i1
+    i3 -.->|"«extend»"| i2
+    i6 -.->|"«extend»"| i5
+    i8 -.->|"«extend»"| i7
+    i1 --- AI
+    i2 --- AI
+    i5 --- AI
+    i7 --- AI

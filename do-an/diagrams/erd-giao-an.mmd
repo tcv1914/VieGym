@@ -1,0 +1,59 @@
+erDiagram
+  users ||--o{ workout_programs : "sở hữu"
+  workout_programs ||--o{ workout_programs : "sao chép từ mẫu"
+  workout_programs ||--o{ workout_days : "gồm"
+  workout_days ||--o{ workout_exercises : "gồm"
+  exercises ||--o{ workout_exercises : "được dùng"
+  users ||--o{ workout_schedules : "lập lịch"
+  workout_days ||--o{ workout_schedules : "được xếp lịch"
+  exercises {
+    uuid id PK
+    varchar code UK
+    varchar name
+    varchar name_search
+    varchar muscle_group
+    varchar equipment
+    varchar difficulty
+    text instructions
+    text common_mistakes
+    varchar media_type
+    varchar media_url
+    boolean is_active
+    integer revision
+  }
+  workout_programs {
+    uuid id PK
+    uuid user_id FK
+    varchar name
+    varchar description
+    boolean is_template
+    boolean is_active
+    uuid source_template_id FK
+    integer version
+    timestamptz deleted_at
+  }
+  workout_days {
+    uuid id PK
+    uuid program_id FK
+    smallint day_order
+    varchar name
+    timestamptz archived_at
+  }
+  workout_exercises {
+    uuid id PK
+    uuid workout_day_id FK
+    uuid exercise_id FK
+    smallint order_no
+    smallint target_sets
+    smallint target_reps
+    smallint rest_seconds
+  }
+  workout_schedules {
+    uuid id PK
+    uuid user_id FK
+    uuid workout_day_id FK
+    date scheduled_date
+    time start_time
+    varchar status
+    varchar note
+  }

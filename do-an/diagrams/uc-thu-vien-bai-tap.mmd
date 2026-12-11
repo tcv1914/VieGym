@@ -1,0 +1,10 @@
+flowchart LR
+    U["«actor»<br/>Người dùng"]
+    subgraph VG["Hệ thống VieGym"]
+        e1(["Tìm kiếm bài tập"])
+        e2(["Lọc theo nhóm cơ,<br/>dụng cụ, độ khó"])
+        e3(["Xem chi tiết bài tập"])
+    end
+    U --- e1
+    U --- e3
+    e2 -.->|"«extend»"| e1

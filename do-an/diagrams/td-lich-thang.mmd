@@ -1,0 +1,30 @@
+%%{init: {"sequence": {"actorMargin": 10, "width": 140, "wrap": true, "messageMargin": 24, "noteMargin": 6, "boxMargin": 6, "messageFontSize": 15, "actorFontSize": 15, "noteFontSize": 14}}}%%
+sequenceDiagram
+  actor U as Người dùng
+  participant MC as MonthCalendarPage
+  participant CC as WorkoutCalendarController
+  participant CS as WorkoutCalendarService
+  participant UR as UserRepository
+  participant DB as JdbcTemplate (PostgreSQL)
+  U->>MC: Mở lịch tháng từ tab Lịch tập hoặc đổi tháng
+  MC->>CC: GET /api/v1/workout-calendar?month=YYYY-MM
+  CC->>CS: calendar(userId, month)
+  alt month sai định dạng hoặc ngoài 2000-01 đến 2099-12
+    CS-->>CC: ApiException 400 VALIDATION_ERROR (month)
+    CC-->>MC: 400
+  else Hợp lệ
+    CS->>UR: Lấy múi giờ, xác định hôm nay
+    CS->>DB: Đếm workout_logs theo workout_date trong tháng (tổng, tự do)
+    CS->>DB: Đếm workout_schedules theo ngày và trạng thái
+    CS->>CS: Gộp theo ngày, tính summary của tháng
+    CS->>DB: DISTINCT workout_date nhỏ hơn hoặc bằng hôm nay
+    CS->>CS: streak(): current, longest, lastWorkoutDate, activeToday
+    CS-->>CC: CalendarView
+    CC-->>MC: 200 (days, summary, streak)
+    MC->>U: Lưới tháng T2 đến CN, thẻ chuỗi ngày tập
+  end
+  opt Chạm một ngày
+    MC->>CC: GET /workout-schedules và GET /workout-logs với from = to = ngày đó
+    CC-->>MC: Lịch và buổi đã ghi của ngày
+    MC->>U: Bottom sheet liệt kê lịch và buổi tập
+  end

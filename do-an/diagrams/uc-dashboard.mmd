@@ -1,0 +1,14 @@
+flowchart LR
+    U["«actor»<br/>Người dùng"]
+    subgraph VG["Hệ thống VieGym"]
+        d1(["Xem dashboard theo ngày"])
+        d2(["Xem chỉ số sức khỏe và cân nặng gần nhất"])
+        d3(["Xem dinh dưỡng đã ghi so với mục tiêu"])
+        d4(["Xem tiến độ luyện tập trong tuần"])
+        d5(["Xem chuỗi ngày tập"])
+    end
+    U --- d1
+    d1 -.->|"«include»"| d2
+    d1 -.->|"«include»"| d3
+    d1 -.->|"«include»"| d4
+    d1 -.->|"«include»"| d5
