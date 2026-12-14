@@ -24,6 +24,9 @@ public class AiQuota {
     }
 
     public int remaining(User user, Instant now) {
+        if (!properties.limitsEnabled()) {
+            return Integer.MAX_VALUE;
+        }
         Instant dayStart = dayStart(user, now);
         long used = chatRequests.countByUserIdAndCreatedAtGreaterThanEqual(user.getId(), dayStart)
             + chatRequests.insightCallsSince(user.getId(), dayStart);

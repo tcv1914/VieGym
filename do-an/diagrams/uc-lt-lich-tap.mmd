@@ -1,0 +1,14 @@
+flowchart LR
+    U["«actor»<br/>Người dùng"]
+    subgraph VG["Lập lịch tập tuần"]
+        s1(["Xem lịch tập theo tuần"])
+        s2(["Tạo lịch tập"])
+        s3(["Dời lịch tập"])
+        s4(["Hủy lịch tập"])
+        s5(["Chọn buổi của giáo án đang có"])
+    end
+    U --- s1
+    U --- s2
+    U --- s3
+    U --- s4
+    s2 -.->|"«include»"| s5

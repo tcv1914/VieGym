@@ -174,7 +174,7 @@ public class MealSuggestionService {
             throw InsightErrors.disabled();
         }
         int left = insightService.suggestionsLeft(userId, Domain.NUTRITION, today);
-        if (left <= 0) {
+        if (left == 0) {
             throw InsightErrors.suggestionLimit();
         }
         int aiLeft = quota.require(basics.user(), now());
@@ -228,7 +228,7 @@ public class MealSuggestionService {
 
         List<Pick> picks = adjustServings(result.value().picks(), goal.kcal());
         MealSuggestion suggestion = build(UUID.randomUUID(), date, result.value().rationale(), mealTypes, picks, goal,
-            left - 1);
+            left == InsightService.UNLIMITED ? left : left - 1);
         try {
             store.insert(new AiInsightStore.NewRow(suggestion.id(), userId, Domain.NUTRITION, today,
                 Kind.MEAL_SUGGESTION, requestJson, json.write(suggestion), AiInsightStore.SUCCEEDED, null,

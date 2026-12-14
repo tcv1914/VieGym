@@ -76,7 +76,7 @@ Sau khi hoàn thành phiên bản MVP, em mở lại phạm vi theo bốn đợt
 
 Như vậy, trong nhóm "chỉ làm nếu còn thời gian" của tài liệu phạm vi, lịch tháng, kỷ lục cá nhân và biểu đồ luyện tập đã được thực hiện; đăng nhập bằng Google và thông báo nhắc lịch vẫn chưa làm và được xem là hướng phát triển.
 
-Về nền tảng, ứng dụng di động được xây dựng và demo trên Android. Các giới hạn đã biết của sản phẩm (ví dụ chatbot không thay thế tư vấn y tế, chưa hỗ trợ video bài tập) được nêu rõ ở Chương III.
+Về nền tảng, ứng dụng di động được xây dựng và demo trên Android. Các giới hạn đã biết của sản phẩm (ví dụ chatbot không thay thế tư vấn y tế, chưa hỗ trợ video bài tập) được nêu rõ ở phần Kết luận.
 
 ### 1.1.4. Kết quả dự kiến đạt được
 
@@ -254,7 +254,7 @@ PostgreSQL là hệ quản trị cơ sở dữ liệu quan hệ - đối tượn
 
 Dữ liệu của VieGym có tính quan hệ rõ rệt: người dùng có phiên đăng nhập, hồ sơ, lịch tập, nhật ký tập, thực đơn, hội thoại; bài tập, món ăn được tham chiếu từ nhiều bảng. Các yêu cầu về tính nhất quán (không lưu nhật ký dở dang, không trùng yêu cầu gửi lặp) phù hợp với mô hình quan hệ và giao dịch ACID hơn các cơ sở dữ liệu phi quan hệ. Em chọn PostgreSQL vì hệ quản trị này có nhiều loại ràng buộc và kiểu dữ liệu phong phú, đồng thời được Spring Boot và Flyway hỗ trợ tốt.
 
-### 1.2.5. Dịch vụ AI: Python FastAPI và Google Gemini
+### 1.2.5. Công cụ AI tích hợp trong ứng dụng: FastAPI và Google Gemini
 
 #### a. FastAPI
 
@@ -292,7 +292,7 @@ Mô hình ngôn ngữ chỉ biết những gì có trong dữ liệu huấn luy�
 - **Trả lời và trích nguồn:** các đoạn được đánh số [1], [2]... và đặt trong khối `<knowledge>` trước khối dữ liệu người dùng; system prompt dặn mô hình chỉ coi đây là tài liệu tham khảo, ghi số [n] sau câu có dùng thông tin và không bịa nguồn. Backend xóa các số trích dẫn không hợp lệ, thêm mục "Nguồn tham khảo" ở cuối câu trả lời và lưu các đoạn đã gửi vào bảng `ai_message_sources` để phục vụ kiểm tra.
 - **Không làm hỏng câu hỏi khi lỗi:** nếu bước nhúng hoặc truy vấn lỗi, backend bỏ qua tài liệu tham khảo và vẫn hỏi mô hình như trước khi có RAG.
 
-Theo tài liệu thiết kế, ngưỡng 0,68 được em chọn sau khi chạy bộ 45 câu hỏi đánh giá truy xuất tự soạn (kết quả ở Chương III); quyết định truy xuất do backend Spring thực hiện để giữ nguyên tắc dịch vụ AI không truy cập cơ sở dữ liệu.
+Theo tài liệu thiết kế, ngưỡng 0,68 được em chọn sau khi chạy thử bộ 45 câu hỏi đánh giá truy xuất tự soạn; quyết định truy xuất do backend Spring thực hiện để giữ nguyên tắc dịch vụ AI không truy cập cơ sở dữ liệu.
 
 #### e. Sinh dữ liệu có cấu trúc (JSON) cho chức năng gợi ý
 
@@ -319,7 +319,30 @@ Vite là công cụ build và máy chủ phát triển cho ứng dụng web, kh�
 
 Em chọn bộ ba này vì đây là lựa chọn phổ biến, nhiều tài liệu, phù hợp với một trang quản trị gồm các bảng danh sách và biểu mẫu thêm, sửa. Nhược điểm là phải duy trì thêm một bộ công nghệ (JavaScript/TypeScript) bên cạnh Dart và Java, và trang quản trị hiện chỉ được dùng ở môi trường phát triển và thử nghiệm.
 
-### 1.2.7. Công cụ hỗ trợ
+### 1.2.7. Công cụ AI hỗ trợ quá trình phát triển
+
+Bên cạnh các công cụ AI được tích hợp vào sản phẩm ở mục 1.2.5, trong quá trình thực hiện đề tài em sử dụng một số công cụ AI để hỗ trợ việc tìm hiểu, lập trình và viết tài liệu. Các công cụ này không phải là thành phần của hệ thống VieGym khi chạy, mà là công cụ làm việc của người phát triển.
+
+#### a. Google AI Studio
+
+Google AI Studio là giao diện web của Google dùng để thử nghiệm các mô hình Gemini và quản lý khóa API. Em dùng công cụ này để tạo khóa Gemini API cho dịch vụ AI, theo dõi hạn mức của gói miễn phí và thử trước các system prompt, cấu hình nhiệt độ cũng như lược đồ JSON đầu ra trước khi đưa vào mã nguồn của `ai-service`. Việc thử trực tiếp trên AI Studio giúp phát hiện sớm những trường hợp mô hình trả lời sai định dạng hoặc quá tải với bí danh mô hình "latest".
+
+#### b. Claude Code
+
+Claude Code là công cụ lập trình có hỗ trợ AI do Anthropic phát triển, chạy trong cửa sổ dòng lệnh hoặc trình soạn thảo mã. Khác với các công cụ chỉ gợi ý từng dòng mã, Claude Code hoạt động theo kiểu tác tử (agent): công cụ có thể đọc cấu trúc dự án, tìm kiếm trong mã nguồn, đề xuất và thực hiện thay đổi trên nhiều tệp, chạy lệnh build và kiểm thử rồi đọc kết quả để sửa tiếp, nhưng mỗi thao tác ghi tệp hay chạy lệnh đều chịu sự cho phép của người dùng.
+
+Trong đề tài, em dùng Claude Code cho các việc sau:
+
+- Tra cứu tài liệu và giải thích mã khi tìm hiểu các công nghệ mới như Riverpod, Spring Security, Flyway hay pgvector.
+- Sinh mã theo khuôn mẫu đã có trong dự án (thêm endpoint, màn hình, migration) và viết các ca kiểm thử, sau đó em đọc lại, chạy thử và chỉnh sửa trước khi đưa vào nhánh chính.
+- Rà soát mã (code review) để phát hiện lỗi về xử lý đồng thời, phân quyền và trường hợp biên.
+- Hỗ trợ soạn tài liệu thiết kế trong thư mục `docs/` và vẽ các sơ đồ UML bằng Mermaid dùng trong báo cáo này.
+
+#### c. Nguyên tắc sử dụng công cụ AI
+
+Để bảo đảm kết quả là của em và đúng với yêu cầu, em đặt ra một số nguyên tắc khi dùng công cụ AI: các quyết định về phạm vi, kiến trúc và thiết kế dữ liệu do em đưa ra; mọi đoạn mã do AI đề xuất đều được đọc hiểu, chạy kiểm thử và chỉnh sửa trước khi lưu vào kho mã nguồn; không đưa khóa bí mật, mật khẩu hay dữ liệu cá nhân của người dùng vào lời nhắc gửi cho công cụ AI. Công cụ AI giúp rút ngắn thời gian cho các phần việc lặp lại, nhưng không thay thế việc hiểu và chịu trách nhiệm về mã nguồn.
+
+### 1.2.8. Công cụ hỗ trợ khác
 
 - **Docker và Docker Compose.** Docker đóng gói ứng dụng và môi trường chạy vào các container; Docker Compose mô tả nhiều container trong một tệp cấu hình để chạy bằng một lệnh. Trong `infra/compose.yaml`, em dùng Compose để chạy PostgreSQL 17 và Mailpit. Môi trường thử nghiệm (staging) chạy toàn bộ các thành phần bằng Docker. Docker cũng là điều kiện để chạy kiểm thử backend với Testcontainers.
 - **Git và GitHub.** Git là hệ thống quản lý phiên bản phân tán, dùng để lưu lịch sử thay đổi mã nguồn và tách nhánh phát triển; mã nguồn được lưu trên GitHub. Các khóa bí mật (khóa JWT, mật khẩu cơ sở dữ liệu, khóa Gemini) không đưa vào kho mã nguồn mà được loại trừ bằng `.gitignore`.
@@ -329,4 +352,4 @@ Em chọn bộ ba này vì đây là lựa chọn phổ biến, nhiều tài li�
 
 ## 1.3. Kết luận chương
 
-Chương này đã trình bày lý do chọn đề tài, mục tiêu, phạm vi và kết quả dự kiến của ứng dụng VieGym, sau đó phân tích các công nghệ được lựa chọn cho từng thành phần của hệ thống: Flutter và Riverpod cho ứng dụng di động, Spring Boot và Spring Security cho backend, PostgreSQL cho lưu trữ, FastAPI và Google Gemini cho trợ lý AI (kèm kho tri thức RAG trên pgvector và sinh JSON có cấu trúc cho chức năng gợi ý), React với TypeScript và Vite cho trang quản trị, cùng các công cụ hỗ trợ. Kiến trúc nhiều thành phần giao tiếp với nhau qua REST API và JSON, trong đó backend là đầu mối duy nhất truy cập cơ sở dữ liệu và dịch vụ AI, giúp kiểm soát quyền truy cập và bảo vệ dữ liệu người dùng. Trên cơ sở đó, Chương II sẽ đi vào phân tích yêu cầu và thiết kế chi tiết hệ thống VieGym.
+Chương này đã trình bày lý do chọn đề tài, mục tiêu, phạm vi và kết quả dự kiến của ứng dụng VieGym, sau đó phân tích các công nghệ được lựa chọn cho từng thành phần của hệ thống: Flutter và Riverpod cho ứng dụng di động, Spring Boot và Spring Security cho backend, PostgreSQL cho lưu trữ, FastAPI và Google Gemini cho trợ lý AI (kèm kho tri thức RAG trên pgvector và sinh JSON có cấu trúc cho chức năng gợi ý), React với TypeScript và Vite cho trang quản trị, các công cụ AI hỗ trợ phát triển như Google AI Studio và Claude Code, cùng các công cụ hỗ trợ khác. Kiến trúc nhiều thành phần giao tiếp với nhau qua REST API và JSON, trong đó backend là đầu mối duy nhất truy cập cơ sở dữ liệu và dịch vụ AI, giúp kiểm soát quyền truy cập và bảo vệ dữ liệu người dùng. Trên cơ sở đó, Chương II sẽ đi vào phân tích yêu cầu và thiết kế chi tiết hệ thống VieGym.

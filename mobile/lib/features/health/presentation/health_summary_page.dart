@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/number_format.dart';
 import '../../../core/ui/gym_ui.dart';
+import '../../ai/insight/application/insight_providers.dart';
+import '../../ai/insight/presentation/health_coach_card.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../auth/presentation/logout_button.dart';
 import '../../weight/presentation/weight_page.dart';
@@ -22,6 +24,7 @@ class HealthSummaryPage extends ConsumerWidget {
         builder: (_) => HealthProfileFormPage(initial: data.profile),
       ),
     );
+    if (saved == true) ref.invalidate(healthInsightProvider);
     if (saved == true && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Đã lưu hồ sơ và tính lại mục tiêu.')),
@@ -46,7 +49,10 @@ class HealthSummaryPage extends ConsumerWidget {
       ),
       body: RefreshIndicator(
         color: GymColors.vibrantGreen,
-        onRefresh: () => ref.refresh(healthProfileProvider.future),
+        onRefresh: () {
+          ref.invalidate(healthInsightProvider);
+          return ref.refresh(healthProfileProvider.future);
+        },
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
           children: [
@@ -212,6 +218,7 @@ class HealthSummaryPage extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 14),
+            const HealthCoachCard(),
             GymCard(
               padding: const EdgeInsets.all(18),
               child: Column(

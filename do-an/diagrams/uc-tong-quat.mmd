@@ -1,35 +1,33 @@
 flowchart LR
-    G["«actor»<br/>Khách"]
     U["«actor»<br/>Người dùng"]
-    A["«actor»<br/>Quản trị viên"]
     AI["«actor»<br/>Dịch vụ AI<br/>(Gemini)"]
-    EM["«actor»<br/>Dịch vụ Email"]
     subgraph VG["Hệ thống VieGym"]
-        g1(["Xác thực tài khoản"])
-        g2(["Quản lý hồ sơ sức khỏe và chỉ số"])
-        g3(["Tra cứu thư viện bài tập"])
-        g4(["Quản lý giáo án và lịch tập"])
-        g5(["Ghi buổi tập, xem lịch sử và tiến bộ"])
-        g6(["Tìm món ăn và lập thực đơn"])
-        g7(["Theo dõi cân nặng"])
-        g8(["Xem dashboard"])
-        g9(["Hỏi chatbot AI"])
-        g11(["Nhận nhắc nhở, đánh giá và gợi ý của AI"])
-        g10(["Quản trị bài tập, món ăn, người dùng"])
+        subgraph LT["Nhóm luyện tập"]
+            a1(["Xây dựng giáo án tập luyện"])
+            a2(["Lập lịch tập tuần"])
+            a3(["Thực hiện và ghi buổi tập"])
+            a4(["Theo dõi kết quả tập luyện"])
+        end
+        subgraph DD["Nhóm sức khỏe và dinh dưỡng"]
+            b1(["Thiết lập hồ sơ sức khỏe và mục tiêu dinh dưỡng"])
+            b2(["Lập thực đơn ngày"])
+            b3(["Theo dõi cân nặng"])
+        end
+        subgraph TL["Nhóm trợ lý AI"]
+            c1(["Hỏi đáp với chatbot AI"])
+            c2(["Nhận nhắc nhở và đánh giá quá trình"])
+        end
     end
-    G --- g1
-    U --- g1
-    A --- g1
-    U --- g2
-    U --- g3
-    U --- g4
-    U --- g5
-    U --- g6
-    U --- g7
-    U --- g8
-    U --- g9
-    U --- g11
-    A --- g10
-    g9 --- AI
-    g11 --- AI
-    g1 --- EM
+    U --- a1
+    U --- a2
+    U --- a3
+    U --- a4
+    U --- b1
+    U --- b2
+    U --- b3
+    U --- c1
+    U --- c2
+    a1 --- AI
+    b2 --- AI
+    c1 --- AI
+    c2 --- AI

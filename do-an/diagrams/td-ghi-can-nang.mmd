@@ -1,0 +1,47 @@
+%%{init: {"sequence": {"actorMargin": 10, "width": 140, "wrap": true, "messageMargin": 24, "noteMargin": 6, "boxMargin": 6, "messageFontSize": 15, "actorFontSize": 15, "noteFontSize": 14}}}%%
+sequenceDiagram
+  actor U as Người dùng
+  participant WP as WeightPage
+  participant WF as WeightFormSheet
+  participant WC as WeightLogController
+  participant WS as WeightLogService
+  participant UR as UserRepository
+  participant DB as JdbcTemplate (bảng weight_logs)
+  U->>WP: Mở màn hình cân nặng, chọn khoảng thời gian
+  WP->>WC: GET /api/v1/weight-logs?from=&to=
+  WC->>WS: list(userId, from, to)
+  alt from sau to
+    WS-->>WC: ApiException 400 VALIDATION_ERROR (from)
+    WC-->>WP: 400
+  else Khoảng ngày vượt 366 ngày
+    WS-->>WC: ApiException 400 VALIDATION_ERROR (to)
+    WC-->>WP: 400
+  else Hợp lệ
+    WS->>DB: SELECT weight_logs của user trong khoảng, sắp theo log_date
+    WS-->>WC: WeightLogList
+    WC-->>WP: 200
+    WP->>U: Biểu đồ và danh sách cân nặng
+  end
+  U->>WP: Bấm ghi cân nặng
+  WP->>WF: Mở WeightFormSheet
+  U->>WF: Chọn ngày đo, nhập cân nặng và ghi chú
+  WF->>WC: POST /api/v1/weight-logs (logDate, weightKg, note)
+  WC->>WS: save(userId, request)
+  alt Thiếu ngày, cân nặng ngoài 30 đến 300 kg, quá 1 chữ số thập phân hoặc ghi chú dài hơn 500 ký tự
+    WC-->>WF: 400 VALIDATION_ERROR (Bean Validation)
+  else Ngày đo ở tương lai
+    WS->>UR: findById(userId), lấy múi giờ, xác định hôm nay
+    WS-->>WC: ApiException 400 VALIDATION_ERROR (logDate)
+    WC-->>WF: 400
+  else Hợp lệ
+    WS->>DB: INSERT ... ON CONFLICT (user_id, log_date) DO UPDATE
+    alt Chưa có bản ghi của ngày đó
+      WS-->>WC: SaveResult (created = true)
+      WC-->>WF: 201 Created (WeightLogItem)
+    else Đã có bản ghi cùng ngày
+      WS-->>WC: SaveResult (created = false), ghi đè cân nặng và ghi chú
+      WC-->>WF: 200 OK (WeightLogItem)
+    end
+    WF->>WP: Đóng sheet, tải lại danh sách và dashboard
+    WP->>U: Cập nhật biểu đồ cân nặng
+  end

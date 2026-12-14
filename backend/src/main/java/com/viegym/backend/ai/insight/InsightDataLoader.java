@@ -46,6 +46,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class InsightDataLoader {
     static final int TRAINING_WINDOW_DAYS = 28;
     static final int NUTRITION_TREND_DAYS = 7;
+    static final int WEIGHT_WINDOW_DAYS = 30;
 
     private final UserRepository userRepository;
     private final HealthProfileRepository profileRepository;
@@ -117,6 +118,23 @@ public class InsightDataLoader {
                                    List<MealItemCtx> todayMeals, TargetsCtx todayTotals, TrendCtx last7Days) {
     }
 
+    public record WeightPointCtx(LocalDate date, BigDecimal kg) {
+    }
+
+    public record WeightCtx(int windowDays, List<WeightPointCtx> logs, BigDecimal latestKg, BigDecimal changeKg) {
+    }
+
+    public record HealthTrainingCtx(TrainingStatsCtx stats, String activeProgramName) {
+    }
+
+    public record HealthNutritionCtx(TrendCtx last7Days, int daysWithPlan, int plannedEntries, int eatenEntries,
+                                     TargetsCtx todayTotals) {
+    }
+
+    public record HealthContext(LocalDate today, String weekday, ProfileCtx profile, TargetsCtx targets,
+                                HealthTrainingCtx training, HealthNutritionCtx nutrition, WeightCtx weight) {
+    }
+
     // ---------- ảnh chụp dữ liệu cho service ----------
 
     public record Basics(User user, LocalDate today, ProfileCtx profile, NutritionTarget target) {
@@ -132,6 +150,9 @@ public class InsightDataLoader {
         public boolean isToday() {
             return date.equals(today);
         }
+    }
+
+    public record HealthSnapshot(LocalDate today, boolean hasData, HealthContext context) {
     }
 
     /** Hồ sơ bắt buộc (409 PROFILE_REQUIRED). */
@@ -240,6 +261,14 @@ public class InsightDataLoader {
         todayPlan.meals().forEach((type, entries) -> entries.forEach(e -> items.add(new MealItemCtx(type.name(),
             e.foodName(), e.servings(), e.kcal(), e.proteinG(), e.carbsG(), e.fatG()))));
         LocalDate trendFrom = today.minusDays(NUTRITION_TREND_DAYS - 1);
+        TrendCtx trend = trend(userId, trendFrom, today);
+        NutritionContext ctx = new NutritionContext(today, weekday(today), b.profile(), targets(b.target()), items,
+            nutrients(todayPlan.totals()), trend);
+        LocalTime nowTime = LocalTime.now(clock.withZone(ZoneId.of(b.user().getTimezone())));
+        return new NutritionSnapshot(day, today, nowTime, plan, ctx);
+    }
+
+    private TrendCtx trend(UUID userId, LocalDate from, LocalDate to) {
         List<BigDecimal[]> days = jdbc.query("""
             SELECT sum(e.servings * e.kcal_per_serving_snapshot), sum(e.servings * e.protein_per_serving_snapshot),
                    sum(e.servings * e.carbs_per_serving_snapshot), sum(e.servings * e.fat_per_serving_snapshot)
@@ -247,13 +276,43 @@ public class InsightDataLoader {
             WHERE p.user_id = ? AND p.plan_date BETWEEN ? AND ?
             GROUP BY p.plan_date
             """, (rs, n) -> new BigDecimal[] {rs.getBigDecimal(1), rs.getBigDecimal(2), rs.getBigDecimal(3),
-            rs.getBigDecimal(4)}, userId, trendFrom, today);
-        TrendCtx trend = new TrendCtx(NUTRITION_TREND_DAYS, days.size(), avg(days, 0), avg(days, 1), avg(days, 2),
+            rs.getBigDecimal(4)}, userId, from, to);
+        return new TrendCtx(NUTRITION_TREND_DAYS, days.size(), avg(days, 0), avg(days, 1), avg(days, 2),
             avg(days, 3));
-        NutritionContext ctx = new NutritionContext(today, weekday(today), b.profile(), targets(b.target()), items,
-            nutrients(todayPlan.totals()), trend);
-        LocalTime nowTime = LocalTime.now(clock.withZone(ZoneId.of(b.user().getTimezone())));
-        return new NutritionSnapshot(day, today, nowTime, plan, ctx);
+    }
+
+    /** Đánh giá sức khỏe tổng hợp: tập 28 ngày + ăn 7 ngày + cân nặng 30 ngày (docs/48). */
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public HealthSnapshot health(UUID userId) {
+        TrainingSnapshot t = training(userId);
+        Basics b = basics(userId);
+        LocalDate today = b.today();
+        LocalDate trendFrom = today.minusDays(NUTRITION_TREND_DAYS - 1);
+        TrendCtx trend = trend(userId, trendFrom, today);
+        int[] counts = jdbc.queryForObject("""
+            SELECT count(DISTINCT p.id), count(e.id), count(e.id) FILTER (WHERE e.eaten_at IS NOT NULL)
+            FROM meal_plans p JOIN meal_entries e ON e.meal_plan_id = p.id
+            WHERE p.user_id = ? AND p.plan_date BETWEEN ? AND ?
+            """, (rs, n) -> new int[] {rs.getInt(1), rs.getInt(2), rs.getInt(3)}, userId, trendFrom, today);
+        HealthNutritionCtx nutrition = new HealthNutritionCtx(trend, counts[0], counts[1], counts[2],
+            nutrients(mealPlanService.get(userId, today).totals()));
+
+        LocalDate weightFrom = today.minusDays(WEIGHT_WINDOW_DAYS - 1);
+        List<WeightPointCtx> points = jdbc.query("""
+            SELECT log_date, weight_kg FROM weight_logs WHERE user_id = ? AND log_date BETWEEN ? AND ?
+            ORDER BY log_date
+            """, (rs, n) -> new WeightPointCtx(rs.getObject(1, LocalDate.class), rs.getBigDecimal(2)), userId,
+            weightFrom, today);
+        BigDecimal latest = points.isEmpty() ? null : points.get(points.size() - 1).kg();
+        BigDecimal change = points.isEmpty() ? null : latest.subtract(points.get(0).kg());
+        WeightCtx weight = new WeightCtx(WEIGHT_WINDOW_DAYS, points, latest, change);
+
+        TrainingStatsCtx stats = t.context().training();
+        ProgramCtx program = t.context().activeProgram();
+        HealthContext ctx = new HealthContext(today, weekday(today), b.profile(), targets(b.target()), 
+            new HealthTrainingCtx(stats, program == null ? null : program.name()), nutrition, weight);
+        boolean hasData = stats.sessions() > 0 || counts[1] > 0 || !points.isEmpty();
+        return new HealthSnapshot(today, hasData, ctx);
     }
 
     /** Bài người dùng đã từng tập (ưu tiên khi lọc ứng viên, §5). */

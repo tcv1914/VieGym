@@ -31,20 +31,16 @@ class InsightApi {
   Future<Insight> trainingInsight() async =>
       Insight.fromJson(await _call('GET', '$_base/insights/training'));
 
-  Future<Insight> refreshTraining() async =>
-      Insight.fromJson(await _call('POST', '$_base/insights/training/refresh'));
-
   Future<Insight> nutritionInsight(DateTime date) async => Insight.fromJson(
     await _call('GET', '$_base/insights/nutrition?date=${isoDate(date)}'),
   );
 
-  Future<Insight> refreshNutrition(DateTime date) async => Insight.fromJson(
-    await _call(
-      'POST',
-      '$_base/insights/nutrition/refresh',
-      body: {'date': isoDate(date)},
-    ),
-  );
+  /// Đánh giá tổng hợp (tập luyện + ăn uống + cân nặng + hồ sơ) ở tab Sức khỏe.
+  Future<Insight> healthInsight() async =>
+      Insight.fromJson(await _call('GET', '$_base/insights/health'));
+
+  Future<Insight> refreshHealth() async =>
+      Insight.fromJson(await _call('POST', '$_base/insights/health/refresh'));
 
   /// Cùng [clientRequestId] → server trả lại đúng kết quả đã lưu, không gọi AI lần nữa.
   Future<ProgramSuggestion> suggestProgram({

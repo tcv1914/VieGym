@@ -3,7 +3,6 @@ package com.viegym.backend.ai.insight;
 import com.viegym.backend.ai.insight.InsightDtos.InsightView;
 import com.viegym.backend.ai.insight.InsightDtos.MealSuggestion;
 import com.viegym.backend.ai.insight.InsightDtos.MealSuggestionRequest;
-import com.viegym.backend.ai.insight.InsightDtos.NutritionRefreshRequest;
 import com.viegym.backend.ai.insight.InsightDtos.ProgramSuggestion;
 import com.viegym.backend.ai.insight.InsightDtos.ProgramSuggestionRequest;
 import com.viegym.backend.common.security.AuthenticatedUser;
@@ -41,11 +40,6 @@ public class AiInsightController {
         return insightService.training(currentUser.userId());
     }
 
-    @PostMapping("/insights/training/refresh")
-    public InsightView refreshTraining(@AuthenticationPrincipal AuthenticatedUser currentUser) {
-        return insightService.refreshTraining(currentUser.userId());
-    }
-
     @GetMapping("/insights/nutrition")
     public InsightView nutrition(@AuthenticationPrincipal AuthenticatedUser currentUser,
                                  @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
@@ -53,10 +47,14 @@ public class AiInsightController {
         return insightService.nutrition(currentUser.userId(), date);
     }
 
-    @PostMapping("/insights/nutrition/refresh")
-    public InsightView refreshNutrition(@AuthenticationPrincipal AuthenticatedUser currentUser,
-                                        @RequestBody(required = false) NutritionRefreshRequest request) {
-        return insightService.refreshNutrition(currentUser.userId(), request);
+    @GetMapping("/insights/health")
+    public InsightView health(@AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return insightService.health(currentUser.userId());
+    }
+
+    @PostMapping("/insights/health/refresh")
+    public InsightView refreshHealth(@AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return insightService.refreshHealth(currentUser.userId());
     }
 
     @PostMapping("/program-suggestions")

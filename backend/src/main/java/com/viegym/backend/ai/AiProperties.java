@@ -26,6 +26,8 @@ public record AiProperties(
     @NotNull Duration connectTimeout,
     /** BR-AI04: timeout gọi AI 30 giây (tổng thời gian chờ ai-service). */
     @NotNull Duration timeout,
+    /** false → bỏ mọi hạn mức lượt AI (phút/ngày, đánh giá lại, gợi ý). Env AI_LIMITS_ENABLED. */
+    boolean limitsEnabled,
     @Min(1) int perMinute,
     @Min(1) int perDay,
     /** BR-AI03: tối đa 10 tin nhắn gần nhất của hội thoại. */

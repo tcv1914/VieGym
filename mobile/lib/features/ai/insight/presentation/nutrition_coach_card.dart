@@ -28,7 +28,6 @@ class NutritionCoachCard extends ConsumerWidget {
     return CoachCard(
       insight: ref.watch(provider),
       onRetry: () => ref.invalidate(provider),
-      onRefresh: ref.read(provider.notifier).refreshEvaluation,
       onProfileFilled: () => ref.invalidate(provider),
       suggestLabel: 'AI gợi ý thực đơn',
       onSuggest: () async {

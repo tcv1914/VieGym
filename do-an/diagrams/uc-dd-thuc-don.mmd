@@ -1,0 +1,25 @@
+flowchart LR
+    U["«actor»<br/>Người dùng"]
+    AI["«actor»<br/>Dịch vụ AI<br/>(Gemini)"]
+    subgraph VG["Lập thực đơn ngày"]
+        n3(["Xem thực đơn theo ngày"])
+        n4(["Thêm món vào bữa"])
+        n1(["Tìm món ăn"])
+        n5(["Sửa khẩu phần hoặc đổi bữa"])
+        n6(["Xóa món khỏi thực đơn"])
+        n7(["Tính lại tổng dinh dưỡng"])
+        n8(["AI gợi ý thực đơn"])
+        n9(["Áp dụng thực đơn gợi ý"])
+    end
+    U --- n3
+    U --- n4
+    U --- n5
+    U --- n6
+    U --- n8
+    n4 -.->|"«include»"| n1
+    n4 -.->|"«include»"| n7
+    n5 -.->|"«include»"| n7
+    n6 -.->|"«include»"| n7
+    n9 -.->|"«extend»"| n8
+    n9 -.->|"«include»"| n4
+    n8 --- AI

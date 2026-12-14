@@ -2,13 +2,13 @@ package com.viegym.backend.ai.insight;
 
 import com.viegym.backend.ai.AiProperties;
 import com.viegym.backend.ai.insight.AiInsightStore.Row;
+import com.viegym.backend.ai.insight.InsightDataLoader.HealthSnapshot;
 import com.viegym.backend.ai.insight.InsightDataLoader.NutritionSnapshot;
 import com.viegym.backend.ai.insight.InsightDataLoader.TrainingSnapshot;
 import com.viegym.backend.ai.insight.InsightDtos.Domain;
 import com.viegym.backend.ai.insight.InsightDtos.Evaluation;
 import com.viegym.backend.ai.insight.InsightDtos.InsightView;
 import com.viegym.backend.ai.insight.InsightDtos.Kind;
-import com.viegym.backend.ai.insight.InsightDtos.NutritionRefreshRequest;
 import com.viegym.backend.ai.insight.InsightDtos.Reminder;
 import com.viegym.backend.auth.entity.User;
 import com.viegym.backend.auth.repository.UserRepository;
@@ -22,18 +22,19 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 
 /**
- * Nhắc nhở + đánh giá AI cho tab Tập luyện / Thực đơn (docs/45 §3, §4, §6). Đánh giá tự động 1 lần/ngày/domain
+ * Nhắc nhở cho tab Tập luyện / Thực đơn (docs/45) và đánh giá sức khỏe tổng hợp bằng AI (docs/48). Đánh giá tự động 1 lần/ngày
  * (cache trong ai_insights) và làm mới tối đa 2 lần/ngày/domain. Gọi AI ngoài giao dịch DB (BR-AI05).
  */
 @Service
 public class InsightService {
     static final int REFRESHES_PER_DAY = 2;
     static final int SUGGESTIONS_PER_DAY = 3;
+    /** refreshesLeft/suggestionsLeft khi tắt hạn mức. */
+    static final int UNLIMITED = -1;
     static final int MAX_SUMMARY = 600;
     static final int MAX_POINTS = 3;
     static final int MAX_POINT = 200;
@@ -67,36 +68,42 @@ public class InsightService {
                             boolean canSuggest, List<Reminder> reminders, Object context, String task) {
     }
 
+    /** Chỉ nhắc nhở + trạng thái gợi ý; không gọi AI, không đánh giá (docs/48). */
     public InsightView training(UUID userId) {
-        return run(prepareTraining(userId), false);
-    }
-
-    public InsightView refreshTraining(UUID userId) {
-        return run(prepareTraining(userId), true);
+        return withoutEvaluation(prepareTraining(userId));
     }
 
     public InsightView nutrition(UUID userId, LocalDate date) {
-        return run(prepareNutrition(userId, date), false);
+        return withoutEvaluation(prepareNutrition(userId, date));
     }
 
-    /** Chỉ hôm nay (theo múi giờ user); khác → 422 VALIDATION_ERROR (docs/45 §11.2). */
-    public InsightView refreshNutrition(UUID userId, NutritionRefreshRequest request) {
-        LocalDate date = request == null ? null : request.date();
-        Prepared prepared = prepareNutrition(userId, date);
-        if (date != null && !date.equals(prepared.today())) {
-            throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "VALIDATION_ERROR", "Dữ liệu không hợp lệ",
-                Map.of("date", "Chỉ đánh giá lại được thực đơn hôm nay"));
-        }
-        return run(prepared, true);
+    public InsightView health(UUID userId) {
+        return run(prepareHealth(userId), false);
+    }
+
+    public InsightView refreshHealth(UUID userId) {
+        return run(prepareHealth(userId), true);
+    }
+
+    private InsightView withoutEvaluation(Prepared p) {
+        return view(p, null, null, 0, suggestionsLeft(p.user().getId(), p.domain(), p.today()));
+    }
+
+    private Prepared prepareHealth(UUID userId) {
+        HealthSnapshot s = loader.health(userId);
+        User user = userRepository.findById(userId).orElseThrow(InsightErrors::userNotFound);
+        String task = "Đánh giá tổng hợp sức khỏe (ngày " + s.today() + "): tập luyện 28 ngày qua, ăn uống 7 ngày "
+            + "qua (so với mục tiêu dinh dưỡng, tỉ lệ món đã ăn) và cân nặng so với mục tiêu trong hồ sơ. Nêu điểm "
+            + "tốt, điểm cần cải thiện và tối đa 3 việc nên làm trong tuần tới.";
+        return new Prepared(Domain.HEALTH, user, s.today(), s.hasData(), s.hasData(), false, List.of(), s.context(),
+            task);
     }
 
     private Prepared prepareTraining(UUID userId) {
         TrainingSnapshot s = loader.training(userId);
         User user = userRepository.findById(userId).orElseThrow(InsightErrors::userNotFound);
-        String task = "Đánh giá quá trình tập 28 ngày qua (ngày " + s.today() + ") so với giáo án đang dùng và "
-            + "mục tiêu. Nêu điểm tốt, điểm cần cải thiện và tối đa 3 việc nên làm trong tuần tới.";
-        return new Prepared(Domain.TRAINING, user, s.today(), s.hasActivePlan(), s.hasActivePlan(),
-            !s.hasActivePlan(), InsightReminders.training(s), s.context(), task);
+        return new Prepared(Domain.TRAINING, user, s.today(), s.hasActivePlan(), false,
+            !s.hasActivePlan(), InsightReminders.training(s), s.context(), null);
     }
 
     private Prepared prepareNutrition(UUID userId, LocalDate date) {
@@ -105,10 +112,8 @@ public class InsightService {
         boolean hasEntries = s.plan().entryCount() > 0;
         boolean canSuggest = s.plan().meals().get(MealType.BREAKFAST).isEmpty()
             || s.plan().meals().get(MealType.LUNCH).isEmpty() || s.plan().meals().get(MealType.DINNER).isEmpty();
-        String task = "Đánh giá thực đơn hôm nay (" + s.today() + ") và xu hướng 7 ngày gần nhất so với mục tiêu. "
-            + "Nêu điểm tốt, điểm cần điều chỉnh và tối đa 3 gợi ý cụ thể cho các bữa còn lại hoặc ngày mai.";
-        return new Prepared(Domain.NUTRITION, user, s.today(), hasEntries, s.isToday() && hasEntries, canSuggest,
-            InsightReminders.nutrition(s), s.context(), task);
+        return new Prepared(Domain.NUTRITION, user, s.today(), hasEntries, false, canSuggest,
+            InsightReminders.nutrition(s), s.context(), null);
     }
 
     private InsightView run(Prepared p, boolean refresh) {
@@ -126,8 +131,9 @@ public class InsightService {
                 invalidToday = true;
             }
         }
-        int suggestionsLeft = suggestionsLeft(p.user().getId(), p.domain(), p.today());
-        int refreshesLeft = Math.max(0, REFRESHES_PER_DAY - refreshesUsed);
+        int suggestionsLeft = 0;
+        // -1 = không giới hạn (viegym.ai.limits-enabled=false).
+        int refreshesLeft = properties.limitsEnabled() ? Math.max(0, REFRESHES_PER_DAY - refreshesUsed) : UNLIMITED;
 
         if (!p.eligible()) {
             return view(p, null, null, refreshesLeft, suggestionsLeft);
@@ -150,22 +156,22 @@ public class InsightService {
                 return view(p, null, e.getCode(), refreshesLeft, suggestionsLeft);
             }
         }
-        if (refreshesUsed >= REFRESHES_PER_DAY) {
+        if (properties.limitsEnabled() && refreshesUsed >= REFRESHES_PER_DAY) {
             throw InsightErrors.refreshLimit();
         }
         if (!properties.enabled()) {
             throw InsightErrors.disabled();
         }
         Evaluation evaluation = evaluate(p, TRIGGER_REFRESH);
-        return view(p, evaluation, null, refreshesLeft - 1, suggestionsLeft);
+        return view(p, evaluation, null, refreshesLeft == UNLIMITED ? UNLIMITED : refreshesLeft - 1,
+            suggestionsLeft);
     }
 
     /** Ném ApiException với mã AI_RATE_LIMITED / AI_UNAVAILABLE / AI_INVALID_OUTPUT. */
     private Evaluation evaluate(Prepared p, String trigger) {
         User user = p.user();
         int left = quota.require(user, now());
-        String system = p.domain() == Domain.TRAINING ? InsightPrompts.EVALUATION_TRAINING
-            : InsightPrompts.EVALUATION_NUTRITION;
+        String system = InsightPrompts.EVALUATION_HEALTH;
         String request = json.write(Map.of("trigger", trigger, "date", p.today().toString()));
         StructuredGenerator.Result<Evaluation> result;
         try {
@@ -206,7 +212,11 @@ public class InsightService {
         return errors.isEmpty() ? new Evaluation(InsightJson.truncate(summary, MAX_SUMMARY), points, null) : null;
     }
 
+    /** -1 = không giới hạn. */
     int suggestionsLeft(UUID userId, Domain domain, LocalDate today) {
+        if (!properties.limitsEnabled()) {
+            return UNLIMITED;
+        }
         Kind kind = domain == Domain.TRAINING ? Kind.PROGRAM_SUGGESTION : Kind.MEAL_SUGGESTION;
         long used = store.forDay(userId, domain, today, kind).stream().filter(Row::succeeded).count();
         return (int) Math.max(0, SUGGESTIONS_PER_DAY - used);

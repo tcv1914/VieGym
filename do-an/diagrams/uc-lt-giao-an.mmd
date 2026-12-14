@@ -1,0 +1,28 @@
+flowchart LR
+    U["«actor»<br/>Người dùng"]
+    AI["«actor»<br/>Dịch vụ AI<br/>(Gemini)"]
+    subgraph VG["Xây dựng giáo án tập luyện"]
+        p1(["Xem giáo án mẫu"])
+        p2(["Tạo giáo án từ mẫu"])
+        p3(["Tự soạn giáo án"])
+        p8(["Tra cứu bài tập"])
+        p9(["AI gợi ý giáo án"])
+        p4(["Sửa giáo án"])
+        p5(["Kích hoạt giáo án"])
+        p6(["Xóa giáo án"])
+        p7(["Hủy các lịch chưa tập của giáo án"])
+    end
+    U --- p1
+    U --- p2
+    U --- p3
+    U --- p9
+    U --- p4
+    U --- p5
+    U --- p6
+    p3 -.->|"«include»"| p8
+    p4 -.->|"«include»"| p8
+    p9 -.->|"«extend»"| p3
+    p5 -.->|"«extend»"| p2
+    p5 -.->|"«extend»"| p3
+    p7 -.->|"«extend»"| p6
+    p9 --- AI

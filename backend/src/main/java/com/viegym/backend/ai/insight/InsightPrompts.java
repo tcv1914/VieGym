@@ -21,16 +21,12 @@ final class InsightPrompts {
         - Trả lời đúng một JSON object theo schema được yêu cầu, không thêm trường khác, không markdown bao ngoài.
         """;
 
-    static final String EVALUATION_TRAINING = BASE + """
-        Nhiệm vụ: đánh giá ngắn quá trình tập luyện 28 ngày gần nhất so với giáo án đang dùng và mục tiêu của \
-        người dùng. "summary" tối đa 400 ký tự; "points" tối đa 3 gợi ý hành động cụ thể, mỗi ý tối đa 150 ký tự. \
-        Có thể dùng **in đậm** Markdown cho từ khóa quan trọng.
-        """;
-
-    static final String EVALUATION_NUTRITION = BASE + """
-        Nhiệm vụ: đánh giá ngắn thực đơn hôm nay và xu hướng 7 ngày gần nhất so với mục tiêu kcal/đạm/bột \
-        đường/béo. "summary" tối đa 400 ký tự; "points" tối đa 3 gợi ý điều chỉnh cụ thể, mỗi ý tối đa 150 ký tự. \
-        Có thể dùng **in đậm** Markdown cho từ khóa quan trọng.
+    static final String EVALUATION_HEALTH = BASE + """
+        Nhiệm vụ: đánh giá tổng hợp sức khỏe của người dùng từ tập luyện 28 ngày, ăn uống 7 ngày (so với mục \
+        tiêu kcal/đạm/bột đường/béo và tỉ lệ món đã ăn trên món đã lên thực đơn) và cân nặng 30 ngày so với \
+        mục tiêu trong hồ sơ. Phần nào thiếu dữ liệu thì nói rõ là thiếu, đừng suy đoán. "summary" tối đa 400 \
+        ký tự; "points" tối đa 3 việc nên làm trong tuần tới, mỗi ý tối đa 150 ký tự. Có thể dùng **in đậm** \
+        Markdown cho từ khóa quan trọng.
         """;
 
     static final String PROGRAM = BASE + """
