@@ -1,0 +1,18 @@
+flowchart LR
+    U["«actor»<br/>Người dùng"]
+    subgraph VG["Thực hiện và ghi buổi tập"]
+        w1(["Ghi buổi tập theo lịch"])
+        w6(["Ghi buổi tập tự do"])
+        w2(["Lưu nhật ký từng hiệp"])
+        w3(["Cập nhật lịch sang COMPLETED"])
+        w4(["Thêm bài từ thư viện"])
+        w5(["Thông báo kỷ lục mới"])
+    end
+    U --- w1
+    U --- w6
+    w1 -.->|"«include»"| w2
+    w1 -.->|"«include»"| w3
+    w6 -.->|"«include»"| w2
+    w6 -.->|"«include»"| w4
+    w5 -.->|"«extend»"| w1
+    w5 -.->|"«extend»"| w6

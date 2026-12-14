@@ -274,9 +274,9 @@ function phieuDeTai() {
     new Paragraph({ spacing: { before: 240 }, alignment: AlignmentType.JUSTIFIED, children: [new TextRun({ text: '1/ Tên đồ án tốt nghiệp: ', bold: true }), new TextRun(TITLE)] }),
     new Paragraph({ children: [new TextRun({ text: '2/ Nội dung chính của đồ án:', bold: true })] }),
     item('Tìm hiểu yêu cầu của ứng dụng hỗ trợ luyện tập và dinh dưỡng cho người Việt.'),
-    item('Tìm hiểu công nghệ: Flutter, Spring Boot, PostgreSQL, FastAPI và mô hình ngôn ngữ lớn Gemini.'),
-    item('Phân tích, thiết kế hệ thống: use case, kịch bản, biểu đồ lớp, biểu đồ tuần tự, cơ sở dữ liệu, API.'),
-    item('Cài đặt ứng dụng di động, máy chủ, dịch vụ AI, trang quản trị và kiểm thử hệ thống.'),
+    item('Tìm hiểu công nghệ: Flutter, Spring Boot, PostgreSQL, FastAPI, mô hình ngôn ngữ lớn Gemini và các công cụ AI hỗ trợ phát triển.'),
+    item('Phân tích, thiết kế hệ thống: use case, kịch bản, biểu đồ lớp, biểu đồ tuần tự (kèm API), cơ sở dữ liệu.'),
+    item('Cài đặt ứng dụng di động, máy chủ, dịch vụ AI và trang quản trị.'),
     new Paragraph({ children: [new TextRun({ text: '3/ Cơ sở dữ liệu ban đầu: ', bold: true }), new TextRun('dữ liệu dinh dưỡng món ăn Việt Nam (Viện Dinh dưỡng Quốc gia), thư viện bài tập có hình minh họa.')] }),
     new Paragraph({ children: [new TextRun({ text: '4/ Ngày giao đồ án: ', bold: true })] }),
     new Paragraph({ children: [new TextRun({ text: '5/ Ngày nộp đồ án: ', bold: true })] }),
@@ -289,7 +289,9 @@ function phieuDeTai() {
     P('(Ký, ghi rõ họ tên)', { indent: { left: 567 } }, { italics: true }),
   ];
 }
-function frontTitle(t) {
+// inToc: dùng Heading 1 để mục này hiện trong MỤC LỤC (danh mục hình, bảng, từ viết tắt)
+function frontTitle(t, inToc = true) {
+  if (inToc) return new Paragraph({ heading: HeadingLevel.HEADING_1, pageBreakBefore: true, children: [new TextRun(t)] });
   return new Paragraph({ alignment: AlignmentType.CENTER, pageBreakBefore: true, spacing: { after: 240 }, children: [new TextRun({ text: t, bold: true, size: 28 })] });
 }
 const ABBR = [
@@ -298,8 +300,8 @@ const ABBR = [
   ['BMR', 'Basal Metabolic Rate – Tỷ lệ trao đổi chất cơ bản'], ['CRUD', 'Create, Read, Update, Delete – Thêm, đọc, sửa, xóa'],
   ['CSDL', 'Cơ sở dữ liệu'], ['DTO', 'Data Transfer Object – Đối tượng truyền dữ liệu'], ['HTTP', 'Hypertext Transfer Protocol'],
   ['JPA', 'Jakarta Persistence API'], ['JSON', 'JavaScript Object Notation'], ['JWT', 'JSON Web Token'],
-  ['LLM', 'Large Language Model – Mô hình ngôn ngữ lớn'], ['REST', 'Representational State Transfer'],
-  ['SDK', 'Software Development Kit – Bộ công cụ phát triển phần mềm'], ['TDEE', 'Total Daily Energy Expenditure – Tổng năng lượng tiêu hao mỗi ngày'],
+  ['LLM', 'Large Language Model – Mô hình ngôn ngữ lớn'], ['RAG', 'Retrieval-Augmented Generation – Truy xuất tăng cường sinh văn bản'], ['REST', 'Representational State Transfer'],
+  ['SDK', 'Software Development Kit – Bộ công cụ phát triển phần mềm'], ['SQL', 'Structured Query Language – Ngôn ngữ truy vấn có cấu trúc'], ['TDEE', 'Total Daily Energy Expenditure – Tổng năng lượng tiêu hao mỗi ngày'],
   ['UC', 'Use case – Ca sử dụng'], ['UI', 'User Interface – Giao diện người dùng'], ['UML', 'Unified Modeling Language – Ngôn ngữ mô hình hóa thống nhất'],
 ];
 function abbrTable() {
@@ -318,8 +320,7 @@ function main() {
 
   const front = [
     ...phieuDeTai(),
-    ...(moDau ? (() => { const c = convert(read(moDau), path.join(SRC, moDau)); return c; })() : []),
-    frontTitle('MỤC LỤC'),
+    frontTitle('MỤC LỤC', false),
     new TableOfContents('Mục lục', { hyperlink: true, headingStyleRange: '1-3' }),
     frontTitle('DANH MỤC HÌNH ẢNH'),
     new TableOfContents('Danh mục hình', { hyperlink: true, stylesWithLevels: [new StyleLevel('Hinh Caption', 1)] }),
@@ -327,6 +328,7 @@ function main() {
     new TableOfContents('Danh mục bảng', { hyperlink: true, stylesWithLevels: [new StyleLevel('Bang Caption', 1)] }),
     frontTitle('DANH MỤC TỪ VIẾT TẮT'),
     abbrTable(),
+    ...(moDau ? convert(read(moDau), path.join(SRC, moDau)) : []),
   ];
   chap = 0;
   const main = [];

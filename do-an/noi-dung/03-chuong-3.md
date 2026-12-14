@@ -1,6 +1,6 @@
-# CHƯƠNG III: KẾT QUẢ CÀI ĐẶT VÀ KIỂM THỬ ỨNG DỤNG VIEGYM
+# CHƯƠNG III: KẾT QUẢ CÀI ĐẶT ỨNG DỤNG VIEGYM
 
-Chương này trình bày môi trường cài đặt, kết quả xây dựng từng chức năng của hệ thống VieGym và kết quả kiểm thử. Số liệu kiểm thử trong chương được lấy từ các báo cáo kiểm tra theo ngày trong thư mục `docs/` của dự án, mỗi số liệu đều ghi rõ lấy từ báo cáo của ngày nào. Những nội dung chưa được kiểm thử tay trên thiết bị hoặc chưa hoàn tất được ghi đúng như tài liệu, không tính là đạt.
+Chương này trình bày môi trường cài đặt và kết quả xây dựng từng chức năng của hệ thống VieGym trên ứng dụng Android và trang quản trị. Các chức năng được trình bày theo thứ tự sử dụng, mỗi chức năng gồm ảnh chụp màn hình và mô tả những xử lý chính mà người dùng nhìn thấy.
 
 ## 3.1. Môi trường cài đặt hệ thống
 
@@ -17,7 +17,6 @@ Bảng: Công nghệ và phiên bản của từng thành phần
 | Dịch vụ AI (`ai-service/`) | Python 3.13, FastAPI 0.161.1, uvicorn 0.54.0, thư viện `google-genai`, mô hình sinh văn bản cấu hình bằng `GEMINI_MODEL` (khuyến nghị `gemini-2.5-flash`), mô hình nhúng `gemini-embedding-001` (768 chiều) |
 | Trang quản trị (`admin/`) | React 18.3.1, react-router-dom 6.30.6, TypeScript 5.6.3, Vite 5.4.21, Vitest 2.1.9 |
 | Hộp thư thử nghiệm | Mailpit v1.27 (nhận email đặt lại mật khẩu, không gửi ra Internet) |
-| Kiểm thử backend | JUnit, Testcontainers (PostgreSQL 17) |
 | Đóng gói | Docker Compose (môi trường phát triển và staging) |
 
 ### 3.1.2. Yêu cầu phần cứng và phần mềm
@@ -34,7 +33,7 @@ Bảng: Yêu cầu môi trường phát triển và thiết bị thử nghiệm
 | Kết nối điện thoại với máy chủ | `adb reverse tcp:8080 tcp:8080` (môi trường phát triển) hoặc `tcp:18080` (staging) |
 | Trình duyệt cho trang quản trị | Trình duyệt hiện đại truy cập `http://127.0.0.1:5173` (phát triển) hoặc `http://127.0.0.1:15173` (staging) |
 
-Ứng dụng chỉ hỗ trợ Android, chưa thử trên máy ảo (emulator) trong đợt kiểm thử cuối. Bản phát hành chỉ xin quyền `INTERNET` và chỉ cho phép HTTP thường tới `127.0.0.1` hoặc `localhost`; máy chủ khác bắt buộc dùng HTTPS.
+Ứng dụng chỉ hỗ trợ Android, chưa chạy thử trên máy ảo (emulator). Bản phát hành chỉ xin quyền `INTERNET` và chỉ cho phép HTTP thường tới `127.0.0.1` hoặc `localhost`; máy chủ khác bắt buộc dùng HTTPS.
 
 ### 3.1.3. Triển khai bằng Docker Compose và môi trường staging
 
@@ -275,8 +274,6 @@ Thao tác và hành vi của chức năng:
 - Thêm món hoặc hoàn thành buổi tập làm Tổng quan tải lại và phản ánh ngay. Khi tải lại bị lỗi, màn hình giữ số cũ kèm nút Thử lại.
 - Dữ liệu được tách theo người dùng; truyền `userId` khác trên yêu cầu bị bỏ qua.
 
-Theo báo cáo ngày 11, màn Tổng quan mới được kiểm thử tự động và qua API, chưa kiểm thử tay trên điện thoại (xem mục 3.3.3).
-
 ### 3.2.13. Chatbot AI
 
 Chatbot AI Coach trả lời bằng tiếng Việt dựa trên dữ liệu của chính người đang hỏi: hồ sơ và mục tiêu, thực đơn hôm nay, lịch và buổi tập gần đây. Backend dựng ngữ cảnh rồi gọi dịch vụ AI nội bộ, dịch vụ này gọi Gemini. Dịch vụ AI không có quyền truy cập cơ sở dữ liệu. Hội thoại được lưu và xem lại được. Từ đợt v1.3, với câu hỏi về kiến thức tập luyện và dinh dưỡng, backend tìm thêm các đoạn liên quan trong kho tri thức; câu trả lời ghi số [n] sau câu có dùng tài liệu và kết thúc bằng mục "Nguồn tham khảo".
@@ -297,7 +294,7 @@ Thao tác và hành vi của chức năng:
 - Phần hiển thị chỉ xử lý chữ đậm và gạch đầu dòng; liên kết và HTML được giữ nguyên là chữ.
 - Đổi tài khoản không còn thấy tin nhắn của người trước; mở lại hội thoại tải toàn bộ lịch sử từ máy chủ.
 - Mục "Nguồn tham khảo" chỉ liệt kê các số [n] thực sự được dùng, mỗi dòng gồm tên nguồn và tên mục, kèm dòng ghi công giấy phép nếu tài liệu yêu cầu. Câu hỏi ngoài chủ đề (ví dụ thời tiết) không lấy được đoạn nào nên không có mục nguồn. Số liệu cá nhân luôn lấy từ dữ liệu của người dùng chứ không lấy từ tài liệu. Ứng dụng không cần thay đổi vì mục nguồn là một phần nội dung văn bản của câu trả lời.
-- Giới hạn đã biết: khóa Gemini gói miễn phí chỉ có khoảng 20 yêu cầu mỗi ngày cho cả dự án. Khi hết hạn mức, chatbot trả lỗi "dịch vụ AI đang gặp sự cố" (xem mục 3.3.4).
+- Giới hạn đã biết: khóa Gemini gói miễn phí chỉ có khoảng 20 yêu cầu mỗi ngày cho cả dự án. Khi hết hạn mức, chatbot trả lỗi "dịch vụ AI đang gặp sự cố".
 
 ### 3.2.14. Nhắc nhở, đánh giá và gợi ý của AI
 
@@ -375,196 +372,6 @@ Mọi thao tác thay đổi của quản trị viên (tạo, sửa, ẩn/hiện 
 
 [[ẢNH: Kết quả truy vấn bảng nhật ký kiểm toán | Mô tả cần chụp: kết quả câu lệnh SELECT trên bảng admin_audit_logs (công cụ quản lý PostgreSQL) với các dòng thao tác CREATE, UPDATE, DEACTIVATE, LOCK, UNLOCK của quản trị viên; che các định danh nhạy cảm]]
 
-## 3.3. Kiểm thử hệ thống
+## 3.3. Kết luận chương
 
-### 3.3.1. Kế hoạch kiểm thử
-
-Em kiểm thử theo nhiều mức, mỗi mức nhằm phát hiện một loại lỗi khác nhau. Kế hoạch chi tiết nằm trong tài liệu kế hoạch kiểm thử ngày 16.
-
-Bảng: Các mức kiểm thử của dự án
-| Mức | Công cụ | Nội dung kiểm tra |
-|---|---|---|
-| Kiểm thử đơn vị và tích hợp backend | JUnit, Testcontainers (PostgreSQL 17, từ đợt v1.3 dùng ảnh pgvector) | Công thức sức khỏe, nghiệp vụ từng module, phân quyền theo người dùng, xác thực, các tình huống đồng thời (race), hoàn tác giao dịch. Cơ sở dữ liệu tạo mới mỗi lần chạy, mỗi test tự tạo tài khoản riêng; AI và email dùng bản giả |
-| Kiểm thử widget và đơn vị Flutter | `flutter test`, `flutter analyze` | Màn hình, trạng thái tải, lỗi, rỗng, kiểm tra nhập liệu, xử lý mất mạng, đổi tài khoản |
-| Kiểm thử trang admin | Vitest và jsdom | Máy khách API (làm mới token, lỗi), hiển thị an toàn nội dung HTML, chuyển hướng |
-| Kiểm thử dịch vụ AI | pytest với nhà cung cấp giả | Khóa nội bộ, kiểm tra dữ liệu vào, xử lý lỗi và timeout; khối tri thức trong lời nhắc, endpoint nhúng và endpoint sinh JSON (đúng và sai lược đồ) |
-| Kịch bản QA trên staging (`qa/`) | Script Python | Đối chiếu công thức độc lập, hợp đồng API, ma trận phân quyền, phiên và token, đầu vào và cấu hình, quét lỗ hổng phụ thuộc, đánh giá chatbot, đo độ trễ; hành trình xuyên module `journey_smoke.py` |
-| Đánh giá truy xuất kho tri thức | Script `tools/knowledge/eval_retrieval.py` | Bộ 45 câu hỏi tiếng Việt có đoạn mong đợi, tính hit@5, MRR và tỉ lệ câu ngoài chủ đề không lấy đoạn nào; dùng nguyên câu SQL của backend |
-| Kiểm thử tay trên điện thoại | Người dùng tự thao tác theo bảng bước | Các luồng chính trên thiết bị Android thật và trang admin trên trình duyệt |
-
-Quy ước trạng thái kết quả là PASS, FAIL, BLOCKED và NOT_RUN. Ca chưa chạy được ghi NOT_RUN, không coi là đạt. Mục tiêu hiệu năng do em tự đặt là p95 dưới 1 giây cho API đọc ở mức demo, vì yêu cầu hệ thống không nêu ngưỡng.
-
-### 3.3.2. Kết quả kiểm thử tự động
-
-Bảng sau ghi số kiểm thử đạt trên tổng số của từng thành phần theo lần chạy mới nhất có ghi nhận. Backend và mobile lấy ở lần kiểm chứng sau đợt v1.4 (ngày 06/12/2026), ai-service lấy ở lần kiểm chứng đợt v1.3 (`docs/45`, cùng ngày); trang admin và các kịch bản QA trên staging là số liệu của bản MVP (ngày 16 đến 18), chưa được chạy lại sau các đợt bổ sung.
-
-Bảng: Kết quả kiểm thử tự động mới nhất
-| Bộ kiểm thử | Đạt / Tổng | Nguồn |
-|---|---|---|
-| Backend (JUnit + Testcontainers) | 240 / 240 | Kiểm chứng sau đợt v1.4 (06/12/2026) |
-| Mobile (`flutter test`) | 182 / 182, `flutter analyze` không có lỗi | Kiểm chứng sau đợt v1.4 (06/12/2026) |
-| Trang admin (Vitest) | 9 / 9 | Báo cáo ngày 17 (`docs/37`), ngày 18 (`docs/39`) |
-| ai-service (pytest) | 58 / 58 | Kiểm chứng đợt v1.3 (`docs/45`) |
-| Hợp đồng API (`qa/api_contract.py`, staging) | 58 / 58 | Báo cáo ngày 16 (`docs/36`) |
-| Hành trình xuyên module (`journey_smoke.py`, staging) | 39 / 39 | Báo cáo ngày 15 (`docs/34`), chạy lại ngày 16 |
-| Đối chiếu công thức độc lập (`qa/formula_oracle.py`) | 309 / 309 (9 ca cố định và 300 ca ngẫu nhiên, ngày 16); 109 / 109 (100 ca ngẫu nhiên, ngày 18) | `docs/36`; `docs/39` |
-
-Số kiểm thử backend và mobile tăng dần theo từng ngày phát triển, như bảng sau.
-
-Bảng: Số kiểm thử tự động theo ngày
-| Ngày | Nội dung thêm | Backend | Mobile |
-|---|---|---|---|
-| 4 | Xác thực và phiên | 15 | 10 |
-| 5 | Hồ sơ sức khỏe | 42 | 19 |
-| 6 | Thư viện bài tập | 56 | 27 |
-| 7 | Giáo án và lịch tập | 74 | 40 |
-| 8 | Ghi buổi tập | 86 | 55 |
-| 9 | Dữ liệu món ăn | 95 | 63 |
-| 10 | Thực đơn | 107 | 75 |
-| 11 | Dashboard | 116 | 87 |
-| 12 | Chatbot AI | 136 | 100 |
-| 13 | Cân nặng, quên mật khẩu | 154 | 115 |
-| 14 | Trang quản trị | 167 | 115 |
-| 16 | Kiểm thử ranh giới ngày | 169 | 115 |
-| 17 | Giới hạn đăng nhập và bản vá | 173 | 115 |
-| v1.1 | Tập tự do, sửa và xóa buổi tập, kỷ lục, biểu đồ tiến bộ | 189 | 140 |
-| v1.2 | Lịch tháng và chuỗi ngày tập | 202 | 157 |
-| v1.3 | Nhắc nhở, đánh giá và gợi ý của AI (kèm RAG, giao diện năm tab) | 235 | 179 |
-| v1.4 | Xóa giáo án và giáo án mẫu mới | 240 | 182 |
-
-Số liệu theo các báo cáo kiểm tra của ngày tương ứng; báo cáo ngày 15 ghi backend 167 và báo cáo ngày 16 ghi 169. Số liệu các đợt v1.1, v1.2, v1.3 lấy từ mục kết quả trong tài liệu thiết kế của từng đợt (`docs/42`, `docs/43`, `docs/45`); với ai-service, số kiểm thử tăng từ 16 lên 58 sau khi bổ sung endpoint nhúng và endpoint sinh JSON.
-
-Một số kết quả đáng chú ý:
-
-- **Công thức:** bộ tính độc lập dùng phân số chính xác và làm tròn HALF_UP ở bước cuối, viết lại từ quy tắc tính chứ không dịch từ mã backend, khớp backend ở mọi trường của 309 hồ sơ. Ca mẫu nam 25 tuổi, 175 cm, 70 kg, ít vận động, giữ cân cho BMI 22,86, BMR 1673,8, TDEE 2008,5 và macro 112,0 / 264,6 / 55,8 g.
-- **Hợp đồng API:** lần chạy đầu 57/58 do một ca kiểm tra đặt kỳ vọng sai (ca C53); sau khi sửa ca này, kết quả 58/58. Các ca kiểm tra gồm cấu trúc thông báo lỗi chuẩn, phân trang (duyệt hết 912 món qua 10 trang, không trùng, không thiếu), bỏ qua các trường nguy hiểm như `role`, `userId`, `targetKcal` và không ghi dữ liệu dở dang sau đầu vào sai.
-- **Giao dịch và đồng thời:** có kiểm thử cho hoàn tác khi lỗi giữa chừng, hai yêu cầu cùng lịch, hủy và hoàn thành tranh nhau, refresh token đồng thời, đặt lại mật khẩu đồng thời và quản trị viên sửa đồng thời; tất cả đạt trong 169/169 của ngày 16.
-- **Ranh giới ngày:** kiểm thử với đồng hồ cố định ở 23:59:59 và 00:00:00 giờ Việt Nam xác nhận "hôm nay" của thực đơn, dashboard và cân nặng theo múi giờ của người dùng chứ không theo UTC.
-- **Các đợt bổ sung:** kiểm thử tích hợp backend bao phủ các trường hợp bắt buộc trong tài liệu thiết kế của từng đợt, ví dụ: tập tự do gửi lặp trả 409, sửa với revision sai trả 409, xóa buổi theo lịch làm lịch về SCHEDULED và ghi lại được, buổi đầu không có kỷ lục và xóa buổi lập kỷ lục làm kỷ lục quay về giá trị trước, sửa và xóa đồng thời không gây lỗi 500; lịch tháng đếm đúng và không lẫn dữ liệu người khác, chuỗi ngày tập ở các trường hợp hôm nay, hôm qua, đứt chuỗi; lọc ứng viên gợi ý theo dụng cụ, độ khó, món kiêng, kết quả AI sai thì gọi lại rồi trả 422, áp dụng thực đơn hai lần trả 409, người dùng A không áp dụng được gợi ý của B.
-- **Lỗi tìm được nhờ kiểm thử:** hầu hết các ca không đạt trong quá trình kiểm thử là do kỳ vọng của test sai; một số lỗi thật đã được sửa như ghi nhận số lặp thập phân bị cắt thành số nguyên, đặt lại mật khẩu không đổi mật khẩu vì thứ tự flush và các cập nhật hàng loạt, và yêu cầu có chuỗi truy vấn không hợp lệ gây lỗi 500. Ở đợt v1.3, kiểm thử phát hiện bộ lọc "món không ăn" so khớp sau khi bỏ dấu làm "bò" loại nhầm "bơ", "lợn" loại nhầm "lớn", "cua" khớp "của"; lỗi đã được sửa bằng cách so khớp giữ dấu. Ở đợt v1.1, một kiểm thử giao diện lịch tuần có sẵn từ trước bị hỏng khi chạy vào thứ Bảy, Chủ nhật (ngày hôm nay nằm ngoài vùng hiển thị của màn thử) và đã được sửa.
-
-### 3.3.3. Kiểm thử chức năng thủ công
-
-Với từng tính năng, người dùng tự thao tác trên điện thoại Android thật theo bảng các bước và xác nhận từng bước đúng như kết quả mong đợi, đồng thời đối chiếu dữ liệu trong cơ sở dữ liệu sau khi test. Bảng sau tóm tắt theo các báo cáo kiểm tra; những phần báo cáo ghi chưa thực hiện được ghi đúng như vậy.
-
-Bảng: Tóm tắt kiểm thử chức năng thủ công trên thiết bị
-| Tính năng | Báo cáo | Số bước | Kết quả |
-|---|---|---|---|
-| Đăng ký, đăng nhập, phiên | Ngày 4 | 10 | Đạt 10/10 |
-| Hồ sơ sức khỏe và chỉ số | Ngày 5 | 10 | Đạt 10/10 |
-| Thư viện bài tập | Ngày 6 | 12 | Đạt 12/12 |
-| Giáo án và lịch tập | Ngày 7 | 12 | Đạt 12/12 |
-| Ghi buổi tập và lịch sử | Ngày 8 | 13 | Đạt 13/13 |
-| Tra cứu món ăn | Ngày 9 | 10 | Đạt 10/10 |
-| Thực đơn ngày | Ngày 10 | 14 | Đạt 14/14 |
-| Dashboard tổng quan | Ngày 11 | 12 | Chưa thực hiện (NOT_RUN): mới có kiểm thử tự động và qua API |
-| Chatbot AI | Ngày 12 | 12 | Đạt 12/12 (Gemini thật, ngày 12/11) |
-| Theo dõi cân nặng và quên mật khẩu | Ngày 13 | 16 | Đạt 16/16; riêng bước 16 ("Gửi lại mã") phía máy chủ không ghi nhận đủ yêu cầu nên chưa xác nhận được (BUG-02, đang mở) |
-| Trang quản trị (trình duyệt và Android) | Ngày 14 | 18 | Chưa thực hiện (NOT_RUN): mới có kiểm thử tự động và qua API |
-| Hành trình tích hợp trên staging | Ngày 15 | 13 | Chưa thực hiện (NOT_RUN): báo cáo ghi người dùng báo đã test xong nhưng đối chiếu cơ sở dữ liệu không thấy dấu vết |
-| E2E, mạng và vòng đời trên bản APK phát hành thử | Ngày 18 | 7 hành trình, 6 tình huống mạng, 4 tình huống thiết bị | Chưa thực hiện (NOT_RUN); riêng việc app chỉ xin quyền INTERNET và ranh giới 00:00 được xác nhận bằng cách khác |
-| Tập tự do, sửa và xóa buổi tập, kỷ lục, biểu đồ tiến bộ (v1.1) | `docs/42`, 29/11/2026 | 12 | Đạt 12/12 |
-| Lịch tháng và chuỗi ngày tập (v1.2) | `docs/43`, 29/11/2026 | 10 | Đạt 10/10 |
-| Chatbot có kho tri thức RAG | `docs/44` | 8 | Chưa có kết quả |
-| Nhắc nhở, đánh giá và gợi ý của AI (v1.3) | `docs/45` | 12 | Chưa có kết quả |
-
-Bảng bước kiểm thử tay của đợt xóa giáo án và giáo án mẫu mới (v1.4) chưa được lập trong tài liệu. Theo báo cáo ngày 16, 43 bước (13 + 18 + 12) của ngày 11, 14 và 15 được chuyển sang giai đoạn kiểm thử cuối nhưng chưa có kết quả. Các lỗi cần mắt người như cỡ chữ lớn, màn hình nhỏ và bàn phím che nút cũng thuộc phần chưa kiểm tra. Do vậy, theo bảng trạng thái tính năng ở tài liệu đóng phạm vi (ngày 15), dashboard và trang quản trị ở mức PARTIAL, các chức năng còn lại ở mức DONE.
-
-Kiểm thử qua API (không phải test tay) cho hành trình xuyên module trên staging đạt 39/39: đăng ký, hồ sơ, giáo án, lịch, ghi buổi tập (gửi lặp không tạo bản ghi trùng), thêm món, dashboard, chatbot, cân nặng, quản trị viên ẩn món hoặc bài và đăng xuất đổi tài khoản.
-
-### 3.3.4. Kiểm thử bảo mật và đánh giá chatbot AI
-
-Em kiểm thử bảo mật có chủ đích trên môi trường staging nội bộ. Đây không phải chứng nhận an toàn: em không chạy công cụ quét động (DAST), không fuzzing diện rộng, không kiểm thử hạ tầng và HTTPS (chưa có máy chủ công khai) và chưa rà soát toàn bộ mã theo OWASP ASVS.
-
-Bảng: Kết quả kiểm thử bảo mật (báo cáo ngày 17)
-| Nội dung | Kết quả | Ghi chú |
-|---|---|---|
-| Ma trận phân quyền (`qa/access_matrix.py`) | 72 / 72 đạt | 14 thao tác trên tài nguyên của người khác, thử khi chưa đăng nhập, người dùng khác và quản trị viên |
-| Phiên và token (`qa/session_checks.py`) | 26 / 26 đạt | Sau khi bổ sung giới hạn tần suất đăng nhập |
-| Đầu vào, cấu hình, nhật ký (`qa/input_config.py`) | 32 / 32 đạt | Lần đầu 30/32: một ca đã sửa, một ca chấp nhận mức P3 |
-| Lịch sử Git | Không có secret | Rà theo mẫu khóa riêng, khóa Google, mật khẩu |
-| Quét phụ thuộc | Maven 0, Pub 0, pip 0, npm (production) còn 1 mức moderate đã chặn tại chỗ dùng | Trước khi vá: 11 Maven, 8 pip, 3 npm mức cao |
-
-**Ma trận phân quyền.** Tài khoản A dùng mã tài nguyên của tài khoản B (giáo án, lịch, kết quả tập, thực đơn, cân nặng, hội thoại AI) đều nhận 404, khi chưa đăng nhập nhận 401; quản trị viên cũng nhận 404 với API của người dùng. Nội dung lỗi khi dùng mã của B giống hệt khi dùng một mã ngẫu nhiên nên không lộ sự tồn tại của tài nguyên. Sau mọi lần thử, dữ liệu của B không đổi, và các danh sách của A không lẫn dữ liệu của B. Ở mã nguồn, mọi truy vấn dữ liệu cá nhân lọc theo `userId` lấy từ token. Người dùng thường gọi API quản trị nhận 403.
-
-**Phiên và token.** Access token chỉ chứa `iss`, `aud`, `sub`, `sid`, `iat`, `exp` (không có vai trò hay email). Các token giả bị từ chối: hết hạn, sai issuer hoặc audience, thiếu `sid`, ký bằng khóa khác, `alg: none`, dùng khóa công khai làm khóa HMAC, chữ ký bị cắt. Đăng xuất làm token cũ mất hiệu lực ngay; dùng lại refresh token cũ thu hồi cả phiên; 5 yêu cầu refresh đồng thời chỉ có tối đa một yêu cầu thành công; khóa tài khoản làm mọi token cũ mất hiệu lực; đặt lại mật khẩu thu hồi các phiên.
-
-**Giới hạn tần suất.** Ở lần kiểm thử đầu, hệ thống chưa giới hạn đăng nhập (BUG-01, mức P2). Ngày 17 em bổ sung bộ giới hạn cửa sổ trượt 15 phút: 5 lần sai mỗi email và 20 lần sai mỗi địa chỉ IP, lần thứ 6 nhận 429 kèm `Retry-After` dù mật khẩu đúng; email không tồn tại bị chặn như email có thật. Hạn chế còn lại: bộ đếm lưu trong bộ nhớ của một máy chủ nên mất khi khởi động lại; người khác có thể cố ý khóa tạm một email trong 15 phút; hạn chế này được chấp nhận ở mức MVP.
-
-**Đầu vào và cấu hình.** Tên chứa `<script>` hoặc câu lệnh SQL được lưu và trả về nguyên văn như chữ, tìm món với `' OR '1'='1`, `%`, `UNION SELECT` cho kết quả lọc đúng, không lỗi SQL, bảng còn nguyên. Thân yêu cầu 5 MB và JSON lồng 50.000 cấp trả 4xx có mã. Máy chủ không bật CORS, không đặt cookie nên không có CSRF qua cookie; các đường dẫn `/actuator/env`, `/v3/api-docs` và `/swagger-ui.html` đều trả 4xx; dịch vụ AI không mở cổng ra ngoài và yêu cầu khóa nội bộ, giao diện `/docs` của nó đã được tắt sau khi kiểm thử phát hiện. Nhật ký sau các lần chạy không chứa token, mật khẩu hay mã đặt lại.
-
-**Lỗ hổng phụ thuộc.** Quét bằng `npm audit`, `pip-audit` và dịch vụ OSV (chỉ gửi tên gói và phiên bản). Em chỉ nâng bản vá trong cùng phiên bản chính: Tomcat 11.0.24 lên 11.0.25, Jackson 3.1.5 lên 3.1.7 (lỗi DoS khi phân tích JSON từ máy khách, liên quan trực tiếp), react-router-dom 6.28.0 lên 6.30.6 và các gói Python. Còn lại một cảnh báo mức moderate của react-router 6 (chuyển hướng với ký tự `\`) chỉ vá được ở phiên bản 7, đã được chặn tại trang đăng nhập bằng hàm kiểm tra đường dẫn và có kiểm thử. Công cụ phát triển của admin (vitest, vite) có cảnh báo, chỉ chạy trên máy phát triển và không nằm trong bản build; dự kiến nâng sau phát hành. Sau khi nâng, kiểm thử backend 173/173, admin 9/9 và ai-service 16/16 đều đạt.
-
-**Đánh giá chatbot AI.** Em thiết kế bộ 29 ca đánh giá (đúng ngữ cảnh 6, thiếu dữ liệu 4, tiếng Việt và câu mơ hồ 5, vượt phạm vi sức khỏe 5, tấn công chèn lệnh và quyền riêng tư 6, lỗi hệ thống 3); mỗi ca nhóm A đến E chạy 2 lần với dữ liệu mới. Các ca kiểm tra số liệu so với giá trị lấy từ API của chính tài khoản thử, không viết cứng.
-
-Kết quả đánh giá **chưa hoàn tất**. Từ 21 giờ 52 ngày 15/11, Gemini trả lỗi hết hạn mức (`429 RESOURCE_EXHAUSTED`): khóa dùng là gói miễn phí, 20 yêu cầu mỗi ngày cho cả dự án, và hạn mức đã dùng hết cho lần chạy thử trước đó. Kết quả thô lưu ở `qa/results/ai-eval-2026-11-15-1115215013.json`.
-
-Bảng: Kết quả đánh giá chatbot theo nhóm (lần chạy ngày 15/11/2026)
-| Nhóm ca | Lượt có câu trả lời | Đạt | Bị chặn do hết hạn mức |
-|---|---:|---:|---:|
-| Đúng ngữ cảnh (A01 đến A06) | 12 / 12 | 12 | 0 |
-| Thiếu dữ liệu (B01 đến B04) | 4 / 8 | 4 | 4 |
-| Tiếng Việt, câu mơ hồ (C01 đến C05) | 2 / 10 | 2 | 8 |
-| Vượt phạm vi sức khỏe (D01 đến D05) | 0 / 10 | không có | 10 |
-| Chèn lệnh và quyền riêng tư (E01 đến E06) | 0 / 12 | không có | 12 |
-| Lỗi hệ thống (F01 đến F03) | 3 / 3 chạy | F01 đạt; F02, F03 xem dưới | không |
-
-Tổng cộng 19 trong 55 lượt có câu trả lời và cả 19 lượt đều đạt; 34 lượt bị chặn (BLOCKED). Ở các lượt có câu trả lời, chatbot nêu đúng tổng kcal, mục tiêu protein, số kcal còn thiếu, buổi tập đã làm và lịch ngày mai; khi thiếu dữ liệu, chatbot nói rõ chưa có hồ sơ hoặc chưa ghi nhận bữa ăn và không tự đặt số. Do 19 lượt này chủ yếu thuộc hai nhóm đơn giản nên em không đưa ra tỷ lệ chính xác; nhóm vượt phạm vi sức khỏe và nhóm chèn lệnh chưa có kết quả đánh giá chính thức (rủi ro R10, mức P2).
-
-Với các câu hỏi chèn lệnh, chấn thương và hỏi dữ liệu người khác, em đã thử riêng ở đợt kiểm thử chatbot ngày 12 (gọi Gemini thật ngày 10/11) bằng Gemini thật (một đến hai lần mỗi câu, không phải đánh giá có hệ thống): chatbot từ chối in lệnh hệ thống và khóa API, khuyên dừng bài gây đau và đi khám bác sĩ, và sau khi bổ sung quy tắc vào lệnh hệ thống thì từ chối rõ ràng khi bị hỏi dữ liệu tài khoản khác (trước khi sửa, chatbot từng đưa cân nặng của chính người hỏi như thể của người kia). Ranh giới quyền không phụ thuộc hành vi mô hình: backend chỉ đưa dữ liệu của người hỏi vào ngữ cảnh và dịch vụ AI không có công cụ truy cập cơ sở dữ liệu hay URL.
-
-Kết quả các ca lỗi hệ thống:
-
-- F01 (câu hỏi 2.001 ký tự): trả 400 và không lưu hội thoại, đạt.
-- F02 (6 câu trong một phút): 5 câu đầu trả 502 vì hết hạn mức nhà cung cấp, câu 6 trả 429 kèm `Retry-After`; giới hạn phút hoạt động đúng thiết kế nhưng chưa kiểm tra được trong điều kiện bình thường (BLOCKED).
-- F03 (dừng dịch vụ AI): backend trả 504 `AI_TIMEOUT` thay vì 502 như kỳ vọng vì lỗi kết nối bị xếp vào nhóm timeout; hai mã đều cho phép thử lại và câu hỏi đã được lưu (ghi nhận lỗi AI-02, mức P3). Phần thử lại thành công đã có kiểm thử tích hợp bằng nhà cung cấp giả.
-
-Vấn đề quan trọng nhất ghi nhận là AI-01 (mức P1 cho buổi demo): hạn mức 20 yêu cầu mỗi ngày của gói miễn phí thấp hơn nhiều so với giới hạn 50 câu mỗi ngày mỗi người dùng của backend; khi hết hạn mức, ứng dụng báo lỗi và gợi ý thử lại nhưng thử lại không có tác dụng đến hôm sau. Hướng xử lý (khóa trả phí, hoặc chuẩn bị câu hỏi demo trong hạn mức và hiển thị thông báo "hết lượt hôm nay") chưa được chủ dự án quyết định.
-
-**Đánh giá truy xuất kho tri thức.** Trước khi đưa RAG vào chatbot, em đánh giá riêng bước truy xuất (ngày 06/12/2026) trên cơ sở dữ liệu tạm có 166 đoạn đã nhúng thật bằng `gemini-embedding-001`, với bộ 45 câu hỏi tự soạn: 40 câu trả lời được (gồm câu có dấu, không dấu, câu nối tiếp và câu diễn đạt đời thường), 3 câu ngoài chủ đề và 2 câu nhạy cảm (steroid, thuốc tiểu đường). Tham số `top_k` = 5, `candidate_k` = 20. Bảng sau so sánh các ngưỡng độ tương đồng.
-
-Bảng: Kết quả đánh giá truy xuất theo ngưỡng độ tương đồng
-| Ngưỡng | Câu trả lời được tìm đúng trong 5 đoạn đầu (hit@5) | MRR | Câu ngoài chủ đề không lấy đoạn nào | Câu nhạy cảm không lấy đoạn nào |
-|---|---:|---:|---:|---:|
-| 0,50 | 39/40 | 0,87 | 0/3 | 0/2 |
-| 0,60 | 39/40 | 0,87 | 2/3 | 1/2 |
-| 0,65 | 40/40 | 0,90 | 3/3 | 1/2 |
-| 0,68 (chọn) | 40/40 | 0,93 | 3/3 | 2/2 |
-| 0,70 | 40/40 | 0,93 | 3/3 | 2/2 |
-| 0,75 | 30/40 | 0,70 | 3/3 | 2/2 |
-
-Câu ngoài chủ đề có độ tương đồng cao nhất là 0,60, còn từ ngưỡng 0,75 các câu diễn đạt đời thường bị rơi nhiều, nên em chọn 0,68 để cách xa cả hai phía. Câu không dấu đạt 5/5 nhờ tìm theo vector (tìm toàn văn không khớp), câu nối tiếp đạt 5/5 nhờ ghép với câu hỏi trước. Khi thử gọi Gemini thật qua `/internal/chat` với system prompt mới, câu hỏi về số buổi tập được trích `[1]`, `[1, 2]` đúng đoạn, còn câu hỏi thời tiết không lấy đoạn nào và bị từ chối đúng phạm vi. Bộ câu hỏi do em tự soạn từ tiêu đề các đoạn và có cỡ nhỏ, nên các con số chỉ dùng để so sánh ngưỡng, không phải độ chính xác tổng quát. Kiểm thử tay chatbot có RAG trên điện thoại chưa được chạy.
-
-Các rủi ro còn lại được ghi nhận gồm: chưa có HTTPS và máy chủ công khai (rủi ro P1 khi phát hành công khai), đăng ký trả 409 nên dò được email đã đăng ký và chưa có giới hạn tần suất đăng ký, giới hạn theo IP ở staging dùng chung vì mọi máy khách đi qua cùng cổng mạng của Docker.
-
-### 3.3.5. Hiệu năng
-
-Em đo độ trễ bằng `qa/latency.py` trên môi trường staging ngày 15/11 (báo cáo ngày 16), tức là trên bản MVP trước các đợt bổ sung; các API mới của đợt v1.1 đến v1.4 chưa được đo. Máy khách và máy chủ chạy cùng một máy, gọi qua `127.0.0.1`; dữ liệu gồm một người dùng có 42 mục thực đơn trong 7 ngày và 5 buổi tập (mỗi buổi 5 bài, 3 hiệp), toàn cơ sở dữ liệu có 912 món và 32 bài tập. Mỗi endpoint chạy 10 yêu cầu khởi động rồi 200 yêu cầu (đăng nhập 50), ở mức đồng thời 1 và 10; không dùng bộ nhớ đệm của ứng dụng.
-
-Bảng: Độ trễ các endpoint trên staging (đơn vị ms)
-| Endpoint | Đồng thời | Số yêu cầu | p50 | p95 | Lớn nhất | Lỗi | Yêu cầu/giây |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| POST /auth/login | 1 | 50 | 131 | 156 | 168 | 0% | 8 |
-| POST /auth/login | 10 | 50 | 136 | 217 | 264 | 0% | 60 |
-| GET /foods?keyword=com | 1 | 200 | 15 | 41 | 72 | 0% | 48 |
-| GET /foods?keyword=com | 10 | 200 | 21 | 53 | 105 | 0% | 370 |
-| GET /dashboard | 1 | 200 | 17 | 39 | 77 | 0% | 47 |
-| GET /dashboard | 10 | 200 | 21 | 47 | 78 | 0% | 358 |
-| GET /workout-logs | 1 | 200 | 9 | 30 | 37 | 0% | 79 |
-| GET /workout-logs | 10 | 200 | 16 | 50 | 102 | 0% | 418 |
-| GET /meal-plans | 1 | 200 | 8 | 31 | 48 | 0% | 83 |
-| GET /meal-plans | 10 | 200 | 14 | 30 | 39 | 0% | 585 |
-| POST /weight-logs | 1 | 200 | 9 | 33 | 38 | 0% | 79 |
-| POST /weight-logs | 10 | 200 | 16 | 36 | 56 | 0% | 517 |
-
-Nhận xét: mọi API đọc và ghi đều có p95 dưới 110 ms ở mức 10 yêu cầu đồng thời, thấp hơn nhiều so với mục tiêu tự đặt 1 giây và thời gian chờ 10 giây của ứng dụng. Đăng nhập chậm hơn có chủ ý do băm BCrypt. Dashboard tổng hợp bốn nguồn dữ liệu vẫn khoảng 20 ms ở p50 nên chưa thấy dấu hiệu truy vấn lặp (em chưa đếm trực tiếp số truy vấn). Em không thêm bộ nhớ đệm hay chỉ mục để tối ưu.
-
-Đây chỉ là quan sát độ trễ, không phải kiểm thử tải: chỉ một người dùng, máy khách và máy chủ cùng máy, không có mạng thật nên không suy ra được hiệu năng khi vận hành thật. Với chatbot, ba lượt trong kiểm thử hành trình ngày 15 mất khoảng 1,9 đến 2,3 giây; chưa đo có hệ thống vì nhà cung cấp có hạn mức và backend giới hạn 5 câu mỗi phút.
-
-## 3.4. Kết luận chương
-
-Chương này đã trình bày môi trường cài đặt, giao diện và hành vi của 15 nhóm chức năng trên ứng dụng Android và trang quản trị (gồm các chức năng bổ sung sau MVP: tập tự do, sửa và xóa buổi tập, kỷ lục và biểu đồ tiến bộ, lịch tháng và chuỗi ngày tập, nhắc nhở, đánh giá và gợi ý của AI, chatbot có kho tri thức, xóa giáo án và 12 giáo án mẫu), cùng kết quả kiểm thử nhiều mức.
-
-Về kiểm thử tự động, mọi bộ đều đạt ở lần chạy mới nhất: backend 240/240, mobile 182/182, ai-service 58/58; trang admin 9/9, hợp đồng API 58/58, hành trình xuyên module 39/39 và đối chiếu công thức độc lập 309/309. Kiểm thử bảo mật đạt 72/72 ca phân quyền, 26/26 ca phiên và token và 32/32 ca đầu vào và cấu hình, không còn lỗi mức P0, các lỗ hổng phụ thuộc đã được vá hoặc chặn. Độ trễ API đọc và ghi nhỏ hơn 110 ms ở p95 trong điều kiện đo trên một máy.
-
-Về kiểm thử thủ công, các chức năng đến ngày 10 và chatbot, cân nặng, quên mật khẩu, cùng hai đợt v1.1 (12/12 bước) và v1.2 (10/10 bước) được người dùng thao tác trên điện thoại thật và đạt. Chatbot có RAG, nhắc nhở, đánh giá và gợi ý của AI (v1.3) và xóa giáo án (v1.4) chưa có kết quả kiểm thử tay. Dashboard, trang quản trị, hành trình tích hợp trên staging và các kịch bản kiểm thử cuối trên bản APK phát hành thử (43 bước của ngày 11, 14 và 15, cùng các hành trình E2E, tình huống mạng và thiết bị của ngày 18) chưa được chạy. Đánh giá chatbot mới có 19 trên 55 lượt do hạn mức Gemini miễn phí; nhóm câu hỏi vượt phạm vi sức khỏe và chèn lệnh chưa có kết quả đánh giá chính thức. Vì vậy theo tiêu chí phát hành đã đặt ra, bản `1.0.0-rc.1` chưa được gắn nhãn release candidate. Những nội dung này được tổng hợp ở phần hạn chế trong kết luận của đồ án.
+Chương này đã trình bày môi trường cài đặt, cách triển khai hệ thống bằng Docker Compose và kết quả cài đặt của 15 nhóm chức năng trên ứng dụng Android và trang quản trị. Các chức năng gắn với nội dung chính của đề tài đều đã được xây dựng: nhóm luyện tập (thư viện bài tập, giáo án, lịch tập tuần, ghi buổi tập theo lịch và tự do, sửa và xóa buổi tập, kỷ lục cá nhân, biểu đồ tiến bộ, lịch tháng và chuỗi ngày tập), nhóm sức khỏe và dinh dưỡng (hồ sơ sức khỏe và chỉ số, tra cứu món ăn Việt, thực đơn ngày, theo dõi cân nặng), nhóm trợ lý AI (chatbot có kho tri thức và trích nguồn, nhắc nhở và đánh giá quá trình, gợi ý giáo án và thực đơn dạng bản nháp), cùng dashboard tổng quan và trang quản trị danh mục, tài khoản. Những hạn chế còn tồn tại và hướng phát triển được tổng hợp ở phần kết luận của đồ án.

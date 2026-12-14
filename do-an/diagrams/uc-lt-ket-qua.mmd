@@ -1,0 +1,19 @@
+flowchart LR
+    U["«actor»<br/>Người dùng"]
+    subgraph VG["Theo dõi kết quả tập luyện"]
+        r1(["Xem lịch sử buổi tập"])
+        r2(["Xem chi tiết một buổi đã tập"])
+        r3(["Sửa buổi tập đã ghi"])
+        r4(["Xóa buổi tập đã ghi"])
+        r5(["Xem kỷ lục cá nhân"])
+        r6(["Xem biểu đồ tiến bộ theo bài"])
+        r7(["Xem lịch tháng và chuỗi ngày tập"])
+    end
+    U --- r1
+    U --- r5
+    U --- r6
+    U --- r7
+    r2 -.->|"«extend»"| r1
+    r2 -.->|"«extend»"| r7
+    r3 -.->|"«extend»"| r2
+    r4 -.->|"«extend»"| r2

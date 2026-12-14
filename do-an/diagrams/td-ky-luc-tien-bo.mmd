@@ -1,0 +1,37 @@
+%%{init: {"sequence": {"actorMargin": 10, "width": 140, "wrap": true, "messageMargin": 24, "noteMargin": 6, "boxMargin": 6, "messageFontSize": 15, "actorFontSize": 15, "noteFontSize": 14}}}%%
+sequenceDiagram
+  actor U as Người dùng
+  participant RP as RecordsPage
+  participant PS as ProgressSection (trong ExerciseDetailPage)
+  participant SC as WorkoutStatsController
+  participant SS as WorkoutStatsService
+  participant DB as JdbcTemplate (PostgreSQL)
+  participant ER as ExerciseRepository
+  U->>RP: Mở kỷ lục cá nhân
+  RP->>SC: GET /api/v1/workout-records
+  SC->>SS: records(userId)
+  SS->>DB: Gom workout_logs, bài, hiệp theo (bài, loại), lấy giá trị lớn nhất
+  SS-->>SC: RecordList (MAX_WEIGHT, EST_1RM, MAX_REPS)
+  SC-->>RP: 200
+  RP->>U: Danh sách kỷ lục theo tên bài
+  U->>PS: Xem biểu đồ tiến bộ của một bài (30, 90 ngày...)
+  PS->>SC: GET /api/v1/exercises/{exerciseId}/progress?from=&to=
+  SC->>SS: progress(userId, exerciseId, from, to)
+  alt from sau to
+    SS-->>SC: ApiException 400 VALIDATION_ERROR (from)
+    SC-->>PS: 400
+  else Khoảng ngày vượt 366 ngày
+    SS-->>SC: ApiException 400 VALIDATION_ERROR (to)
+    SC-->>PS: 400
+  else Hợp lệ
+    SS->>ER: findById(exerciseId)
+    alt Không có bài tập
+      SS-->>SC: ApiException 404 NOT_FOUND
+      SC-->>PS: 404
+    else Có bài tập
+      SS->>DB: Mỗi buổi tập một điểm: tạ lớn nhất, 1RM ước tính, khối lượng, số lần, số hiệp
+      SS-->>SC: ExerciseProgress (points tăng dần theo ngày)
+      SC-->>PS: 200
+      PS->>U: Biểu đồ tiến bộ theo chỉ số đã chọn
+    end
+  end

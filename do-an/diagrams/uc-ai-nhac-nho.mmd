@@ -1,0 +1,18 @@
+flowchart LR
+    U["«actor»<br/>Người dùng"]
+    AI["«actor»<br/>Dịch vụ AI<br/>(Gemini)"]
+    subgraph VG["Nhận nhắc nhở và đánh giá quá trình"]
+        i1(["Xem nhắc nhở và đánh giá tập luyện"])
+        i2(["Xem nhắc nhở và đánh giá thực đơn"])
+        i4(["Tính nhắc nhở bằng quy tắc"])
+        i5(["AI đánh giá quá trình"])
+        i3(["Đánh giá lại"])
+    end
+    U --- i1
+    U --- i2
+    i1 -.->|"«include»"| i4
+    i2 -.->|"«include»"| i4
+    i5 -.->|"«extend»"| i1
+    i5 -.->|"«extend»"| i2
+    i3 -.->|"«extend»"| i5
+    i5 --- AI

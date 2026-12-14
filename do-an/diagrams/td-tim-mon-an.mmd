@@ -1,0 +1,45 @@
+%%{init: {"sequence": {"actorMargin": 10, "width": 140, "wrap": true, "messageMargin": 24, "noteMargin": 6, "boxMargin": 6, "messageFontSize": 15, "actorFontSize": 15, "noteFontSize": 14}}}%%
+sequenceDiagram
+  actor U as Người dùng
+  participant LP as FoodListPage
+  participant DP as FoodDetailPage
+  participant FC as FoodController
+  participant FS as FoodService
+  participant FR as FoodRepository
+  participant CR as FoodCategoryRepository
+  U->>LP: Mở danh sách món ăn
+  LP->>FC: GET /api/v1/food-filters
+  FC->>FS: filters()
+  FS->>FR: categoriesWithActiveFoods()
+  FS-->>FC: FoodFilters (danh mục, vùng miền)
+  FC-->>LP: 200 (dữ liệu cho bảng lọc)
+  U->>LP: Nhập từ khóa, chọn danh mục, vùng miền
+  LP->>FC: GET /api/v1/foods?keyword=&category=&region=&page=&size=
+  FC->>FS: search(keyword, category, region, page, size)
+  alt page nhỏ hơn 0, size ngoài 1 đến 100 hoặc keyword dài hơn 100 ký tự
+    FS-->>FC: ApiException 400 VALIDATION_ERROR
+    FC-->>LP: 400
+  else Mã danh mục không có
+    FS->>CR: findByCode(category)
+    FS-->>FC: ApiException 400 VALIDATION_ERROR (category)
+    FC-->>LP: 400
+  else Hợp lệ
+    FS->>FR: findAll(activeMatching(...), PageRequest sắp theo nameSearch, id)
+    FS-->>FC: PageResponse FoodSummary
+    FC-->>LP: 200 (items, hasNext)
+    LP->>U: Danh sách món kèm kcal và macro mỗi khẩu phần
+  end
+  U->>LP: Chạm một món
+  LP->>DP: Mở FoodDetailPage(id)
+  DP->>FC: GET /api/v1/foods/{id}
+  FC->>FS: get(id)
+  FS->>FR: findActive(id)
+  alt Không tồn tại hoặc món đã ẩn
+    FS-->>FC: ApiException 404 NOT_FOUND
+    FC-->>DP: 404
+    DP->>U: Báo lỗi, cho thử lại
+  else Còn hiển thị
+    FS-->>FC: FoodDetail (khẩu phần, dinh dưỡng, nguồn dữ liệu)
+    FC-->>DP: 200
+    DP->>U: Thông tin dinh dưỡng chi tiết
+  end

@@ -1,0 +1,67 @@
+%%{init: {"sequence": {"actorMargin": 10, "width": 140, "wrap": true, "messageMargin": 24, "noteMargin": 6, "boxMargin": 6, "messageFontSize": 15, "actorFontSize": 15, "noteFontSize": 14}}}%%
+sequenceDiagram
+  actor U as Người dùng
+  participant TC as TrainingCoachCard (ScheduleWeekPage)
+  participant IC as AiInsightController
+  participant IS as InsightService
+  participant DL as InsightDataLoader
+  participant ST as AiInsightStore (ai_insights)
+  participant SG as StructuredGenerator / HttpAiClient
+  participant AI as ai-service
+  U->>TC: Mở tab Lịch tập
+  TC->>IC: GET /api/v1/ai/insights/training
+  IC->>IS: training(userId)
+  IS->>DL: training(userId): hồ sơ, giáo án active, lịch và buổi tập 28 ngày
+  alt Chưa có hồ sơ sức khỏe
+    DL-->>IS: ApiException 409 PROFILE_REQUIRED
+    IS-->>TC: 409 (thẻ mời điền hồ sơ)
+  else Có hồ sơ
+    IS->>IS: InsightReminders.training(): nhắc nhở tính từ dữ liệu, không gọi AI
+    IS->>ST: forDay(userId, TRAINING, hôm nay, EVALUATION)
+    alt Chưa có giáo án đang dùng
+      IS-->>TC: 200 InsightView (chỉ nhắc nhở, canSuggest = true)
+    else Đã có đánh giá thành công trong ngày
+      IS-->>TC: 200 InsightView (đánh giá đã lưu, không tốn lượt AI)
+    else Chưa có đánh giá và AI chưa trả sai hôm nay
+      IS->>IS: AiQuota.require(): tổng lượt AI trong ngày so với viegym.ai.per-day
+      alt Hết hạn mức ngày
+        IS-->>TC: 200 InsightView (error = AI_RATE_LIMITED)
+      else Còn lượt
+        IS->>SG: generate(system, context, task, schema, maxCalls)
+        SG->>AI: POST /internal/generate (header X-Internal-Key)
+        AI-->>SG: JSON theo schema (summary, points)
+        opt Kết quả sai cấu trúc
+          SG->>AI: Gọi lại một lần kèm lý do, tối đa 2 lần
+        end
+        alt Lỗi kết nối, timeout hoặc sai cả hai lần
+          SG-->>IS: Failed (AI_UNAVAILABLE hoặc AI_INVALID_OUTPUT)
+          IS->>ST: insert(FAILED) nếu AI đã phản hồi
+          IS-->>TC: 200 InsightView (error = mã lỗi)
+        else Hợp lệ
+          IS->>ST: insert(SUCCEEDED, trigger AUTO)
+          IS-->>TC: 200 InsightView (evaluation)
+        end
+      end
+    end
+    TC->>U: Nhắc nhở và đánh giá, hoặc gợi ý giáo án
+  end
+  U->>TC: Bấm đánh giá lại
+  TC->>IC: POST /api/v1/ai/insights/training/refresh
+  IC->>IS: refreshTraining(userId)
+  alt Đã làm mới 2 lần trong ngày
+    IS-->>TC: 429 AI_REFRESH_LIMIT
+  else AI đang tắt
+    IS-->>TC: 503 AI_DISABLED
+  else Còn lượt
+    IS->>SG: AiQuota.require() rồi generate(...) như trên, trigger REFRESH
+    alt Hết hạn mức ngày
+      IS-->>TC: 429 AI_RATE_LIMITED (retryAfterSeconds)
+    else AI lỗi
+      IS-->>TC: 503 AI_UNAVAILABLE hoặc 422 AI_INVALID_OUTPUT
+    else Thành công
+      IS->>ST: insert(SUCCEEDED, trigger REFRESH)
+      IS-->>TC: 200 InsightView (đánh giá mới, refreshesLeft giảm 1)
+      TC->>U: Cập nhật đánh giá
+    end
+  end
+  Note over TC,IS: Thực đơn dùng cùng luồng: GET /ai/insights/nutrition?date= và POST /ai/insights/nutrition/refresh, chỉ tự đánh giá khi xem hôm nay và đã có món, làm mới ngày khác hôm nay trả 422 VALIDATION_ERROR. Hạn mức AI chung với chat: 50 lượt mỗi ngày.

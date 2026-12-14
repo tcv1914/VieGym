@@ -12,12 +12,12 @@ Mục tiêu của đề tài là xây dựng một ứng dụng Android cho phé
 
 **CHƯƠNG I: GIỚI THIỆU ĐỀ TÀI VÀ LỰA CHỌN CÔNG NGHỆ**
 
-Chương này trình bày lý do chọn đề tài, mục tiêu, phạm vi và kết quả dự kiến của ứng dụng VieGym; sau đó giới thiệu kiến trúc tổng thể và các công nghệ được lựa chọn gồm Flutter, Riverpod, Spring Boot, Spring Security, PostgreSQL, FastAPI, Google Gemini, React, TypeScript, Vite cùng các công cụ hỗ trợ.
+Chương này trình bày lý do chọn đề tài, mục tiêu, phạm vi và kết quả dự kiến của ứng dụng VieGym; sau đó giới thiệu kiến trúc tổng thể và các công nghệ được lựa chọn gồm Flutter, Riverpod, Spring Boot, Spring Security, PostgreSQL, FastAPI, Google Gemini, React, TypeScript, Vite, các công cụ AI hỗ trợ phát triển (Google AI Studio, Claude Code) và các công cụ hỗ trợ khác.
 
 **CHƯƠNG II: PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG VIEGYM**
 
-Chương này khảo sát yêu cầu, xác định tác nhân và các use case, mô tả kịch bản chi tiết cho các chức năng chính, sau đó thiết kế cơ sở dữ liệu, thiết kế API, thiết kế các luồng xử lý chính như xác thực và trò chuyện với trợ lý AI, cùng thiết kế giao diện ứng dụng và trang quản trị.
+Chương này khảo sát yêu cầu, xác định tác nhân và các use case, mô tả kịch bản chi tiết cho các nhóm chức năng chính (luyện tập, sức khỏe và dinh dưỡng, trợ lý AI), sau đó thiết kế biểu đồ lớp, biểu đồ tuần tự có kèm các API REST được gọi và thiết kế cơ sở dữ liệu.
 
-**CHƯƠNG III: KẾT QUẢ CÀI ĐẶT VÀ KIỂM THỬ ỨNG DỤNG VIEGYM**
+**CHƯƠNG III: KẾT QUẢ CÀI ĐẶT ỨNG DỤNG VIEGYM**
 
-Chương này trình bày môi trường cài đặt, các giao diện đã hoàn thiện của ứng dụng di động và trang quản trị, phương pháp và kết quả kiểm thử (kiểm thử tự động, kiểm thử tích hợp và kiểm thử thủ công), những hạn chế còn tồn tại và hướng phát triển tiếp theo.
+Chương này trình bày môi trường cài đặt, cách triển khai hệ thống và các giao diện đã hoàn thiện của ứng dụng di động và trang quản trị theo từng nhóm chức năng.

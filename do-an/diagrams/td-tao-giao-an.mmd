@@ -1,0 +1,64 @@
+%%{init: {"sequence": {"actorMargin": 10, "width": 140, "wrap": true, "messageMargin": 24, "noteMargin": 6, "boxMargin": 6, "messageFontSize": 15, "actorFontSize": 15, "noteFontSize": 14}}}%%
+sequenceDiagram
+  actor U as Người dùng
+  participant TL as TemplateListPage
+  participant FP as ProgramFormPage
+  participant PD as ProgramDetailPage
+  participant PC as WorkoutProgramController
+  participant PS as WorkoutProgramService
+  participant UR as UserRepository
+  participant PR as WorkoutProgramRepository
+  U->>TL: Mở danh sách giáo án mẫu
+  TL->>PC: GET /api/v1/workout-programs?scope=templates
+  PC->>PS: list(userId, "templates")
+  PS->>PR: findByTemplateTrueOrderByNameAsc()
+  PC-->>TL: 200 (ProgramList)
+  alt Tạo từ mẫu
+    U->>PD: Chọn mẫu, bấm sao chép về giáo án của tôi
+    PD->>PC: POST /api/v1/workout-programs (templateId)
+  else Tự tạo
+    U->>FP: Nhập tên, các buổi, bài tập, hiệp, số lần, nghỉ, rồi lưu
+    FP->>PC: POST /api/v1/workout-programs (name, days)
+  end
+  PC->>PS: create(userId, request)
+  PS->>UR: findForUpdate(userId)
+  alt Đã có đủ 20 giáo án
+    PS-->>PC: ApiException 409 INVALID_STATE
+  else Còn chỗ
+    alt Có templateId
+      PS->>PR: findByIdAndTemplateTrue(templateId)
+      alt Mẫu không tồn tại
+        PS-->>PC: ApiException 404 NOT_FOUND
+      else Bài trong mẫu đã ẩn
+        PS-->>PC: ApiException 422 EXERCISE_INACTIVE
+      else Hợp lệ
+        PS->>PS: copyTemplate(), mức tạ để trống
+      end
+    else Không có templateId
+      PS->>PS: validateContent(): tên, 1 đến 7 buổi, bài không trùng, bài còn active
+      alt Sai dữ liệu
+        PS-->>PC: ApiException 400 VALIDATION_ERROR hoặc 422 EXERCISE_INACTIVE
+      else Hợp lệ
+        PS->>PS: createCustom()
+      end
+    end
+    PS->>PR: saveAndFlush(WorkoutProgram)
+    PC-->>PD: 201 Created (ProgramDetail)
+    PD->>U: Hiện giáo án vừa tạo
+  end
+  opt Đặt làm giáo án đang dùng
+    U->>PD: Bấm đặt làm giáo án đang dùng
+    PD->>PC: POST /api/v1/workout-programs/{id}/activate
+    PC->>PS: activate(userId, id)
+    PS->>UR: findForUpdate(userId)
+    PS->>PR: findByIdAndUserIdAndDeletedAtIsNull
+    alt Là giáo án mẫu
+      PS-->>PC: ApiException 403 FORBIDDEN
+    else Không thuộc người dùng hoặc đã xóa
+      PS-->>PC: ApiException 404 NOT_FOUND
+    else Hợp lệ
+      PS->>PR: findByUserIdAndActiveTrue, tắt bản cũ, setActive(true)
+      PC-->>PD: 200 (active = true)
+      PD->>U: Thông báo đã đặt giáo án đang dùng, tải lại lịch tuần và thẻ AI
+    end
+  end

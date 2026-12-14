@@ -1,0 +1,41 @@
+%%{init: {"sequence": {"actorMargin": 10, "width": 140, "wrap": true, "messageMargin": 24, "noteMargin": 6, "boxMargin": 6, "messageFontSize": 15, "actorFontSize": 15, "noteFontSize": 14}}}%%
+sequenceDiagram
+  actor U as Người dùng
+  participant LP as ExerciseListPage
+  participant DP as ExerciseDetailPage
+  participant EC as ExerciseController
+  participant ES as ExerciseService
+  participant ER as ExerciseRepository
+  U->>LP: Mở thư viện bài tập
+  LP->>EC: GET /api/v1/exercise-filters
+  EC->>ES: filters()
+  ES-->>EC: ExerciseFilters (nhóm cơ, dụng cụ, độ khó)
+  EC-->>LP: 200 (danh mục bộ lọc cho ExerciseFilterSheet)
+  U->>LP: Nhập từ khóa, chọn nhóm cơ, dụng cụ, độ khó
+  LP->>EC: GET /api/v1/exercises?keyword=&muscleGroup=&equipment=&difficulty=&page=&size=
+  EC->>ES: search(keyword, muscleGroup, equipment, difficulty, page, size)
+  alt page nhỏ hơn 0, size ngoài 1 đến 100 hoặc keyword dài hơn 100 ký tự
+    ES-->>EC: ApiException 400 VALIDATION_ERROR
+    EC-->>LP: 400
+  else Hợp lệ
+    ES->>ES: SearchText.normalize(keyword)
+    ES->>ER: findAll(activeMatching(...), PageRequest sắp theo nameSearch, id)
+    ER-->>ES: Page Exercise đang active
+    ES-->>EC: PageResponse ExerciseSummary
+    EC-->>LP: 200 (items, totalItems, hasNext)
+    LP->>U: Danh sách bài tập, cuộn tới cuối thì tải trang kế
+  end
+  U->>LP: Chạm một bài tập
+  LP->>DP: Mở ExerciseDetailPage(id)
+  DP->>EC: GET /api/v1/exercises/{id}
+  EC->>ES: get(id)
+  ES->>ER: findByIdAndActiveTrue(id)
+  alt Không tồn tại hoặc bài đã ẩn
+    ES-->>EC: ApiException 404 NOT_FOUND
+    EC-->>DP: 404
+    DP->>U: Báo lỗi, cho thử lại
+  else Còn hiển thị
+    ES-->>EC: ExerciseDetail (hướng dẫn, lỗi thường gặp, media)
+    EC-->>DP: 200
+    DP->>U: Ảnh minh họa, hướng dẫn, lỗi thường gặp
+  end
