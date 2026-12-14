@@ -16,7 +16,7 @@ public final class InsightDtos {
     private InsightDtos() {
     }
 
-    public enum Domain { TRAINING, NUTRITION }
+    public enum Domain { TRAINING, NUTRITION, HEALTH }
 
     public enum Kind { EVALUATION, PROGRAM_SUGGESTION, MEAL_SUGGESTION }
 
@@ -35,10 +35,6 @@ public final class InsightDtos {
      */
     public record InsightView(Domain domain, boolean hasActivePlan, List<Reminder> reminders, Evaluation evaluation,
                               String evaluationError, int refreshesLeft, int suggestionsLeft, boolean canSuggest) {
-    }
-
-    /** {@code date} null = hôm nay; khác hôm nay → 422 VALIDATION_ERROR. */
-    public record NutritionRefreshRequest(LocalDate date) {
     }
 
     public record ProgramSuggestionRequest(

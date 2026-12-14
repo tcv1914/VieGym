@@ -115,7 +115,7 @@ public class ProgramSuggestionService {
             throw InsightErrors.disabled();
         }
         int left = insightService.suggestionsLeft(userId, Domain.TRAINING, today);
-        if (left <= 0) {
+        if (left == 0) {
             throw InsightErrors.suggestionLimit();
         }
         int aiLeft = quota.require(basics.user(), now());
@@ -155,7 +155,7 @@ public class ProgramSuggestionService {
         }
         Draft d = result.value();
         ProgramSuggestion suggestion = new ProgramSuggestion(UUID.randomUUID(), d.name(), d.description(),
-            d.rationale(), d.days(), left - 1);
+            d.rationale(), d.days(), left == InsightService.UNLIMITED ? left : left - 1);
         try {
             store.insert(new AiInsightStore.NewRow(suggestion.id(), userId, Domain.TRAINING, today,
                 Kind.PROGRAM_SUGGESTION, requestJson, json.write(suggestion), AiInsightStore.SUCCEEDED, null,

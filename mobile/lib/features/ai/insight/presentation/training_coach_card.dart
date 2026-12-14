@@ -9,7 +9,7 @@ import '../application/insight_providers.dart';
 import 'coach_card.dart';
 import 'program_suggestion_sheet.dart';
 
-/// Đầu tab Lịch tập: nhắc nhở + đánh giá quá trình, hoặc gợi ý giáo án khi chưa có giáo án.
+/// Đầu tab Lịch tập: nhắc nhở, hoặc gợi ý giáo án khi chưa có giáo án.
 class TrainingCoachCard extends ConsumerWidget {
   const TrainingCoachCard({super.key});
 
@@ -18,7 +18,6 @@ class TrainingCoachCard extends ConsumerWidget {
     return CoachCard(
       insight: ref.watch(trainingInsightProvider),
       onRetry: () => ref.invalidate(trainingInsightProvider),
-      onRefresh: ref.read(trainingInsightProvider.notifier).refreshEvaluation,
       onProfileFilled: () => ref.invalidate(trainingInsightProvider),
       suggestLabel: 'AI gợi ý giáo án cho bạn',
       onSuggest: () => suggestProgramWithAi(context, ref),

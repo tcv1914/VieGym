@@ -8,6 +8,7 @@ import 'package:mobile/core/format/date_format.dart';
 import 'package:mobile/core/network/api_client.dart';
 import 'package:mobile/features/ai/insight/data/insight_api.dart';
 import 'package:mobile/features/ai/insight/data/insight_models.dart';
+import 'package:mobile/features/ai/insight/presentation/health_coach_card.dart';
 import 'package:mobile/features/ai/insight/presentation/nutrition_coach_card.dart';
 import 'package:mobile/features/ai/insight/presentation/training_coach_card.dart';
 import 'package:mobile/features/auth/application/auth_controller.dart';
@@ -236,7 +237,7 @@ void main() {
       expect(find.byKey(const Key('coach-skeleton')), findsNothing);
     });
 
-    testWidgets('nhắc nhở + đánh giá + đánh giá lại', (tester) async {
+    testWidgets('chỉ nhắc nhở: không hiện đánh giá/đánh giá lại', (tester) async {
       _tall(tester);
       final api = FakeInsightApi()
         ..training = _insight(
@@ -245,46 +246,17 @@ void main() {
             {'type': 'STREAK', 'message': 'Chuỗi 4 ngày, giữ vững nhé'},
           ],
           evaluation: _evalJson,
-        )
-        ..refreshed = _insight(
-          evaluation: {..._evalJson, 'summary': 'Bản mới'},
-          refreshesLeft: 1,
         );
       await tester.pumpWidget(_training(api));
       await tester.pumpAndSettle();
       expect(find.text('Hôm nay: Ngực – Tay sau'), findsOneWidget);
       expect(find.text('Chuỗi 4 ngày, giữ vững nhé'), findsOneWidget);
-      expect(find.textContaining('Tăng khối lượng ngực'), findsOneWidget);
-      expect(find.textContaining('cập nhật '), findsOneWidget);
-      expect(find.text('Đánh giá lại (còn 2)'), findsOneWidget);
+      expect(find.byKey(const Key('coach-evaluation')), findsNothing);
+      expect(find.byKey(const Key('coach-refresh')), findsNothing);
       expect(find.byKey(const Key('coach-suggest')), findsNothing);
-
-      await tester.tap(find.byKey(const Key('coach-refresh')));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('Bản mới'), findsOneWidget);
-      expect(find.text('Đánh giá lại (còn 1)'), findsOneWidget);
     });
 
-    testWidgets('đánh giá lại hết lượt: báo lỗi, giữ nội dung cũ', (tester) async {
-      _tall(tester);
-      final api = FakeInsightApi()
-        ..training = _insight(evaluation: _evalJson)
-        ..refreshError = _api('AI_REFRESH_LIMIT', 429);
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: _overrides(api),
-          child: const MaterialApp(home: Scaffold(body: TrainingCoachCard())),
-        ),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('coach-refresh')));
-      await tester.pump();
-      await tester.pump();
-      expect(find.text('Bạn đã hết lượt đánh giá lại hôm nay.'), findsOneWidget);
-      expect(find.textContaining('Tăng khối lượng ngực'), findsOneWidget);
-    });
-
-    testWidgets('evaluationError: thông báo ngắn, vẫn giữ nhắc nhở', (tester) async {
+    testWidgets('evaluationError: bỏ qua, vẫn giữ nhắc nhở', (tester) async {
       final api = FakeInsightApi()
         ..training = _insight(
           reminders: [
@@ -295,7 +267,7 @@ void main() {
       await tester.pumpWidget(_training(api));
       await tester.pumpAndSettle();
       expect(find.text('Tuần này bạn đã bỏ 2 buổi'), findsOneWidget);
-      expect(find.byKey(const Key('coach-evaluation-error')), findsOneWidget);
+      expect(find.byKey(const Key('coach-evaluation-error')), findsNothing);
       expect(find.byKey(const Key('coach-evaluation')), findsNothing);
     });
 
@@ -446,6 +418,111 @@ void main() {
         api.programRequests[2]['clientRequestId'],
         isNot(api.programRequests[1]['clientRequestId']),
       );
+    });
+  });
+
+  group('HealthCoachCard', () {
+    Widget health(FakeInsightApi api) => ProviderScope(
+      overrides: _overrides(api),
+      child: const MaterialApp(
+        home: Scaffold(body: SingleChildScrollView(child: HealthCoachCard())),
+      ),
+    );
+
+    testWidgets('đánh giá + đánh giá lại', (tester) async {
+      _tall(tester);
+      final api = FakeInsightApi()
+        ..health = _insight(domain: 'HEALTH', evaluation: _evalJson)
+        ..refreshed = _insight(
+          domain: 'HEALTH',
+          evaluation: {..._evalJson, 'summary': 'Bản mới'},
+          refreshesLeft: 1,
+        );
+      await tester.pumpWidget(health(api));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('health-coach-card')), findsOneWidget);
+      expect(find.text('Đánh giá sức khỏe AI'), findsOneWidget);
+      expect(find.textContaining('Tăng khối lượng ngực'), findsOneWidget);
+      expect(find.text('Đánh giá lại (còn 2)'), findsOneWidget);
+      expect(find.byKey(const Key('coach-suggest')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('coach-refresh')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Bản mới'), findsOneWidget);
+      expect(find.text('Đánh giá lại (còn 1)'), findsOneWidget);
+    });
+
+    testWidgets('refreshesLeft -1 (tắt hạn mức): nút không ghi số lượt', (
+      tester,
+    ) async {
+      _tall(tester);
+      final api = FakeInsightApi()
+        ..health = _insight(
+          domain: 'HEALTH',
+          evaluation: _evalJson,
+          refreshesLeft: -1,
+        )
+        ..refreshed = _insight(
+          domain: 'HEALTH',
+          evaluation: {..._evalJson, 'summary': 'Bản mới'},
+          refreshesLeft: -1,
+        );
+      await tester.pumpWidget(health(api));
+      await tester.pumpAndSettle();
+      expect(find.text('Đánh giá lại'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('coach-refresh')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Bản mới'), findsOneWidget);
+      expect(find.text('Đánh giá lại'), findsOneWidget);
+    });
+
+    testWidgets('hết lượt: báo lỗi, giữ nội dung cũ', (tester) async {
+      _tall(tester);
+      final api = FakeInsightApi()
+        ..health = _insight(domain: 'HEALTH', evaluation: _evalJson)
+        ..refreshError = _api('AI_REFRESH_LIMIT', 429);
+      await tester.pumpWidget(health(api));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('coach-refresh')));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Bạn đã hết lượt đánh giá lại hôm nay.'), findsOneWidget);
+      expect(find.textContaining('Tăng khối lượng ngực'), findsOneWidget);
+    });
+
+    testWidgets('chưa đủ dữ liệu: hiện hướng dẫn', (tester) async {
+      final api = FakeInsightApi()
+        ..health = _insight(domain: 'HEALTH', hasActivePlan: false);
+      await tester.pumpWidget(health(api));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('health-coach-empty')), findsOneWidget);
+      expect(
+        find.text(
+          'Chưa đủ dữ liệu để đánh giá. Hãy ghi buổi tập, thực đơn hoặc cân nặng.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('evaluationError: thông báo ngắn', (tester) async {
+      final api = FakeInsightApi()
+        ..health = _insight(domain: 'HEALTH', error: 'AI_RATE_LIMITED');
+      await tester.pumpWidget(health(api));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('coach-evaluation-error')), findsOneWidget);
+      expect(find.byKey(const Key('health-coach-empty')), findsNothing);
+    });
+
+    testWidgets('AI_DISABLED: ẩn cả thẻ', (tester) async {
+      final api = FakeInsightApi()
+        ..health = _insight(
+          domain: 'HEALTH',
+          hasActivePlan: false,
+          error: 'AI_DISABLED',
+        );
+      await tester.pumpWidget(health(api));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('health-coach-card')), findsNothing);
     });
   });
 

@@ -89,7 +89,7 @@ class HttpAiClientTest {
     private HttpAiClient client(String key, Duration embedTimeout) {
         return new HttpAiClient(new AiProperties(true,
             URI.create("http://127.0.0.1:" + server.getAddress().getPort()), key, Duration.ofSeconds(1),
-            Duration.ofMillis(500), 5, 50, 10, new AiProperties.Rag(true, 5, 20, 0.6, true, embedTimeout)));
+            Duration.ofMillis(500), true, 5, 50, 10, new AiProperties.Rag(true, 5, 20, 0.6, true, embedTimeout)));
     }
 
     private static String embedReply(int dims) {

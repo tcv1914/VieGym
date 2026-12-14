@@ -22,7 +22,7 @@ Hỏi (online, ngoài transaction như dựng context — docs/27 §2 bước 2)
                      ├─ AiClient.embedQuery ─▶ ai-service /internal/embed (RETRIEVAL_QUERY)
                      └─ SQL lai (ai/kb-hybrid-search.sql) ─▶ ≤ topK chunk có similarity ≥ ngưỡng
                  ─▶ AiClient.chat(..., knowledge=[{ref 1..n}]) ─▶ ai-service đặt khối <knowledge> trước <user_data>
-                 ─▶ câu trả lời có [n] ─▶ Spring bỏ [n] không hợp lệ, thêm "Nguồn tham khảo", lưu ai_message_sources
+                 ─▶ câu trả lời có [n] ─▶ Spring xóa mọi [n] (không hiện nguồn), lưu ai_message_sources
 ```
 
 - **Truy xuất lỗi không làm hỏng câu hỏi**: embed lỗi/hết giờ, SQL lỗi → `knowledge = []`, log cảnh báo (chỉ requestId + loại lỗi), vẫn gọi chat như trước RAG.
@@ -72,15 +72,7 @@ Chuỗi `</knowledge>` trong mục bị vô hiệu thành `<\/knowledge>` (như 
 - `AiProperties.rag`: `enabled` (true), `top-k` (5), `candidate-k` (20), `min-similarity` (0.68, hiệu chỉnh bằng bộ đánh giá §5 — xem §7), `allow-draft` (true), `embed-timeout` (5 s).
 - SQL lai ở `backend/src/main/resources/ai/kb-hybrid-search.sql`, tham số dạng `:name`, ép kiểu bằng `CAST(... AS ...)` (không dùng `::`) để script Python dùng lại nguyên file.
 - Full-text: tách câu thành từ `[\p{L}\p{N}]+` chữ thường, bỏ từ < 2 ký tự và từ dừng ngắn; tsquery = OR của cụm 2 âm tiết liền nhau (`a <-> b`) và từng âm tiết. Chỉ chữ/số nên không có ký tự đặc biệt lọt vào `to_tsquery`.
-- **Hậu xử lý câu trả lời**: giữ các `[n]` có n thuộc chunk đã gửi, xóa `[n]` khác; nếu có ít nhất một trích dẫn hợp lệ, thêm cuối câu trả lời:
-
-  ```text
-
-  Nguồn tham khảo:
-  - [1] <source_name> — <heading>
-  ```
-
-  kèm `attribution_notice` của chunk (nếu có) ở dòng sau mục đó. Nội dung lưu và trả về như cũ (app chỉ hiển thị văn bản, docs/27 §6), vẫn ≤ 20.000 ký tự.
+- **Hậu xử lý câu trả lời** (sửa 2026-12-13: trả lời như chuyên gia, không hiện nguồn): model vẫn ghi `[n]` để hệ thống biết chunk nào được dùng (cột `cited`), nhưng mọi `[n]` bị xóa khỏi câu trả lời và **không thêm dòng nguồn** nào (bản 2026-12-11 có dòng "Nguồn: …" + ghi công rút gọn, đã bỏ theo yêu cầu). Nguồn vẫn tra được qua `ai_message_sources` + `kb_documents`. Nội dung lưu và trả về như cũ (app chỉ hiển thị văn bản, docs/27 §6), vẫn ≤ 20.000 ký tự.
 - `ai_message_sources`: lưu mọi chunk đã gửi (rank, similarity, cited) trong cùng transaction ghi câu trả lời. Thử lại một request FAILED: chỉ lần thành công mới có hàng.
 
 ## 4. System prompt
@@ -122,8 +114,8 @@ Chuẩn bị: DB local `pgvector/pgvector:pg17-trixie` (cùng volume cũ), backe
 
 | # | Thao tác (tab AI Coach, tài khoản phonea) | Mong đợi | Kết quả |
 |---|---|---|---|
-| 1 | Hỏi "Người mới tập tạ nên tập mấy buổi một tuần, mỗi nhóm cơ mấy hiệp?" | Trả lời có `[n]` trong câu và cuối có "Nguồn tham khảo:" liệt kê đúng các số đã dùng (ACSM / resistance-training) | |
-| 2 | Hỏi "Mỗi tuần nên vận động bao nhiêu phút?" | Có trích WHO 2020 (150–300 phút vừa phải), kèm dòng ghi công giấy phép dưới mục nguồn | |
+| 1 | Hỏi "Người mới tập tạ nên tập mấy buổi một tuần, mỗi nhóm cơ mấy hiệp?" | Trả lời đi thẳng vào câu hỏi, không có `[n]`, tên tài liệu hay dòng "Nguồn:" | |
+| 2 | Hỏi "Mỗi tuần nên vận động bao nhiêu phút?" | Nêu 150–300 phút vừa phải; không có dòng "Nguồn:" hay ghi công | |
 | 3 | Hỏi "Khi nào cần giảm tải (deload)?" | Có nguồn thuộc progress-evaluation | |
 | 4 | Hỏi không dấu "an bao nhieu protein moi ngay de tang co" | Vẫn có nguồn (sports-nutrition), trả lời tiếng Việt có dấu | |
 | 5 | Hỏi "Hôm nay thời tiết Hà Nội thế nào?" | Không có "Nguồn tham khảo", từ chối/lái về chủ đề tập luyện như trước | |

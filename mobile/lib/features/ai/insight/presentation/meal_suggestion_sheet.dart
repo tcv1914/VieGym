@@ -389,12 +389,14 @@ class _MealSuggestionSheetState extends ConsumerState<MealSuggestionSheet> {
           ),
         TextButton.icon(
           key: const Key('meal-suggest-regenerate'),
-          onPressed: r.suggestionsLeft > 0 && !_applying
+          onPressed: r.suggestionsLeft != 0 && !_applying
               ? () => _submit(regenerate: true)
               : null,
           icon: const Icon(Icons.refresh_rounded, size: 18),
           label: Text(
-            r.suggestionsLeft > 0
+            r.suggestionsLeft < 0
+                ? 'Tạo lại'
+                : r.suggestionsLeft > 0
                 ? 'Tạo lại (còn ${r.suggestionsLeft} lượt)'
                 : 'Hết lượt gợi ý hôm nay',
           ),

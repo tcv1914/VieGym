@@ -56,6 +56,8 @@ viegym:
     connect-timeout: 3s
     # BR-AI04: chờ AI tối đa 30 giây (ai-service tự cắt ở 25 giây).
     timeout: 30s
+    # Hạn mức lượt AI (per-minute/per-day, 2 lần đánh giá lại, 3 gợi ý/ngày). Mặc định TẮT; bật: AI_LIMITS_ENABLED=true.
+    limits-enabled: ${AI_LIMITS_ENABLED:false}
     per-minute: 5
     per-day: 50
     history-size: 10

@@ -607,9 +607,9 @@ class AiCoachIntegrationTests {
         assertThat(sources(JsonPath.read(result, "$.assistantMessage.id"))).isEmpty();
     }
 
-    // [9] không hợp lệ bị xóa; footer liệt kê nguồn [1] kèm attribution; cited đúng từng chunk.
+    // Mọi [n] bị ẩn khỏi câu trả lời, không thêm dòng nguồn; cited đúng từng chunk.
     @Test
-    void ragCitationsAreCheckedAndFooterAppended() throws Exception {
+    void ragCitationsAreCheckedAndHidden() throws Exception {
         String a = chunk("Hoạt động aerobic", "Người lớn nên tập 150 phút mỗi tuần.", "DRAFT",
             "© WHO 2020, CC BY-NC-SA 3.0 IGO", vec(1, 0));
         String b = chunk("Tập sức mạnh", "Tập kháng lực 2 buổi mỗi tuần.", "DRAFT", null, vec(0.8, 0.6));
@@ -619,11 +619,7 @@ class AiCoachIntegrationTests {
         String token = newUser();
 
         String expected = """
-            Nên tập 150 phút mỗi tuần [1]. Ngoài ra hãy nghỉ ngơi.
-
-            Nguồn tham khảo:
-            - [1] Nguồn Hoạt động aerobic — Hoạt động aerobic
-              © WHO 2020, CC BY-NC-SA 3.0 IGO""";
+            Nên tập 150 phút mỗi tuần. Ngoài ra hãy nghỉ ngơi.""";
         String result = body(chat(token, UUID.randomUUID(), null, "Cho tôi lời khuyên").andExpect(status().isOk())
             .andExpect(jsonPath("$.assistantMessage.content").value(expected)));
         String messageId = JsonPath.read(result, "$.assistantMessage.id");
@@ -683,7 +679,7 @@ class AiCoachIntegrationTests {
         AiProperties p = properties;
         KnowledgeRetriever withDraft = new KnowledgeRetriever(p, ai, namedJdbc);
         KnowledgeRetriever reviewedOnly = new KnowledgeRetriever(new AiProperties(p.enabled(), p.serviceUrl(),
-            p.internalKey(), p.connectTimeout(), p.timeout(), p.perMinute(), p.perDay(), p.historySize(),
+            p.internalKey(), p.connectTimeout(), p.timeout(), p.limitsEnabled(), p.perMinute(), p.perDay(), p.historySize(),
             new AiProperties.Rag(true, 5, 20, 0.6, false, p.rag().embedTimeout())), ai, namedJdbc);
 
         // Chỉ vector: chunk similarity 0,9 đứng trước 0,7.

@@ -31,20 +31,35 @@ class CoachCard extends ConsumerStatefulWidget {
     super.key,
     required this.insight,
     required this.onRetry,
-    required this.onRefresh,
-    required this.onSuggest,
-    required this.suggestLabel,
+    this.onRefresh,
+    this.onSuggest,
+    this.suggestLabel,
     required this.onProfileFilled,
+    this.title = 'Huấn luyện viên AI',
+    this.subtitle,
+    this.cardKey = const Key('coach-card'),
+    this.emptyText,
+    this.emptyKey,
   });
 
   final AsyncValue<Insight> insight;
   final VoidCallback onRetry;
 
-  /// Ném lỗi khi thất bại (thẻ tự báo).
-  final Future<void> Function() onRefresh;
-  final VoidCallback onSuggest;
-  final String suggestLabel;
+  /// Có thì thẻ hiện khung đánh giá AI kèm nút "Đánh giá lại"; không có thì chỉ nhắc nhở
+  /// (+ gợi ý). Ném lỗi khi thất bại (thẻ tự báo).
+  final Future<void> Function()? onRefresh;
+
+  /// Nút gợi ý chỉ hiện khi có cả [onSuggest] và [suggestLabel].
+  final VoidCallback? onSuggest;
+  final String? suggestLabel;
   final VoidCallback onProfileFilled;
+  final String title;
+  final String? subtitle;
+  final Key cardKey;
+
+  /// Hiện khi không có nhắc nhở/đánh giá/lỗi và server báo chưa đủ dữ liệu (`hasActivePlan` false).
+  final String? emptyText;
+  final Key? emptyKey;
 
   @override
   ConsumerState<CoachCard> createState() => _CoachCardState();
@@ -56,7 +71,7 @@ class _CoachCardState extends ConsumerState<CoachCard> {
   Future<void> _refresh() async {
     setState(() => _refreshing = true);
     try {
-      await widget.onRefresh();
+      await widget.onRefresh?.call();
     } catch (e) {
       if (mounted) showSnack(context, insightErrorText(e));
     } finally {
@@ -82,15 +97,22 @@ class _CoachCardState extends ConsumerState<CoachCard> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: GymCard(
-        cardKey: const Key('coach-card'),
+        cardKey: widget.cardKey,
         padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const GymSectionHeader(
+            GymSectionHeader(
               icon: Icons.auto_awesome_rounded,
-              title: 'Huấn luyện viên AI',
+              title: widget.title,
             ),
+            if (widget.subtitle != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                widget.subtitle!,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
             const SizedBox(height: 10),
             body,
           ],
@@ -154,9 +176,9 @@ class _CoachCardState extends ConsumerState<CoachCard> {
           ),
         ),
     ];
-    if (!aiOff && evaluation != null) {
+    if (!aiOff && widget.onRefresh != null && evaluation != null) {
       children.add(_evaluation(context, data, evaluation));
-    } else if (!aiOff && data.evaluationError != null) {
+    } else if (!aiOff && widget.onRefresh != null && data.evaluationError != null) {
       children.add(
         Padding(
           padding: const EdgeInsets.only(top: 2),
@@ -168,7 +190,10 @@ class _CoachCardState extends ConsumerState<CoachCard> {
         ),
       );
     }
-    if (!aiOff && data.canSuggest) {
+    if (!aiOff &&
+        data.canSuggest &&
+        widget.onSuggest != null &&
+        widget.suggestLabel != null) {
       children.add(
         Padding(
           padding: const EdgeInsets.only(top: 8),
@@ -176,9 +201,20 @@ class _CoachCardState extends ConsumerState<CoachCard> {
             key: const Key('coach-suggest'),
             onPressed: widget.onSuggest,
             icon: const Icon(Icons.auto_awesome_rounded, size: 18),
-            label: Text(widget.suggestLabel),
+            label: Text(widget.suggestLabel!),
           ),
         ),
+      );
+    }
+    if (children.isEmpty &&
+        widget.emptyText != null &&
+        !data.hasActivePlan &&
+        data.evaluation == null &&
+        data.evaluationError == null) {
+      return Text(
+        widget.emptyText!,
+        key: widget.emptyKey,
+        style: TextStyle(color: Theme.of(context).hintColor),
       );
     }
     if (children.isEmpty) return null;
@@ -189,7 +225,8 @@ class _CoachCardState extends ConsumerState<CoachCard> {
   }
 
   Widget _evaluation(BuildContext context, Insight data, InsightEvaluation e) {
-    final canRefresh = data.refreshesLeft > 0 && !_refreshing;
+    // refreshesLeft < 0: server tắt hạn mức, không giới hạn.
+    final canRefresh = data.refreshesLeft != 0 && !_refreshing;
     return Container(
       key: const Key('coach-evaluation'),
       margin: const EdgeInsets.only(top: 4),
@@ -228,7 +265,9 @@ class _CoachCardState extends ConsumerState<CoachCard> {
                       )
                     : const Icon(Icons.refresh_rounded, size: 18),
                 label: Text(
-                  data.refreshesLeft > 0
+                  data.refreshesLeft < 0
+                      ? 'Đánh giá lại'
+                      : data.refreshesLeft > 0
                       ? 'Đánh giá lại (còn ${data.refreshesLeft})'
                       : 'Hết lượt đánh giá lại',
                 ),

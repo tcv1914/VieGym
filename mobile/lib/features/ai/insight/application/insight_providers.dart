@@ -10,7 +10,6 @@ import '../data/insight_models.dart';
 /// Đánh giá được server cache theo ngày nên mở lại thẻ không tốn thêm lượt AI.
 abstract class InsightController extends AsyncNotifier<Insight> {
   Future<Insight> fetch(InsightApi api);
-  Future<Insight> fetchRefresh(InsightApi api);
 
   InsightApi get _api => ref.read(insightApiProvider);
 
@@ -20,20 +19,11 @@ abstract class InsightController extends AsyncNotifier<Insight> {
     if (auth is! Authenticated) throw const SessionExpiredException();
     return fetch(_api);
   }
-
-  /// "Đánh giá lại". Lỗi (hết lượt, AI lỗi) ném cho thẻ báo; dữ liệu đang hiện được giữ nguyên.
-  Future<void> refreshEvaluation() async {
-    final fresh = await fetchRefresh(_api);
-    if (ref.mounted) state = AsyncData(fresh);
-  }
 }
 
 class TrainingInsightController extends InsightController {
   @override
   Future<Insight> fetch(InsightApi api) => api.trainingInsight();
-
-  @override
-  Future<Insight> fetchRefresh(InsightApi api) => api.refreshTraining();
 }
 
 class NutritionInsightController extends InsightController {
@@ -43,15 +33,30 @@ class NutritionInsightController extends InsightController {
 
   @override
   Future<Insight> fetch(InsightApi api) => api.nutritionInsight(date);
+}
 
+/// Đánh giá tổng hợp ở tab Sức khỏe: chỉ nơi này có "Đánh giá lại".
+class HealthInsightController extends InsightController {
   @override
-  Future<Insight> fetchRefresh(InsightApi api) => api.refreshNutrition(date);
+  Future<Insight> fetch(InsightApi api) => api.healthInsight();
+
+  /// Lỗi (hết lượt, AI lỗi) ném cho thẻ báo; dữ liệu đang hiện được giữ nguyên.
+  Future<void> refreshEvaluation() async {
+    final fresh = await _api.refreshHealth();
+    if (ref.mounted) state = AsyncData(fresh);
+  }
 }
 
 final trainingInsightProvider =
     AsyncNotifierProvider.autoDispose<TrainingInsightController, Insight>(
       TrainingInsightController.new,
       // Lỗi có mã (409 PROFILE_REQUIRED...) cần hiện ngay; người dùng tự bấm "Thử lại".
+      retry: (retryCount, error) => null,
+    );
+
+final healthInsightProvider =
+    AsyncNotifierProvider.autoDispose<HealthInsightController, Insight>(
+      HealthInsightController.new,
       retry: (retryCount, error) => null,
     );
 

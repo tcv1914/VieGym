@@ -18,8 +18,10 @@ Map<String, dynamic> emptyInsightJson(String domain) => {
 class FakeInsightApi implements InsightApi {
   Object? Function()? onTraining;
   Object? Function()? onNutrition;
+  Object? Function()? onHealth;
   Map<String, dynamic> training = emptyInsightJson('TRAINING');
   Map<String, dynamic> nutrition = emptyInsightJson('NUTRITION');
+  Map<String, dynamic> health = emptyInsightJson('HEALTH');
   Map<String, dynamic>? refreshed;
   Object? refreshError;
   Object? Function(String requestId)? onProgram;
@@ -43,12 +45,6 @@ class FakeInsightApi implements InsightApi {
   }
 
   @override
-  Future<Insight> refreshTraining() async {
-    if (refreshError != null) throw refreshError!;
-    return Insight.fromJson(refreshed ?? training);
-  }
-
-  @override
   Future<Insight> nutritionInsight(DateTime date) async {
     final e = onNutrition?.call();
     if (e != null) throw e;
@@ -56,9 +52,16 @@ class FakeInsightApi implements InsightApi {
   }
 
   @override
-  Future<Insight> refreshNutrition(DateTime date) async {
+  Future<Insight> healthInsight() async {
+    final e = onHealth?.call();
+    if (e != null) throw e;
+    return Insight.fromJson(health);
+  }
+
+  @override
+  Future<Insight> refreshHealth() async {
     if (refreshError != null) throw refreshError!;
-    return Insight.fromJson(refreshed ?? nutrition);
+    return Insight.fromJson(refreshed ?? health);
   }
 
   @override

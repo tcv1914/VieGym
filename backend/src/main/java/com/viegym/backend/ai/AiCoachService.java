@@ -317,6 +317,9 @@ public class AiCoachService {
 
     /** BR-AI04/BR-AI10: tối đa N lần gọi AI/phút (câu hỏi mới và thử lại đều tính). */
     private void checkMinuteLimit(UUID userId, Instant now) {
+        if (!properties.limitsEnabled()) {
+            return;
+        }
         List<Instant> recent = requestRepository.attemptsSince(userId, now.minus(Duration.ofMinutes(1)));
         if (recent.size() >= properties.perMinute()) {
             long wait = Duration.between(now, recent.get(recent.size() - properties.perMinute())
@@ -327,6 +330,9 @@ public class AiCoachService {
 
     /** BR-AI04: tối đa N câu hỏi mới/ngày theo múi giờ user; thử lại không tính thêm. */
     private void checkDayLimit(User user, Instant now) {
+        if (!properties.limitsEnabled()) {
+            return;
+        }
         ZoneId zone = ZoneId.of(user.getTimezone());
         LocalDate today = LocalDate.ofInstant(now, zone);
         Instant dayStart = today.atStartOfDay(zone).toInstant();
