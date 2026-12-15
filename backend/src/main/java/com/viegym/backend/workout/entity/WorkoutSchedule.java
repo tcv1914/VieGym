@@ -17,8 +17,8 @@ import java.time.LocalTime;
 import java.util.UUID;
 
 /**
- * Một buổi được xếp vào ngày cụ thể. Tham chiếu buổi trong giáo án (docs/03 §5), không chụp
- * snapshot bài: snapshot nằm ở workout log ngày 8 (WO-BR04). Xem docs/16 §1.
+ * Một buổi được xếp vào ngày cụ thể (database.md §6.2). {@code title} là snapshot tên buổi; buổi nguồn có thể
+ * về null khi bị xóa khỏi giáo án sau khi lịch đã kết thúc.
  */
 @Entity
 @Table(name = "workout_schedules")
@@ -30,22 +30,34 @@ public class WorkoutSchedule {
     @Column(name = "user_id", nullable = false, updatable = false)
     private UUID userId;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "workout_day_id", nullable = false, updatable = false)
+    @Column(name = "workout_program_id")
+    private UUID workoutProgramId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "workout_day_id")
     private WorkoutDay workoutDay;
 
     @Column(name = "scheduled_date", nullable = false)
     private LocalDate scheduledDate;
 
-    @Column(name = "start_time")
-    private LocalTime startTime;
+    @Column(name = "scheduled_time")
+    private LocalTime scheduledTime;
+
+    @Column(nullable = false, length = 160)
+    private String title;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 10)
+    @Column(nullable = false, length = 20)
     private ScheduleStatus status;
 
     @Column(length = 500)
     private String note;
+
+    @Column(name = "cancel_reason", length = 500)
+    private String cancelReason;
+
+    @Column(name = "completed_at")
+    private Instant completedAt;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -56,48 +68,55 @@ public class WorkoutSchedule {
     protected WorkoutSchedule() {
     }
 
-    public WorkoutSchedule(UUID userId, WorkoutDay workoutDay, LocalDate scheduledDate, LocalTime startTime,
-                           String note, Instant now) {
+    public WorkoutSchedule(UUID userId, UUID workoutProgramId, WorkoutDay workoutDay, LocalDate scheduledDate,
+                           LocalTime scheduledTime, String title, String note, Instant now) {
         this.userId = userId;
+        this.workoutProgramId = workoutProgramId;
         this.workoutDay = workoutDay;
         this.scheduledDate = scheduledDate;
-        this.startTime = startTime;
+        this.scheduledTime = scheduledTime;
+        this.title = title;
         this.note = note;
-        this.status = ScheduleStatus.SCHEDULED;
+        this.status = ScheduleStatus.PLANNED;
         this.createdAt = now;
         this.updatedAt = now;
     }
 
-    public void reschedule(LocalDate date, LocalTime startTime, String note, Instant now) {
+    public void reschedule(LocalDate date, LocalTime time, String title, String note, Instant now) {
         this.scheduledDate = date;
-        this.startTime = startTime;
+        this.scheduledTime = time;
+        this.title = title;
         this.note = note;
         this.updatedAt = now;
     }
 
-    public void cancel(Instant now) {
+    public void cancel(String reason, Instant now) {
         this.status = ScheduleStatus.CANCELLED;
+        this.cancelReason = reason;
         this.updatedAt = now;
     }
 
-    /** Chỉ gọi từ ghi nhận buổi tập, cùng giao dịch với việc tạo log (BR-W04, BR-W05). */
     public void complete(Instant now) {
         this.status = ScheduleStatus.COMPLETED;
+        this.completedAt = now;
         this.updatedAt = now;
     }
 
-    /** Chỉ gọi từ xóa log theo lịch (docs/42 F3): buổi quay về "chưa tập", ghi lại được. */
-    public void reopen(Instant now) {
-        this.status = ScheduleStatus.SCHEDULED;
+    public void miss(Instant now) {
+        this.status = ScheduleStatus.MISSED;
         this.updatedAt = now;
+    }
+
+    public UUID getId() {
+        return id;
     }
 
     public UUID getUserId() {
         return userId;
     }
 
-    public UUID getId() {
-        return id;
+    public UUID getWorkoutProgramId() {
+        return workoutProgramId;
     }
 
     public WorkoutDay getWorkoutDay() {
@@ -108,8 +127,12 @@ public class WorkoutSchedule {
         return scheduledDate;
     }
 
-    public LocalTime getStartTime() {
-        return startTime;
+    public LocalTime getScheduledTime() {
+        return scheduledTime;
+    }
+
+    public String getTitle() {
+        return title;
     }
 
     public ScheduleStatus getStatus() {
@@ -118,5 +141,13 @@ public class WorkoutSchedule {
 
     public String getNote() {
         return note;
+    }
+
+    public String getCancelReason() {
+        return cancelReason;
+    }
+
+    public Instant getCompletedAt() {
+        return completedAt;
     }
 }

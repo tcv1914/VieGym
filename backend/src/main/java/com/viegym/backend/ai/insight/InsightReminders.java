@@ -6,8 +6,8 @@ import com.viegym.backend.ai.insight.InsightDtos.Reminder;
 import com.viegym.backend.meal.dto.MealDtos.MealPlanView;
 import com.viegym.backend.meal.dto.MealDtos.Nutrients;
 import com.viegym.backend.meal.entity.MealType;
-import com.viegym.backend.workout.dto.LogDtos.RecordItem;
-import com.viegym.backend.workout.dto.LogDtos.RecordType;
+import com.viegym.backend.workout.WorkoutLogService.AiRecord;
+import com.viegym.backend.workout.entity.RecordType;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalTime;
@@ -32,7 +32,7 @@ final class InsightReminders {
         if (s.streak().current() >= 3) {
             out.add(new Reminder("STREAK", "Chuỗi " + s.streak().current() + " ngày, giữ vững nhé"));
         }
-        RecordItem pr = s.recordsLast7Days().stream().filter(r -> r.type() == RecordType.MAX_WEIGHT).findFirst()
+        AiRecord pr = s.recordsLast7Days().stream().filter(r -> r.type() == RecordType.MAX_WEIGHT).findFirst()
             .orElse(s.recordsLast7Days().stream().filter(r -> r.type() == RecordType.MAX_REPS).findFirst()
                 .orElse(null));
         if (pr != null) {

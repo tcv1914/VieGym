@@ -13,9 +13,9 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -27,15 +27,19 @@ public class WorkoutDay {
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "program_id", nullable = false, updatable = false)
+    @JoinColumn(name = "workout_program_id", nullable = false, updatable = false)
     private WorkoutProgram program;
 
-    @Column(name = "day_order", nullable = false)
-    private short dayOrder;
+    @Column(name = "day_number", nullable = false)
+    private short dayNumber;
 
-    @Column(nullable = false, length = 100)
+    @Column(nullable = false, length = 120)
     private String name;
 
+    @Column(columnDefinition = "text")
+    private String note;
+
+    /** Chỉ dữ liệu cũ (V32): buổi đã gỡ nhưng còn lịch PLANNED. */
     @Column(name = "archived_at")
     private Instant archivedAt;
 
@@ -46,49 +50,49 @@ public class WorkoutDay {
     private Instant updatedAt;
 
     @OneToMany(mappedBy = "day", cascade = CascadeType.ALL, orphanRemoval = true)
-    @OrderBy("orderNo")
+    @OrderBy("sortOrder")
     private List<WorkoutExercise> exercises = new ArrayList<>();
 
     protected WorkoutDay() {
     }
 
-    WorkoutDay(WorkoutProgram program, String name, int dayOrder, Instant now) {
+    WorkoutDay(WorkoutProgram program, String name, int dayNumber, String note, Instant now) {
         this.program = program;
         this.name = name;
-        this.dayOrder = (short) dayOrder;
+        this.dayNumber = (short) dayNumber;
+        this.note = note;
         this.createdAt = now;
         this.updatedAt = now;
     }
 
-    public void addExercise(Exercise exercise, int orderNo, int sets, int reps, int restSeconds,
-                            BigDecimal targetWeightKg, Instant now) {
-        exercises.add(new WorkoutExercise(this, exercise, orderNo, sets, reps, restSeconds, targetWeightKg, now));
+    public WorkoutExercise addExercise(Exercise exercise, int sortOrder, ExerciseTarget target, Instant now) {
+        WorkoutExercise e = new WorkoutExercise(this, exercise, sortOrder, target, now);
+        exercises.add(e);
+        return e;
     }
 
-    /** Xóa hết bài để INSERT lại theo body (docs/03 §5); phải flush trước khi thêm bài mới. */
-    public void clearExercises() {
-        exercises.clear();
+    public void removeExercise(WorkoutExercise exercise) {
+        exercises.remove(exercise);
     }
 
-    public void update(String name, int dayOrder, Instant now) {
+    public void update(String name, int dayNumber, String note, Instant now) {
         this.name = name;
-        this.dayOrder = (short) dayOrder;
+        this.dayNumber = (short) dayNumber;
+        this.note = note;
         this.updatedAt = now;
     }
 
-    /** Dời thứ tự tạm khỏi khoảng 1..n trước khi đánh lại (partial UNIQUE không DEFERRABLE được). */
-    public void moveOrderAside(int offset) {
-        this.dayOrder = (short) (dayOrder + offset);
-    }
-
-    /** BR-W07: buổi bị gỡ nhưng còn lịch; giữ nguyên bài để lịch SCHEDULED vẫn tập được. */
-    public void archive(Instant now) {
-        this.archivedAt = now;
-        this.updatedAt = now;
+    /** Dời số thứ tự tạm khỏi khoảng thật trước khi đánh lại (UNIQUE không DEFERRABLE). */
+    public void moveAside(int offset) {
+        this.dayNumber = (short) (dayNumber + offset);
     }
 
     public boolean isArchived() {
         return archivedAt != null;
+    }
+
+    public List<WorkoutExercise> sortedExercises() {
+        return exercises.stream().sorted(Comparator.comparingInt(WorkoutExercise::getSortOrder)).toList();
     }
 
     public UUID getId() {
@@ -99,12 +103,16 @@ public class WorkoutDay {
         return program;
     }
 
-    public int getDayOrder() {
-        return dayOrder;
+    public int getDayNumber() {
+        return dayNumber;
     }
 
     public String getName() {
         return name;
+    }
+
+    public String getNote() {
+        return note;
     }
 
     public List<WorkoutExercise> getExercises() {

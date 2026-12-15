@@ -1,7 +1,31 @@
 import '../../../../core/format/date_format.dart';
-import '../../log/data/log_models.dart';
+import '../../log/presentation/log_format.dart' show kgText;
 
-/// Kỷ lục hiện tại của user cho một (bài, loại). docs/42 §3 F4.
+/// Loại kỷ lục cá nhân theo API_specs `/personal-records` (docs/53 D6).
+enum PrType {
+  maxWeight('MAX_WEIGHT', 'Tạ cao nhất', 'kg'),
+  maxReps('MAX_REPS', 'Nhiều lần nhất', 'lần'),
+  maxVolume('MAX_VOLUME', 'Volume một hiệp', 'kg');
+
+  const PrType(this.code, this.label, this.unit);
+  final String code;
+  final String label;
+  final String unit;
+
+  /// Mã lạ → null để bỏ qua thay vì làm hỏng cả màn.
+  static PrType? tryParse(Object? code) {
+    for (final t in values) {
+      if (t.code == code) return t;
+    }
+    return null;
+  }
+}
+
+/// "62,5 kg" / "12 lần".
+String prValueText(PrType type, double value) =>
+    '${kgText(value)} ${type.unit}';
+
+/// Kỷ lục hiện tại của user cho một (bài, loại). docs/53 D6.
 class WorkoutRecord {
   const WorkoutRecord({
     required this.exerciseId,
@@ -9,32 +33,42 @@ class WorkoutRecord {
     required this.type,
     required this.value,
     required this.achievedOn,
-    required this.workoutLogId,
+    this.previousValue,
+    this.workoutLogId,
   });
 
   /// null nếu loại kỷ lục lạ (backend thêm loại mới) để app cũ không vỡ.
   static WorkoutRecord? tryFromJson(Map<String, dynamic> json) {
-    final type = RecordType.tryParse(json['type']);
+    final type = PrType.tryParse(json['type']);
     if (type == null) return null;
+    final at = (json['achievedAt'] ?? json['achievedOn']) as String;
     return WorkoutRecord(
-      exerciseId: json['exerciseId'] as String,
-      exerciseName: json['exerciseName'] as String,
+      exerciseId: json['exerciseId'].toString(),
+      exerciseName: (json['exerciseName'] as String?) ?? '',
       type: type,
       value: (json['value'] as num).toDouble(),
-      achievedOn: parseIsoDate(json['achievedOn'] as String),
-      workoutLogId: json['workoutLogId'] as String,
+      previousValue: (json['previousValue'] as num?)?.toDouble(),
+      achievedOn: at.length > 10
+          ? DateTime.parse(at).toLocal()
+          : parseIsoDate(at),
+      workoutLogId: json['workoutLogId']?.toString(),
     );
   }
 
   final String exerciseId;
   final String exerciseName;
-  final RecordType type;
+  final PrType type;
   final double value;
+
+  /// null = lần đầu tập bài này.
+  final double? previousValue;
+
+  /// Thời điểm lập kỷ lục (`achievedAt`).
   final DateTime achievedOn;
-  final String workoutLogId;
+  final String? workoutLogId;
 }
 
-/// Hợp đồng là mảng trần; vẫn nhận object bọc (`items`/`records`/`content`) nếu backend đổi.
+/// Hợp đồng có thể là mảng trần hoặc object bọc (`items`/`records`/`content`).
 List<WorkoutRecord> parseWorkoutRecords(Object? body) {
   final list = switch (body) {
     final List<dynamic> l => l,

@@ -1,4 +1,3 @@
-import '../../../../core/format/date_format.dart';
 import '../../../../core/format/number_format.dart';
 import '../data/log_models.dart';
 
@@ -9,16 +8,24 @@ String kgText(double kg) {
   return two.endsWith('0') ? two.substring(0, two.length - 1) : two;
 }
 
-/// "2 bài · 4 hiệp · 40 lần"
+/// "15/16 hiệp · 5.400 kg"
 String totalsText(LogSummary s) =>
-    '${s.exerciseCount} bài · ${s.setCount} hiệp · ${s.totalReps} lần';
+    '${s.completedSets}/${s.plannedSets} hiệp · ${formatVi(s.totalVolumeKg, decimals: 0)} kg';
 
-/// "18:00–18:45 (45 phút)" hoặc null nếu không có giờ.
-String? timeRangeText(LogSummary s) {
-  final start = s.startedAt;
-  if (start == null) return null;
-  final startText = hhmm(start.hour, start.minute);
-  final end = s.endedAt;
-  if (end == null) return 'Bắt đầu $startText';
-  return '$startText–${hhmm(end.hour, end.minute)} (${s.durationMinutes} phút)';
+/// 3120 → "52 phút"; 3720 → "1 giờ 2 phút"; dưới 1 phút → "<1 phút".
+String durationText(int seconds) {
+  if (seconds < 60) return '<1 phút';
+  final h = seconds ~/ 3600;
+  final m = (seconds % 3600) ~/ 60;
+  return h > 0 ? '$h giờ $m phút' : '$m phút';
+}
+
+/// 83 → "01:23"; 3725 → "1:02:05".
+String clockText(int seconds) {
+  final s = seconds < 0 ? 0 : seconds;
+  final h = s ~/ 3600;
+  final m = (s % 3600) ~/ 60;
+  final sec = s % 60;
+  String two(int n) => n.toString().padLeft(2, '0');
+  return h > 0 ? '$h:${two(m)}:${two(sec)}' : '${two(m)}:${two(sec)}';
 }

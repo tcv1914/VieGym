@@ -68,16 +68,16 @@ public class AiContextBuilder {
         AiContext.MealPlan mealPlan = new AiContext.MealPlan(plan.entryCount(), entries, nutrients(plan.totals()),
             plan.remaining() == null ? null : nutrients(plan.remaining()));
 
-        List<AiContext.Workout> workouts = logService.list(user.getId(), null, today, 0, RECENT_WORKOUTS).content()
+        List<AiContext.Workout> workouts = logService.recent(user.getId(), today, RECENT_WORKOUTS)
             .stream()
-            .map(l -> new AiContext.Workout(l.workoutDate(), l.workoutName(), l.programName(), l.exerciseCount(),
+            .map(l -> new AiContext.Workout(l.workoutDate(), l.title(), l.programName(), l.exerciseCount(),
                 l.setCount(), l.totalReps(), l.totalVolumeKg()))
             .toList();
 
         List<AiContext.Schedule> upcoming = scheduleService
-            .list(user.getId(), today, today.plusDays(UPCOMING_DAYS - 1), ScheduleStatus.SCHEDULED).items().stream()
-            .map(s -> new AiContext.Schedule(s.scheduledDate(), s.startTime(), s.workoutDay().name(),
-                s.workoutDay().programName()))
+            .query(user.getId(), today, today.plusDays(UPCOMING_DAYS - 1), ScheduleStatus.PLANNED).items().stream()
+            .map(s -> new AiContext.Schedule(s.scheduledDate(), s.startTime(), s.title(),
+                s.workoutDay() == null ? null : s.workoutDay().programName()))
             .toList();
 
         return new AiContext(today, user.getTimezone(), weekday, profileCtx, targets, mealPlan, workouts, upcoming);

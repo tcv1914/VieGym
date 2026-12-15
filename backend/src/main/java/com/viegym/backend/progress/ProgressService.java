@@ -28,8 +28,8 @@ import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Read model cho MH26 dựng trên workout log hiện có (đợt 5 đổi sang workout session, giữ shape). Hai truy vấn
- * gom nhóm theo ngày riêng (log và set) để JOIN không nhân dòng.
+ * Read model cho MH26 trên workout log sinh từ session COMPLETED (đợt 5, giữ shape đợt 4). Một truy vấn gom
+ * nhóm theo ngày trên cột thời lượng/volume đã tính lúc finish.
  */
 @Service
 public class ProgressService {
@@ -58,25 +58,17 @@ public class ProgressService {
         LocalDate from = today.minusDays(DAYS - 1L);
 
         Map<LocalDate, int[]> logs = new HashMap<>(); // [workouts, seconds]
+        Map<LocalDate, BigDecimal> volume = new HashMap<>();
+        // Đợt 5: log chỉ sinh từ session COMPLETED; thời lượng và volume (hiệp completed) do backend tính lúc finish.
         jdbc.query("""
-            SELECT workout_date AS d, COUNT(*) AS workouts,
-                   CAST(ROUND(COALESCE(SUM(EXTRACT(EPOCH FROM (ended_at - started_at)))
-                       FILTER (WHERE started_at IS NOT NULL AND ended_at IS NOT NULL), 0)) AS INTEGER) AS seconds
+            SELECT workout_date AS d, COUNT(*) AS workouts, COALESCE(SUM(duration_seconds), 0) AS seconds,
+                   COALESCE(SUM(total_volume_kg), 0) AS volume
             FROM workout_logs WHERE user_id = ? AND workout_date BETWEEN ? AND ?
             GROUP BY workout_date
             """, rs -> {
-            logs.put(rs.getObject("d", LocalDate.class), new int[] {rs.getInt("workouts"), rs.getInt("seconds")});
-        }, userId, from, today);
-        Map<LocalDate, BigDecimal> volume = new HashMap<>();
-        jdbc.query("""
-            SELECT l.workout_date AS d, SUM(s.weight_kg * s.reps) AS volume
-            FROM workout_logs l
-            JOIN workout_log_exercises e ON e.workout_log_id = l.id
-            JOIN workout_set_logs s ON s.log_exercise_id = e.id
-            WHERE l.user_id = ? AND l.workout_date BETWEEN ? AND ?
-            GROUP BY l.workout_date
-            """, rs -> {
-            volume.put(rs.getObject("d", LocalDate.class), rs.getBigDecimal("volume"));
+            LocalDate d = rs.getObject("d", LocalDate.class);
+            logs.put(d, new int[] {rs.getInt("workouts"), rs.getInt("seconds")});
+            volume.put(d, rs.getBigDecimal("volume"));
         }, userId, from, today);
 
         List<DayStats> days = new ArrayList<>(DAYS);

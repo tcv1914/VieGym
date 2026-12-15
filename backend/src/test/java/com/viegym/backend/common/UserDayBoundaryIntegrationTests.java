@@ -98,7 +98,7 @@ class UserDayBoundaryIntegrationTests {
         String templates = mvc.perform(get("/api/v1/workout-programs").param("scope", "templates")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        String templateId = JsonPath.read(templates, "$.data.items[0].id");
+        String templateId = JsonPath.read(templates, "$.data.content[0].id");
         String program = mvc.perform(post("/api/v1/workout-programs").header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"templateId\":\"%s\",\"activate\":true}".formatted(templateId)))

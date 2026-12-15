@@ -71,9 +71,9 @@ Lỗi: `409 ACTIVE_SESSION_EXISTS` (`details.activeSessionId`), `409 INVALID_STA
 
 | Gói | Trạng thái |
 |---|---|
-| 5A | chưa bắt đầu |
-| 5B | chưa bắt đầu |
-| 5C | chưa bắt đầu |
+| 5A | xong — V33 (schema §6.2–6.3 + chuyển dữ liệu cũ + PR backfill), session/program/schedule/log/PR/analytics/recovery API; gỡ POST/PUT/DELETE /workout-logs, /workout-records; ./mvnw test 255/255 xanh (chưa chạy migration trên DB dev) |
+| 5B | xong — mobile giáo án (loại, reps min–max, thời lượng, ghi chú, cảnh báo bài ẩn), xếp lịch theo thứ, buổi tập trực tiếp + nháp cục bộ + khôi phục, tổng kết PR; gỡ ghi log tay; test 210 xanh |
+| 5C | xong — AnalyticsPage (MH28) + analytics/recovery API + PR đổi sang /personal-records; test fake API |
 
 ## 6. Câu hỏi cho người dùng — 2026-12-15: người dùng giữ cả 4 mặc định
 
@@ -81,3 +81,10 @@ Lỗi: `409 ACTIVE_SESSION_EXISTS` (`details.activeSessionId`), `409 INVALID_STA
 2. Kcal tiêu hao ước tính theo MET (D5) — chấp nhận, hay bỏ khỏi màn tổng kết?
 3. Thời gian phục hồi 72 h nhóm lớn / 48 h nhóm nhỏ (D8)?
 4. Gỡ hẳn ghi log tay (D10) — buổi tập chỉ tạo qua lịch + session?
+
+## 7. Đối chiếu & kiểm tra (phiên chính, 2026-12-15)
+
+- Lệch kế hoạch có chủ đích: migration là `V33__workout_session_v2.sql` (V32 đã dùng cho `V32__recompute_health_metrics.java`); không seed lại mẫu — giữ 12 mẫu cũ, `program_type` đoán theo tên (PPL ×2, UPPER_LOWER ×1, FULL_BODY ×2, còn lại CUSTOM); đã kiểm 238/238 bài trong mẫu đều `is_active` + `PUBLIC`. Thông tin kèm lỗi nằm ở `data.*` (mobile `ApiException.details` đã đọc `data`). Lỗi kiểu/khoảng giá trị khi finish là 400 `VALIDATION_ERROR`, lỗi nghiệp vụ 422 `SESSION_LOG_INVALID`; thêm 409 `IDEMPOTENCY_KEY_REUSED`.
+- DB dev: sao lưu `F:\viegym-backups\viegym_before_v33.dump`, migrate V32 → V33 OK; 7 log cũ → 7 session COMPLETED, 12 PR backfill; lịch: 7 COMPLETED, 5 MISSED, 2 CANCELLED, 1 PLANNED.
+- Smoke API thật (cổng 8081, tài khoản phonea): templates → copy 201 → generate 201 → start 201 → start lặp cùng Idempotency-Key trả cùng session → pause/resume 200 → finish 201 (volume 8000, PR 6) → finish lại 409 → logs/detail/personal-records/analytics (WEEK/MONTH/QUARTER)/recovery/summary/dashboard/calendar 200; `/workout-records` cũ 404.
+- Test: backend 255/255; mobile analyze sạch, 210 test (trước đối chiếu contract).

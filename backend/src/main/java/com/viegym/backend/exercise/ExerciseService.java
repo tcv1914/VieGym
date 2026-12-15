@@ -135,7 +135,9 @@ public class ExerciseService {
         if (max < 1 || max > MAX_ALTERNATIVES) {
             throw ApiException.validation("limit", "limit phải từ 1 đến " + MAX_ALTERNATIVES);
         }
-        Exercise source = visible(id);
+        // Nguồn có thể đã bị ẩn (giáo án còn giữ bài đó): vẫn gợi ý thay; bài gợi ý luôn là bài đang dùng được.
+        Exercise source = repository.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND,
+            "EXERCISE_NOT_FOUND", "Bài tập không tồn tại"));
         Set<UUID> primary = muscleLinks.findByIdExerciseId(id).stream()
             .filter(l -> ExerciseMuscleLink.PRIMARY.equals(l.getRole()))
             .map(ExerciseMuscleLink::getMuscleGroupId).collect(Collectors.toSet());

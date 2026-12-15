@@ -62,10 +62,23 @@ void showSnack(BuildContext context, String text) {
 }
 
 /// "3 hiệp × 10 lần · nghỉ 90 giây"; có mức tạ: "3 hiệp × 10 lần · 20 kg · nghỉ 90 giây".
-String planText(int sets, int reps, int restSeconds, {double? weightKg}) =>
-    '$sets hiệp × $reps lần · '
-    '${weightKg == null ? '' : '${kgText(weightKg)} kg · '}'
-    'nghỉ $restSeconds giây';
+String planText(
+  int sets,
+  int? reps,
+  int restSeconds, {
+  double? weightKg,
+  int? repsMax,
+  int? durationSeconds,
+}) {
+  final work = durationSeconds != null
+      ? '$sets hiệp × $durationSeconds giây'
+      : (repsMax != null && reps != null && repsMax != reps)
+      ? '$sets hiệp × $reps–$repsMax lần'
+      : '$sets hiệp × ${reps ?? 0} lần';
+  return '$work · '
+      '${weightKg == null ? '' : '${kgText(weightKg)} kg · '}'
+      'nghỉ $restSeconds giây';
+}
 
 /// Nút có vòng tải khi đang gửi; [onPressed] null khi bận để không gửi lặp.
 class BusyButton extends StatelessWidget {

@@ -14,7 +14,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Bài dự kiến trong buổi: số liệu kế hoạch, không phải kết quả tập (ngày 8 lưu riêng). */
+/** Bài dự kiến trong buổi: số liệu kế hoạch, không phải kết quả tập. */
 @Entity
 @Table(name = "workout_exercises")
 public class WorkoutExercise {
@@ -27,24 +27,33 @@ public class WorkoutExercise {
     private WorkoutDay day;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "exercise_id", nullable = false, updatable = false)
+    @JoinColumn(name = "exercise_id", nullable = false)
     private Exercise exercise;
 
-    @Column(name = "order_no", nullable = false)
-    private short orderNo;
+    @Column(name = "sort_order", nullable = false)
+    private short sortOrder;
 
     @Column(name = "target_sets", nullable = false)
     private short targetSets;
 
-    @Column(name = "target_reps", nullable = false)
-    private short targetReps;
+    @Column(name = "target_reps_min")
+    private Short targetRepsMin;
+
+    @Column(name = "target_reps_max")
+    private Short targetRepsMax;
+
+    @Column(name = "target_duration_seconds")
+    private Integer targetDurationSeconds;
 
     @Column(name = "rest_seconds", nullable = false)
-    private short restSeconds;
+    private int restSeconds;
 
     /** docs/47 B1: null = chưa đặt, 0 = không dùng tạ ngoài. */
     @Column(name = "target_weight_kg", precision = 5, scale = 2)
     private BigDecimal targetWeightKg;
+
+    @Column(columnDefinition = "text")
+    private String note;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -55,37 +64,64 @@ public class WorkoutExercise {
     protected WorkoutExercise() {
     }
 
-    WorkoutExercise(WorkoutDay day, Exercise exercise, int orderNo, int sets, int reps, int restSeconds,
-                    BigDecimal targetWeightKg, Instant now) {
+    WorkoutExercise(WorkoutDay day, Exercise exercise, int sortOrder, ExerciseTarget target, Instant now) {
         this.day = day;
-        this.exercise = exercise;
-        this.orderNo = (short) orderNo;
-        this.targetSets = (short) sets;
-        this.targetReps = (short) reps;
-        this.restSeconds = (short) restSeconds;
-        this.targetWeightKg = targetWeightKg;
         this.createdAt = now;
+        update(exercise, sortOrder, target, now);
+    }
+
+    public void update(Exercise exercise, int sortOrder, ExerciseTarget target, Instant now) {
+        this.exercise = exercise;
+        this.sortOrder = (short) sortOrder;
+        this.targetSets = (short) target.sets();
+        this.targetRepsMin = target.repsMin() == null ? null : target.repsMin().shortValue();
+        this.targetRepsMax = target.repsMax() == null ? null : target.repsMax().shortValue();
+        this.targetDurationSeconds = target.durationSeconds();
+        this.restSeconds = target.restSeconds();
+        this.targetWeightKg = target.weightKg();
+        this.note = target.note();
         this.updatedAt = now;
+    }
+
+    public void moveAside(int offset) {
+        this.sortOrder = (short) (sortOrder + offset);
+    }
+
+    public ExerciseTarget target() {
+        return new ExerciseTarget(targetSets, getTargetRepsMin(), getTargetRepsMax(), targetDurationSeconds,
+            restSeconds, targetWeightKg, note);
     }
 
     public UUID getId() {
         return id;
     }
 
+    public WorkoutDay getDay() {
+        return day;
+    }
+
     public Exercise getExercise() {
         return exercise;
     }
 
-    public int getOrderNo() {
-        return orderNo;
+    public int getSortOrder() {
+        return sortOrder;
     }
 
     public int getTargetSets() {
         return targetSets;
     }
 
-    public int getTargetReps() {
-        return targetReps;
+    public Integer getTargetRepsMin() {
+        return targetRepsMin == null ? null : targetRepsMin.intValue();
+    }
+
+    public Integer getTargetRepsMax() {
+        return targetRepsMax == null ? null : targetRepsMax.intValue();
+    }
+
+    public Integer getTargetDurationSeconds() {
+        return targetDurationSeconds;
     }
 
     public int getRestSeconds() {
@@ -94,5 +130,9 @@ public class WorkoutExercise {
 
     public BigDecimal getTargetWeightKg() {
         return targetWeightKg;
+    }
+
+    public String getNote() {
+        return note;
     }
 }

@@ -76,8 +76,9 @@ class AuthRepository {
     String path, {
     Object? body,
     Duration timeout = apiTimeout,
+    Map<String, String>? headers,
   }) async =>
-      await authorizedRequestJson(method, path, body: body, timeout: timeout)
+      await authorizedRequestJson(method, path, body: body, timeout: timeout, headers: headers)
           as Map<String, dynamic>?;
 
   /// Như [authorizedRequest] nhưng body có thể là mảng JSON trần.
@@ -86,12 +87,13 @@ class AuthRepository {
     String path, {
     Object? body,
     Duration timeout = apiTimeout,
+    Map<String, String>? headers,
   }) async {
     if (_accessToken == null) await _refreshShared();
     final usedToken = _accessToken;
     try {
       return await _api.requestJson(method, path,
-          body: body, accessToken: usedToken, timeout: timeout);
+          body: body, accessToken: usedToken, timeout: timeout, headers: headers);
     } on ApiException catch (e) {
       if (e.statusCode != 401 || _notTokenFailure.contains(e.code)) rethrow;
     }
@@ -99,7 +101,7 @@ class AuthRepository {
     if (_accessToken == usedToken) await _refreshShared();
     try {
       return await _api.requestJson(method, path,
-          body: body, accessToken: _accessToken, timeout: timeout);
+          body: body, accessToken: _accessToken, timeout: timeout, headers: headers);
     } on ApiException catch (e) {
       if (e.statusCode == 401 && !_notTokenFailure.contains(e.code)) {
         await _expire(const SessionExpiredException());

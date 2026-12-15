@@ -11,6 +11,7 @@ import '../features/nutrition/food/presentation/food_list_page.dart';
 import '../features/nutrition/meal/presentation/meal_plan_page.dart';
 import '../features/profile/presentation/profile_page.dart';
 import '../features/workout/program/presentation/program_list_page.dart';
+import '../features/workout/session/presentation/active_session_banner.dart';
 import '../features/workout/schedule/presentation/schedule_week_page.dart';
 import 'home_tab.dart';
 import 'section_tabs.dart';
@@ -81,7 +82,10 @@ class _TrainingSectionState extends ConsumerState<_TrainingSection> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) maybeShowEquipmentOnboarding(context, ref);
+      if (!mounted) return;
+      maybeShowEquipmentOnboarding(context, ref);
+      // Còn buổi tập dở trên server (kể cả sau khi app bị tắt) thì vào lại màn tập.
+      maybeResumeActiveSession(context, ref);
     });
   }
 

@@ -333,6 +333,7 @@ class _DayCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final logs = info?.logCount ?? 0;
     final pending = (info?.scheduledCount ?? 0) > 0;
+    final missed = (info?.missedCount ?? 0) > 0;
     final trained = logs > 0;
     final scheme = Theme.of(context).colorScheme;
     return Padding(
@@ -378,6 +379,19 @@ class _DayCell extends StatelessWidget {
                     ),
                 ],
               ),
+              if (missed && !pending)
+                Positioned(
+                  bottom: 3,
+                  child: Container(
+                    key: Key('cal-missed-${isoDate(date)}'),
+                    width: 5,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: scheme.error,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
               if (pending)
                 Positioned(
                   bottom: 3,
@@ -541,11 +555,11 @@ class _SheetLogTile extends StatelessWidget {
             color: GymColors.vibrantGreen,
           ),
           title: Text(
-            log.workoutName,
+            log.title,
             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
           ),
           subtitle: Text(
-            '${log.sourceLabel} · ${totalsText(log)}',
+            totalsText(log),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),

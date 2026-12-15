@@ -373,12 +373,16 @@ void main() {
         expect(body['name'], 'Toàn thân 3 buổi – tạ đơn');
         expect((body['days'] as List), hasLength(2));
         final ex = ((body['days'] as List).first['exercises'] as List).first;
-        expect(ex, {
-          'exerciseId': 'ex1',
-          'targetSets': 3,
-          'targetReps': 10,
-          'restSeconds': 90,
-        });
+        expect(
+          ex,
+          allOf([
+            containsPair('exerciseId', 'ex1'),
+            containsPair('targetSets', 3),
+            containsPair('targetRepsMin', 10),
+            containsPair('targetRepsMax', 10),
+            containsPair('restSeconds', 90),
+          ]),
+          );
       },
     );
 

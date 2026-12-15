@@ -99,12 +99,14 @@ class ApiClient {
     Object? body,
     String? accessToken,
     Duration timeout = apiTimeout,
+    Map<String, String>? headers,
   }) async => await requestJson(
     method,
     path,
     body: body,
     accessToken: accessToken,
     timeout: timeout,
+    headers: headers,
   ) as Map<String, dynamic>?;
 
   /// Như [request] nhưng không ép kiểu body: dùng cho endpoint trả mảng JSON trần.
@@ -114,9 +116,11 @@ class ApiClient {
     Object? body,
     String? accessToken,
     Duration timeout = apiTimeout,
+    Map<String, String>? headers,
   }) async {
     final req = http.Request(method, Uri.parse('$apiBaseUrl$path'))
       ..headers['Accept'] = 'application/json';
+    if (headers != null) req.headers.addAll(headers);
     if (body != null) {
       req.headers['Content-Type'] = 'application/json; charset=utf-8';
       req.body = jsonEncode(body);

@@ -302,7 +302,9 @@ class CatalogApiIntegrationTests {
             .andExpect(jsonPath("$.data.length()").value(1)).andExpect(jsonPath("$.data[0].favorite").value(false));
         authed("/api/v1/exercises/" + PUSH_UP + "/alternatives?limit=21").andExpect(status().isBadRequest());
         authed("/api/v1/exercises/" + PUSH_UP + "/alternatives?limit=0").andExpect(status().isBadRequest());
-        authed("/api/v1/exercises/" + HIDDEN + "/alternatives").andExpect(status().isNotFound())
+        // Bài nguồn bị ẩn vẫn được gợi ý thay (giáo án cũ còn giữ bài đó); id không tồn tại mới 404.
+        authed("/api/v1/exercises/" + HIDDEN + "/alternatives").andExpect(status().isOk());
+        authed("/api/v1/exercises/" + java.util.UUID.randomUUID() + "/alternatives").andExpect(status().isNotFound())
             .andExpect(jsonPath("$.code").value("EXERCISE_NOT_FOUND"));
     }
 

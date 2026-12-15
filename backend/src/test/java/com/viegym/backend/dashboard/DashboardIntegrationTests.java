@@ -12,10 +12,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.jayway.jsonpath.JsonPath;
 import com.viegym.backend.TestAccounts;
 import com.viegym.backend.TestcontainersConfiguration;
-import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -103,11 +101,11 @@ class DashboardIntegrationTests {
         addEntry(token, today(), "DINNER", rice, 1);
 
         String day = workoutDay(token);
-        String done = schedule(token, day, today(), "SCHEDULED");
+        String done = schedule(token, day, today(), "PLANNED");
         logWorkout(token, done);
-        schedule(token, day, today().minusDays(1), "SCHEDULED"); // quá hạn, chưa tập → vào mẫu số
-        schedule(token, day, today().minusDays(2), "CANCELLED"); // loại
-        String upcoming = schedule(token, day, today().plusDays(2), "SCHEDULED");
+        schedule(token, day, today().minusDays(2), "PLANNED"); // quá cutoff + grace → MISSED, vào mẫu số
+        schedule(token, day, today().minusDays(1), "CANCELLED"); // loại
+        String upcoming = schedule(token, day, today().plusDays(2), "PLANNED");
 
         dashboard(token, null).andExpect(status().isOk())
             .andExpect(jsonPath("$.data.nutrition.target.caloriesKcal").value(2849.94))
@@ -134,7 +132,7 @@ class DashboardIntegrationTests {
     void scheduledTodayIsNotYetEligibleAndDateParamIsValidated() throws Exception {
         String token = newUser();
         String day = workoutDay(token);
-        schedule(token, day, today(), "SCHEDULED");
+        schedule(token, day, today(), "PLANNED");
         dashboard(token, null)
             .andExpect(jsonPath("$.data.workout.today", hasSize(1)))
             .andExpect(jsonPath("$.data.workout.next.scheduledDate").value(today().toString()))
@@ -154,7 +152,7 @@ class DashboardIntegrationTests {
              "activityLevel":"MODERATE","fitnessGoal":"LOSE_WEIGHT","trainingExperience":"BEGINNER"}
             """.formatted(today().minusYears(28))).andExpect(status().isOk());
         String day = workoutDay(token);
-        logWorkout(token, schedule(token, day, today(), "SCHEDULED"));
+        logWorkout(token, schedule(token, day, today(), "PLANNED"));
 
         // Goblet squat 10×20 + 10×20 + 8×22.5 = 580; chống đẩy 0 kg; 45 phút.
         call(get(PROGRESS), token, null).andExpect(status().isOk())
@@ -263,20 +261,19 @@ class DashboardIntegrationTests {
         return id;
     }
 
-    private static Map<String, Object> set(int reps, double kg) {
-        return Map.of("reps", reps, "weightKg", kg);
+    private static Map<String, Object> set(int setNumber, int reps, double kg) {
+        return Map.of("setNumber", setNumber, "reps", reps, "weightKg", kg);
     }
 
-    /** Ghi buổi thật (2 bài × 3 hiệp, 45 phút) cho lịch hôm nay → lịch COMPLETED. */
+    /** Buổi thật (2 bài × 3 hiệp, 45 phút) cho lịch hôm nay qua session start → finish → lịch COMPLETED. */
     private void logWorkout(String token, String scheduleId) throws Exception {
+        String session = JsonPath.read(body(call(post("/api/v1/workout-sessions/" + scheduleId + "/start"), token, null)
+            .andExpect(status().isCreated())), "$.data.id");
+        jdbc.update("update workout_sessions set started_at = now() - interval '45 minutes' where id = ?::uuid", session);
         Map<String, Object> log = new HashMap<>();
-        log.put("scheduleId", scheduleId);
         log.put("exercises", List.of(
-            Map.of("exerciseId", GOBLET_SQUAT, "sets", List.of(set(10, 20), set(10, 20), set(8, 22.5))),
-            Map.of("exerciseId", PUSH_UP, "sets", List.of(set(12, 0), set(10, 0), set(10, 0)))));
-        Instant start = Instant.now().minus(1, ChronoUnit.HOURS).truncatedTo(ChronoUnit.SECONDS);
-        log.put("startedAt", start.toString());
-        log.put("endedAt", start.plus(45, ChronoUnit.MINUTES).toString());
-        call(post("/api/v1/workout-logs"), token, log).andExpect(status().isCreated());
+            Map.of("exerciseId", GOBLET_SQUAT, "sets", List.of(set(1, 10, 20), set(2, 10, 20), set(3, 8, 22.5))),
+            Map.of("exerciseId", PUSH_UP, "sets", List.of(set(1, 12, 0), set(2, 10, 0), set(3, 10, 0)))));
+        call(post("/api/v1/workout-sessions/" + session + "/finish"), token, log).andExpect(status().isCreated());
     }
 }

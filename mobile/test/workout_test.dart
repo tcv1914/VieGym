@@ -5,6 +5,7 @@ import 'package:mobile/core/format/date_format.dart';
 import 'package:mobile/core/network/api_client.dart';
 import 'package:mobile/features/auth/application/auth_controller.dart';
 import 'package:mobile/features/auth/data/auth_models.dart';
+import 'package:mobile/features/exercise/data/catalog_models.dart';
 import 'package:mobile/features/exercise/data/exercise_api.dart';
 import 'package:mobile/features/exercise/data/exercise_models.dart';
 import 'package:mobile/features/workout/program/application/program_draft.dart';
@@ -147,11 +148,51 @@ class _FakeExerciseApi extends Fake implements ExerciseApi {
   Future<ExerciseDetail> detail(String id) => throw UnimplementedError();
 }
 
+/// Thư viện giả cho cảnh báo bài ẩn / thiếu thiết bị và gợi ý thay.
+class _FakeSubstituteApi extends Fake implements ExerciseApi {
+  _FakeSubstituteApi({
+    this.selected = const {},
+    this.onboardingCompleted = true,
+    this.equipmentOf = const {},
+  });
+
+  final Set<String> selected;
+  final bool onboardingCompleted;
+  final Map<String, List<ExerciseEquipment>> equipmentOf;
+  final alternativesFor = <String>[];
+
+  @override
+  Future<EquipmentPreferences> equipmentPreferences() async =>
+      EquipmentPreferences(
+        selectedEquipmentIds: selected,
+        onboardingCompleted: onboardingCompleted,
+        equipment: const [],
+      );
+
+  @override
+  Future<ExerciseDetail> detail(String id) async => ExerciseDetail(
+    summary: ExerciseSummary(
+      id: id,
+      name: 'Bài $id',
+      difficulty: 'BEGINNER',
+      equipment: equipmentOf[id] ?? const [],
+    ),
+  );
+
+  @override
+  Future<List<ExerciseSummary>> alternatives(String id, {int limit = 5}) async {
+    alternativesFor.add(id);
+    return const [
+      ExerciseSummary(id: 'e9', name: 'Bài thay e9', difficulty: 'BEGINNER'),
+    ];
+  }
+}
+
 ScheduleItem _schedule(
   String id,
   DateTime date, {
   String? time,
-  ScheduleStatus status = ScheduleStatus.scheduled,
+  ScheduleStatus status = ScheduleStatus.planned,
 }) => ScheduleItem(
   id: id,
   date: date,
@@ -171,7 +212,7 @@ class _FakeScheduleApi implements ScheduleApi {
 
   final List<ScheduleItem> items;
   final ranges = <String>[];
-  final updates = <ScheduleStatus>[];
+  final cancelled = <String>[];
 
   @override
   Future<ScheduleList> range(DateTime from, DateTime to) async {
@@ -193,10 +234,21 @@ class _FakeScheduleApi implements ScheduleApi {
 
   @override
   Future<ScheduleDetail> create({
+    String? workoutProgramId,
     required String workoutDayId,
     required DateTime date,
     String? startTime,
+    String? title,
     String? note,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<int> generate({
+    required String workoutProgramId,
+    required DateTime startDate,
+    required int weeks,
+    required List<int> weekdays,
+    String? startTime,
   }) => throw UnimplementedError();
 
   @override
@@ -205,12 +257,17 @@ class _FakeScheduleApi implements ScheduleApi {
     required DateTime date,
     String? startTime,
     String? note,
-    required ScheduleStatus status,
   }) async {
-    updates.add(status);
     final i = items.indexWhere((s) => s.id == id);
-    items[i] = _schedule(id, date, time: startTime, status: status);
+    items[i] = _schedule(id, date, time: startTime);
     return detail(id);
+  }
+
+  @override
+  Future<void> cancel(String id, {String? reason}) async {
+    cancelled.add(id);
+    final i = items.indexWhere((s) => s.id == id);
+    items[i] = _schedule(id, items[i].date, status: ScheduleStatus.cancelled);
   }
 }
 
@@ -254,16 +311,6 @@ void main() {
         expect(list.on(sunday).map((s) => s.id), ['c']);
         expect(list.on(addDays(monday, 1)), isEmpty);
 
-        final tuesday = addDays(monday, 1);
-        expect(list.items[0].isOverdue(tuesday), isTrue);
-        expect(
-          _schedule(
-            'x',
-            monday,
-            status: ScheduleStatus.cancelled,
-          ).isOverdue(tuesday),
-          isFalse,
-        );
       },
     );
   });
@@ -292,7 +339,7 @@ void main() {
         'Bài tập đã có trong buổi này',
       );
       expect(errors['days[0].exercises[0].targetSets'], 'Số hiệp từ 1 đến 10');
-      expect(errors['days[0].exercises[0].targetReps'], 'Số lần từ 1 đến 100');
+      expect(errors['days[0].exercises[0].targetRepsMin'], 'Số lần từ 1 đến 100');
       expect(
         errors['days[0].exercises[0].restSeconds'],
         'Thời gian nghỉ từ 0 đến 600 giây',
@@ -327,12 +374,16 @@ void main() {
         final days = json['days'] as List;
         expect(days.map((d) => d['id']), ['d2', 'd1', null]);
         expect(days.first.containsKey('dayOrder'), isFalse);
-        expect(days[1]['exercises'][0], {
-          'exerciseId': 'e1',
-          'targetSets': 4,
-          'targetReps': 10,
-          'restSeconds': 60,
-        });
+        expect(
+          days[1]['exercises'][0],
+          allOf([
+            containsPair('exerciseId', 'e1'),
+            containsPair('targetSets', 4),
+            containsPair('targetRepsMin', 10),
+            containsPair('targetRepsMax', 10),
+            containsPair('restSeconds', 60),
+          ]),
+          );
         expect(ProgramDraft().toJson().containsKey('version'), isFalse);
       },
     );
@@ -521,6 +572,8 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.enterText(find.byKey(const Key('program-name')), 'Của tôi');
+      await tester.ensureVisible(find.byKey(const Key('day-add-exercise-0')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('day-add-exercise-0')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('pick-e2')));
@@ -528,6 +581,8 @@ void main() {
       expect(find.text('Bài e2'), findsOneWidget);
 
       // Bài đã có trong buổi thì không chọn lại được.
+      await tester.ensureVisible(find.byKey(const Key('day-add-exercise-0')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('day-add-exercise-0')));
       await tester.pumpAndSettle();
       expect(find.text('Đã có trong buổi này'), findsOneWidget);
@@ -548,14 +603,11 @@ void main() {
       final body = api.created.single;
       expect(body['name'], 'Của tôi');
       expect(body.containsKey('version'), isFalse);
-      expect(body['days'][0]['exercises'], [
-        {
-          'exerciseId': 'e2',
-          'targetSets': 4,
-          'targetReps': 10,
-          'restSeconds': 60,
-        },
-      ]);
+      final sent = (body['days'][0]['exercises'] as List).single as Map;
+      expect(sent['exerciseId'], 'e2');
+      expect(sent['targetSets'], 4);
+      expect((sent['targetRepsMin'], sent['targetRepsMax']), (10, 10));
+      expect(sent['restSeconds'], 60);
       expect(find.text('mở form'), findsOneWidget); // đã đóng form
     });
 
@@ -567,6 +619,8 @@ void main() {
       await tester.tap(find.text('mở form'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('program-name')), 'Có tạ');
+      await tester.ensureVisible(find.byKey(const Key('day-add-exercise-0')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('day-add-exercise-0')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('pick-e1')));
@@ -657,6 +711,145 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('mở form'), findsOneWidget);
     });
+
+    group('Cảnh báo bài ẩn / thiếu thiết bị + gợi ý thay', () {
+      const dumbbell = ExerciseEquipment(
+        id: 'q-db',
+        code: 'DUMBBELL',
+        name: 'Tạ đơn',
+      );
+
+      Widget appWith(
+        _FakeProgramApi api,
+        _FakeSubstituteApi exerciseApi,
+        ProgramDetail initial,
+      ) => ProviderScope(
+        overrides: [
+          authControllerProvider.overrideWith(_SignedIn.new),
+          programApiProvider.overrideWithValue(api),
+          exerciseApiProvider.overrideWithValue(exerciseApi),
+        ],
+        child: MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => ProgramFormPage(initial: initial),
+                  ),
+                ),
+                child: const Text('mở form'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      ProgramDetail hiddenProgram() => _program(
+        days: [
+          ProgramDay(
+            id: 'd1',
+            dayOrder: 1,
+            name: 'Buổi A',
+            exercises: [
+              ProgramExercise(
+                id: 'we1',
+                orderNo: 1,
+                exerciseId: 'e1',
+                exerciseName: 'Bài e1',
+                exerciseActive: false,
+                warning: 'Bài "Bài e1" đã bị ẩn, hãy thay bài khác',
+                targetSets: 4,
+                targetReps: 8,
+                restSeconds: 75,
+                note: 'Giữ lưng thẳng',
+              ),
+            ],
+          ),
+        ],
+      );
+
+      Future<void> open(WidgetTester tester, Widget app) async {
+        await tester.pumpWidget(app);
+        await tester.tap(find.text('mở form'));
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('Bài ẩn: gợi ý thay, chọn một chạm, giữ hiệp/lần/nghỉ/ghi chú', (
+        tester,
+      ) async {
+        final api = _FakeProgramApi();
+        final ex = _FakeSubstituteApi();
+        await open(tester, appWith(api, ex, hiddenProgram()));
+
+        const path = 'days[0].exercises[0]';
+        expect(find.byKey(const Key('$path.warning')), findsOneWidget);
+        await tester.ensureVisible(find.byKey(const Key('$path.suggest')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('$path.suggest')));
+        await tester.pumpAndSettle();
+        expect(ex.alternativesFor, ['e1']);
+        await tester.tap(find.byKey(const Key('substitute-e9')));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Bài thay e9'), findsOneWidget);
+        expect(find.byKey(const Key('$path.warning')), findsNothing);
+        expect(find.byKey(const Key('$path.suggest')), findsNothing);
+
+        await tester.tap(find.byKey(const Key('program-save')));
+        await tester.pumpAndSettle();
+        final sent = (api.updated.single['days'][0]['exercises'] as List).single
+            as Map;
+        expect(sent['id'], 'we1');
+        expect(sent['exerciseId'], 'e9');
+        expect((sent['targetSets'], sent['targetRepsMin'], sent['restSeconds']),
+            (4, 8, 75));
+        expect(sent['note'], 'Giữ lưng thẳng');
+      });
+
+      testWidgets('Thiếu thiết bị đã chọn: cảnh báo + nút gợi ý thay', (
+        tester,
+      ) async {
+        final ex = _FakeSubstituteApi(
+          selected: {'q-other'},
+          equipmentOf: {'e1': [dumbbell]},
+        );
+        await open(tester, appWith(_FakeProgramApi(), ex, _program()));
+
+        expect(
+          find.byKey(const Key('days[0].exercises[0].equipment-warning')),
+          findsOneWidget,
+        );
+        expect(find.text('Thiếu thiết bị: Tạ đơn'), findsOneWidget);
+        expect(
+          find.byKey(const Key('days[0].exercises[0].suggest')),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('Đủ thiết bị hoặc chưa từng chọn thiết bị: không cảnh báo', (
+        tester,
+      ) async {
+        final owned = _FakeSubstituteApi(
+          selected: {'q-db'},
+          equipmentOf: {'e1': [dumbbell]},
+        );
+        await open(tester, appWith(_FakeProgramApi(), owned, _program()));
+        expect(find.textContaining('Thiếu thiết bị'), findsNothing);
+        expect(find.byKey(const Key('days[0].exercises[0].suggest')), findsNothing);
+      });
+
+      testWidgets('Chưa từng chọn thiết bị: không cảnh báo thiếu thiết bị', (
+        tester,
+      ) async {
+        final never = _FakeSubstituteApi(
+          onboardingCompleted: false,
+          equipmentOf: {'e1': [dumbbell]},
+        );
+        await open(tester, appWith(_FakeProgramApi(), never, _program()));
+        expect(find.textContaining('Thiếu thiết bị'), findsNothing);
+      });
+    });
   });
 
   group('Lịch tuần', () {
@@ -720,13 +913,13 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Không'));
       await tester.pumpAndSettle();
-      expect(api.updates, isEmpty);
+      expect(api.cancelled, isEmpty);
 
       await tester.tap(find.byKey(const Key('schedule-cancel')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('schedule-cancel-confirm')));
       await tester.pumpAndSettle();
-      expect(api.updates, [ScheduleStatus.cancelled]);
+      expect(api.cancelled, ["s1"]);
       expect(find.text('Đã hủy'), findsOneWidget);
       expect(find.byKey(const Key('schedule-cancel')), findsNothing);
       expect(find.byKey(const Key('schedule-reschedule')), findsNothing);

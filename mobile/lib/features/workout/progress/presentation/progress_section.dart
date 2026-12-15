@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/format/date_format.dart';
 import '../../../../core/ui/gym_ui.dart';
 import '../../log/presentation/log_detail_page.dart';
-import '../../log/presentation/log_form_page.dart';
 import '../../log/presentation/log_format.dart';
 import '../application/progress_providers.dart';
 import '../data/progress_models.dart';
@@ -159,17 +158,8 @@ class ProgressEmpty extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Chưa có dữ liệu. Ghi một buổi có bài này để thấy biểu đồ tiến bộ.',
+          'Chưa có dữ liệu. Hoàn thành một buổi có bài này để thấy biểu đồ tiến bộ.',
           style: TextStyle(color: scheme.onSurfaceVariant),
-        ),
-        const SizedBox(height: 10),
-        FilledButton.icon(
-          key: const Key('progress-free'),
-          onPressed: () => Navigator.of(
-            context,
-          ).push(MaterialPageRoute(builder: (_) => const LogFormPage.free())),
-          icon: const Icon(Icons.bolt_rounded),
-          label: const Text('Tập tự do'),
         ),
       ],
     );

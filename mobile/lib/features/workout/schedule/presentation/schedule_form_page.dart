@@ -94,9 +94,9 @@ class _ScheduleFormPageState extends ConsumerState<ScheduleFormPage> {
               date: _date,
               startTime: _timeText,
               note: note,
-              status: ScheduleStatus.scheduled,
             )
           : await api.create(
+              workoutProgramId: _programId,
               workoutDayId: _dayId!,
               date: _date,
               startTime: _timeText,

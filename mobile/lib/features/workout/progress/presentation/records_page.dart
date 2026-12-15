@@ -3,12 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/format/date_format.dart';
 import '../../../../core/ui/gym_ui.dart';
-import '../../log/presentation/log_detail_page.dart';
-import '../../log/presentation/log_form_page.dart';
 import '../../workout_widgets.dart';
 import '../application/progress_providers.dart';
 import '../data/progress_models.dart';
-import 'record_widgets.dart';
 
 /// Kỷ lục cá nhân hiện tại, nhóm theo bài (server đã sắp theo tên bài). Chạm một dòng → mở buổi
 /// đã lập kỷ lục. Kỷ lục tính lúc đọc nên sửa/xóa buổi tập làm danh sách đổi theo.
@@ -33,15 +30,8 @@ class RecordsPage extends ConsumerWidget {
             ? StatusMessage(
                 key: const Key('records-empty'),
                 icon: Icons.emoji_events_outlined,
-                text: 'Chưa có kỷ lục nào. Kỷ lục được tính từ các buổi tập đã ghi.',
-                action: FilledButton.icon(
-                  key: const Key('records-free'),
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const LogFormPage.free()),
-                  ),
-                  icon: const Icon(Icons.add_rounded),
-                  label: const Text('Tập tự do'),
-                ),
+                text:
+                    'Chưa có kỷ lục nào. Hoàn thành một buổi tập để lập kỷ lục đầu tiên.',
               )
             : RefreshIndicator(
                 color: GymColors.vibrantGreen,
@@ -102,6 +92,7 @@ class _RecordRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final prev = record.previousValue;
     return ListTile(
       key: Key('records-row-${record.exerciseId}-${record.type.code}'),
       dense: true,
@@ -111,18 +102,13 @@ class _RecordRow extends StatelessWidget {
         color: GymColors.carbsAmber,
       ),
       title: Text(
-        recordValueText(record.type, record.value),
+        prValueText(record.type, record.value),
         style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
       ),
       subtitle: Text(
-        '${record.type.label} · ${viDate(record.achievedOn)}',
+        '${record.type.label} · ${viDate(record.achievedOn)}'
+        '${prev == null ? '' : ' · trước ${prValueText(record.type, prev)}'}',
         style: TextStyle(color: scheme.onSurfaceVariant),
-      ),
-      trailing: const Icon(Icons.chevron_right_rounded),
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => LogDetailPage(id: record.workoutLogId),
-        ),
       ),
     );
   }

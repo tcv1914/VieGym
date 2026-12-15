@@ -13,9 +13,9 @@ import com.viegym.backend.meal.dto.MealDtos.MealPlanView;
 import com.viegym.backend.meal.entity.MealType;
 import com.viegym.backend.workout.WorkoutCalendarService;
 import com.viegym.backend.workout.WorkoutScheduleService;
-import com.viegym.backend.workout.WorkoutStatsService;
+import com.viegym.backend.workout.WorkoutLogService;
 import com.viegym.backend.workout.dto.CalendarDtos.Streak;
-import com.viegym.backend.workout.dto.LogDtos.RecordItem;
+import com.viegym.backend.workout.WorkoutLogService.AiRecord;
 import com.viegym.backend.workout.entity.WorkoutProgram;
 import com.viegym.backend.workout.repository.WorkoutProgramRepository;
 import java.math.BigDecimal;
@@ -53,14 +53,14 @@ public class InsightDataLoader {
     private final NutritionTargetRepository targetRepository;
     private final WorkoutProgramRepository programRepository;
     private final WorkoutCalendarService calendarService;
-    private final WorkoutStatsService statsService;
+    private final WorkoutLogService statsService;
     private final MealPlanService mealPlanService;
     private final JdbcTemplate jdbc;
     private final Clock clock;
 
     public InsightDataLoader(UserRepository userRepository, HealthProfileRepository profileRepository,
                              NutritionTargetRepository targetRepository, WorkoutProgramRepository programRepository,
-                             WorkoutCalendarService calendarService, WorkoutStatsService statsService,
+                             WorkoutCalendarService calendarService, WorkoutLogService statsService,
                              MealPlanService mealPlanService, JdbcTemplate jdbc, Clock clock) {
         this.userRepository = userRepository;
         this.profileRepository = profileRepository;
@@ -141,7 +141,7 @@ public class InsightDataLoader {
     }
 
     public record TrainingSnapshot(LocalDate today, boolean hasActivePlan, List<String> todaySessions,
-                                   int missedLast7Days, Streak streak, List<RecordItem> recordsLast7Days,
+                                   int missedLast7Days, Streak streak, List<AiRecord> recordsLast7Days,
                                    boolean nextWeekScheduled, TrainingContext context) {
     }
 
@@ -168,6 +168,10 @@ public class InsightDataLoader {
         return new Basics(user, today, ctx, target);
     }
 
+    private static boolean isMissed(String status, LocalDate date, LocalDate today) {
+        return "MISSED".equals(status) || ("PLANNED".equals(status) && date.isBefore(today));
+    }
+
     public LocalDate today(User user) {
         return LocalDate.now(clock.withZone(ZoneId.of(user.getTimezone())));
     }
@@ -178,11 +182,11 @@ public class InsightDataLoader {
         LocalDate today = b.today();
         LocalDate from = today.minusDays(TRAINING_WINDOW_DAYS - 1);
 
-        WorkoutProgram program = programRepository.findByUserIdAndActiveTrue(userId).orElse(null);
+        WorkoutProgram program = programRepository.findActive(userId).orElse(null);
         ProgramCtx programCtx = program == null ? null : new ProgramCtx(program.getName(), program.getDescription(),
             program.currentDays().stream().map(d -> new ProgramDayCtx(d.getName(), d.getExercises().stream()
                 .map(e -> new ProgramExerciseCtx(e.getExercise().getName(), e.getExercise().getMuscleGroup() == null ? "" : e.getExercise().getMuscleGroup().name(),
-                    e.getTargetSets(), e.getTargetReps(), e.getRestSeconds()))
+                    e.getTargetSets(), e.getTargetRepsMin() == null ? 0 : e.getTargetRepsMin(), e.getRestSeconds()))
                 .toList())).toList());
 
         // Lịch từ 28 ngày trước đến hết tuần sau.
@@ -191,27 +195,26 @@ public class InsightDataLoader {
         record ScheduleRow(LocalDate date, String status, String dayName) {
         }
         List<ScheduleRow> schedules = jdbc.query("""
-            SELECT s.scheduled_date, s.status, d.name FROM workout_schedules s
-            JOIN workout_days d ON d.id = s.workout_day_id
+            SELECT s.scheduled_date, s.status, s.title FROM workout_schedules s
             WHERE s.user_id = ? AND s.scheduled_date BETWEEN ? AND ?
-            ORDER BY s.scheduled_date, s.start_time NULLS LAST, s.created_at
+            ORDER BY s.scheduled_date, s.scheduled_time NULLS LAST, s.created_at
             """, (rs, n) -> new ScheduleRow(rs.getObject(1, LocalDate.class), rs.getString(2), rs.getString(3)),
             userId, from, nextWeekEnd);
         List<String> todaySessions = schedules.stream()
-            .filter(s -> s.date().equals(today) && "SCHEDULED".equals(s.status())).map(ScheduleRow::dayName).toList();
-        int missed7 = (int) schedules.stream().filter(s -> "SCHEDULED".equals(s.status())
-            && s.date().isBefore(today) && !s.date().isBefore(today.minusDays(7))).count();
+            .filter(s -> s.date().equals(today) && "PLANNED".equals(s.status())).map(ScheduleRow::dayName).toList();
+        // Read-only: MISSED đã materialize hoặc PLANNED đã qua ngày (đánh giá hiệu lực, docs/53 D1).
+        int missed7 = (int) schedules.stream().filter(s -> isMissed(s.status(), s.date(), today)
+            && !s.date().isBefore(today.minusDays(7))).count();
         int completed = (int) schedules.stream().filter(s -> "COMPLETED".equals(s.status())
             && !s.date().isAfter(today)).count();
-        int missed = (int) schedules.stream().filter(s -> "SCHEDULED".equals(s.status())
-            && s.date().isBefore(today)).count();
+        int missed = (int) schedules.stream().filter(s -> isMissed(s.status(), s.date(), today)).count();
         boolean nextWeekScheduled = schedules.stream().anyMatch(s -> !s.date().isBefore(nextWeekStart)
             && !"CANCELLED".equals(s.status()));
 
         Streak streak = calendarService.streak(userId);
-        List<RecordItem> records = statsService.records(userId).items().stream()
+        List<AiRecord> records = statsService.recordsForAi(userId, ZoneId.of(b.user().getTimezone())).stream()
             .filter(r -> r.achievedOn() != null && !r.achievedOn().isBefore(from)).toList();
-        List<RecordItem> records7 = records.stream()
+        List<AiRecord> records7 = records.stream()
             .filter(r -> !r.achievedOn().isBefore(today.minusDays(6))).toList();
 
         Integer sessions = jdbc.queryForObject("""
@@ -221,8 +224,8 @@ public class InsightDataLoader {
             SELECT date_trunc('week', l.workout_date)::date AS wk, count(DISTINCT l.id) AS sessions,
                    coalesce(sum(s.reps * s.weight_kg), 0) AS volume
             FROM workout_logs l
-            LEFT JOIN workout_log_exercises e ON e.workout_log_id = l.id
-            LEFT JOIN workout_set_logs s ON s.log_exercise_id = e.id
+            LEFT JOIN workout_exercise_logs e ON e.workout_log_id = l.id
+            LEFT JOIN workout_set_logs s ON s.workout_exercise_log_id = e.id AND s.completed
             WHERE l.user_id = ? AND l.workout_date BETWEEN ? AND ?
             GROUP BY wk ORDER BY wk
             """, (rs, n) -> new WeekCtx(rs.getObject("wk", LocalDate.class), rs.getInt("sessions"),
@@ -231,9 +234,9 @@ public class InsightDataLoader {
         jdbc.query("""
             SELECT x.muscle_group, count(s.id) AS sets
             FROM workout_logs l
-            JOIN workout_log_exercises e ON e.workout_log_id = l.id
+            JOIN workout_exercise_logs e ON e.workout_log_id = l.id
             JOIN exercises x ON x.id = e.exercise_id
-            JOIN workout_set_logs s ON s.log_exercise_id = e.id
+            JOIN workout_set_logs s ON s.workout_exercise_log_id = e.id AND s.completed
             WHERE l.user_id = ? AND l.workout_date BETWEEN ? AND ? AND x.muscle_group IS NOT NULL
             GROUP BY x.muscle_group ORDER BY sets DESC
             """, rs -> {
@@ -319,7 +322,7 @@ public class InsightDataLoader {
     @Transactional(readOnly = true)
     public Set<UUID> exercisesDone(UUID userId) {
         return new HashSet<>(jdbc.queryForList("""
-            SELECT DISTINCT e.exercise_id FROM workout_log_exercises e
+            SELECT DISTINCT e.exercise_id FROM workout_exercise_logs e
             JOIN workout_logs l ON l.id = e.workout_log_id WHERE l.user_id = ?
             """, UUID.class, userId));
     }

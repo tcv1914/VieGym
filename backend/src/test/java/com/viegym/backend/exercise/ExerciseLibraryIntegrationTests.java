@@ -187,6 +187,24 @@ class ExerciseLibraryIntegrationTests {
             .andExpect(jsonPath("$.errors[?(@.field=='id')]").exists());
     }
 
+    // Giáo án giữ bài đã ẩn: vẫn xin được gợi ý thay, nhưng gợi ý chỉ gồm bài đang dùng được.
+    @Test
+    void alternativesWorkForHiddenSourceAndExcludeHiddenOnes() throws Exception {
+        jdbc.update("""
+            insert into exercise_muscle_groups (exercise_id, muscle_group_id, role)
+            select ?, id, 'PRIMARY' from muscle_groups where code = 'CHEST' on conflict do nothing
+            """, INACTIVE_ID);
+        String body = mvc.perform(get("/api/v1/exercises/" + INACTIVE_ID + "/alternatives?limit=5")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + access))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        List<String> ids = JsonPath.read(body, "$.data[*].id");
+        assertThat(ids).isNotEmpty().doesNotContain(INACTIVE_ID.toString());
+
+        mvc.perform(get("/api/v1/exercises/" + UUID.randomUUID() + "/alternatives")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + access))
+            .andExpect(status().isNotFound());
+    }
+
     // EX10
     @Test
     void requiresActiveSession() throws Exception {

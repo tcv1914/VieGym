@@ -17,8 +17,8 @@ public final class ProgressDtos {
     }
 
     /**
-     * Một ngày trong 7 ngày gần nhất (tăng dần, ngày cuối là hôm nay). {@code volumeKg} = Σ(kg × reps) các hiệp
-     * đã ghi; {@code durationMinutes} = Σ(ended_at − started_at) của log có đủ hai mốc, làm tròn phút.
+     * Một ngày trong 7 ngày gần nhất (tăng dần, ngày cuối là hôm nay). {@code volumeKg} = Σ total_volume_kg (hiệp
+     * completed); {@code durationMinutes} = Σ duration_seconds của log (đã trừ pause), làm tròn phút.
      */
     public record DayStats(LocalDate date, BigDecimal volumeKg, int durationMinutes, int workouts, boolean isToday) {
     }

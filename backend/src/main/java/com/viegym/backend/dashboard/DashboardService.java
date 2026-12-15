@@ -113,15 +113,15 @@ public class DashboardService {
 
     private Workout workout(UUID userId, LocalDate date, LocalDate today) {
         LocalDate windowFrom = date.minusDays(COMPLETION_WINDOW_DAYS - 1L);
-        List<ScheduleItem> window = scheduleService.list(userId, windowFrom, date, null).items();
+        List<ScheduleItem> window = scheduleService.query(userId, windowFrom, date, null).items();
         int eligible = 0;
         int completed = 0;
         for (ScheduleItem s : window) {
             if (s.status() == ScheduleStatus.COMPLETED) {
                 eligible++;
                 completed++;
-            } else if (s.status() == ScheduleStatus.SCHEDULED && s.scheduledDate().isBefore(today)) {
-                // Đã qua hết ngày lịch (cutoff = cuối ngày, grace 0) mà chưa hoàn thành.
+            } else if (s.status() == ScheduleStatus.MISSED) {
+                // Quá cutoff + grace (docs/53 D1), đã materialize ở controller.
                 eligible++;
             }
         }
@@ -131,7 +131,7 @@ public class DashboardService {
         List<ScheduleRef> onDate = window.stream().filter(s -> s.scheduledDate().equals(date))
             .map(DashboardService::ref).toList();
         ScheduleRef next = scheduleService
-            .list(userId, today, today.plusDays(NEXT_WINDOW_DAYS - 1), ScheduleStatus.SCHEDULED).items().stream()
+            .query(userId, today, today.plusDays(NEXT_WINDOW_DAYS - 1), ScheduleStatus.PLANNED).items().stream()
             .findFirst().map(DashboardService::ref).orElse(null);
         return new Workout(onDate, next, new Completion(windowFrom, date, eligible, completed, rate));
     }
@@ -141,7 +141,7 @@ public class DashboardService {
     }
 
     private static ScheduleRef ref(ScheduleItem s) {
-        return new ScheduleRef(s.id(), s.scheduledDate(), s.startTime(), s.workoutDay().name(),
-            s.workoutDay().programName(), s.status(), s.workoutLogId());
+        return new ScheduleRef(s.id(), s.scheduledDate(), s.startTime(), s.title(),
+            s.workoutDay() == null ? null : s.workoutDay().programName(), s.status(), s.workoutLogId());
     }
 }

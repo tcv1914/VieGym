@@ -37,7 +37,7 @@ public final class DashboardDtos {
     }
 
     /**
-     * {@code today}: lịch của {@code date} (kể cả đã hủy). {@code next}: buổi SCHEDULED sớm nhất từ hôm nay thực
+     * {@code today}: lịch của {@code date} (kể cả đã hủy). {@code next}: buổi PLANNED sớm nhất từ hôm nay thực
      * (30 ngày). {@code completion}: cửa sổ 3 ngày kết thúc ở {@code date}.
      */
     public record Workout(List<ScheduleRef> today, ScheduleRef next, Completion completion) {
@@ -49,7 +49,7 @@ public final class DashboardDtos {
     }
 
     /**
-     * {@code scheduledEligible} = lịch COMPLETED + lịch SCHEDULED đã quá hạn (ngày lịch &lt; hôm nay thực);
+     * {@code scheduledEligible} = lịch COMPLETED + lịch MISSED (quá cutoff + grace 4 giờ, docs/53 D1);
      * loại CANCELLED và lịch chưa đến hạn. {@code rate} 2 chữ số, null khi mẫu số 0.
      */
     public record Completion(LocalDate windowFrom, LocalDate windowTo, int scheduledEligible, int completedEligible,
