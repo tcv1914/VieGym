@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { MediaPanel } from './MediaPanel';
 import { api, ApiError, describeError } from '../api/client';
 import {
   DIFFICULTY_LABELS,
@@ -37,7 +38,7 @@ const EMPTY: FormState = {
   movementPattern: '',
   muscles: [],
   equipment: [],
-  visible: true,
+  visible: false,
 };
 
 const MAX_ITEMS = 50;
@@ -214,6 +215,7 @@ export function ExerciseForm({
 
   return (
     <form onSubmit={submit} noValidate className="form">
+      <MediaPanel ownerId={id} ownerType="EXERCISE" />
       {detail && (
         <div className="meta-banner">
           <span>
@@ -368,7 +370,7 @@ export function ExerciseForm({
       </Field>
 
       <label className="checkbox-card">
-        <input type="checkbox" checked={form.visible} onChange={(e) => set('visible', e.target.checked)} />
+        <input type="checkbox" disabled={!id} checked={form.visible} onChange={(e) => set('visible', e.target.checked)} />
         <div>
           <strong>Hiển thị trong thư viện bài tập</strong>
           <span className="muted small">

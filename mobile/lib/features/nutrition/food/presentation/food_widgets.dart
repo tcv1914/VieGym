@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -211,6 +213,49 @@ class FoodFavoriteButton extends ConsumerWidget {
 }
 
 /// Thẻ món: tên, nhóm · khẩu phần, kcal nổi bật (màu chữ chính), P/C/F, nhãn tham khảo.
+class NutritionRing extends StatelessWidget {
+  const NutritionRing(this.food, {super.key});
+  final FoodSummary food;
+
+  @override
+  Widget build(BuildContext context) {
+    final grams = [food.protein, food.carbs, food.fat];
+    return Semantics(
+      label: 'Đạm, tinh bột và chất béo theo khối lượng',
+      child: CustomPaint(
+        painter: _RingPainter(grams),
+        child: const SizedBox.square(
+          dimension: 52,
+          child: Icon(Icons.restaurant, size: 19, color: AppColors.primary),
+        ),
+      ),
+    );
+  }
+}
+
+class _RingPainter extends CustomPainter {
+  _RingPainter(this.values);
+  final List<double> values;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final total = values.reduce((a, b) => a + b);
+    if (total <= 0) return;
+    const colors = [AppColors.primary, Color(0xff4889c4), Color(0xffedaa40)];
+    var start = -math.pi / 2;
+    final paint = Paint()..style = PaintingStyle.stroke..strokeWidth = 6;
+    for (var i = 0; i < values.length; i++) {
+      final sweep = 2 * math.pi * values[i] / total;
+      paint.color = colors[i];
+      canvas.drawArc((Offset.zero & size).deflate(4), start, sweep, false, paint);
+      start += sweep;
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) => old.values != values;
+}
+
 class FoodCard extends StatelessWidget {
   const FoodCard({
     super.key,
@@ -245,6 +290,11 @@ class FoodCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (f.imageUrl?.isNotEmpty == true)
+            FoodImage(url: f.imageUrl, size: 52)
+          else
+            NutritionRing(f),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

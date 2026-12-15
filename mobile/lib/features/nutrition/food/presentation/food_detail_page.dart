@@ -1,3 +1,4 @@
+import '../../../../core/ui/catalog_media.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -61,6 +62,8 @@ class _FoodDetailView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                for (final asset in food.media)
+                  if (asset.url != f.imageUrl) CatalogViewer(asset),
                 if (hasImage) ...[
                   Center(child: FoodImage(url: f.imageUrl, size: null)),
                   const SizedBox(height: AppSpacing.lg),

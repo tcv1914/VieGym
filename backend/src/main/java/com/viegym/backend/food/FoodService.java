@@ -46,9 +46,11 @@ public class FoodService {
     private final FoodRepository foodRepository;
     private final FoodCategoryRepository categoryRepository;
     private final FavoriteFoodRepository favorites;
+    private final com.viegym.backend.media.CatalogMedia media;
 
     public FoodService(FoodRepository foodRepository, FoodCategoryRepository categoryRepository,
-                       FavoriteFoodRepository favorites) {
+                       FavoriteFoodRepository favorites, com.viegym.backend.media.CatalogMedia media) {
+        this.media = media;
         this.foodRepository = foodRepository;
         this.categoryRepository = categoryRepository;
         this.favorites = favorites;
@@ -76,12 +78,13 @@ public class FoodService {
     @Transactional(readOnly = true)
     public FoodDetail get(UUID userId, UUID id) {
         Food f = visible(id);
+        var files = media.page("FOOD", List.of(id), false).getOrDefault(id, List.of());
         boolean favorite = !favorites.findFavoriteIds(userId, List.of(id)).isEmpty();
         return new FoodDetail(f.getId(), f.getName(), f.getNameEn(), f.getCategoryName(), serving(f), nutrition(f),
-            f.getDataSource(), f.getSourceNote(), f.isEstimated(), favorite, List.of(), f.getCode(), legacyCategory(f),
+            f.getDataSource(), f.getSourceNote(), f.isEstimated(), favorite, List.copyOf(files), f.getCode(), legacyCategory(f),
             region(f), f.getServingDescription(), f.getServingSize(), f.getServingUnit(), f.getKcalPerServing(),
             f.getProteinPerServing(), f.getCarbsPerServing(), f.getFatPerServing(), f.getDataQuality(),
-            f.getSource(), f.getSourceUrl(), f.getImageUrl(), f.getRevision());
+            f.getSource(), f.getSourceUrl(), com.viegym.backend.media.CatalogMedia.image(files, f.getImageUrl()), f.getRevision());
     }
 
     @Transactional(readOnly = true)
@@ -170,14 +173,16 @@ public class FoodService {
     private PageResponse<FoodSummary> toPage(Page<Food> page, UUID userId) {
         Set<UUID> favorite = page.isEmpty() ? Set.of() : new HashSet<>(favorites.findFavoriteIds(userId,
             page.getContent().stream().map(Food::getId).toList()));
-        return PageResponse.of(page, f -> toSummary(f, favorite.contains(f.getId())));
+        var byOwner = media.page("FOOD", page.getContent().stream().map(Food::getId).toList(), false);
+        return PageResponse.of(page, f -> toSummary(f, favorite.contains(f.getId()), byOwner.getOrDefault(f.getId(),List.of())));
     }
 
-    private FoodSummary toSummary(Food f, boolean favorite) {
+    private FoodSummary toSummary(Food f, boolean favorite, List<com.viegym.backend.media.CatalogMedia.Item> files) {
         return new FoodSummary(f.getId(), f.getName(), f.getCategoryName(), serving(f), nutrition(f), f.isEstimated(),
-            favorite, List.of(), f.getCode(), legacyCategory(f), region(f), f.getServingDescription(),
+            favorite, List.copyOf(files), f.getCode(), legacyCategory(f), region(f), f.getServingDescription(),
             f.getServingSize(), f.getServingUnit(), f.getKcalPerServing(), f.getProteinPerServing(),
-            f.getCarbsPerServing(), f.getFatPerServing(), f.getDataQuality(), f.getImageUrl());
+            f.getCarbsPerServing(), f.getFatPerServing(), f.getDataQuality(),
+            com.viegym.backend.media.CatalogMedia.image(files, f.getImageUrl()));
     }
 
     private static Serving serving(Food f) {

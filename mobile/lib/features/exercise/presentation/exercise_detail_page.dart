@@ -1,3 +1,4 @@
+import '../../../core/ui/catalog_media.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -69,6 +70,10 @@ class _Content extends StatelessWidget {
             favorite: s.favorite,
           ),
         ),
+        if (detail.summary.thumbnailUrl?.isNotEmpty == true &&
+            !detail.media.any((asset) => !asset.video))
+          CatalogViewer(CatalogAsset(detail.summary.thumbnailUrl!, false)),
+        for (final asset in detail.media) CatalogViewer(asset),
         if (detail.description != null) ...[
           gap,
           ExerciseDescriptionCard(text: detail.description!),

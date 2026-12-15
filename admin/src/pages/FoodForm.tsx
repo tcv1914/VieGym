@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { MediaPanel } from './MediaPanel';
 import { api, ApiError, describeError } from '../api/client';
 import { type AdminFoodDetail, type FoodOptions, type FoodRequest } from '../api/types';
 import { Alert, Field, blankToNull, parseNumber, useModalClose, useModalDirty } from '../components/common';
@@ -36,7 +37,7 @@ const EMPTY: FormState = {
   dataSource: '',
   sourceNote: '',
   estimated: false,
-  visible: true,
+  visible: false,
 };
 
 const NUMBER_FIELDS = [
@@ -187,6 +188,7 @@ export function FoodForm({
   
   return (
     <form onSubmit={submit} noValidate className="form">
+      <MediaPanel ownerId={id} ownerType="FOOD" />
       {detail && (
         <div className="meta-banner">
           <span>
@@ -353,7 +355,7 @@ export function FoodForm({
       </fieldset>
 
       <label className="checkbox-card">
-        <input type="checkbox" checked={form.visible} onChange={(e) => set('visible', e.target.checked)} />
+        <input type="checkbox" disabled={!id} checked={form.visible} onChange={(e) => set('visible', e.target.checked)} />
         <div>
           <strong>Hiển thị món ăn trong ứng dụng người dùng</strong>
           <span className="muted small">
