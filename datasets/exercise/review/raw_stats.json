@@ -1,0 +1,14 @@
+{
+  "FREE_EXERCISE_DB": {
+    "duplicateIds": 0,
+    "duplicateNames": 0,
+    "nullEquipment": 77,
+    "records": 876
+  },
+  "HASANEYLDRM": {
+    "duplicateIds": 0,
+    "duplicateNames": 8,
+    "nullEquipment": 0,
+    "records": 1324
+  }
+}

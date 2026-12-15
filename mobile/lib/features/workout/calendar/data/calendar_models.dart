@@ -45,15 +45,17 @@ class CalendarDay {
     this.scheduledCount = 0,
     this.completedCount = 0,
     this.cancelledCount = 0,
+    this.missedCount = 0,
   });
 
   factory CalendarDay.fromJson(Map<String, dynamic> json) => CalendarDay(
     date: parseIsoDate(json['date'] as String),
     logCount: _count(json['logCount']),
     freeLogCount: _count(json['freeLogCount']),
-    scheduledCount: _count(json['scheduledCount']),
+    scheduledCount: _count(json['plannedCount'] ?? json['scheduledCount']),
     completedCount: _count(json['completedCount']),
     cancelledCount: _count(json['cancelledCount']),
+    missedCount: _count(json['missedCount']),
   );
 
   final DateTime date;
@@ -62,6 +64,9 @@ class CalendarDay {
   final int scheduledCount;
   final int completedCount;
   final int cancelledCount;
+
+  /// Lịch quá hạn chưa tập (MISSED).
+  final int missedCount;
 }
 
 class CalendarSummary {
@@ -72,6 +77,7 @@ class CalendarSummary {
     this.scheduledCount = 0,
     this.completedCount = 0,
     this.cancelledCount = 0,
+    this.missedCount = 0,
   });
 
   factory CalendarSummary.fromJson(Map<String, dynamic> json) =>
@@ -79,9 +85,10 @@ class CalendarSummary {
         workoutDays: _count(json['workoutDays']),
         logCount: _count(json['logCount']),
         freeLogCount: _count(json['freeLogCount']),
-        scheduledCount: _count(json['scheduledCount']),
+        scheduledCount: _count(json['plannedCount'] ?? json['scheduledCount']),
         completedCount: _count(json['completedCount']),
         cancelledCount: _count(json['cancelledCount']),
+        missedCount: _count(json['missedCount']),
       );
 
   final int workoutDays;
@@ -90,6 +97,7 @@ class CalendarSummary {
   final int scheduledCount;
   final int completedCount;
   final int cancelledCount;
+  final int missedCount;
 }
 
 /// GET /api/v1/workout-calendar?month=YYYY-MM (docs/43 §3).

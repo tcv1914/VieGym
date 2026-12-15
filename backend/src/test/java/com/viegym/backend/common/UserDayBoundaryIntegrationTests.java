@@ -1,7 +1,10 @@
 package com.viegym.backend.common;
 
+import com.viegym.backend.TestAccounts;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -43,6 +46,9 @@ class UserDayBoundaryIntegrationTests {
     MockMvc mvc;
 
     @Autowired
+    org.springframework.jdbc.core.JdbcTemplate jdbc;
+
+    @Autowired
     MutableClock clock;
 
     @AfterEach
@@ -64,15 +70,15 @@ class UserDayBoundaryIntegrationTests {
         String token = newUser();
         String workoutDay = workoutDay(token);
 
-        mealPlan(token).andExpect(status().isOk()).andExpect(jsonPath("$.date").value(day.toString()));
-        dashboard(token).andExpect(jsonPath("$.date").value(day.toString()));
-        weight(token, next).andExpect(status().isBadRequest()).andExpect(jsonPath("$.fieldErrors.logDate").exists());
+        mealPlan(token).andExpect(status().isOk()).andExpect(jsonPath("$.data.date").value(day.toString()));
+        dashboard(token).andExpect(jsonPath("$.data.date").value(day.toString()));
+        weight(token, next).andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors[?(@.field=='loggedDate')]").exists());
         weight(token, day).andExpect(status().isCreated());
         schedule(token, workoutDay, day).andExpect(status().isCreated());
 
         clock.set(midnight);
-        mealPlan(token).andExpect(jsonPath("$.date").value(next.toString()));
-        dashboard(token).andExpect(jsonPath("$.date").value(next.toString()));
+        mealPlan(token).andExpect(jsonPath("$.data.date").value(next.toString()));
+        dashboard(token).andExpect(jsonPath("$.data.date").value(next.toString()));
         weight(token, next).andExpect(status().isCreated());
         // Ngày `day` đã qua theo giờ VN dù UTC vẫn đang là `day`.
         schedule(token, workoutDay, day).andExpect(status().isBadRequest());
@@ -81,25 +87,23 @@ class UserDayBoundaryIntegrationTests {
 
     private String newUser() throws Exception {
         String email = "tz" + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
-        mvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"email\":\"%s\",\"password\":\"Matkhau123\",\"fullName\":\"TZ\"}".formatted(email)))
-            .andExpect(status().isCreated());
+        TestAccounts.signUp(jdbc, email, "Matkhau123", "TZ");
         String body = mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"%s\",\"password\":\"Matkhau123\"}".formatted(email)))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        return JsonPath.read(body, "$.accessToken");
+        return JsonPath.read(body, "$.data.accessToken");
     }
 
     private String workoutDay(String token) throws Exception {
         String templates = mvc.perform(get("/api/v1/workout-programs").param("scope", "templates")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        String templateId = JsonPath.read(templates, "$.items[0].id");
+        String templateId = JsonPath.read(templates, "$.data.content[0].id");
         String program = mvc.perform(post("/api/v1/workout-programs").header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"templateId\":\"%s\",\"activate\":true}".formatted(templateId)))
             .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
-        return JsonPath.read(program, "$.days[0].id");
+        return JsonPath.read(program, "$.data.days[0].id");
     }
 
     private ResultActions mealPlan(String token) throws Exception {
@@ -111,8 +115,8 @@ class UserDayBoundaryIntegrationTests {
     }
 
     private ResultActions weight(String token, LocalDate date) throws Exception {
-        return mvc.perform(post("/api/v1/weight-logs").header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
-            .contentType(MediaType.APPLICATION_JSON).content("{\"logDate\":\"%s\",\"weightKg\":65}".formatted(date)));
+        return mvc.perform(put("/api/v1/weight-logs/" + date).header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+            .contentType(MediaType.APPLICATION_JSON).content("{\"weightKg\":65}"));
     }
 
     private ResultActions schedule(String token, String dayId, LocalDate date) throws Exception {

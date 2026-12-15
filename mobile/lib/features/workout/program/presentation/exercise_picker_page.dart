@@ -143,7 +143,7 @@ class _ExercisePickerPageState extends ConsumerState<ExercisePickerPage> {
                 ),
                 subtitle: widget.alreadyInDay.contains(e.id)
                     ? const Text('Đã có trong buổi này')
-                    : null,
+                    : (e.nameVi == null ? null : Text(e.nameVi!)),
                 trailing: widget.alreadyInDay.contains(e.id)
                     ? const Icon(
                         Icons.check_circle_rounded,

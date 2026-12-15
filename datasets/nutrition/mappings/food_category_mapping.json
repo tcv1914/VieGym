@@ -1,0 +1,119 @@
+{
+  "_notes": "Khóa = _id danh mục nguồn (ổn định). code = mã ổn định cho DB (giữ trùng mã đã dùng ở docs/21). Danh mục nguồn chưa có ở đây làm build thất bại.",
+  "categories": {
+    "67dbeb385cc65069b7081292": {
+      "code": "BANH_DA_BUN_PHO",
+      "nameEn": "Thick rice noodle, rice vermicelli, pho",
+      "nameVi": "Bánh đa, bún, phở",
+      "sortOrder": 11
+    },
+    "67dbebd75cc65069b7081293": {
+      "code": "COM_CHAO_XOI",
+      "nameEn": "Fried rice, rice congee, sticky rice",
+      "nameVi": "Cơm, cháo, xôi",
+      "sortOrder": 12
+    },
+    "67e39a7da668dc6d03061232": {
+      "code": "CAC_LOAI_BANH",
+      "nameEn": "Cakes",
+      "nameVi": "Các loại bánh",
+      "sortOrder": 17
+    },
+    "67e39a99ab34d0b66a08bd32": {
+      "code": "BURGER_PIZZA",
+      "nameEn": "Burger, pizza",
+      "nameVi": "Burger, pizza",
+      "sortOrder": 13
+    },
+    "67e39ab95b85385ce4045d92": {
+      "code": "CHE_CAC_LOAI_GIAI_KHAT",
+      "nameEn": "Sweet soup, drinks",
+      "nameVi": "Chè, các loại giải khát",
+      "sortOrder": 14
+    },
+    "67e39ad43a265c60790a8f62": {
+      "code": "CAC_MON_KHAC",
+      "nameEn": "Other food dishes",
+      "nameVi": "Các món khác",
+      "sortOrder": 18
+    },
+    "67e39b114dcd62147809c7a2": {
+      "code": "BANH_CANH_BANH_DA_BUN_CHAO_SUP_HOANH_THANH_HU_TIEU_MIEN_MY_PHO_LAU",
+      "nameEn": "Thick noodle soup, rice cracker noodles, rice vermicelli, congee, soup, wonton, hu tieu noodles, glass noodles, egg noodles, pho, hot pot",
+      "nameVi": "Bánh canh, bánh đa, bún, cháo, súp, hoành thánh, hủ tiếu, miến, mỳ, phở, lẩu",
+      "sortOrder": 10
+    },
+    "67e39b77ab34d0b66a08bd33": {
+      "code": "GIAI_KHAT",
+      "nameEn": "Drinks",
+      "nameVi": "Giải khát",
+      "sortOrder": 15
+    },
+    "67e39b8c1166e4f8bd022e32": {
+      "code": "NGAO_OC",
+      "nameEn": "Clams, snails",
+      "nameVi": "Ngao, ốc",
+      "sortOrder": 16
+    },
+    "6878691a58852296a403c549": {
+      "code": "COM_CAC_LOAI",
+      "nameEn": "A variety of rice dishes",
+      "nameVi": "Cơm các loại",
+      "sortOrder": 0
+    },
+    "69042a7bd96ee1f60a01394a": {
+      "code": "CHE_CARAMEN_KEM",
+      "nameEn": "Sweet soup, caramel pudding, ice cream",
+      "nameVi": "Chè, caramen, kem",
+      "sortOrder": 1
+    },
+    "6904338a86c15418dd0d5e02": {
+      "code": "BUN_COM_XOI_CHAO",
+      "nameEn": "Vermicelli, rice, sticky rice, porridge",
+      "nameVi": "Bún, cơm, xôi, cháo",
+      "sortOrder": 2
+    },
+    "6942262cc9271bbdd4040153": {
+      "code": "MON_CANH",
+      "nameEn": "Món canh",
+      "nameVi": "Món canh",
+      "sortOrder": 3
+    },
+    "69422894dcd46a3f1606db32": {
+      "code": "MON_XAO",
+      "nameEn": "Stir-fried dish",
+      "nameVi": "Món xào",
+      "sortOrder": 4
+    },
+    "6948cdd43d56d2ec5501e203": {
+      "code": "CAC_MON_BANH_KEO",
+      "nameEn": "Pastries, snacks, candies",
+      "nameVi": "Các món bánh, kẹo",
+      "sortOrder": 5
+    },
+    "694e0ba833b9141877035c73": {
+      "code": "CAC_MON_XOI_CHE",
+      "nameEn": "Sticky rice dishes, sweet desserts",
+      "nameVi": "Các món xôi, chè",
+      "sortOrder": 6
+    },
+    "6951042411656994ae051673": {
+      "code": "CAC_MON_TRUNG_SUA_VA_CHE_PHAM",
+      "nameEn": "Eggs, dairy products and derivatives",
+      "nameVi": "Các món trứng, sữa và chế phẩm",
+      "sortOrder": 7
+    },
+    "69512ee4ea942b05c00be6f9": {
+      "code": "CAC_LOAI_TRAI_CAY",
+      "nameEn": "Fresh fruits",
+      "nameVi": "Các loại trái cây",
+      "sortOrder": 8
+    },
+    "6960cd340d785b5b9b096b23": {
+      "code": "CAC_MON_CHE_BIEN_SAN",
+      "nameEn": "Ready-made foods",
+      "nameVi": "Các món chế biến sẵn",
+      "sortOrder": 9
+    }
+  }
+}

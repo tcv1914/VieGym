@@ -1,0 +1,21 @@
+{
+  "_notes": "Mã vùng đo của nguồn.",
+  "regions": {
+    "HAN": {
+      "nameEn": "Ha Noi (HAN)",
+      "nameVi": "Hà Nội (HAN)"
+    },
+    "HAP": {
+      "nameEn": "Hai Phong (HAP)",
+      "nameVi": "Hải Phòng (HAP)"
+    },
+    "SFF": {
+      "nameEn": "North (SFF)",
+      "nameVi": "Miền Bắc (SFF)"
+    },
+    "VPF": {
+      "nameEn": "Nationwide (VPF)",
+      "nameVi": "Chung toàn quốc (VPF)"
+    }
+  }
+}

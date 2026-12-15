@@ -57,7 +57,7 @@ public class AdminBootstrap implements ApplicationRunner {
             return;
         }
         // Cùng quy tắc email/mật khẩu/họ tên với đăng ký (BR-A01, BR-A02).
-        RegisterRequest request = new RegisterRequest(email, password, fullName);
+        RegisterRequest request = new RegisterRequest(fullName, email, password);
         Set<ConstraintViolation<RegisterRequest>> violations = validator.validate(request);
         if (!violations.isEmpty() || password.getBytes(StandardCharsets.UTF_8).length > 72) {
             String fields = violations.stream().map(v -> v.getPropertyPath().toString())
@@ -74,7 +74,7 @@ public class AdminBootstrap implements ApplicationRunner {
             return;
         }
         User admin = userRepository.save(User.bootstrapAdmin(request.email(),
-            passwordEncoder.encode(request.password()), request.fullName(), clock.instant()));
+            passwordEncoder.encode(request.password()), request.displayName(), clock.instant()));
         log.info("Đã tạo tài khoản admin {}", admin.getId());
     }
 }

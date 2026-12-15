@@ -1,10 +1,10 @@
-// Kiểu dữ liệu theo docs/05 §13 và docs/31 §3.
+// Kiểu dữ liệu theo docs/05 §13 và docs/31 §3 (admin API v2: AdminDtos.java).
 
 export interface Page<T> {
-  items: T[];
+  content: T[];
   page: number;
   size: number;
-  totalItems: number;
+  totalElements: number;
   totalPages: number;
   hasNext: boolean;
 }
@@ -22,15 +22,22 @@ export const DATA_QUALITY_LABELS: Record<DataQuality, string> = {
   DEMO: 'Minh họa',
 };
 
+export type Visibility = 'PUBLIC' | 'HIDDEN';
+
 export interface AdminFoodItem {
   id: string;
   code: string;
   name: string;
-  category: Option;
-  servingDescription: string;
-  kcalPerServing: number;
-  dataQuality: DataQuality;
-  active: boolean;
+  nameEn: string | null;
+  slug: string;
+  category: string;
+  servingAmount: number;
+  servingUnit: string;
+  gramsPerServing: number | null;
+  caloriesPerServing: number;
+  estimated: boolean;
+  visibility: Visibility;
+  deleted: boolean;
   revision: number;
 }
 
@@ -39,22 +46,22 @@ export interface AdminFoodDetail {
   code: string;
   name: string;
   nameEn: string | null;
-  category: Option;
-  region: Option | null;
-  servingDescription: string;
-  servingSize: number | null;
-  servingUnit: string | null;
-  kcalPerServing: number;
-  proteinPerServing: number;
-  carbsPerServing: number;
-  fatPerServing: number;
-  dataQuality: DataQuality;
-  source: string;
-  sourceUrl: string | null;
-  imageUrl: string | null;
-  reviewNote: string | null;
-  active: boolean;
+  slug: string;
+  category: string;
+  servingAmount: number;
+  servingUnit: string;
+  gramsPerServing: number | null;
+  caloriesPerServing: number;
+  proteinGPerServing: number;
+  carbsGPerServing: number;
+  fatGPerServing: number;
+  dataSource: string | null;
+  sourceNote: string | null;
+  estimated: boolean;
+  visibility: Visibility;
+  deleted: boolean;
   revision: number;
+  warnings: string[];
 }
 
 export interface FoodOptions {
@@ -67,81 +74,119 @@ export interface FoodOptions {
 export interface FoodRequest {
   name: string;
   nameEn: string | null;
-  categoryCode: string;
-  region: string | null;
-  servingDescription: string;
-  servingSize: number | null;
-  servingUnit: string | null;
-  kcalPerServing: number | null;
-  proteinPerServing: number | null;
-  carbsPerServing: number | null;
-  fatPerServing: number | null;
-  dataQuality: DataQuality;
-  source: string;
-  sourceUrl: string | null;
-  imageUrl: string | null;
-  reviewNote: string | null;
-  active: boolean;
+  slug: string | null;
+  category: string;
+  servingAmount: number | null;
+  servingUnit: string;
+  gramsPerServing: number | null;
+  caloriesPerServing: number | null;
+  proteinGPerServing: number | null;
+  carbsGPerServing: number | null;
+  fatGPerServing: number | null;
+  dataSource: string | null;
+  sourceNote: string | null;
+  estimated: boolean;
+  visibility: Visibility;
   revision?: number;
 }
 
-export type MuscleGroup =
-  | 'CHEST' | 'BACK' | 'SHOULDERS' | 'ARMS' | 'LEGS' | 'GLUTES' | 'CORE' | 'FULL_BODY' | 'CARDIO';
-export type Equipment = 'NONE' | 'DUMBBELL' | 'BARBELL' | 'MACHINE' | 'CABLE' | 'BAND' | 'OTHER';
 export type Difficulty = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
-export type MediaType = 'IMAGE' | 'GIF' | 'VIDEO';
+export type MuscleRole = 'PRIMARY' | 'SECONDARY';
 
-export interface ExerciseFilters {
-  muscleGroups: Option[];
-  equipment: Option[];
-  difficulties: Option[];
+export const DIFFICULTY_LABELS: Record<Difficulty, string> = {
+  BEGINNER: 'Cơ bản',
+  INTERMEDIATE: 'Trung bình',
+  ADVANCED: 'Nâng cao',
+};
+
+/** GET /api/v1/muscle-groups (công khai). */
+export interface MuscleGroupOption {
+  id: string;
+  code: string;
+  name: string;
+  nameEn: string | null;
+  region: string | null;
+}
+
+/** GET /api/v1/equipment (công khai). */
+export interface EquipmentOption {
+  id: string;
+  code: string;
+  name: string;
+  nameEn: string | null;
+}
+
+export interface ExerciseCatalog {
+  muscleGroups: MuscleGroupOption[];
+  equipment: EquipmentOption[];
+}
+
+export interface CatalogRef {
+  id: string;
+  code: string;
+  name: string;
 }
 
 export interface AdminExerciseItem {
   id: string;
   code: string;
   name: string;
-  muscleGroup: MuscleGroup;
-  equipment: Equipment;
+  nameVi: string | null;
+  slug: string;
   difficulty: Difficulty;
-  thumbnailPreviewUrl: string | null;
-  active: boolean;
+  visibility: Visibility;
+  movementPattern: string | null;
+  primaryMuscleGroups: CatalogRef[];
+  deleted: boolean;
   revision: number;
+}
+
+export interface MuscleGroupLine {
+  muscleGroupId: string;
+  code: string;
+  name: string;
+  role: MuscleRole;
+}
+
+export interface EquipmentLine {
+  equipmentId: string;
+  code: string;
+  name: string;
+  required: boolean;
 }
 
 export interface AdminExerciseDetail {
   id: string;
   code: string;
   name: string;
-  muscleGroup: MuscleGroup;
-  equipment: Equipment;
+  nameVi: string | null;
+  slug: string;
   difficulty: Difficulty;
-  instructions: string;
-  commonMistakes: string;
-  thumbnailUrl: string | null;
-  thumbnailPreviewUrl: string | null;
-  mediaType: MediaType | null;
-  mediaUrl: string | null;
-  mediaPreviewUrl: string | null;
-  contentSource: string | null;
-  mediaLicense: string | null;
-  active: boolean;
+  description: string;
+  instructionSteps: string[];
+  commonMistakes: string[];
+  safetyNotes: string[];
+  visibility: Visibility;
+  movementPattern: string | null;
+  muscleGroups: MuscleGroupLine[];
+  equipment: EquipmentLine[];
+  deleted: boolean;
   revision: number;
 }
 
 export interface ExerciseRequest {
   name: string;
-  muscleGroup: MuscleGroup | '';
-  equipment: Equipment | '';
-  difficulty: Difficulty | '';
-  instructions: string;
-  commonMistakes: string;
-  thumbnailUrl: string | null;
-  mediaType: MediaType | null;
-  mediaUrl: string | null;
-  contentSource: string | null;
-  mediaLicense: string | null;
-  active: boolean;
+  nameVi: string | null;
+  slug: string | null;
+  difficulty: Difficulty | null;
+  description: string;
+  instructionSteps: string[];
+  commonMistakes: string[];
+  safetyNotes: string[];
+  visibility: Visibility;
+  movementPattern: string | null;
+  muscleGroups: { muscleGroupId: string; role: MuscleRole }[];
+  equipment: { equipmentId: string; required: boolean }[];
   revision?: number;
 }
 
@@ -153,5 +198,25 @@ export interface AdminUserItem {
   fullName: string;
   role: 'USER' | 'ADMIN';
   status: UserStatus;
+  createdAt: string;
+}
+
+// Audit logs (docs/51 §6).
+export type AuditResult = 'SUCCEEDED' | 'DENIED' | 'FAILED';
+
+export interface AuditLogItem {
+  id: string;
+  actorId: string | null;
+  actorEmail: string | null;
+  actorRole: string | null;
+  action: string;
+  targetType: string;
+  targetId: string | null;
+  result: AuditResult;
+  /** JSON đã được server redact (giá trị nhạy cảm là "[REDACTED]"). */
+  changeSummary: unknown;
+  correlationId: string | null;
+  ipAddress: string | null;
+  userAgent: string | null;
   createdAt: string;
 }

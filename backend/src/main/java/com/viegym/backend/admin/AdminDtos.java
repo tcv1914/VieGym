@@ -3,12 +3,9 @@ package com.viegym.backend.admin;
 import com.viegym.backend.auth.entity.UserRole;
 import com.viegym.backend.auth.entity.UserStatus;
 import com.viegym.backend.exercise.entity.Difficulty;
-import com.viegym.backend.exercise.entity.Equipment;
-import com.viegym.backend.exercise.entity.MediaType;
-import com.viegym.backend.exercise.entity.MuscleGroup;
 import com.viegym.backend.food.dto.FoodDtos.Option;
 import com.viegym.backend.food.entity.DataQuality;
-import com.viegym.backend.food.entity.FoodRegion;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
@@ -25,9 +22,6 @@ public final class AdminDtos {
     private AdminDtos() {
     }
 
-    // URL tuyệt đối http(s); chặn javascript:, data:… dù frontend không chèn HTML.
-    static final String HTTP_URL = "^https?://[^\\s<>\"]+$";
-
     private static String trimToNull(String value) {
         return value == null || value.isBlank() ? null : value.strip();
     }
@@ -38,101 +32,101 @@ public final class AdminDtos {
 
     // ---------- Món ăn ----------
 
+    static final String SLUG = "^[a-z0-9]+(-[a-z0-9]+)*$";
+    static final String VISIBILITY = "^(PUBLIC|HIDDEN)$";
+
     /**
-     * POST không gửi {@code revision}; PUT bắt buộc gửi revision đang sửa (409 nếu đã đổi).
-     * Mọi số dinh dưỡng là của một khẩu phần {@code servingDescription} (BR-N01).
+     * Đúng JSON của API_specs Admin Food CRUD (+ {@code nameEn} mở rộng). POST không gửi {@code revision};
+     * PUT bắt buộc gửi revision đang sửa (409 nếu đã đổi). Số dinh dưỡng là của một khẩu phần (BR-N01).
      */
     public record FoodRequest(
         @NotBlank(message = "Vui lòng nhập tên món")
-        @Size(max = 150, message = "Tên món tối đa 150 ký tự")
+        @Size(max = 180, message = "Tên món tối đa 180 ký tự")
         String name,
 
         @Size(max = 200, message = "Tên tiếng Anh tối đa 200 ký tự")
         String nameEn,
 
-        @NotBlank(message = "Vui lòng chọn danh mục")
-        String categoryCode,
+        @Size(max = 200, message = "Slug tối đa 200 ký tự")
+        @Pattern(regexp = SLUG, message = "Slug chỉ gồm chữ thường, số và dấu gạch ngang")
+        String slug,
 
-        FoodRegion region,
+        @NotBlank(message = "Vui lòng nhập nhóm món")
+        @Size(max = 100, message = "Nhóm món tối đa 100 ký tự")
+        String category,
 
-        @NotBlank(message = "Vui lòng nhập nhãn khẩu phần")
-        @Size(max = 100, message = "Nhãn khẩu phần tối đa 100 ký tự")
-        String servingDescription,
+        @NotNull(message = "Vui lòng nhập lượng khẩu phần")
+        @DecimalMin(value = "0", inclusive = false, message = "Lượng khẩu phần phải lớn hơn 0")
+        @Digits(integer = 6, fraction = 2, message = "Tối đa 999999,99, 2 chữ số lẻ")
+        BigDecimal servingAmount,
 
-        @DecimalMin(value = "0", inclusive = false, message = "Khối lượng phần phải lớn hơn 0")
-        @Digits(integer = 5, fraction = 2, message = "Khối lượng phần tối đa 99999,99, 2 chữ số lẻ")
-        BigDecimal servingSize,
-
-        @Pattern(regexp = "^(g|ml)$", message = "Đơn vị là g hoặc ml")
+        @NotBlank(message = "Vui lòng nhập đơn vị khẩu phần")
+        @Size(max = 30, message = "Đơn vị tối đa 30 ký tự")
         String servingUnit,
+
+        @DecimalMin(value = "0", inclusive = false, message = "Khối lượng (gram) phải lớn hơn 0")
+        @Digits(integer = 6, fraction = 2, message = "Tối đa 999999,99, 2 chữ số lẻ")
+        BigDecimal gramsPerServing,
 
         @NotNull(message = "Vui lòng nhập kcal")
         @DecimalMin(value = "0", message = "Không được âm")
-        @Digits(integer = 5, fraction = 2, message = "Tối đa 99999,99, 2 chữ số lẻ")
-        BigDecimal kcalPerServing,
+        @Digits(integer = 6, fraction = 2, message = "Tối đa 999999,99, 2 chữ số lẻ")
+        BigDecimal caloriesPerServing,
 
         @NotNull(message = "Vui lòng nhập đạm")
         @DecimalMin(value = "0", message = "Không được âm")
-        @Digits(integer = 4, fraction = 2, message = "Tối đa 9999,99, 2 chữ số lẻ")
-        BigDecimal proteinPerServing,
+        @Digits(integer = 5, fraction = 2, message = "Tối đa 99999,99, 2 chữ số lẻ")
+        BigDecimal proteinGPerServing,
 
         @NotNull(message = "Vui lòng nhập bột đường")
         @DecimalMin(value = "0", message = "Không được âm")
-        @Digits(integer = 4, fraction = 2, message = "Tối đa 9999,99, 2 chữ số lẻ")
-        BigDecimal carbsPerServing,
+        @Digits(integer = 5, fraction = 2, message = "Tối đa 99999,99, 2 chữ số lẻ")
+        BigDecimal carbsGPerServing,
 
         @NotNull(message = "Vui lòng nhập chất béo")
         @DecimalMin(value = "0", message = "Không được âm")
-        @Digits(integer = 4, fraction = 2, message = "Tối đa 9999,99, 2 chữ số lẻ")
-        BigDecimal fatPerServing,
+        @Digits(integer = 5, fraction = 2, message = "Tối đa 99999,99, 2 chữ số lẻ")
+        BigDecimal fatGPerServing,
 
-        @NotNull(message = "Vui lòng chọn mức tin cậy")
-        DataQuality dataQuality,
+        @Size(max = 255, message = "Nguồn tối đa 255 ký tự")
+        String dataSource,
 
-        @NotBlank(message = "Vui lòng nhập nguồn số liệu")
-        @Size(max = 200, message = "Nguồn tối đa 200 ký tự")
-        String source,
+        @Size(max = 2000, message = "Ghi chú nguồn tối đa 2000 ký tự")
+        String sourceNote,
 
-        @Size(max = 500, message = "URL tối đa 500 ký tự")
-        @Pattern(regexp = HTTP_URL, message = "URL phải bắt đầu bằng http:// hoặc https://")
-        String sourceUrl,
-
-        @Size(max = 500, message = "URL tối đa 500 ký tự")
-        @Pattern(regexp = HTTP_URL, message = "URL phải bắt đầu bằng http:// hoặc https://")
-        String imageUrl,
-
-        @Size(max = 300, message = "Ghi chú rà soát tối đa 300 ký tự")
-        String reviewNote,
+        @NotNull(message = "Vui lòng chọn món là ước lượng hay có nguồn")
+        Boolean estimated,
 
         @NotNull(message = "Vui lòng chọn trạng thái hiển thị")
-        Boolean active,
+        @Pattern(regexp = VISIBILITY, message = "Trạng thái là PUBLIC hoặc HIDDEN")
+        String visibility,
 
         Integer revision
     ) {
         public FoodRequest {
             name = trim(name);
             nameEn = trimToNull(nameEn);
-            categoryCode = trim(categoryCode);
-            servingDescription = trim(servingDescription);
-            servingUnit = trimToNull(servingUnit);
-            source = trim(source);
-            sourceUrl = trimToNull(sourceUrl);
-            imageUrl = trimToNull(imageUrl);
-            reviewNote = trimToNull(reviewNote);
+            slug = trimToNull(slug);
+            category = trim(category);
+            servingUnit = trim(servingUnit);
+            dataSource = trimToNull(dataSource);
+            sourceNote = trimToNull(sourceNote);
         }
     }
 
-    public record AdminFoodItem(UUID id, String code, String name, Option category, String servingDescription,
-                                BigDecimal kcalPerServing, DataQuality dataQuality, boolean active,
-                                int revision) {
+    public record AdminFoodItem(UUID id, String code, String name, String nameEn, String slug, String category,
+                                BigDecimal servingAmount, String servingUnit, BigDecimal gramsPerServing,
+                                BigDecimal caloriesPerServing, boolean estimated, String visibility,
+                                boolean deleted, int revision) {
     }
 
-    public record AdminFoodDetail(UUID id, String code, String name, String nameEn, Option category,
-                                  Option region, String servingDescription, BigDecimal servingSize,
-                                  String servingUnit, BigDecimal kcalPerServing, BigDecimal proteinPerServing,
-                                  BigDecimal carbsPerServing, BigDecimal fatPerServing, DataQuality dataQuality,
-                                  String source, String sourceUrl, String imageUrl, String reviewNote,
-                                  boolean active, int revision) {
+    /** {@code warnings}: cảnh báo không chặn lưu (kcal lệch công thức Atwater > 15%). */
+    public record AdminFoodDetail(UUID id, String code, String name, String nameEn, String slug, String category,
+                                  BigDecimal servingAmount, String servingUnit, BigDecimal gramsPerServing,
+                                  BigDecimal caloriesPerServing, BigDecimal proteinGPerServing,
+                                  BigDecimal carbsGPerServing, BigDecimal fatGPerServing, String dataSource,
+                                  String sourceNote, boolean estimated, String visibility, boolean deleted,
+                                  int revision, List<String> warnings) {
     }
 
     public record AdminFoodOptions(List<Option> categories, List<Option> regions,
@@ -141,70 +135,111 @@ public final class AdminDtos {
 
     // ---------- Bài tập ----------
 
-    /** Media: URL http(s) hoặc key tĩnh {@code exercises/<tệp>} đã có; bỏ trống → app dùng ảnh mặc định. */
+    public record MuscleGroupRef(
+        @NotNull(message = "Vui lòng chọn nhóm cơ")
+        UUID muscleGroupId,
+
+        @NotNull(message = "Vui lòng chọn vai trò")
+        @Pattern(regexp = "^(PRIMARY|SECONDARY)$", message = "Vai trò là PRIMARY hoặc SECONDARY")
+        String role
+    ) {
+    }
+
+    public record EquipmentRef(
+        @NotNull(message = "Vui lòng chọn dụng cụ")
+        UUID equipmentId,
+
+        @NotNull(message = "Vui lòng chọn dụng cụ bắt buộc hay không")
+        Boolean required
+    ) {
+    }
+
+    /**
+     * Theo API_specs Admin Exercise CRUD (+ {@code nameVi}, {@code movementPattern} mở rộng). Media gắn sau
+     * theo owner ID (đợt media), nên request chưa có media; bản ghi cũ giữ nguyên media đang có.
+     */
     public record ExerciseRequest(
         @NotBlank(message = "Vui lòng nhập tên bài")
-        @Size(max = 150, message = "Tên bài tối đa 150 ký tự")
+        @Size(max = 180, message = "Tên bài tối đa 180 ký tự")
         String name,
 
-        @NotNull(message = "Vui lòng chọn nhóm cơ")
-        MuscleGroup muscleGroup,
+        @Size(max = 200, message = "Tên tiếng Việt tối đa 200 ký tự")
+        String nameVi,
 
-        @NotNull(message = "Vui lòng chọn thiết bị")
-        Equipment equipment,
+        @Size(max = 200, message = "Slug tối đa 200 ký tự")
+        @Pattern(regexp = SLUG, message = "Slug chỉ gồm chữ thường, số và dấu gạch ngang")
+        String slug,
 
         @NotNull(message = "Vui lòng chọn độ khó")
         Difficulty difficulty,
 
-        @NotBlank(message = "Vui lòng nhập hướng dẫn")
-        @Size(max = 4000, message = "Hướng dẫn tối đa 4000 ký tự")
-        String instructions,
+        @Size(max = 4000, message = "Mô tả tối đa 4000 ký tự")
+        String description,
 
-        @NotBlank(message = "Vui lòng nhập lỗi thường gặp")
-        @Size(max = 4000, message = "Lỗi thường gặp tối đa 4000 ký tự")
-        String commonMistakes,
+        @Size(max = 50, message = "Tối đa 50 bước")
+        List<String> instructionSteps,
 
-        @Size(max = 500, message = "URL tối đa 500 ký tự")
-        String thumbnailUrl,
+        @Size(max = 50, message = "Tối đa 50 mục")
+        List<String> commonMistakes,
 
-        MediaType mediaType,
-
-        @Size(max = 500, message = "URL tối đa 500 ký tự")
-        String mediaUrl,
-
-        @Size(max = 500, message = "Nguồn nội dung tối đa 500 ký tự")
-        String contentSource,
-
-        @Size(max = 500, message = "Giấy phép media tối đa 500 ký tự")
-        String mediaLicense,
+        @Size(max = 50, message = "Tối đa 50 mục")
+        List<String> safetyNotes,
 
         @NotNull(message = "Vui lòng chọn trạng thái hiển thị")
-        Boolean active,
+        @Pattern(regexp = VISIBILITY, message = "Trạng thái là PUBLIC hoặc HIDDEN")
+        String visibility,
+
+        @Size(max = 20, message = "Mẫu vận động tối đa 20 ký tự")
+        String movementPattern,
+
+        @Valid
+        @Size(max = 30, message = "Tối đa 30 nhóm cơ")
+        List<MuscleGroupRef> muscleGroups,
+
+        @Valid
+        @Size(max = 30, message = "Tối đa 30 dụng cụ")
+        List<EquipmentRef> equipment,
 
         Integer revision
     ) {
         public ExerciseRequest {
             name = trim(name);
-            instructions = trim(instructions);
-            commonMistakes = trim(commonMistakes);
-            thumbnailUrl = trimToNull(thumbnailUrl);
-            mediaUrl = trimToNull(mediaUrl);
-            contentSource = trimToNull(contentSource);
-            mediaLicense = trimToNull(mediaLicense);
+            nameVi = trimToNull(nameVi);
+            slug = trimToNull(slug);
+            description = description == null ? "" : description.strip();
+            movementPattern = trimToNull(movementPattern);
+            instructionSteps = cleanList(instructionSteps);
+            commonMistakes = cleanList(commonMistakes);
+            safetyNotes = cleanList(safetyNotes);
+            muscleGroups = muscleGroups == null ? List.of() : muscleGroups;
+            equipment = equipment == null ? List.of() : equipment;
         }
     }
 
-    public record AdminExerciseItem(UUID id, String code, String name, MuscleGroup muscleGroup,
-                                    Equipment equipment, Difficulty difficulty, String thumbnailPreviewUrl,
-                                    boolean active, int revision) {
+    private static List<String> cleanList(List<String> items) {
+        return items == null ? List.of()
+            : items.stream().filter(i -> i != null && !i.isBlank()).map(String::strip).toList();
     }
 
-    /** {@code thumbnailUrl}/{@code mediaUrl} là giá trị lưu (để sửa); {@code *PreviewUrl} để hiển thị. */
-    public record AdminExerciseDetail(UUID id, String code, String name, MuscleGroup muscleGroup,
-                                      Equipment equipment, Difficulty difficulty, String instructions,
-                                      String commonMistakes, String thumbnailUrl, String thumbnailPreviewUrl,
-                                      MediaType mediaType, String mediaUrl, String mediaPreviewUrl,
-                                      String contentSource, String mediaLicense, boolean active, int revision) {
+    public record CatalogRef(UUID id, String code, String name) {
+    }
+
+    public record AdminExerciseItem(UUID id, String code, String name, String nameVi, String slug,
+                                    Difficulty difficulty, String visibility, String movementPattern,
+                                    List<CatalogRef> primaryMuscleGroups, boolean deleted, int revision) {
+    }
+
+    public record MuscleGroupLine(UUID muscleGroupId, String code, String name, String role) {
+    }
+
+    public record EquipmentLine(UUID equipmentId, String code, String name, boolean required) {
+    }
+
+    public record AdminExerciseDetail(UUID id, String code, String name, String nameVi, String slug,
+                                      Difficulty difficulty, String description, List<String> instructionSteps,
+                                      List<String> commonMistakes, List<String> safetyNotes, String visibility,
+                                      String movementPattern, List<MuscleGroupLine> muscleGroups,
+                                      List<EquipmentLine> equipment, boolean deleted, int revision) {
     }
 
     // ---------- Người dùng ----------

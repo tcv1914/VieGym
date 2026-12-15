@@ -181,7 +181,7 @@ class _LogHistoryPageState extends ConsumerState<LogHistoryPage> {
         key: const Key('history-empty'),
         icon: Icons.history_rounded,
         text: _range == null
-            ? 'Chưa có buổi tập nào được ghi. Mở một buổi trong "Lịch tập" và bấm "Bắt đầu tập".'
+            ? 'Chưa có buổi tập nào được ghi. Mở một buổi trong "Lịch tập" và bấm "Bắt đầu tập" để ghi buổi đầu tiên.'
             : 'Không có buổi tập nào trong khoảng ngày này.',
       );
     }
@@ -241,7 +241,6 @@ class _LogTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final duration = log.durationMinutes;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: GymCard(
@@ -288,16 +287,16 @@ class _LogTile extends StatelessWidget {
             ),
           ),
           title: Text(
-            log.workoutName,
+            log.title,
             style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5),
           ),
           subtitle: Padding(
             padding: const EdgeInsets.only(top: 3),
             child: Text(
               [
-                log.sourceLabel,
                 totalsText(log),
-                if (duration != null) '$duration phút',
+                durationText(log.durationSeconds),
+                if (log.prCount > 0) '${log.prCount} PR',
               ].join(' · '),
               style: TextStyle(color: scheme.onSurfaceVariant, height: 1.3),
             ),

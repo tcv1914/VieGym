@@ -4,22 +4,44 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/format/date_format.dart';
 import '../../../core/format/number_format.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/ui/gym_ui.dart';
+import '../../workout/workout_widgets.dart';
 import '../../auth/presentation/auth_widgets.dart';
+import '../../dashboard/application/dashboard_providers.dart';
+import '../../health/application/health_profile_controller.dart';
+import '../../profile/application/progress_providers.dart';
+import '../application/weight_providers.dart';
 import '../data/weight_api.dart';
 import '../data/weight_models.dart';
 
-/// Ghi/sửa một lần cân. Sửa giữ nguyên ngày (đổi ngày = một lần cân khác). Chọn ngày đã có bản ghi
-/// thì báo trước là sẽ ghi đè (BR-WL01). Trả về bản ghi đã lưu qua Navigator.pop.
-class WeightFormSheet extends ConsumerStatefulWidget {
-  const WeightFormSheet({
-    super.key,
-    this.existing,
-    this.existingLogs = const [],
-  });
+/// "Cập nhật cân nặng" (UAT 16): chọn ngày (mặc định hôm nay, không chọn tương lai) và cân
+/// nặng → `PUT /weight-logs/{date}`; xong tải lại chỉ số, xu hướng, lịch sử, dashboard.
+Future<void> showWeightUpdate(BuildContext context, WidgetRef ref) async {
+  final result = await showModalBottomSheet<WeightUpdateResult>(
+    context: context,
+    isScrollControlled: true,
+    builder: (_) => const WeightFormSheet(),
+  );
+  if (result == null) return;
+  ref.invalidate(weightLogsProvider);
+  ref.invalidate(weightTrendProvider);
+  ref.invalidate(healthMetricsProvider);
+  ref.invalidate(healthProfileProvider);
+  ref.invalidate(dashboardProvider);
+  ref.invalidate(progressSummaryProvider);
+  if (!context.mounted) return;
+  showSnack(
+    context,
+    result.metricsUpdated
+        ? 'Đã lưu cân nặng và tính lại BMI, BMR, TDEE.'
+        : 'Đã lưu cân nặng.',
+  );
+}
 
-  final WeightLog? existing;
-  final List<WeightLog> existingLogs;
+/// Trả [WeightUpdateResult] qua Navigator.pop khi lưu thành công.
+class WeightFormSheet extends ConsumerStatefulWidget {
+  const WeightFormSheet({super.key});
 
   @override
   ConsumerState<WeightFormSheet> createState() => _WeightFormSheetState();
@@ -27,13 +49,9 @@ class WeightFormSheet extends ConsumerStatefulWidget {
 
 class _WeightFormSheetState extends ConsumerState<WeightFormSheet> {
   final _formKey = GlobalKey<FormState>();
-  late final _weight = TextEditingController(
-    text: widget.existing == null
-        ? ''
-        : formatViCompact(widget.existing!.weightKg, maxDecimals: 1),
-  );
-  late final _note = TextEditingController(text: widget.existing?.note ?? '');
-  late DateTime _date = widget.existing?.logDate ?? today();
+  final _weight = TextEditingController();
+  final _note = TextEditingController();
+  DateTime _date = today();
   bool _saving = false;
   String? _error;
   Map<String, String> _fieldErrors = const {};
@@ -44,10 +62,6 @@ class _WeightFormSheetState extends ConsumerState<WeightFormSheet> {
     _note.dispose();
     super.dispose();
   }
-
-  WeightLog? get _sameDay => widget.existing != null
-      ? null
-      : widget.existingLogs.where((l) => l.logDate == _date).firstOrNull;
 
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
@@ -74,20 +88,19 @@ class _WeightFormSheetState extends ConsumerState<WeightFormSheet> {
       _error = null;
     });
     try {
-      final saved = await ref
+      final result = await ref
           .read(weightApiProvider)
-          .save(
-            logDate: _date,
+          .put(
+            date: _date,
             weightKg: parseViDecimal(_weight.text)!,
             note: _note.text,
           );
-      if (mounted) Navigator.of(context).pop(saved);
+      if (mounted) Navigator.of(context).pop(result);
     } on ApiException catch (e) {
       setState(() {
         _saving = false;
         _fieldErrors = e.fieldErrors;
-        _error =
-            e.fieldErrors['logDate'] ?? e.fieldErrors['note'] ?? e.message;
+        _error = e.fieldErrors['loggedDate'] ?? e.fieldErrors['note'] ?? e.message;
       });
       _formKey.currentState!.validate();
     } on NetworkException catch (e) {
@@ -100,7 +113,6 @@ class _WeightFormSheetState extends ConsumerState<WeightFormSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final sameDay = _sameDay;
     final scheme = Theme.of(context).colorScheme;
     return SafeArea(
       child: SingleChildScrollView(
@@ -116,10 +128,9 @@ class _WeightFormSheetState extends ConsumerState<WeightFormSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              GymSectionHeader(
+              const GymSectionHeader(
                 icon: Icons.monitor_weight_outlined,
-                title: widget.existing == null ? 'Ghi cân nặng' : 'Sửa lần cân',
-                accent: GymColors.bodyBlue,
+                title: 'Cập nhật cân nặng',
               ),
               const SizedBox(height: 14),
               Material(
@@ -133,24 +144,15 @@ class _WeightFormSheetState extends ConsumerState<WeightFormSheet> {
                   ),
                   leading: const Icon(
                     Icons.event_rounded,
-                    color: GymColors.vibrantGreen,
+                    color: AppColors.primary,
                   ),
                   title: Text(
                     '${viWeekday(_date)}, ${viDate(_date)}',
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  subtitle: sameDay == null
-                      ? null
-                      : Text(
-                          'Ngày này đã có ${formatViCompact(sameDay.weightKg, maxDecimals: 1)} kg — lưu sẽ ghi đè.',
-                          key: const Key('weight-overwrite-hint'),
-                          style: TextStyle(color: Colors.amber.shade800),
-                        ),
-                  trailing: widget.existing == null
-                      ? const Icon(Icons.edit_calendar_rounded)
-                      : null,
-                  onTap:
-                      widget.existing == null && !_saving ? _pickDate : null,
+                  subtitle: const Text('Ngày đã có cân nặng sẽ được ghi đè.'),
+                  trailing: const Icon(Icons.edit_calendar_rounded),
+                  onTap: _saving ? null : _pickDate,
                 ),
               ),
               const SizedBox(height: 12),
@@ -158,7 +160,7 @@ class _WeightFormSheetState extends ConsumerState<WeightFormSheet> {
                 key: const Key('weight-kg'),
                 controller: _weight,
                 enabled: !_saving,
-                autofocus: widget.existing == null,
+                autofocus: true,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
@@ -183,12 +185,11 @@ class _WeightFormSheetState extends ConsumerState<WeightFormSheet> {
                   prefixIcon: Icons.notes_rounded,
                 ),
               ),
-              if (_error != null) ...[
+              if (_error != null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: AuthNoticeBanner(message: _error!),
                 ),
-              ],
               AuthPrimaryButton(
                 buttonKey: const Key('weight-save'),
                 label: 'Lưu',

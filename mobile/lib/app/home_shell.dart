@@ -5,11 +5,13 @@ import '../core/ui/gym_ui.dart';
 import '../features/ai/presentation/conversation_list_page.dart';
 import '../features/dashboard/application/dashboard_providers.dart';
 import '../features/dashboard/presentation/dashboard_page.dart';
+import '../features/exercise/presentation/equipment_selection_page.dart';
 import '../features/exercise/presentation/exercise_list_page.dart';
-import '../features/health/presentation/health_home_page.dart';
 import '../features/nutrition/food/presentation/food_list_page.dart';
 import '../features/nutrition/meal/presentation/meal_plan_page.dart';
+import '../features/profile/presentation/profile_page.dart';
 import '../features/workout/program/presentation/program_list_page.dart';
+import '../features/workout/session/presentation/active_session_banner.dart';
 import '../features/workout/schedule/presentation/schedule_week_page.dart';
 import 'home_tab.dart';
 import 'section_tabs.dart';
@@ -24,7 +26,7 @@ class HomeShell extends ConsumerWidget {
     (Icons.home_outlined, Icons.home_rounded, 'Tổng quan'),
     (Icons.fitness_center_outlined, Icons.fitness_center_rounded, 'Tập luyện'),
     (Icons.restaurant_outlined, Icons.restaurant_rounded, 'Dinh dưỡng'),
-    (Icons.monitor_heart_outlined, Icons.monitor_heart_rounded, 'Sức khỏe'),
+    (Icons.person_outline_rounded, Icons.person_rounded, 'Cá nhân'),
     (Icons.auto_awesome_outlined, Icons.auto_awesome_rounded, 'AI Coach'),
   ];
 
@@ -38,7 +40,7 @@ class HomeShell extends ConsumerWidget {
           (_) => const DashboardPage(),
           (_) => const _TrainingSection(),
           (_) => const _NutritionSection(),
-          (_) => const HealthHomePage(),
+          (_) => const ProfilePage(),
           (_) => const ConversationListPage(),
         ],
       ),
@@ -67,11 +69,28 @@ class HomeShell extends ConsumerWidget {
   }
 }
 
-class _TrainingSection extends ConsumerWidget {
+/// Lần đầu mở khu Tập luyện: nếu chưa chọn thiết bị thì mở màn chọn (bỏ qua được).
+class _TrainingSection extends ConsumerStatefulWidget {
   const _TrainingSection();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_TrainingSection> createState() => _TrainingSectionState();
+}
+
+class _TrainingSectionState extends ConsumerState<_TrainingSection> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      maybeShowEquipmentOnboarding(context, ref);
+      // Còn buổi tập dở trên server (kể cả sau khi app bị tắt) thì vào lại màn tập.
+      maybeResumeActiveSession(context, ref);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return _LazyStack(
       index: ref.watch(trainingTabProvider).index,
       builders: [

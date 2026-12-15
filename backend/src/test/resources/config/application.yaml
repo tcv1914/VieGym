@@ -7,3 +7,7 @@ viegym:
     limits-enabled: true
   login-limit:
     max-failures-per-ip: 100000
+  # Cùng lý do: mọi test gửi OTP/verify từ 127.0.0.1; giới hạn theo email vẫn giữ như cấu hình thật.
+  otp:
+    max-sends-per-ip: 100000
+    max-verify-failures-per-ip: 100000

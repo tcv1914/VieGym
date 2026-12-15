@@ -1,9 +1,12 @@
 package com.viegym.backend.workout;
 
 import com.viegym.backend.common.security.AuthenticatedUser;
+import com.viegym.backend.common.web.PageResponse;
+import com.viegym.backend.workout.dto.ProgramDtos.CopyTemplateRequest;
 import com.viegym.backend.workout.dto.ProgramDtos.ProgramDetail;
-import com.viegym.backend.workout.dto.ProgramDtos.ProgramList;
 import com.viegym.backend.workout.dto.ProgramDtos.ProgramRequest;
+import com.viegym.backend.workout.dto.ProgramDtos.ProgramSummary;
+import com.viegym.backend.workout.entity.ProgramStatus;
 import jakarta.validation.Valid;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -19,7 +22,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** docs/05 §6. Chủ sở hữu luôn lấy từ token (BR-G01). */
+/** API_specs §4 "Workout program CRUD" + mẫu giáo án (docs/53 D2). Chủ sở hữu luôn lấy từ token. */
 @RestController
 @RequestMapping("/api/v1/workout-programs")
 public class WorkoutProgramController {
@@ -30,9 +33,25 @@ public class WorkoutProgramController {
     }
 
     @GetMapping
-    public ProgramList list(@AuthenticationPrincipal AuthenticatedUser currentUser,
-                            @RequestParam(required = false) String scope) {
-        return service.list(currentUser.userId(), scope);
+    public PageResponse<ProgramSummary> list(@AuthenticationPrincipal AuthenticatedUser currentUser,
+                                             @RequestParam(required = false) ProgramStatus status,
+                                             @RequestParam(required = false) String scope,
+                                             @RequestParam(defaultValue = "0") int page,
+                                             @RequestParam(defaultValue = "20") int size) {
+        return service.list(currentUser.userId(), status, scope, page, size);
+    }
+
+    @GetMapping("/templates")
+    public PageResponse<ProgramSummary> templates(@RequestParam(defaultValue = "0") int page,
+                                                  @RequestParam(defaultValue = "50") int size) {
+        return service.templates(page, size);
+    }
+
+    @PostMapping("/templates/{id}/copy")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ProgramDetail copyTemplate(@AuthenticationPrincipal AuthenticatedUser currentUser, @PathVariable UUID id,
+                                      @Valid @RequestBody(required = false) CopyTemplateRequest request) {
+        return service.copyTemplate(currentUser.userId(), id, request);
     }
 
     @GetMapping("/{id}")
@@ -53,14 +72,14 @@ public class WorkoutProgramController {
         return service.update(currentUser.userId(), id, request);
     }
 
-    /** docs/46 §1: xóa hẳn nếu chưa có lịch, ngược lại xóa mềm. */
+    /** ARCHIVED + deleted_at, bảo toàn lịch sử. */
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@AuthenticationPrincipal AuthenticatedUser currentUser, @PathVariable UUID id) {
         service.delete(currentUser.userId(), id);
     }
 
-    /** Bổ sung so với docs/05 ngày 2: kích hoạt mà không gửi lại cả giáo án. */
+    /** Cũ: kích hoạt mà không gửi lại cả giáo án. */
     @PostMapping("/{id}/activate")
     public ProgramDetail activate(@AuthenticationPrincipal AuthenticatedUser currentUser, @PathVariable UUID id) {
         return service.activate(currentUser.userId(), id);

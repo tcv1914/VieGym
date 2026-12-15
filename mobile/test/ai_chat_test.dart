@@ -108,7 +108,7 @@ ApiException _aiError(String code, int status) => ApiException(
   'Dịch vụ AI đang gặp sự cố. Câu hỏi đã được lưu, bạn có thể thử lại',
   statusCode: status,
   code: code,
-  data: {
+  details: {
     'code': code,
     'retryable': true,
     'conversationId': 'c1',
@@ -144,18 +144,21 @@ void main() {
     ChatController ctrl() => c.read(chatProvider(key).notifier);
     ChatState st() => c.read(chatProvider(key));
 
-    test('Gửi thành công: thêm câu hỏi + trả lời, nhớ hội thoại cho lượt sau', () async {
-      await ctrl().send('  Câu 1  ');
-      expect(st().conversationId, 'c1');
-      expect(st().messages.map((m) => m.content), ['Câu 1', 'Đáp: Câu 1']);
-      expect(st().pending, isNull);
-      expect(api.chats.single['conversationId'], isNull);
+    test(
+      'Gửi thành công: thêm câu hỏi + trả lời, nhớ hội thoại cho lượt sau',
+      () async {
+        await ctrl().send('  Câu 1  ');
+        expect(st().conversationId, 'c1');
+        expect(st().messages.map((m) => m.content), ['Câu 1', 'Đáp: Câu 1']);
+        expect(st().pending, isNull);
+        expect(api.chats.single['conversationId'], isNull);
 
-      await ctrl().send('Câu 2');
-      expect(api.chats.last['conversationId'], 'c1');
-      expect(api.chats[0]['key'], isNot(api.chats[1]['key']));
-      expect(st().messages, hasLength(4));
-    });
+        await ctrl().send('Câu 2');
+        expect(api.chats.last['conversationId'], 'c1');
+        expect(api.chats[0]['key'], isNot(api.chats[1]['key']));
+        expect(st().messages, hasLength(4));
+      },
+    );
 
     test('Không gửi câu rỗng; không gửi lặp khi đang chờ', () async {
       await ctrl().send('   ');
@@ -176,8 +179,14 @@ void main() {
       api.fail = (_) => _aiError('AI_TIMEOUT', 504);
       api.history['c1'] = [
         ChatMessage.fromJson(
-          _msg('q-failed', 'USER', 'Câu lỗi', status: 'FAILED', key: 'k-1',
-              error: 'AI_TIMEOUT'),
+          _msg(
+            'q-failed',
+            'USER',
+            'Câu lỗi',
+            status: 'FAILED',
+            key: 'k-1',
+            error: 'AI_TIMEOUT',
+          ),
         ),
       ];
       await ctrl().send('Câu lỗi');
@@ -196,32 +205,40 @@ void main() {
       expect(st().notice, isNull);
     });
 
-    test('AI04: mất mạng → giữ câu hỏi, thử lại cùng key (không tạo câu trùng)', () async {
-      api.fail = (_) => const NetworkException();
-      await ctrl().send('Câu mạng');
-      final pending = st().pending!;
-      expect(pending.error, contains('Thử lại'));
-      expect(st().messages, isEmpty);
+    test(
+      'AI04: mất mạng → giữ câu hỏi, thử lại cùng key (không tạo câu trùng)',
+      () async {
+        api.fail = (_) => const NetworkException();
+        await ctrl().send('Câu mạng');
+        final pending = st().pending!;
+        expect(pending.error, contains('Thử lại'));
+        expect(st().messages, isEmpty);
 
-      api.fail = null;
-      await ctrl().retryPending();
-      expect(api.chats.map((x) => x['key']).toSet(), {pending.clientRequestId});
-      expect(st().pending, isNull);
-      expect(st().messages, hasLength(2));
-    });
+        api.fail = null;
+        await ctrl().retryPending();
+        expect(api.chats.map((x) => x['key']).toSet(), {
+          pending.clientRequestId,
+        });
+        expect(st().pending, isNull);
+        expect(st().messages, hasLength(2));
+      },
+    );
 
-    test('429: giữ câu hỏi kèm thời gian chờ; Sửa trả nội dung về ô nhập', () async {
-      api.fail = (_) => ApiException(
-        'Bạn hỏi hơi nhanh, vui lòng chờ một chút rồi thử lại',
-        statusCode: 429,
-        code: 'RATE_LIMITED',
-        data: {'retryAfterSeconds': 42},
-      );
-      await ctrl().send('Câu nhanh');
-      expect(st().pending!.error, contains('42 giây'));
-      expect(ctrl().discardPending(), 'Câu nhanh');
-      expect(st().pending, isNull);
-    });
+    test(
+      '429: giữ câu hỏi kèm thời gian chờ; Sửa trả nội dung về ô nhập',
+      () async {
+        api.fail = (_) => ApiException(
+          'Bạn hỏi hơi nhanh, vui lòng chờ một chút rồi thử lại',
+          statusCode: 429,
+          code: 'RATE_LIMITED',
+          details: {'retryAfterSeconds': 42},
+        );
+        await ctrl().send('Câu nhanh');
+        expect(st().pending!.error, contains('42 giây'));
+        expect(ctrl().discardPending(), 'Câu nhanh');
+        expect(st().pending, isNull);
+      },
+    );
 
     test('AI08: đổi tài khoản → không còn tin nhắn của người trước', () async {
       await ctrl().send('Bí mật của A');
@@ -262,47 +279,57 @@ void main() {
       return api;
     }
 
-    testWidgets('Gửi: khóa nút khi chờ, hiện "đang trả lời", rồi hiện câu trả lời', (
-      tester,
-    ) async {
-      final api = await pump(tester);
-      expect(find.textContaining('chỉ để tham khảo'), findsOneWidget);
-      final send = find.byKey(const Key('ai-send'));
-      expect(tester.widget<IconButton>(send).onPressed, isNull);
+    testWidgets(
+      'Gửi: khóa nút khi chờ, hiện "đang trả lời", rồi hiện câu trả lời',
+      (tester) async {
+        final api = await pump(tester);
+        expect(find.textContaining('chỉ để tham khảo'), findsOneWidget);
+        final send = find.byKey(const Key('ai-send'));
+        expect(tester.widget<IconButton>(send).onPressed, isNull);
 
-      api.hold = Completer();
-      await tester.enterText(find.byKey(const Key('ai-input')), 'Hôm nay ăn gì?');
-      await tester.pump();
-      await tester.tap(send);
-      await tester.pump();
-      expect(find.byKey(const Key('ai-typing')), findsOneWidget);
-      expect(tester.widget<IconButton>(send).onPressed, isNull);
+        api.hold = Completer();
+        await tester.enterText(
+          find.byKey(const Key('ai-input')),
+          'Hôm nay ăn gì?',
+        );
+        await tester.pump();
+        await tester.tap(send);
+        await tester.pump();
+        expect(find.byKey(const Key('ai-typing')), findsOneWidget);
+        expect(tester.widget<IconButton>(send).onPressed, isNull);
 
-      final hold = api.hold!;
-      api.hold = null;
-      hold.complete(
-        ChatResult.fromJson({
-          'requestId': 'r1',
-          'clientRequestId': api.chats.single['key'],
-          'status': 'SUCCEEDED',
-          'conversation': {'id': 'c1', 'title': 't'},
-          'userMessage': _msg('q1', 'USER', 'Hôm nay ăn gì?'),
-          'assistantMessage': _msg('a1', 'ASSISTANT', '<b>Phở</b> và rau'),
-        }),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('ai-typing')), findsNothing);
-      // Văn bản thuần: thẻ HTML hiện nguyên, không được diễn giải.
-      expect(find.text('<b>Phở</b> và rau'), findsOneWidget);
-    });
+        final hold = api.hold!;
+        api.hold = null;
+        hold.complete(
+          ChatResult.fromJson({
+            'requestId': 'r1',
+            'clientRequestId': api.chats.single['key'],
+            'status': 'SUCCEEDED',
+            'conversation': {'id': 'c1', 'title': 't'},
+            'userMessage': _msg('q1', 'USER', 'Hôm nay ăn gì?'),
+            'assistantMessage': _msg('a1', 'ASSISTANT', '<b>Phở</b> và rau'),
+          }),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('ai-typing')), findsNothing);
+        // Văn bản thuần: thẻ HTML hiện nguyên, không được diễn giải.
+        expect(find.text('<b>Phở</b> và rau'), findsOneWidget);
+      },
+    );
 
     testWidgets('AI05: lỗi AI → câu hỏi đỏ có nút Thử lại', (tester) async {
       final api = await pump(tester);
       api.fail = (_) => _aiError('AI_UPSTREAM_ERROR', 502);
       api.history['c1'] = [
         ChatMessage.fromJson(
-          _msg('q-failed', 'USER', 'Câu lỗi', status: 'FAILED', key: 'k-1',
-              error: 'AI_UPSTREAM_ERROR'),
+          _msg(
+            'q-failed',
+            'USER',
+            'Câu lỗi',
+            status: 'FAILED',
+            key: 'k-1',
+            error: 'AI_UPSTREAM_ERROR',
+          ),
         ),
       ];
       await tester.enterText(find.byKey(const Key('ai-input')), 'Câu lỗi');
@@ -335,16 +362,19 @@ void main() {
         if (s.style?.fontWeight == FontWeight.bold) s.text!,
     ];
 
-    test('Markdown Gemini thật: **đậm** và "*   " thành chữ đậm + gạch đầu dòng', () {
-      final spans = coachSpans(
-        'Chào bạn,\n\n*   **Lượng kcal:**\n    *   Mục tiêu là 2084.6 kcal.\n- Nghỉ ngơi',
-      );
-      expect(
-        plain(spans),
-        'Chào bạn,\n\n• Lượng kcal:\n    ◦ Mục tiêu là 2084.6 kcal.\n• Nghỉ ngơi',
-      );
-      expect(bold(spans), ['Lượng kcal:']);
-    });
+    test(
+      'Markdown Gemini thật: **đậm** và "*   " thành chữ đậm + gạch đầu dòng',
+      () {
+        final spans = coachSpans(
+          'Chào bạn,\n\n*   **Lượng kcal:**\n    *   Mục tiêu là 2084.6 kcal.\n- Nghỉ ngơi',
+        );
+        expect(
+          plain(spans),
+          'Chào bạn,\n\n• Lượng kcal:\n    ◦ Mục tiêu là 2084.6 kcal.\n• Nghỉ ngơi',
+        );
+        expect(bold(spans), ['Lượng kcal:']);
+      },
+    );
 
     test('Tiêu đề # thành dòng đậm; ** lẻ, HTML và link giữ nguyên văn', () {
       final spans = coachSpans(

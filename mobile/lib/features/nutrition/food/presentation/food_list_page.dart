@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/ui/gym_ui.dart';
 import '../../../auth/presentation/logout_button.dart';
 import '../../../workout/workout_widgets.dart';
@@ -11,8 +13,8 @@ import '../data/food_models.dart';
 import 'food_detail_page.dart';
 import 'food_widgets.dart';
 
-/// Tab "Món ăn": tìm không dấu, lọc danh mục/vùng, tải thêm khi cuộn.
-/// Có [onPick] (thực đơn ngày 10): chạm món → trả món đã chọn thay vì mở chi tiết.
+/// Tra cứu món (UAT bước 17): tìm không dấu, lọc theo nhóm món, tab Yêu thích, tải thêm
+/// khi cuộn. Có [onPick] (thực đơn): chạm món → trả món đã chọn thay vì mở chi tiết.
 class FoodListPage extends ConsumerStatefulWidget {
   const FoodListPage({
     super.key,
@@ -37,8 +39,12 @@ class _FoodListPageState extends ConsumerState<FoodListPage> {
   final _search = TextEditingController();
   final _scroll = ScrollController();
   Timer? _debounce;
+  bool _favoritesTab = false;
 
-  FoodListController get _controller => ref.read(foodListProvider.notifier);
+  NotifierProvider<FoodListController, FoodListState> get _provider =>
+      _favoritesTab ? favoriteFoodListProvider : foodListProvider;
+
+  FoodListController get _controller => ref.read(_provider.notifier);
 
   @override
   void initState() {
@@ -75,29 +81,27 @@ class _FoodListPageState extends ConsumerState<FoodListPage> {
     _controller.clearQuery();
   }
 
-  Future<void> _openFilters() async {
-    final filters = ref.read(foodFiltersProvider).value;
-    if (filters == null) {
-      ref.invalidate(foodFiltersProvider);
-      showSnack(context, 'Chưa tải được danh mục lọc, vui lòng thử lại.');
-      return;
+  void _switchTab(bool favorites) {
+    if (favorites == _favoritesTab) return;
+    if (_debounce?.isActive ?? false) {
+      _debounce!.cancel();
+      _controller.setKeyword(_search.text);
     }
-    _debounce?.cancel();
-    final current = ref.read(foodListProvider).query.withKeyword(_search.text);
-    final next = await showFoodFilterSheet(
-      context,
-      filters: filters,
-      current: current,
-    );
-    if (next != null) _controller.setQuery(next);
+    setState(() => _favoritesTab = favorites);
+    _search.text = ref.read(_provider).query.keyword;
+    if (_scroll.hasClients) _scroll.jumpTo(0);
   }
+
+  void _openDetail(FoodSummary f) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => FoodDetailPage(id: f.id, title: f.name),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(foodListProvider);
-    final filters = ref.watch(foodFiltersProvider).value;
-    final q = state.query;
-    final scheme = Theme.of(context).colorScheme;
+    final state = ref.watch(_provider);
+    final textTheme = Theme.of(context).textTheme;
 
     return GymScaffold(
       appBar: GymAppBar(
@@ -105,24 +109,6 @@ class _FoodListPageState extends ConsumerState<FoodListPage> {
         eyebrow: 'ẨM THỰC & DINH DƯỠNG VIỆT',
         title: widget.title,
         actions: [
-          GymGlassAction(
-            child: IconButton(
-              key: const Key('food-filter'),
-              tooltip: 'Bộ lọc',
-              visualDensity: VisualDensity.compact,
-              onPressed: _openFilters,
-              icon: Badge(
-                backgroundColor: GymColors.accentLime,
-                textColor: GymColors.heroDark,
-                isLabelVisible: q.filterCount > 0,
-                label: Text(
-                  '${q.filterCount}',
-                  style: const TextStyle(fontWeight: FontWeight.w800),
-                ),
-                child: const Icon(Icons.tune_rounded),
-              ),
-            ),
-          ),
           if (widget.onPick == null)
             const GymGlassAction(child: LogoutButton()),
         ],
@@ -130,7 +116,40 @@ class _FoodListPageState extends ConsumerState<FoodListPage> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screenH,
+              AppSpacing.md,
+              AppSpacing.screenH,
+              0,
+            ),
+            child: SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<bool>(
+                showSelectedIcon: false,
+                segments: const [
+                  ButtonSegment(
+                    value: false,
+                    label: Text('Tra cứu', key: Key('food-tab-all')),
+                    icon: Icon(Icons.search_rounded),
+                  ),
+                  ButtonSegment(
+                    value: true,
+                    label: Text('Yêu thích', key: Key('food-tab-favorites')),
+                    icon: Icon(Icons.favorite_border_rounded),
+                  ),
+                ],
+                selected: {_favoritesTab},
+                onSelectionChanged: (s) => _switchTab(s.first),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screenH,
+              AppSpacing.md,
+              AppSpacing.screenH,
+              AppSpacing.xs,
+            ),
             child: TextField(
               key: const Key('food-search'),
               controller: _search,
@@ -158,77 +177,28 @@ class _FoodListPageState extends ConsumerState<FoodListPage> {
               ).copyWith(counterText: ''),
             ),
           ),
-          if (q.filterCount > 0)
-            SizedBox(
-              height: 44,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                children: [
-                  if (q.region != null)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: InputChip(
-                        label: Text(
-                          filters?.regionLabel(q.region!) ?? q.region!,
-                          style: const TextStyle(
-                            color: GymColors.heroMid,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        backgroundColor: GymColors.vibrantGreen.withValues(
-                          alpha: 0.14,
-                        ),
-                        deleteIcon: const Icon(Icons.clear, size: 18),
-                        deleteIconColor: GymColors.heroMid,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        onDeleted: () => _controller.setQuery(
-                          q.withFilters(category: q.category),
-                        ),
-                      ),
-                    ),
-                  if (q.category != null)
-                    InputChip(
-                      label: Text(
-                        filters?.categoryLabel(q.category!) ?? q.category!,
-                        style: const TextStyle(
-                          color: GymColors.heroMid,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      backgroundColor: GymColors.vibrantGreen.withValues(
-                        alpha: 0.14,
-                      ),
-                      deleteIcon: const Icon(Icons.clear, size: 18),
-                      deleteIconColor: GymColors.heroMid,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      onDeleted: () =>
-                          _controller.setQuery(q.withFilters(region: q.region)),
-                    ),
-                ],
-              ),
-            ),
+          if (!_favoritesTab) _CategoryChips(selected: state.query.category),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 2, 16, 6),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screenH,
+              2,
+              AppSpacing.screenH,
+              6,
+            ),
             child: Row(
               children: [
-                Icon(
+                const Icon(
                   Icons.info_outline_rounded,
                   size: 14,
-                  color: scheme.onSurfaceVariant,
+                  color: AppColors.textTertiary,
                 ),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    'Số liệu cho 1 phần ăn theo Viện Dinh dưỡng Quốc gia (không phải 100 g).',
+                    'Số liệu cho 1 khẩu phần (không phải 100 g).',
                     key: const Key('food-basis-note'),
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: scheme.onSurfaceVariant,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ),
@@ -242,21 +212,37 @@ class _FoodListPageState extends ConsumerState<FoodListPage> {
   }
 
   Widget _body(FoodListState state) {
-    final scheme = Theme.of(context).colorScheme;
     if (state.loadingFirst) {
       return const Center(child: CircularProgressIndicator());
     }
     if (state.firstError != null) {
       return ErrorRetry(error: state.firstError!, onRetry: _controller.refresh);
     }
-    if (state.items.isEmpty) {
+    final overrides = ref.watch(foodFavoritesProvider);
+    final items = _favoritesTab
+        ? state.items.where((f) => overrides[f.id] ?? true).toList()
+        : state.items;
+    if (items.isEmpty) {
+      if (_favoritesTab) {
+        return StatusMessage(
+          key: const Key('food-favorites-empty'),
+          icon: Icons.favorite_border_rounded,
+          text: state.query.keyword.trim().isEmpty
+              ? 'Bạn chưa lưu món yêu thích.\nBấm biểu tượng trái tim để lưu món hay dùng.'
+              : 'Không có món yêu thích khớp từ khóa.',
+          action: OutlinedButton(
+            onPressed: () => _switchTab(false),
+            child: const Text('Tra cứu món'),
+          ),
+        );
+      }
       return StatusMessage(
         key: const Key('food-empty'),
         icon: Icons.search_off_rounded,
         text: 'Không tìm thấy món phù hợp.',
         action: state.query.isEmpty
             ? null
-            : FilledButton.tonalIcon(
+            : OutlinedButton.icon(
                 key: const Key('food-clear-all'),
                 onPressed: _clearAll,
                 icon: const Icon(Icons.filter_alt_off_rounded, size: 18),
@@ -264,78 +250,49 @@ class _FoodListPageState extends ConsumerState<FoodListPage> {
               ),
       );
     }
+    final onPick = widget.onPick;
     return RefreshIndicator(
-      color: GymColors.vibrantGreen,
       onRefresh: _controller.refresh,
       child: ListView.builder(
         controller: _scroll,
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-        itemCount: state.items.length + 1,
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screenH,
+          AppSpacing.xs,
+          AppSpacing.screenH,
+          AppSpacing.xxl,
+        ),
+        itemCount: items.length + 1,
         itemBuilder: (context, index) {
-          if (index == state.items.length) return _footer(state);
-          final f = state.items[index];
+          if (index == items.length) return _footer(state);
+          final f = items[index];
           return Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: GymCard(
-              padding: EdgeInsets.zero,
-              child: ListTile(
-                key: Key('food-${f.id}'),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                leading: FoodImage(url: f.imageUrl, size: 58),
-                title: Text(
-                  f.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 15,
-                  ),
-                ),
-                subtitle: Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Text(
-                    '${kcalText(f.kcal)} / ${servingText(f)}\n'
-                    '${[f.region?.name, f.code].whereType<String>().join(' · ')}',
-                    style: TextStyle(
-                      color: scheme.onSurfaceVariant,
-                      fontSize: 12.5,
-                      height: 1.35,
-                    ),
-                  ),
-                ),
-                isThreeLine: true,
-                trailing: widget.onPick == null
-                    ? Icon(
-                        Icons.chevron_right_rounded,
-                        color: scheme.onSurfaceVariant,
-                      )
-                    : IconButton(
-                        key: Key('food-info-${f.id}'),
-                        tooltip: 'Xem chi tiết',
-                        icon: const Icon(
-                          Icons.info_outline_rounded,
-                          color: GymColors.vibrantGreen,
+            child: FoodCard(
+              food: f,
+              onTap: onPick != null ? () => onPick(f) : () => _openDetail(f),
+              trailing: onPick == null
+                  ? null
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        FoodFavoriteButton(
+                          foodId: f.id,
+                          favorite: f.favorite,
+                          compact: true,
                         ),
-                        onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                FoodDetailPage(id: f.id, title: f.name),
+                        IconButton(
+                          key: Key('food-info-${f.id}'),
+                          tooltip: 'Xem chi tiết',
+                          visualDensity: VisualDensity.compact,
+                          icon: const Icon(
+                            Icons.info_outline_rounded,
+                            color: AppColors.textSecondary,
                           ),
+                          onPressed: () => _openDetail(f),
                         ),
-                      ),
-                onTap: widget.onPick != null
-                    ? () => widget.onPick!(f)
-                    : () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              FoodDetailPage(id: f.id, title: f.name),
-                        ),
-                      ),
-              ),
+                      ],
+                    ),
             ),
           );
         },
@@ -346,13 +303,13 @@ class _FoodListPageState extends ConsumerState<FoodListPage> {
   Widget _footer(FoodListState state) {
     if (state.loadingMore) {
       return const Padding(
-        padding: EdgeInsets.all(16),
+        padding: EdgeInsets.all(AppSpacing.lg),
         child: Center(child: CircularProgressIndicator()),
       );
     }
     if (state.moreError != null) {
       return Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           children: [
             Text(state.moreError.toString(), textAlign: TextAlign.center),
@@ -366,15 +323,65 @@ class _FoodListPageState extends ConsumerState<FoodListPage> {
       );
     }
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 16),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
       child: Center(
-        child: GymPill(
-          color: GymColors.flameOrange,
-          icon: Icons.restaurant_menu_rounded,
-          label: state.hasNext
+        child: Text(
+          state.hasNext
               ? 'Đang hiển thị ${state.items.length}/${state.totalItems} món'
               : 'Đã hiển thị hết ${state.totalItems} món',
+          style: Theme.of(context).textTheme.labelMedium
+              ?.copyWith(color: AppColors.textTertiary),
         ),
+      ),
+    );
+  }
+}
+
+/// Chip nhóm món từ `/food-categories`; lỗi tải → nút thử lại nhỏ, không chặn tìm kiếm.
+class _CategoryChips extends ConsumerWidget {
+  const _CategoryChips({required this.selected});
+
+  final String? selected;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final categories = ref.watch(foodCategoriesProvider);
+    final controller = ref.read(foodListProvider.notifier);
+    final list = categories.value;
+    if (list == null) {
+      if (!categories.hasError) return const SizedBox(height: AppSpacing.xs);
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          key: const Key('food-categories-retry'),
+          onPressed: () => ref.invalidate(foodCategoriesProvider),
+          icon: const Icon(Icons.refresh_rounded, size: 18),
+          label: const Text('Tải lại nhóm món'),
+        ),
+      );
+    }
+    return SizedBox(
+      height: 48,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenH),
+        children: [
+          for (final (code, name) in [
+            (null, 'Tất cả'),
+            for (final c in list) (c.code, c.name),
+          ])
+            Padding(
+              padding: const EdgeInsets.only(right: AppSpacing.sm),
+              child: Center(
+                child: ChoiceChip(
+                  key: Key('food-category-${code ?? 'all'}'),
+                  label: Text(name),
+                  selected: selected == code,
+                  onSelected: (_) => controller.setCategory(code),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

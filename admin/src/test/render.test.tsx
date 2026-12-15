@@ -18,11 +18,12 @@ describe('AD08 — dữ liệu có ký tự HTML', () => {
         return { categories: [], regions: [], dataQualities: ['SOURCED'], servingUnits: ['g'] };
       }
       return {
-        items: [{
-          id: '1', code: 'ADM-1', name: XSS, category: { code: 'C', name: '<b>Danh mục</b>' },
-          servingDescription: '1 tô', kcalPerServing: 400, dataQuality: 'SOURCED', active: true, revision: 1,
+        content: [{
+          id: '1', code: 'ADM-1', name: XSS, nameEn: null, slug: 'pho', category: '<b>Danh mục</b>',
+          servingAmount: 1, servingUnit: 'bowl', gramsPerServing: null, caloriesPerServing: 400,
+          estimated: false, visibility: 'PUBLIC', deleted: false, revision: 1,
         }],
-        page: 0, size: 20, totalItems: 1, totalPages: 1, hasNext: false,
+        page: 0, size: 20, totalElements: 1, totalPages: 1, hasNext: false,
       };
     });
     const { container } = render(

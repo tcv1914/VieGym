@@ -3,10 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:mobile/core/format/number_format.dart';
 import 'package:mobile/core/network/api_client.dart';
+import 'package:mobile/core/theme/app_theme.dart';
 import 'package:mobile/features/auth/application/auth_controller.dart';
-import 'package:mobile/features/auth/data/auth_models.dart';
 import 'package:mobile/features/nutrition/food/application/food_list_controller.dart';
 import 'package:mobile/features/nutrition/food/data/food_api.dart';
 import 'package:mobile/features/nutrition/food/data/food_models.dart';
@@ -14,128 +15,108 @@ import 'package:mobile/features/nutrition/food/presentation/food_detail_page.dar
 import 'package:mobile/features/nutrition/food/presentation/food_list_page.dart';
 import 'package:mobile/features/nutrition/food/presentation/food_widgets.dart';
 
-class _SignedIn extends AuthController {
-  @override
-  Future<AuthState> build() async => const Authenticated(
-    AuthUser(
-      id: 'u1',
-      email: 'a@example.com',
-      fullName: 'A',
-      role: 'USER',
-      hasHealthProfile: false,
-    ),
-  );
-}
+import 'catalog_fakes.dart';
 
-Map<String, dynamic> _foodJson(
+/// Item `GET /foods` theo contract mới.
+Map<String, dynamic> _food(
   String id, {
-  String name = 'Phở bò tái 24h',
-  Object kcal = 314,
-  Object? servingSize,
-  String? image = 'https://viendinhduong.vn/storage/a.webp',
+  num kcal = 450,
+  bool estimated = false,
+  bool favorite = false,
+  num? grams = 350,
 }) => {
   'id': id,
-  'code': 'VPF-$id',
-  'name': name,
-  'category': {'code': 'BANH_DA_BUN_PHO', 'name': 'Bánh đa, bún, phở'},
-  'region': {'code': 'VPF', 'name': 'Toàn quốc'},
-  'servingDescription': '1 phần ăn theo nguồn',
-  'servingSize': servingSize,
-  'servingUnit': servingSize == null ? null : 'g',
-  'kcalPerServing': kcal,
-  'proteinPerServing': 20.5,
-  'carbsPerServing': 40,
-  'fatPerServing': 6.25,
-  'dataQuality': 'SOURCED',
-  'imageUrl': image,
+  'name': 'Phở bò $id',
+  'category': 'Món nước',
+  'legacyCategory': {'code': 'SOUP', 'name': 'Món nước'},
+  'serving': {'amount': 1, 'unit': 'tô', 'gramsPerServing': grams},
+  'nutritionPerServing': {
+    'caloriesKcal': kcal,
+    'proteinG': 25,
+    'carbsG': 55.5,
+    'fatG': 14,
+  },
+  'estimated': estimated,
+  'favorite': favorite,
+  'media': [],
 };
 
-FoodPage _page(List<String> ids, {bool hasNext = false, int total = 0}) =>
-    FoodPage(
-      items: [for (final id in ids) FoodSummary.fromJson(_foodJson(id))],
-      totalItems: total == 0 ? ids.length : total,
-      hasNext: hasNext,
-    );
+const _categories = [
+  {'code': 'SOUP', 'name': 'Món nước'},
+  {'code': 'RICE', 'name': 'Cơm'},
+];
 
-class _FakeFoodApi implements FoodApi {
-  final calls = <String>[];
-
-  /// Nếu có, request với keyword tương ứng chờ completer này.
-  final pending = <String, Completer<FoodPage>>{};
-  Object? failPage;
-
-  @override
-  Future<FoodPage> search(
-    FoodQuery query, {
-    required int page,
-    int size = FoodApi.pageSize,
-  }) async {
-    calls.add('${query.keyword}|${query.category}|${query.region}|$page');
-    final c = pending[query.keyword];
-    if (c != null) return c.future;
-    if (failPage == page) {
-      failPage = null;
-      throw const NetworkException();
-    }
-    if (query.keyword == 'khong co') return _page([]);
-    return _page(
-      ['${query.keyword}$page-a', '${query.keyword}$page-b'],
-      hasNext: page < 1,
-      total: 4,
-    );
-  }
-
-  @override
-  Future<FoodDetail> detail(String id) async => FoodDetail.fromJson({
-    ..._foodJson(id),
-    'nameEn': 'Rare beef pho',
-    'source': 'Viện Dinh dưỡng Quốc gia — Tra cứu giá trị dinh dưỡng món ăn, mã VPF-000272',
-    'sourceUrl': 'https://viendinhduong.vn/vi/cong-cu',
-    'revision': 1,
-  });
-
-  @override
-  Future<FoodFilters> filters() async => FoodFilters.fromJson({
-    'categories': [
-      {'code': 'BANH_DA_BUN_PHO', 'name': 'Bánh đa, bún, phở'},
-    ],
-    'regions': [
-      {'code': 'VPF', 'name': 'Toàn quốc'},
-      {'code': 'HAN', 'name': 'Hà Nội'},
-    ],
-  });
-}
-
-ProviderContainer _container(_FakeFoodApi api) => ProviderContainer(
-  overrides: [
-    authControllerProvider.overrideWith(_SignedIn.new),
-    foodApiProvider.overrideWithValue(api),
-  ],
+Future<FoodApi> _foodApi(
+  Future<http.Response> Function(http.Request) handler,
+) async => FoodApi(
+  await signedInRepository((request) async {
+    if (request.url.path == '/api/v1/food-categories') return ok(_categories);
+    return handler(request);
+  }),
 );
 
-Widget _app(_FakeFoodApi api, Widget home) => ProviderScope(
+Widget _app(FoodApi api, Widget home) => ProviderScope(
   overrides: [
-    authControllerProvider.overrideWith(_SignedIn.new),
+    authControllerProvider.overrideWith(SignedIn.new),
     foodApiProvider.overrideWithValue(api),
   ],
-  child: MaterialApp(home: home),
+  child: MaterialApp(theme: AppTheme.light(), home: home),
 );
 
 void main() {
   group('Dữ liệu món', () {
-    test('Đọc số nguyên/số lẻ, khẩu phần không có gram', () {
-      final f = FoodSummary.fromJson(_foodJson('1', kcal: 355.3));
-      expect(f.kcal, 355.3);
-      expect(f.servingSize, isNull);
-      expect(kcalText(f.kcal), '355,3 kcal');
-      expect(servingText(f), '1 phần ăn theo nguồn');
-      expect(macroLine(f), 'Đạm 20,5 g · Bột đường 40 g · Béo 6,25 g');
-      final withGrams = FoodSummary.fromJson(_foodJson('2', servingSize: 500));
-      expect(servingText(withGrams), '1 phần ăn theo nguồn (500 g)');
-      expect(
-        FoodSummary.fromJson(_foodJson('3', image: null)).imageUrl,
-        isNull,
-      );
+    test(
+      'Shape mới: serving, nutritionPerServing, estimated, category chuỗi',
+      () {
+        final f = FoodSummary.fromJson(
+          _food('1', kcal: 355.3, estimated: true, favorite: true),
+        );
+        expect(f.kcal, 355.3);
+        expect(f.carbs, 55.5);
+        expect(f.categoryName, 'Món nước');
+        expect(f.categoryCode, 'SOUP');
+        expect(f.estimated, isTrue);
+        expect(f.favorite, isTrue);
+        expect(f.gramsPerServing, 350);
+        expect(servingText(f), '1 tô (350 g)');
+        expect(
+          servingText(FoodSummary.fromJson(_food('2', grams: null))),
+          '1 tô',
+        );
+      },
+    );
+
+    test('Shape cũ vẫn đọc được (kcalPerServing, dataQuality)', () {
+      final f = FoodSummary.fromJson({
+        'id': 'old',
+        'code': 'VPF-1',
+        'name': 'Cơm tấm',
+        'category': {'code': 'RICE', 'name': 'Cơm'},
+        'servingDescription': '1 đĩa',
+        'servingSize': 500,
+        'servingUnit': 'g',
+        'kcalPerServing': 600,
+        'proteinPerServing': 20,
+        'carbsPerServing': 80,
+        'fatPerServing': 18,
+        'dataQuality': 'ESTIMATED',
+      });
+      expect(f.categoryName, 'Cơm');
+      expect(f.kcal, 600);
+      expect(f.estimated, isTrue);
+      expect(servingText(f), '1 đĩa (500 g)');
+    });
+
+    test('Chi tiết: nameEn, dataSource, sourceNote', () {
+      final d = FoodDetail.fromJson({
+        ..._food('1'),
+        'nameEn': 'Beef pho',
+        'dataSource': 'Seed dataset',
+        'sourceNote': 'Ước tính theo công thức',
+      });
+      expect(d.nameEn, 'Beef pho');
+      expect(d.dataSource, 'Seed dataset');
+      expect(d.sourceNote, 'Ước tính theo công thức');
     });
 
     test('Định dạng số gọn', () {
@@ -145,142 +126,252 @@ void main() {
       expect(formatViCompact(1200.5, maxDecimals: 1), '1.200,5');
     });
 
-    test('Query bỏ tham số trống, so sánh bỏ khoảng trắng', () {
-      const q = FoodQuery(keyword: ' pho ', region: 'HAN');
+    test('Query gửi q + category, bỏ tham số trống', () {
+      const q = FoodQuery(keyword: ' pho ', category: 'SOUP');
       expect(q.toQueryParameters(page: 0, size: 20), {
-        'keyword': 'pho',
-        'region': 'HAN',
+        'q': 'pho',
+        'category': 'SOUP',
         'page': '0',
         'size': '20',
       });
-      expect(q == const FoodQuery(keyword: 'pho', region: 'HAN'), isTrue);
+      expect(const FoodQuery(keyword: 'pho '), const FoodQuery(keyword: 'pho'));
+      expect(const FoodQuery().toQueryParameters(page: 1, size: 20), {
+        'page': '1',
+        'size': '20',
+      });
     });
   });
 
   group('Danh sách món', () {
-    test(
-      'Response của truy vấn cũ về muộn không ghi đè truy vấn mới',
-      () async {
-        final api = _FakeFoodApi();
-        final slow = Completer<FoodPage>();
-        api.pending['cu'] = slow;
-        final c = _container(api);
-        addTearDown(c.dispose);
-        final sub = c.listen(foodListProvider, (_, _) {});
-        addTearDown(sub.close);
-        await Future<void>.delayed(Duration.zero);
+    ProviderContainer container(FoodApi api) {
+      final c = ProviderContainer(
+        overrides: [
+          authControllerProvider.overrideWith(SignedIn.new),
+          foodApiProvider.overrideWithValue(api),
+        ],
+      );
+      addTearDown(c.dispose);
+      return c;
+    }
 
-        c.read(foodListProvider.notifier).setKeyword('cu');
-        c.read(foodListProvider.notifier).setKeyword('moi');
-        await Future<void>.delayed(Duration.zero);
-        slow.complete(_page(['cu-x']));
-        await Future<void>.delayed(Duration.zero);
-
-        final s = c.read(foodListProvider);
-        expect(s.query.keyword, 'moi');
-        expect(s.items.map((e) => e.id), ['moi0-a', 'moi0-b']);
-      },
-    );
+    test('Response của từ khóa cũ về muộn không ghi đè từ khóa mới', () async {
+      final slow = Completer<http.Response>();
+      final api = await _foodApi((request) {
+        final q = request.url.queryParameters['q'];
+        if (q == 'cu') return slow.future;
+        return Future.value(ok(pageOf([_food(q ?? 'all')])));
+      });
+      final c = container(api);
+      await c.read(authControllerProvider.future);
+      c.listen(foodListProvider, (_, _) {});
+      await pumpEventQueue();
+      c.read(foodListProvider.notifier).setKeyword('cu');
+      c.read(foodListProvider.notifier).setKeyword('moi');
+      await pumpEventQueue();
+      slow.complete(ok(pageOf([_food('cu')])));
+      await pumpEventQueue();
+      expect(c.read(foodListProvider).items.map((f) => f.id), ['moi']);
+    });
 
     test('Lỗi trang sau giữ món cũ; thử lại không nhân đôi', () async {
-      final api = _FakeFoodApi()..failPage = 1;
-      final c = _container(api);
-      addTearDown(c.dispose);
-      final sub = c.listen(foodListProvider, (_, _) {});
-      addTearDown(sub.close);
-      await Future<void>.delayed(Duration.zero);
-      await Future<void>.delayed(Duration.zero);
+      var fail = true;
+      final api = await _foodApi((request) async {
+        final page = request.url.queryParameters['page'];
+        if (page == '0') {
+          return ok(pageOf([_food('a'), _food('b')], total: 3, hasNext: true));
+        }
+        if (fail) {
+          fail = false;
+          throw http.ClientException('offline');
+        }
+        return ok(pageOf([_food('c')], page: 1, total: 3));
+      });
+      final c = container(api);
+      await c.read(authControllerProvider.future);
+      c.listen(foodListProvider, (_, _) {});
+      await pumpEventQueue();
       final ctrl = c.read(foodListProvider.notifier);
-
       await ctrl.loadMore();
       expect(c.read(foodListProvider).items, hasLength(2));
       expect(c.read(foodListProvider).moreError, isA<NetworkException>());
+      await Future.wait([ctrl.loadMore(), ctrl.loadMore()]);
+      expect(c.read(foodListProvider).items.map((f) => f.id), ['a', 'b', 'c']);
+    });
 
-      await ctrl.loadMore();
-      final s = c.read(foodListProvider);
-      expect(s.items.map((e) => e.id), ['0-a', '0-b', '1-a', '1-b']);
-      expect(s.hasNext, isFalse);
+    test('Yêu thích món: lạc quan, lỗi thì hoàn tác', () async {
+      final api = await _foodApi((request) async {
+        if (request.url.path == '/api/v1/favorite-foods/f1') {
+          expect(request.method, 'PUT');
+          return apiError(404, 'FOOD_NOT_FOUND', 'Món không tồn tại');
+        }
+        return ok(pageOf([_food('f1')]));
+      });
+      final c = container(api);
+      await c.read(authControllerProvider.future);
+      final pending = c
+          .read(foodFavoritesProvider.notifier)
+          .toggle('f1', false);
+      expect(c.read(foodFavoritesProvider), {'f1': true});
+      await expectLater(pending, throwsA(isA<ApiException>()));
+      expect(c.read(foodFavoritesProvider), isEmpty);
     });
 
     testWidgets(
-      'Gõ tìm sau debounce; thẻ ghi rõ kcal theo khẩu phần; rỗng có nút xóa',
+      'Thẻ: kcal, P/C/F, nhãn "Giá trị tham khảo" chỉ khi estimated',
       (tester) async {
-        final api = _FakeFoodApi();
+        late FoodApi api;
+        await tester.runAsync(
+          () async => api = await _foodApi(
+            (request) async => ok(
+              pageOf([_food('a', estimated: true), _food('b', kcal: 300)]),
+            ),
+          ),
+        );
         await tester.pumpWidget(_app(api, const FoodListPage()));
         await tester.pumpAndSettle();
+
+        expect(find.text('Phở bò a'), findsOneWidget);
+        expect(find.text('Món nước · 1 tô (350 g)'), findsNWidgets(2));
+        expect(find.text('Giá trị tham khảo'), findsOneWidget);
         expect(
-          find.text('314 kcal / 1 phần ăn theo nguồn\nToàn quốc · VPF-0-a'),
+          find.descendant(
+            of: find.byKey(const Key('food-a')),
+            matching: find.byKey(const Key('food-estimated')),
+          ),
           findsOneWidget,
         );
+        expect(find.text('25 g'), findsNWidgets(2));
         expect(find.byKey(const Key('food-basis-note')), findsOneWidget);
-
-        await tester.enterText(find.byKey(const Key('food-search')), 'kh');
-        await tester.enterText(
-          find.byKey(const Key('food-search')),
-          'khong co',
-        );
-        await tester.pump(const Duration(milliseconds: 100));
-        expect(api.calls.where((c) => c.startsWith('kh')), isEmpty);
-        await tester.pump(FoodListPage.searchDebounce);
-        await tester.pumpAndSettle();
-        expect(api.calls.where((c) => c.startsWith('kh')), [
-          'khong co|null|null|0',
-        ]);
-        expect(find.byKey(const Key('food-empty')), findsOneWidget);
-
-        await tester.tap(find.byKey(const Key('food-clear-all')));
-        await tester.pumpAndSettle();
-        expect(find.text('Phở bò tái 24h'), findsWidgets);
       },
     );
 
-    testWidgets('Lọc vùng: gọi lại trang 0 với region, có chip bỏ lọc', (
+    testWidgets('Gõ tìm có debounce; chip nhóm món gửi category, trang 0', (
       tester,
     ) async {
-      final api = _FakeFoodApi();
+      final params = <Map<String, String>>[];
+      late FoodApi api;
+      await tester.runAsync(
+        () async => api = await _foodApi((request) async {
+          params.add(request.url.queryParameters);
+          return ok(
+            pageOf(
+              request.url.queryParameters['q'] == 'zzz' ? [] : [_food('a')],
+            ),
+          );
+        }),
+      );
       await tester.pumpWidget(_app(api, const FoodListPage()));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('food-filter')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('food-region-HAN')));
-      await tester.pump();
-      await tester.tap(find.byKey(const Key('food-filter-apply')));
-      await tester.pumpAndSettle();
-      expect(api.calls.last, '|null|HAN|0');
-      expect(find.widgetWithText(InputChip, 'Hà Nội'), findsOneWidget);
 
-      await tester.tap(
-        find.descendant(
-          of: find.widgetWithText(InputChip, 'Hà Nội'),
-          matching: find.byIcon(Icons.clear),
-        ),
-      );
+      await tester.tap(find.byKey(const Key('food-category-RICE')));
       await tester.pumpAndSettle();
-      expect(api.calls.last, '|null|null|0');
+      expect(params.last['category'], 'RICE');
+      expect(params.last['page'], '0');
+
+      await tester.enterText(find.byKey(const Key('food-search')), 'z');
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.enterText(find.byKey(const Key('food-search')), 'zzz');
+      await tester.pump(FoodListPage.searchDebounce);
+      await tester.pumpAndSettle();
+      expect(params.last['q'], 'zzz');
+      expect(params.last['category'], 'RICE');
+      expect(find.byKey(const Key('food-empty')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('food-clear-all')));
+      await tester.pumpAndSettle();
+      expect(params.last.containsKey('category'), isFalse);
+      expect(find.text('Phở bò a'), findsOneWidget);
+    });
+
+    testWidgets('Tim trên thẻ gửi PUT; tab Yêu thích tải /favorite-foods', (
+      tester,
+    ) async {
+      final calls = <String>[];
+      late FoodApi api;
+      await tester.runAsync(
+        () async => api = await _foodApi((request) async {
+          if (request.url.path == '/api/v1/favorite-foods/a') {
+            calls.add(request.method);
+            return noContent();
+          }
+          if (request.url.path == '/api/v1/favorite-foods') {
+            calls.add('LIST');
+            return ok(pageOf([_food('a', favorite: true)]));
+          }
+          return ok(pageOf([_food('a')]));
+        }),
+      );
+      await tester.pumpWidget(_app(api, const FoodListPage()));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('food-fav-a')));
+      await tester.pumpAndSettle();
+      expect(calls, ['PUT']);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('food-fav-a')),
+          matching: find.byIcon(Icons.favorite_rounded),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const Key('food-tab-favorites')));
+      await tester.pumpAndSettle();
+      expect(calls.last, 'LIST');
+      expect(find.text('Phở bò a'), findsOneWidget);
+
+      // Bỏ thích ngay trong tab: món biến mất, gửi DELETE.
+      await tester.tap(find.byKey(const Key('food-fav-a')));
+      await tester.pumpAndSettle();
+      expect(calls, contains('DELETE'));
+      expect(find.byKey(const Key('food-favorites-empty')), findsOneWidget);
     });
   });
 
   group('Chi tiết món', () {
-    testWidgets('Ảnh lỗi vẫn hiện đủ khẩu phần, P/C/F, nguồn, nhãn dữ liệu', (
+    testWidgets('Khẩu phần, P/C/F, nhãn tham khảo, nguồn dữ liệu', (
       tester,
     ) async {
-      // Trong test, mọi Image.network đều lỗi (HTTP 400) → kiểm tra fallback (F08).
+      late FoodApi api;
+      await tester.runAsync(
+        () async => api = await _foodApi(
+          (request) async => ok({
+            ..._food('1', estimated: true),
+            'nameEn': 'Beef pho',
+            'dataSource': 'Seed dataset',
+            'sourceNote': 'Ước tính theo công thức chuẩn',
+          }),
+        ),
+      );
       await tester.pumpWidget(
-        _app(_FakeFoodApi(), const FoodDetailPage(id: '1', title: 'Phở')),
+        _app(api, const FoodDetailPage(id: '1', title: 'Phở')),
       );
       await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-      expect(find.byKey(const Key('food-image-placeholder')), findsOneWidget);
-      expect(find.text('Khẩu phần: 1 phần ăn theo nguồn'), findsOneWidget);
-      expect(find.text('314 kcal'), findsOneWidget);
-      expect(find.text('20,5 g'), findsOneWidget);
-      expect(find.text('6,25 g'), findsOneWidget);
-      expect(find.textContaining('không ghi khối lượng'), findsOneWidget);
-      expect(
-        find.text('Chất lượng dữ liệu: Theo nguồn công bố'),
-        findsOneWidget,
+
+      expect(find.text('Beef pho'), findsOneWidget);
+      expect(find.text('Khẩu phần: 1 tô (350 g)'), findsOneWidget);
+      expect(find.text('Giá trị tham khảo'), findsOneWidget);
+      expect(find.byKey(const Key('food-estimated-note')), findsOneWidget);
+      expect(find.text('25 g'), findsOneWidget);
+      expect(find.text('55,5 g'), findsOneWidget);
+      expect(find.text('Nguồn dữ liệu: Seed dataset'), findsOneWidget);
+      expect(find.text('Ước tính theo công thức chuẩn'), findsOneWidget);
+    });
+
+    testWidgets('Món đã ẩn: báo lỗi và có nút thử lại', (tester) async {
+      late FoodApi api;
+      await tester.runAsync(
+        () async => api = await _foodApi(
+          (request) async =>
+              apiError(404, 'FOOD_NOT_FOUND', 'Món ăn không còn khả dụng'),
+        ),
       );
-      expect(find.textContaining('mã VPF-000272'), findsOneWidget);
+      await tester.pumpWidget(
+        _app(api, const FoodDetailPage(id: '1', title: 'Phở')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Món ăn không còn khả dụng'), findsOneWidget);
+      expect(find.text('Thử lại'), findsOneWidget);
     });
   });
 }

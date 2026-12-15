@@ -2,14 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/format/date_format.dart';
-import 'package:mobile/core/network/api_client.dart';
 import 'package:mobile/features/auth/application/auth_controller.dart';
 import 'package:mobile/features/auth/data/auth_models.dart';
-import 'package:mobile/features/workout/log/application/log_draft.dart';
 import 'package:mobile/features/workout/log/data/log_api.dart';
 import 'package:mobile/features/workout/log/data/log_models.dart';
 import 'package:mobile/features/workout/log/presentation/log_detail_page.dart';
-import 'package:mobile/features/workout/log/presentation/log_form_page.dart';
 import 'package:mobile/features/workout/progress/data/progress_api.dart';
 import 'package:mobile/features/workout/progress/data/progress_models.dart';
 import 'package:mobile/features/workout/progress/presentation/progress_section.dart';
@@ -29,87 +26,49 @@ class _SignedIn extends AuthController {
   );
 }
 
-Map<String, dynamic> _logJson({
-  bool free = true,
-  int revision = 3,
-  List<Map<String, dynamic>>? records,
-  bool withNewFields = true,
-}) => {
-  'id': 'l1',
-  'scheduleId': free ? null : 's1',
-  'workoutDate': '2026-11-04',
-  'workoutName': free ? 'Chiều tay' : 'Buổi A',
-  'programName': free ? null : 'Giáo án A',
+Map<String, dynamic> _logJson({List<Map<String, dynamic>>? records}) => {
+  'workoutLogId': 'l1',
+  'title': 'Buổi A',
   'startedAt': '2026-11-04T11:00:00Z',
-  'endedAt': '2026-11-04T11:45:00Z',
-  'note': 'ổn',
-  'exerciseCount': 1,
-  'setCount': 2,
-  'totalReps': 18,
-  'totalVolumeKg': 380.00,
-  if (withNewFields) ...{
-    'revision': revision,
-    'updatedAt': '2026-11-04T12:00:00Z',
-    'free': free,
-    'records':
-        records ??
-        [
-          {
-            'exerciseId': 'e1',
-            'exerciseName': 'Bench Press',
-            'type': 'MAX_WEIGHT',
-            'value': 62.5,
-            'previousValue': 60.0,
-          },
-        ],
-  },
+  'completedAt': '2026-11-04T11:45:00Z',
+  'durationSeconds': 2700,
+  'totalVolumeKg': 380.0,
+  'estimatedCaloriesKcal': null,
+  'completedSets': 2,
+  'plannedSets': 2,
+  'personalRecords':
+      records ??
+      [
+        {
+          'exerciseId': 'e1',
+          'exerciseName': 'Bench Press',
+          'type': 'MAX_WEIGHT',
+          'value': 62.5,
+          'previousValue': 60.0,
+          'isNew': true,
+        },
+      ],
   'exercises': [
     {
-      'orderNo': 1,
       'exerciseId': 'e1',
-      'exerciseName': 'Bench Press',
+      'name': 'Bench Press',
+      'sortOrder': 1,
+      'exerciseVolumeKg': 380.0,
+      'completed': true,
       'sets': [
-        {'setNo': 1, 'reps': 10, 'weightKg': 60.0},
-        {'setNo': 2, 'reps': 8, 'weightKg': 62.5},
+        {'setNumber': 1, 'reps': 10, 'weightKg': 60.0, 'completed': true},
+        {'setNumber': 2, 'reps': 8, 'weightKg': 62.5, 'completed': true},
       ],
     },
   ],
 };
 
-LogDetail _log({bool free = true, int revision = 3}) =>
-    LogDetail.fromJson(_logJson(free: free, revision: revision));
+LogDetail _log() => LogDetail.fromJson(_logJson());
 
 class _FakeLogApi implements LogApi {
   _FakeLogApi(this.log);
 
   LogDetail log;
-  final created = <Map<String, dynamic>>[];
-  final updated = <Map<String, dynamic>>[];
-  final deleted = <(String, int)>[];
-  Object? updateError;
-  Object? deleteError;
-
-  @override
-  Future<LogDetail> create(Map<String, dynamic> payload) async {
-    created.add(payload);
-    return log;
-  }
-
-  @override
-  Future<LogDetail> update(String id, Map<String, dynamic> payload) async {
-    updated.add(payload);
-    final error = updateError;
-    if (error != null) throw error;
-    return log;
-  }
-
-  @override
-  Future<void> delete(String id, int revision) async {
-    deleted.add((id, revision));
-    final error = deleteError;
-    if (error != null) throw error;
-  }
-
   @override
   Future<LogDetail> detail(String id) async => log;
 
@@ -183,31 +142,15 @@ void _tall(WidgetTester tester) {
 
 void main() {
   group('Parse response mới (docs/42 §4)', () {
-    test('Log tự do: programName null, free, revision, records', () {
+    test('Log finish: records theo §3, PR chỉ có huy hiệu khi có previousValue', () {
       final log = LogDetail.fromJson(_logJson());
-      final s = log.summary;
-      expect(s.scheduleId, isNull);
-      expect(s.programName, isNull);
-      expect(s.free, isTrue);
-      expect(s.sourceLabel, 'Tự do');
-      expect(s.revision, 3);
-      expect(s.updatedAt, DateTime.parse('2026-11-04T12:00:00Z').toLocal());
+      expect(log.title, 'Buổi A');
       expect(log.records, hasLength(1));
       final r = log.records.single;
       expect(r.type, RecordType.maxWeight);
       expect(r.value, 62.5);
       expect(r.previousValue, 60.0);
-    });
-
-    test('Log theo lịch giữ tên giáo án; response cũ không có trường mới vẫn parse', () {
-      final withPlan = LogDetail.fromJson(_logJson(free: false));
-      expect(withPlan.summary.free, isFalse);
-      expect(withPlan.summary.sourceLabel, 'Giáo án A');
-
-      final old = LogDetail.fromJson(_logJson(free: false, withNewFields: false));
-      expect(old.summary.revision, 1);
-      expect(old.summary.free, isFalse);
-      expect(old.records, isEmpty);
+      expect(r.showBadge, isTrue);
     });
 
     test('Loại kỷ lục lạ bị bỏ qua, previousValue có thể null', () {
@@ -234,20 +177,29 @@ void main() {
       expect(log.records.single.previousValue, isNull);
     });
 
-    test('workout-records: mảng trần và dạng bọc đều parse được', () {
+    test('personal-records: mảng trần và dạng bọc đều parse được', () {
       final row = {
         'exerciseId': 'e1',
         'exerciseName': 'Bench Press',
         'type': 'MAX_REPS',
         'value': 30,
-        'achievedOn': '2026-11-03',
+        'achievedAt': '2026-11-03',
+        'previousValue': 28.5,
         'workoutLogId': 'l9',
       };
       final bare = parseWorkoutRecords([row]);
-      expect(bare.single.type, RecordType.maxReps);
+      expect(bare.single.type, PrType.maxReps);
+      expect(bare.single.previousValue, 28.5);
       expect(bare.single.achievedOn, DateTime.utc(2026, 11, 3));
       expect(bare.single.workoutLogId, 'l9');
       expect(parseWorkoutRecords({'items': [row]}), hasLength(1));
+      // Loại lạ bị bỏ qua; MAX_VOLUME hợp lệ, previousValue null.
+      final mixed = parseWorkoutRecords([
+        {...row, 'type': 'WAT'},
+        {...row, 'type': 'MAX_VOLUME', 'previousValue': null},
+      ]);
+      expect(mixed.single.type, PrType.maxVolume);
+      expect(mixed.single.previousValue, isNull);
       expect(parseWorkoutRecords(null), isEmpty);
     });
 
@@ -286,124 +238,6 @@ void main() {
     });
   });
 
-  group('Bản nháp tự do và sửa', () {
-    final now = DateTime(2026, 11, 4, 18, 5);
-
-    LogDraft freeDraft() {
-      final d = LogDraft.free(now: now, clientRequestId: 'req-1');
-      final e = d.addExercise('e1', 'Bench Press');
-      e.sets[0]
-        ..reps = '10'
-        ..weight = '60';
-      return d;
-    }
-
-    test('Mặc định: tên "Tập tự do", hôm nay; thiếu bài → lỗi', () {
-      final d = LogDraft.free(now: now);
-      expect(d.workoutName, 'Tập tự do');
-      expect(d.workoutDate, DateTime.utc(2026, 11, 4));
-      expect(d.exercises, isEmpty);
-      expect(d.validate()['exercises'], isNotNull);
-    });
-
-    test('Payload tự do: scheduleId null, clientRequestId giữ nguyên khi gửi lại', () {
-      final d = freeDraft()..workoutName = '  Chiều tay  ';
-      final first = d.toPayload(DateTime(2026, 11, 4, 18, 50));
-      final retry = d.toPayload(DateTime(2026, 11, 4, 19, 30));
-      expect(d.validate(), isEmpty);
-      expect(first['scheduleId'], isNull);
-      expect(first.containsKey('scheduleId'), isTrue);
-      expect(first['clientRequestId'], 'req-1');
-      expect(retry['clientRequestId'], 'req-1');
-      expect(first['workoutName'], 'Chiều tay');
-      expect(first['workoutDate'], '2026-11-04');
-      expect(retry['endedAt'], first['endedAt']);
-      expect(first['exercises'], [
-        {
-          'exerciseId': 'e1',
-          'sets': [
-            {'reps': 10, 'weightKg': 60.0},
-          ],
-        },
-      ]);
-    });
-
-    test('Mỗi lần mở form sinh clientRequestId UUID v4 khác nhau', () {
-      final a = LogDraft.free(now: now).clientRequestId!;
-      final b = LogDraft.free(now: now).clientRequestId!;
-      final uuid = RegExp(
-        r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
-      );
-      expect(a, matches(uuid));
-      expect(b, matches(uuid));
-      expect(a, isNot(b));
-    });
-
-    test('Tên rỗng/quá dài và ngày ngoài 30 ngày bị chặn', () {
-      final d = freeDraft();
-      d.workoutName = '   ';
-      expect(d.validate()['workoutName'], isNotNull);
-      d.workoutName = 'x' * 101;
-      expect(d.validate()['workoutName'], isNotNull);
-      d.workoutName = 'ok';
-      d.setWorkoutDate(DateTime.utc(2026, 11, 5));
-      expect(d.validate()['workoutDate'], isNotNull);
-      d.setWorkoutDate(DateTime.utc(2026, 10, 5));
-      expect(d.validate()['workoutDate'], isNull);
-      d.setWorkoutDate(DateTime.utc(2026, 10, 4));
-      expect(d.validate()['workoutDate'], isNotNull);
-    });
-
-    test('Ngày đã qua không có giờ; quay lại hôm nay có lại giờ bắt đầu', () {
-      final d = freeDraft();
-      d.setWorkoutDate(DateTime.utc(2026, 11, 1));
-      final past = d.toPayload(now);
-      expect(past['workoutDate'], '2026-11-01');
-      expect(past['startedAt'], isNull);
-      expect(past['endedAt'], isNull);
-      d.setWorkoutDate(DateTime.utc(2026, 11, 4));
-      expect(d.toPayload(now)['startedAt'], now.toUtc().toIso8601String());
-    });
-
-    test('Sửa buổi tự do: nạp dữ liệu, gửi revision + tên, giữ giờ cũ, không clientRequestId', () {
-      final d = LogDraft.fromLog(_log(), now: now);
-      expect(d.isEdit, isTrue);
-      expect(d.hasName, isTrue);
-      expect(d.exercises.single.sets.map((s) => s.weight), ['60', '62,5']);
-      expect(d.note, 'ổn');
-      expect(d.validate(), isEmpty);
-      d.workoutName = 'Tay sau';
-      final p = d.toPayload(DateTime(2030, 1, 1));
-      expect(p['revision'], 3);
-      expect(p['workoutName'], 'Tay sau');
-      expect(p.containsKey('clientRequestId'), isFalse);
-      expect(p.containsKey('scheduleId'), isFalse);
-      expect(p.containsKey('workoutDate'), isFalse);
-      expect(p['startedAt'], '2026-11-04T11:00:00.000Z');
-      expect(p['endedAt'], '2026-11-04T11:45:00.000Z');
-      expect(p['note'], 'ổn');
-      expect((p['exercises'] as List).single['sets'], [
-        {'reps': 10, 'weightKg': 60.0},
-        {'reps': 8, 'weightKg': 62.5},
-      ]);
-    });
-
-    test('Sửa buổi theo lịch: không gửi workoutName; thêm bài mới được', () {
-      final d = LogDraft.fromLog(_log(free: false), now: now);
-      expect(d.hasName, isFalse);
-      d.addExercise('e2', 'Squat').sets[0]
-        ..reps = '5'
-        ..weight = '100';
-      final p = d.toPayload(now);
-      expect(p.containsKey('workoutName'), isFalse);
-      expect(p['revision'], 3);
-      expect((p['exercises'] as List).map((e) => e['exerciseId']), [
-        'e1',
-        'e2',
-      ]);
-    });
-  });
-
   group('Huy hiệu kỷ lục (PR)', () {
     testWidgets('Chi tiết log: huy hiệu cạnh bài lập kỷ lục kèm giá trị trước', (
       tester,
@@ -413,22 +247,10 @@ void main() {
         _app(const LogDetailPage(id: 'l1'), logApi: _FakeLogApi(_log())),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(RecordBadge), findsOneWidget);
+      expect(find.byKey(const Key('log-pr-card')), findsOneWidget);
       expect(
-        find.textContaining('Kỷ lục mới', findRichText: true),
+        find.textContaining('Tạ cao nhất: 62,5 kg (trước đó 60)'),
         findsOneWidget,
-      );
-      expect(
-        find.textContaining(
-          'Tạ cao nhất: 62,5 kg, trước 60 kg',
-          findRichText: true,
-        ),
-        findsOneWidget,
-      );
-      expect(find.byKey(const Key('log-source')), findsOneWidget);
-      expect(
-        tester.widget<Text>(find.byKey(const Key('log-source'))).data,
-        'Tự do',
       );
     });
 
@@ -439,7 +261,7 @@ void main() {
         _app(const LogDetailPage(id: 'l1'), logApi: _FakeLogApi(log)),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(RecordBadge), findsNothing);
+      expect(find.byKey(const Key('log-pr-card')), findsNothing);
     });
 
     test('Văn bản kỷ lục theo vi-VN, bỏ "trước" khi không có giá trị cũ', () {
@@ -469,16 +291,17 @@ void main() {
           WorkoutRecord(
             exerciseId: 'e1',
             exerciseName: 'Bench Press',
-            type: RecordType.maxWeight,
+            type: PrType.maxWeight,
             value: 62.5,
+            previousValue: 60,
             achievedOn: DateTime.utc(2026, 11, 4),
             workoutLogId: 'l1',
           ),
           WorkoutRecord(
             exerciseId: 'e1',
             exerciseName: 'Bench Press',
-            type: RecordType.est1Rm,
-            value: 79.17,
+            type: PrType.maxVolume,
+            value: 500,
             achievedOn: DateTime.utc(2026, 11, 4),
             workoutLogId: 'l1',
           ),
@@ -488,19 +311,18 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Bench Press'), findsOneWidget);
       expect(find.text('62,5 kg'), findsOneWidget);
-      expect(find.text('79,17 kg'), findsOneWidget);
-      expect(find.text('Tạ cao nhất · 04/11/2026'), findsOneWidget);
+      expect(find.text('500 kg'), findsOneWidget);
+      expect(find.text('Tạ cao nhất · 04/11/2026 · trước 60 kg'), findsOneWidget);
 
     });
 
-    testWidgets('Màn Kỷ lục cá nhân rỗng có nút Tập tự do', (tester) async {
+    testWidgets('Màn Kỷ lục cá nhân rỗng', (tester) async {
       _tall(tester);
       await tester.pumpWidget(
         _app(const RecordsPage(), progressApi: _FakeProgressApi()),
       );
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('records-empty')), findsOneWidget);
-      expect(find.byKey(const Key('records-free')), findsOneWidget);
     });
   });
 
@@ -524,7 +346,6 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('progress-empty')), findsOneWidget);
-      expect(find.byKey(const Key('progress-free')), findsOneWidget);
       expect(find.byKey(const Key('progress-canvas')), findsNothing);
       // Mặc định 90 ngày: [to − 89, to].
       expect(api.queries.single, (
@@ -625,194 +446,6 @@ void main() {
       expect(
         tester.widget<Text>(find.byKey(const Key('progress-summary'))).data,
         contains('mới nhất 30 lần'),
-      );
-    });
-  });
-
-  group('Form tự do, sửa, xóa', () {
-    testWidgets('Tự do: tên mặc định, chưa chọn bài thì không gửi', (tester) async {
-      _tall(tester);
-      final api = _FakeLogApi(_log());
-      await tester.pumpWidget(_app(const LogFormPage.free(), logApi: api));
-      await tester.pumpAndSettle();
-      final name = tester.widget<TextField>(find.byKey(const Key('log-name')));
-      expect(name.controller!.text, 'Tập tự do');
-      expect(find.byKey(const Key('log-empty-hint')), findsOneWidget);
-      expect(find.byKey(const Key('log-date')), findsOneWidget);
-
-      await tester.ensureVisible(find.byKey(const Key('log-submit')));
-      await tester.tap(find.byKey(const Key('log-submit')));
-      await tester.pumpAndSettle();
-      expect(find.text('Chọn ít nhất một bài đã tập'), findsWidgets);
-      expect(api.created, isEmpty);
-    });
-
-    testWidgets('Sửa: nạp dữ liệu, PUT kèm revision, đóng form trả true', (
-      tester,
-    ) async {
-      _tall(tester);
-      final api = _FakeLogApi(_log(revision: 4));
-      bool? result;
-      await tester.pumpWidget(
-        _app(
-          Builder(
-            builder: (context) => Scaffold(
-              body: TextButton(
-                onPressed: () async => result = await Navigator.of(context)
-                    .push<bool>(
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            LogFormPage.edit(log: _log(revision: 3)),
-                      ),
-                    ),
-                child: const Text('mở form'),
-              ),
-            ),
-          ),
-          logApi: api,
-        ),
-      );
-      await tester.tap(find.text('mở form'));
-      await tester.pumpAndSettle();
-      expect(find.text('Sửa: Chiều tay'), findsOneWidget);
-      expect(find.text('Lưu thay đổi'), findsOneWidget);
-
-      // Ô đầu tiên là tên buổi; hiệp 1 số lần = 10 đã nạp.
-      final reps = tester.widget<TextField>(
-        find.byType(TextField).at(1),
-      );
-      expect(reps.controller!.text, '10');
-      await tester.enterText(find.byType(TextField).at(1), '12');
-      await tester.pump();
-
-      await tester.ensureVisible(find.byKey(const Key('log-submit')));
-      await tester.tap(find.byKey(const Key('log-submit')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('log-confirm')));
-      // Nút còn quay vòng tải trong lúc hộp chúc mừng mở nên không dùng pumpAndSettle.
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
-
-      expect(api.updated, hasLength(1));
-      expect(api.updated.single['revision'], 3);
-      expect(api.updated.single['workoutName'], 'Chiều tay');
-      expect(
-        (api.updated.single['exercises'] as List).single['sets'][0]['reps'],
-        12,
-      );
-      // Log trả về có records → hộp chúc mừng rồi mới đóng form.
-      expect(find.byKey(const Key('records-dialog')), findsOneWidget);
-      await tester.tap(find.byKey(const Key('records-ok')));
-      await tester.pumpAndSettle();
-      expect(result, isTrue);
-    });
-
-    testWidgets('Sửa gặp 409 VERSION_CONFLICT: báo "đã được sửa ở nơi khác" rồi đóng', (
-      tester,
-    ) async {
-      _tall(tester);
-      final api = _FakeLogApi(_log())
-        ..updateError = ApiException(
-          'Xung đột phiên bản',
-          statusCode: 409,
-          code: 'VERSION_CONFLICT',
-        );
-      bool? result = true;
-      await tester.pumpWidget(
-        _app(
-          Builder(
-            builder: (context) => Scaffold(
-              body: TextButton(
-                onPressed: () async => result = await Navigator.of(context)
-                    .push<bool>(
-                      MaterialPageRoute(
-                        builder: (_) => LogFormPage.edit(log: _log()),
-                      ),
-                    ),
-                child: const Text('mở form'),
-              ),
-            ),
-          ),
-          logApi: api,
-        ),
-      );
-      await tester.tap(find.text('mở form'));
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byKey(const Key('log-submit')));
-      await tester.tap(find.byKey(const Key('log-submit')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('log-confirm')));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('Buổi tập đã được sửa ở nơi khác'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('log-conflict-ok')));
-      await tester.pumpAndSettle();
-      expect(find.byType(LogFormPage), findsNothing);
-      expect(result, isFalse);
-    });
-
-    testWidgets('Xóa log theo lịch: xác nhận nói rõ lịch quay về chưa tập, gửi đúng revision', (
-      tester,
-    ) async {
-      _tall(tester);
-      final api = _FakeLogApi(_log(free: false, revision: 5));
-      await tester.pumpWidget(
-        _app(
-          Builder(
-            builder: (context) => Scaffold(
-              body: TextButton(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const LogDetailPage(id: 'l1'),
-                  ),
-                ),
-                child: const Text('mở chi tiết'),
-              ),
-            ),
-          ),
-          logApi: api,
-        ),
-      );
-      await tester.tap(find.text('mở chi tiết'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('log-menu')));
-      await tester.pumpAndSettle();
-      expect(find.text('Sửa'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('log-delete')));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('quay về "chưa tập"'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('log-delete-confirm')));
-      await tester.pumpAndSettle();
-      expect(api.deleted, [('l1', 5)]);
-      // Đã quay về màn trước.
-      expect(find.byType(LogDetailPage), findsNothing);
-      expect(find.text('Đã xóa buổi tập'), findsOneWidget);
-    });
-
-    testWidgets('Xóa gặp 409: báo đã sửa ở nơi khác, ở lại màn chi tiết', (
-      tester,
-    ) async {
-      _tall(tester);
-      final api = _FakeLogApi(_log())
-        ..deleteError = ApiException(
-          'Xung đột phiên bản',
-          statusCode: 409,
-          code: 'VERSION_CONFLICT',
-        );
-      await tester.pumpWidget(
-        _app(const LogDetailPage(id: 'l1'), logApi: api),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('log-menu')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('log-delete')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('log-delete-confirm')));
-      await tester.pumpAndSettle();
-      expect(find.byType(LogDetailPage), findsOneWidget);
-      expect(
-        find.text('Buổi tập đã được sửa ở nơi khác, đã tải lại'),
-        findsOneWidget,
       );
     });
   });

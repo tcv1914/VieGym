@@ -222,7 +222,7 @@ public class ProgramSuggestionService {
         }
         List<ExRow> rows = jdbc.query("""
             SELECT id, name, muscle_group, equipment, difficulty, thumbnail_url FROM exercises
-            WHERE is_active = TRUE ORDER BY name, id
+            WHERE is_active = TRUE AND muscle_group IS NOT NULL AND equipment IS NOT NULL ORDER BY name, id
             """, (rs, n) -> new ExRow(rs.getObject(1, UUID.class), rs.getString(2),
             MuscleGroup.valueOf(rs.getString(3)), Equipment.valueOf(rs.getString(4)),
             Difficulty.valueOf(rs.getString(5)), rs.getString(6)));

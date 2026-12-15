@@ -1889,3 +1889,24 @@ legend {
   justify-content: flex-end;
   gap: 10px;
 }
+
+/* Audit logs */
+.audit-json {
+  margin: 0;
+  padding: 12px;
+  max-height: 320px;
+  overflow: auto;
+  background: var(--off-bg);
+  border-radius: 8px;
+  font-size: 12.5px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.audit-detail {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 6px 12px;
+  margin: 0 0 16px;
+}
+.audit-detail dt { color: var(--muted); }
+.audit-detail dd { margin: 0; word-break: break-all; }

@@ -74,7 +74,19 @@ Sau khi hoàn thành phiên bản MVP, em mở lại phạm vi theo bốn đợt
 - Đợt v1.3: trợ lý AI nhắc nhở, đánh giá quá trình và gợi ý giáo án, thực đơn; cùng với đó là kho tri thức RAG cho chatbot và thư viện bài tập đầy đủ 1.327 bài.
 - Đợt v1.4: xóa giáo án và bổ sung giáo án mẫu (tổng cộng 12 mẫu).
 
-Như vậy, trong nhóm "chỉ làm nếu còn thời gian" của tài liệu phạm vi, lịch tháng, kỷ lục cá nhân và biểu đồ luyện tập đã được thực hiện; đăng nhập bằng Google và thông báo nhắc lịch vẫn chưa làm và được xem là hướng phát triển.
+Như vậy, trong nhóm "chỉ làm nếu còn thời gian" của tài liệu phạm vi, lịch tháng, kỷ lục cá nhân và biểu đồ luyện tập đã được thực hiện; đăng nhập bằng Google vẫn chưa làm (cần khóa ứng dụng thật của nhà cung cấp) và được xem là hướng phát triển; thông báo nhắc lịch được đưa vào kế hoạch của phiên bản v2 (đợt 6) dưới dạng thông báo trong ứng dụng.
+
+Sau các đợt v1.x, em tiếp tục xây dựng lại hệ thống theo bản đặc tả SRS v3.3 (VieGym v2) bằng cách sửa dần trên mã nguồn đang chạy được. Phạm vi của v2 gồm bảy đợt như sau:
+
+- Đợt 1: bộ dữ liệu bài tập, thiết bị, nhóm cơ và món ăn theo quy trình ETL có kiểm soát nguồn và giấy phép; nhập vào cơ sở dữ liệu bằng trình nhập chỉ thêm mới (đã làm).
+- Đợt 2: hợp đồng API thống nhất (phong bì phản hồi, mã lỗi, phân trang), hệ thống thiết kế giao diện màu xanh lá nền sáng, API và màn hình danh mục bài tập, thiết bị, món ăn (đã làm).
+- Đợt 3: tài khoản và bảo mật gồm đăng ký bằng mã OTP, phiên quản trị bằng cookie kèm CSRF, nhật ký kiểm toán (đã làm).
+- Đợt 4: onboarding 11 bước, hồ sơ sức khỏe theo công thức của SRS, dashboard, trang cá nhân, theo dõi cân nặng (đã làm, đã kiểm thử tay 16 bước).
+- Đợt 5: giáo án và lịch tập có trạng thái bỏ lỡ, buổi tập trực tiếp có đồng hồ nghỉ, tổng kết và kỷ lục cá nhân, phân tích tiến độ và phục hồi nhóm cơ (đang hoàn thiện).
+- Đợt 6: nhật ký bữa ăn theo gam hoặc khẩu phần kèm cảnh báo macro, trung tâm thông báo và nhắc lịch trong ứng dụng, đồng ý sử dụng dữ liệu cho AI (kế hoạch).
+- Đợt 7: lưu trữ ảnh và video bằng MinIO do quản trị viên tải lên, kiểm thử nghiệm thu 21 bước (kế hoạch).
+
+Hai mục được hoãn có chủ đích là đăng nhập bằng Google hoặc Facebook (cần khóa ứng dụng thật) và GraphRAG cho kho tri thức.
 
 Về nền tảng, ứng dụng di động được xây dựng và demo trên Android. Các giới hạn đã biết của sản phẩm (ví dụ chatbot không thay thế tư vấn y tế, chưa hỗ trợ video bài tập) được nêu rõ ở phần Kết luận.
 
@@ -84,9 +96,9 @@ Kết quả dự kiến được trình bày theo từng đối tượng sử d�
 
 #### a. Đối với người dùng chưa đăng nhập
 
-- Xem màn hình đăng nhập và đăng ký; tạo tài khoản mới bằng email và mật khẩu.
+- Xem màn hình đăng nhập và đăng ký; tạo tài khoản mới bằng email và mật khẩu; từ phiên bản v2, tài khoản chỉ được kích hoạt sau khi nhập đúng mã OTP 6 số gửi qua email.
 - Đăng nhập vào hệ thống bằng tài khoản đã có.
-- Yêu cầu đặt lại mật khẩu: hệ thống gửi mã xác nhận qua email và cho phép đặt mật khẩu mới khi mã hợp lệ.
+- Yêu cầu đặt lại mật khẩu: hệ thống gửi mã OTP qua email và cho phép đặt mật khẩu mới khi mã hợp lệ (v2 dùng chung cơ chế OTP với đăng ký).
 - Không truy cập được bất kỳ dữ liệu cá nhân nào.
 
 #### b. Đối với người dùng đã đăng nhập
@@ -96,6 +108,9 @@ Kết quả dự kiến được trình bày theo từng đối tượng sử d�
 - Ghi buổi tập tự do, sửa hoặc xóa buổi đã ghi; xem kỷ lục cá nhân, biểu đồ tiến bộ theo bài, lịch tập theo tháng và chuỗi ngày tập.
 - Xóa giáo án: giáo án chưa xếp lịch bị xóa hẳn, giáo án đã có lịch được xóa mềm để lịch sử tập không thay đổi.
 - Tìm món ăn Việt Nam, thêm món vào thực đơn theo ngày, xem tổng calo và macro so với mục tiêu.
+
+- Từ phiên bản v2: đi qua onboarding 11 bước khi dùng lần đầu; bắt đầu buổi tập trực tiếp với đồng hồ nghỉ, tạm dừng và khôi phục khi ứng dụng bị tắt; xem tổng kết buổi tập, kỷ lục cá nhân, phân tích tiến độ theo kỳ và mức phục hồi của từng nhóm cơ; chọn thiết bị đang có để lọc bài tập phù hợp; đánh dấu bài tập và món ăn yêu thích.
+- Kế hoạch đợt 6: nhập món theo gam hoặc khẩu phần kèm cảnh báo khi vượt mục tiêu, nhận thông báo nhắc lịch trong ứng dụng và chọn cho phép hoặc không cho phép AI dùng dữ liệu cá nhân.
 - Ghi cân nặng theo ngày và xem biểu đồ biến động.
 - Xem dashboard tổng hợp và trò chuyện với trợ lý AI; các cuộc hội thoại được lưu và có thể mở lại, câu trả lời về kiến thức chung có ghi nguồn tham khảo.
 - Nhận nhắc nhở và đánh giá ở đầu tab Lịch tập và tab Thực đơn; nhờ AI soạn bản nháp giáo án hoặc thực đơn rồi chỉnh sửa, lưu hoặc áp dụng.
@@ -106,6 +121,7 @@ Kết quả dự kiến được trình bày theo từng đối tượng sử d�
 - Đăng nhập trang quản trị bằng tài khoản có vai trò quản trị.
 - Quản lý danh mục bài tập và món ăn.
 - Xem danh sách người dùng, khóa hoặc mở khóa tài khoản; tài khoản bị khóa bị chặn đăng nhập, làm mới phiên và gọi các API riêng tư.
+- Từ phiên bản v2: phiên đăng nhập quản trị dùng cookie HttpOnly kèm mã CSRF, xem nhật ký kiểm toán ngay trên trang quản trị; kế hoạch đợt 7: tải ảnh và video minh họa lên kho MinIO.
 
 ## 1.2. Lựa chọn công nghệ xây dựng
 
@@ -150,7 +166,10 @@ Một số nguyên tắc thiết kế quan trọng của kiến trúc này như 
 - Ứng dụng di động và trang quản trị **chỉ giao tiếp với backend** thông qua REST API và JSON. Không thành phần nào trong hai thành phần này truy cập trực tiếp cơ sở dữ liệu hay dịch vụ AI.
 - Dịch vụ AI **chỉ do backend gọi**, thông qua một khóa nội bộ gửi trong tiêu đề `X-Internal-Key`, và chạy trong mạng nội bộ. Dịch vụ này không truy cập cơ sở dữ liệu; mọi dữ liệu người dùng mà mô hình được biết đều do backend chọn lọc và gửi sang.
 - Quyền truy cập dữ liệu được kiểm tra tại backend trước khi gọi dịch vụ AI, nên người dùng không thể dùng chatbot để đọc dữ liệu của người khác.
-- Backend gửi email (ví dụ mã đặt lại mật khẩu) qua giao thức SMTP; trong môi trường phát triển, email được chuyển tới công cụ Mailpit thay vì gửi ra Internet.
+- Backend gửi email (mã OTP đăng ký và đặt lại mật khẩu) qua giao thức SMTP; trong môi trường phát triển, email được chuyển tới công cụ Mailpit thay vì gửi ra Internet.
+
+- Từ phiên bản v2, mọi phản hồi JSON của backend theo một hợp đồng thống nhất gồm phong bì kết quả, mã lỗi có cấu trúc, mã tương quan (X-Correlation-Id) và phân trang chuẩn; phiên quản trị trên web dùng cookie thay vì lưu token trong trình duyệt.
+- Kế hoạch đợt 7: bổ sung kho đối tượng MinIO để lưu ảnh và video; backend cấp đường dẫn ký sẵn (presigned URL) có thời hạn để ứng dụng tải nội dung, quản trị viên tải lên qua trang quản trị. Hình kiến trúc tổng thể ở dưới đây vẽ theo v1 và chưa có thành phần này.
 
 ### 1.2.2. Công nghệ phía client: Flutter và Riverpod
 
@@ -221,9 +240,16 @@ JWT (JSON Web Token) là một chuỗi ký tự gồm ba phần: tiêu đề, ph
 - **Kiểm tra trạng thái phiên.** Mỗi yêu cầu riêng tư, ngoài việc kiểm tra chữ ký, còn kiểm tra phiên (`sid`) trong cơ sở dữ liệu có còn hiệu lực và tài khoản có bị khóa hay không. Nhờ vậy đăng xuất và khóa tài khoản có hiệu lực ngay ở yêu cầu kế tiếp thay vì phải chờ access token hết hạn. Đổi lại, mỗi yêu cầu tốn thêm một truy vấn, mức chi phí được chấp nhận ở quy mô của đề tài.
 - **Mật khẩu** được băm bằng BCrypt (thông qua `DelegatingPasswordEncoder`), không lưu dạng gốc.
 
+Từ phiên bản v2 (đợt 3), cơ chế xác thực được mở rộng như sau:
+
+- **Đối tượng sử dụng token (audience).** Token và phiên được gắn với một trong hai đối tượng là ứng dụng di động của người dùng (MOBILE_USER) hoặc trang quản trị web (ADMIN_WEB). Các API quản trị chỉ chấp nhận đối tượng ADMIN_WEB; tài khoản quản trị đăng nhập trên ứng dụng di động bị từ chối với mã ADMIN_WEB_ONLY và không được cấp token.
+- **Phiên quản trị bằng cookie.** Trang quản trị không lưu token trong trình duyệt mà nhận cookie HttpOnly, Secure, SameSite=Strict; các thao tác thay đổi dữ liệu phải gửi kèm mã CSRF trong tiêu đề X-CSRF-Token (mẫu double-submit, backend lưu giá trị băm của mã).
+- **Mã OTP.** Đăng ký và đặt lại mật khẩu dùng mã 6 số, có hạn 10 phút, chỉ được gửi lại sau 60 giây và sai tối đa 5 lần mỗi mã; cơ sở dữ liệu chỉ lưu giá trị băm BCrypt của mã. Tài khoản mới ở trạng thái chờ xác thực (PENDING) cho đến khi nhập đúng mã.
+- **Nhật ký kiểm toán.** Các thao tác quản trị và sự kiện bảo mật được ghi vào bảng nhật ký kiểm toán, dữ liệu nhạy cảm được che trước khi lưu.
+
 #### e. Flyway migration
 
-Flyway là công cụ quản lý phiên bản cơ sở dữ liệu. Mỗi thay đổi cấu trúc hoặc dữ liệu được viết thành một tệp SQL đánh số phiên bản (ví dụ `V2__create_auth_tables.sql`) đặt trong `backend/src/main/resources/db/migration/`. Khi backend khởi động, Flyway áp dụng tuần tự các tệp chưa chạy và ghi lại lịch sử. Cách làm này bảo đảm cấu trúc cơ sở dữ liệu trên mọi máy (máy phát triển, môi trường thử nghiệm) giống nhau và có thể tái tạo từ đầu. Trong VieGym, dữ liệu mẫu như bài tập, món ăn và giáo án cũng nằm trong migration nên backend tự nạp ở lần chạy đầu tiên.
+Flyway là công cụ quản lý phiên bản cơ sở dữ liệu. Mỗi thay đổi cấu trúc hoặc dữ liệu được viết thành một tệp SQL đánh số phiên bản (ví dụ `V2__create_auth_tables.sql`) đặt trong `backend/src/main/resources/db/migration/`. Khi backend khởi động, Flyway áp dụng tuần tự các tệp chưa chạy và ghi lại lịch sử. Cách làm này bảo đảm cấu trúc cơ sở dữ liệu trên mọi máy (máy phát triển, môi trường thử nghiệm) giống nhau và có thể tái tạo từ đầu. Trong VieGym, dữ liệu mẫu như bài tập, món ăn và giáo án cũng nằm trong migration nên backend tự nạp ở lần chạy đầu tiên. Từ phiên bản v2, dữ liệu danh mục lớn (bài tập, món ăn) không đi qua Flyway nữa mà do một trình nhập riêng (profile dataset-import) nạp từ các tệp dữ liệu đã kiểm tra; trình nhập chỉ thêm bản ghi mới theo cặp nguồn và mã nguồn, không ghi đè bản ghi đã có.
 
 #### f. Kiểm thử với JUnit và Testcontainers
 
@@ -347,9 +373,11 @@ Trong đề tài, em dùng Claude Code cho các việc sau:
 - **Docker và Docker Compose.** Docker đóng gói ứng dụng và môi trường chạy vào các container; Docker Compose mô tả nhiều container trong một tệp cấu hình để chạy bằng một lệnh. Trong `infra/compose.yaml`, em dùng Compose để chạy PostgreSQL 17 và Mailpit. Môi trường thử nghiệm (staging) chạy toàn bộ các thành phần bằng Docker. Docker cũng là điều kiện để chạy kiểm thử backend với Testcontainers.
 - **Git và GitHub.** Git là hệ thống quản lý phiên bản phân tán, dùng để lưu lịch sử thay đổi mã nguồn và tách nhánh phát triển; mã nguồn được lưu trên GitHub. Các khóa bí mật (khóa JWT, mật khẩu cơ sở dữ liệu, khóa Gemini) không đưa vào kho mã nguồn mà được loại trừ bằng `.gitignore`.
 - **Mailpit.** Là một máy chủ SMTP giả lập chạy cục bộ (phiên bản v1.27 trong `compose.yaml`), bắt toàn bộ email do backend gửi và hiển thị trên giao diện web ở cổng 8025. Công cụ này giúp thử luồng quên mật khẩu mà không cần gửi email thật ra Internet.
+
+- **MinIO (kế hoạch đợt 7).** Là kho đối tượng tương thích giao thức S3, chạy được bằng Docker. Em dự định dùng MinIO để lưu ảnh và video minh họa do quản trị viên tải lên; ứng dụng chỉ nhận đường dẫn ký sẵn có thời hạn từ backend nên không cần công khai kho lưu trữ.
 - **Android Studio và Visual Studio Code.** Android Studio cung cấp Android SDK, trình giả lập (emulator) và công cụ `adb` để cài đặt, kết nối điện thoại thật; Visual Studio Code là trình soạn thảo dùng để viết mã Dart, Java, Python và TypeScript nhờ hệ thống tiện ích mở rộng.
 - **Maven, npm, pip.** Lần lượt là công cụ quản lý thư viện và build cho backend (Maven Wrapper `mvnw`), trang quản trị (npm) và dịch vụ AI (pip với môi trường ảo `venv`).
 
 ## 1.3. Kết luận chương
 
-Chương này đã trình bày lý do chọn đề tài, mục tiêu, phạm vi và kết quả dự kiến của ứng dụng VieGym, sau đó phân tích các công nghệ được lựa chọn cho từng thành phần của hệ thống: Flutter và Riverpod cho ứng dụng di động, Spring Boot và Spring Security cho backend, PostgreSQL cho lưu trữ, FastAPI và Google Gemini cho trợ lý AI (kèm kho tri thức RAG trên pgvector và sinh JSON có cấu trúc cho chức năng gợi ý), React với TypeScript và Vite cho trang quản trị, các công cụ AI hỗ trợ phát triển như Google AI Studio và Claude Code, cùng các công cụ hỗ trợ khác. Kiến trúc nhiều thành phần giao tiếp với nhau qua REST API và JSON, trong đó backend là đầu mối duy nhất truy cập cơ sở dữ liệu và dịch vụ AI, giúp kiểm soát quyền truy cập và bảo vệ dữ liệu người dùng. Trên cơ sở đó, Chương II sẽ đi vào phân tích yêu cầu và thiết kế chi tiết hệ thống VieGym.
+Chương này đã trình bày lý do chọn đề tài, mục tiêu, phạm vi và kết quả dự kiến của ứng dụng VieGym, sau đó phân tích các công nghệ được lựa chọn cho từng thành phần của hệ thống: Flutter và Riverpod cho ứng dụng di động, Spring Boot và Spring Security cho backend, PostgreSQL cho lưu trữ, FastAPI và Google Gemini cho trợ lý AI (kèm kho tri thức RAG trên pgvector và sinh JSON có cấu trúc cho chức năng gợi ý), React với TypeScript và Vite cho trang quản trị, các công cụ AI hỗ trợ phát triển như Google AI Studio và Claude Code, cùng các công cụ hỗ trợ khác (phiên bản v2 dự kiến thêm MinIO). Kiến trúc nhiều thành phần giao tiếp với nhau qua REST API và JSON, trong đó backend là đầu mối duy nhất truy cập cơ sở dữ liệu và dịch vụ AI, giúp kiểm soát quyền truy cập và bảo vệ dữ liệu người dùng. Trên cơ sở đó, Chương II sẽ đi vào phân tích yêu cầu và thiết kế chi tiết hệ thống VieGym.

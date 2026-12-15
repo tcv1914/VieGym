@@ -1,126 +1,122 @@
 import '../../../../core/format/date_format.dart';
 
-/// docs/05 §8. Số liệu đều là dữ liệu thực tế đã lưu (snapshot), không phải kế hoạch.
+/// Buổi tập đã hoàn thành (docs/53 §3). Chỉ đọc: buổi được tạo bởi finish session,
+/// không còn ghi tay (D10). Số liệu là dữ liệu thực tế đã lưu.
 class LogSet {
   const LogSet({
-    required this.setNo,
-    required this.reps,
-    required this.weightKg,
+    required this.setNumber,
+    this.reps,
+    this.weightKg,
+    this.durationSeconds,
+    this.rpe,
+    this.completed = true,
   });
 
   factory LogSet.fromJson(Map<String, dynamic> json) => LogSet(
-    setNo: json['setNo'] as int,
-    reps: json['reps'] as int,
-    weightKg: (json['weightKg'] as num).toDouble(),
+    setNumber: json['setNumber'] as int,
+    reps: (json['reps'] as num?)?.toInt(),
+    weightKg: (json['weightKg'] as num?)?.toDouble(),
+    durationSeconds: (json['durationSeconds'] as num?)?.toInt(),
+    rpe: (json['rpe'] as num?)?.toDouble(),
+    completed: json['completed'] as bool? ?? true,
   );
 
-  final int setNo;
-  final int reps;
+  final int setNumber;
+  final int? reps;
 
-  /// Tạ ngoài; 0 = không dùng tạ.
-  final double weightKg;
+  /// Tạ ngoài; 0/null = không dùng tạ.
+  final double? weightKg;
+  final int? durationSeconds;
+  final double? rpe;
+
+  /// false: hiệp có lưu nhưng không tính volume/PR (D5).
+  final bool completed;
 }
 
 class LogExercise {
   const LogExercise({
-    required this.orderNo,
     required this.exerciseId,
-    required this.exerciseName,
+    required this.name,
+    required this.sortOrder,
+    this.exerciseVolumeKg = 0,
+    this.completed = true,
     required this.sets,
   });
 
   factory LogExercise.fromJson(Map<String, dynamic> json) => LogExercise(
-    orderNo: json['orderNo'] as int,
     exerciseId: json['exerciseId'] as String,
-    exerciseName: json['exerciseName'] as String,
-    sets: (json['sets'] as List)
+    name: json['name'] as String,
+    sortOrder: json['sortOrder'] as int,
+    exerciseVolumeKg: (json['exerciseVolumeKg'] as num?)?.toDouble() ?? 0,
+    completed: json['completed'] as bool? ?? true,
+    sets: ((json['sets'] as List?) ?? const [])
         .map((e) => LogSet.fromJson(e as Map<String, dynamic>))
         .toList(),
   );
 
-  final int orderNo;
   final String exerciseId;
 
   /// Tên lúc ghi; không đổi khi bài trong thư viện đổi tên hay bị ẩn.
-  final String exerciseName;
+  final String name;
+  final int sortOrder;
+  final double exerciseVolumeKg;
+  final bool completed;
   final List<LogSet> sets;
 }
 
-/// Phần chung của danh sách và chi tiết.
+/// Một dòng của `GET /workout-logs`.
 class LogSummary {
   const LogSummary({
     required this.id,
-    this.scheduleId,
-    required this.workoutDate,
-    required this.workoutName,
-    this.programName,
-    this.startedAt,
-    this.endedAt,
-    required this.exerciseCount,
-    required this.setCount,
-    required this.totalReps,
-    required this.totalVolumeKg,
-    this.revision = 1,
-    this.updatedAt,
-    bool? free,
-  }) : free = free ?? scheduleId == null;
+    required this.title,
+    required this.completedAt,
+    this.serverWorkoutDate,
+    this.durationSeconds = 0,
+    this.totalVolumeKg = 0,
+    this.completedSets = 0,
+    this.plannedSets = 0,
+    this.prCount = 0,
+  });
 
   factory LogSummary.fromJson(Map<String, dynamic> json) => LogSummary(
-    id: json['id'] as String,
-    scheduleId: json['scheduleId'] as String?,
-    workoutDate: parseIsoDate(json['workoutDate'] as String),
-    workoutName: json['workoutName'] as String,
-    programName: json['programName'] as String?,
-    startedAt: _instant(json['startedAt']),
-    endedAt: _instant(json['endedAt']),
-    exerciseCount: json['exerciseCount'] as int,
-    setCount: json['setCount'] as int,
-    totalReps: json['totalReps'] as int,
-    totalVolumeKg: (json['totalVolumeKg'] as num).toDouble(),
-    revision: (json['revision'] as num?)?.toInt() ?? 1,
-    updatedAt: _instant(json['updatedAt']),
-    free: json['free'] as bool?,
+    id: (json['id'] ?? json['workoutLogId']) as String,
+    title: json['title'] as String,
+    completedAt: DateTime.parse(json['completedAt'] as String).toLocal(),
+    serverWorkoutDate: json['workoutDate'] is String
+        ? parseIsoDate(json['workoutDate'] as String)
+        : null,
+    durationSeconds: (json['durationSeconds'] as num?)?.toInt() ?? 0,
+    totalVolumeKg: (json['totalVolumeKg'] as num?)?.toDouble() ?? 0,
+    completedSets: (json['completedSets'] as num?)?.toInt() ?? 0,
+    plannedSets: (json['plannedSets'] as num?)?.toInt() ?? 0,
+    prCount: (json['prCount'] as num?)?.toInt() ?? 0,
   );
 
   final String id;
-  final String? scheduleId;
-
-  /// Ngày của lịch (theo múi giờ user), kể cả khi ghi muộn.
-  final DateTime workoutDate;
-  final String workoutName;
-
-  /// null với buổi tập tự do (docs/42 §4).
-  final String? programName;
-  final DateTime? startedAt;
-  final DateTime? endedAt;
-  final int exerciseCount;
-  final int setCount;
-  final int totalReps;
-
-  /// Σ reps × kg, chỉ tạ ngoài.
+  final String title;
+  final DateTime completedAt;
+  final int durationSeconds;
   final double totalVolumeKg;
+  final int completedSets;
+  final int plannedSets;
+  final int prCount;
 
-  /// Phiên bản để sửa/xóa an toàn (409 VERSION_CONFLICT nếu lệch).
-  final int revision;
-  final DateTime? updatedAt;
+  /// Ngày tập do server tính (`workoutDate`, múi giờ user); thiếu thì suy từ giờ máy.
+  final DateTime? serverWorkoutDate;
 
-  /// Tập tự do: không gắn lịch/giáo án.
-  final bool free;
+  DateTime get workoutDate =>
+      serverWorkoutDate ??
+      DateTime.utc(completedAt.year, completedAt.month, completedAt.day);
 
-  /// Nhãn nguồn của buổi: tên giáo án hoặc "Tự do".
-  String get sourceLabel => free ? 'Tự do' : (programName ?? '');
-
-  /// Số phút giữa bắt đầu và kết thúc; null nếu thiếu một trong hai.
-  int? get durationMinutes => startedAt != null && endedAt != null
-      ? endedAt!.difference(startedAt!).inMinutes
-      : null;
+  int get durationMinutes => (durationSeconds / 60).round();
 }
 
-/// Loại kỷ lục cá nhân (docs/42 §3 F4).
+/// Loại kỷ lục cá nhân (D6).
 enum RecordType {
   maxWeight('MAX_WEIGHT'),
   est1Rm('EST_1RM'),
-  maxReps('MAX_REPS');
+  maxReps('MAX_REPS'),
+  maxVolume('MAX_VOLUME');
 
   const RecordType(this.code);
   final String code;
@@ -137,12 +133,14 @@ enum RecordType {
     maxWeight => 'Tạ cao nhất',
     est1Rm => '1RM ước tính',
     maxReps => 'Nhiều lần nhất',
+    maxVolume => 'Khối lượng 1 hiệp',
   };
 
   String get unit => this == maxReps ? 'lần' : 'kg';
 }
 
-/// Kỷ lục lập được trong một buổi: `previousValue` là mức tốt nhất trước đó.
+/// Kỷ lục lập được trong một buổi. `previousValue == null` là lần đầu tập bài đó:
+/// không hiện huy hiệu "PR mới" (D6).
 class LogRecord {
   const LogRecord({
     required this.exerciseId,
@@ -150,6 +148,7 @@ class LogRecord {
     required this.type,
     required this.value,
     this.previousValue,
+    this.isNew = true,
   });
 
   static LogRecord? tryFromJson(Map<String, dynamic> json) {
@@ -161,6 +160,7 @@ class LogRecord {
       type: type,
       value: (json['value'] as num).toDouble(),
       previousValue: (json['previousValue'] as num?)?.toDouble(),
+      isNew: json['isNew'] as bool? ?? true,
     );
   }
 
@@ -169,36 +169,70 @@ class LogRecord {
   final RecordType type;
   final double value;
   final double? previousValue;
+  final bool isNew;
+
+  /// Huy hiệu chỉ khi vượt mức cũ thật sự.
+  bool get showBadge => isNew && previousValue != null;
 }
 
+/// Chi tiết buổi tập: kết quả finish (201) và `GET /workout-logs/{id}`.
 class LogDetail {
   const LogDetail({
-    required this.summary,
+    required this.id,
+    required this.title,
+    this.startedAt,
+    required this.completedAt,
+    this.durationSeconds = 0,
+    this.totalVolumeKg = 0,
+    this.estimatedCaloriesKcal,
+    this.completedSets = 0,
+    this.plannedSets = 0,
     this.note,
-    required this.exercises,
+    this.exercises = const [],
     this.records = const [],
   });
 
   factory LogDetail.fromJson(Map<String, dynamic> json) => LogDetail(
-    summary: LogSummary.fromJson(json),
+    id: json['workoutLogId'] as String? ?? json['id'] as String,
+    title: json['title'] as String,
+    startedAt: json['startedAt'] == null
+        ? null
+        : DateTime.parse(json['startedAt'] as String).toLocal(),
+    completedAt: DateTime.parse(json['completedAt'] as String).toLocal(),
+    durationSeconds: (json['durationSeconds'] as num?)?.toInt() ?? 0,
+    totalVolumeKg: (json['totalVolumeKg'] as num?)?.toDouble() ?? 0,
+    estimatedCaloriesKcal: (json['estimatedCaloriesKcal'] as num?)?.toDouble(),
+    completedSets: (json['completedSets'] as num?)?.toInt() ?? 0,
+    plannedSets: (json['plannedSets'] as num?)?.toInt() ?? 0,
     note: json['note'] as String?,
-    exercises: (json['exercises'] as List)
-        .map((e) => LogExercise.fromJson(e as Map<String, dynamic>))
-        .toList(),
+    exercises: [
+      for (final e in (json['exercises'] as List? ?? const []))
+        LogExercise.fromJson(e as Map<String, dynamic>),
+    ],
     records: [
-      for (final r in (json['records'] as List? ?? const []))
+      for (final r in (json['personalRecords'] as List? ?? const []))
         ?LogRecord.tryFromJson(r as Map<String, dynamic>),
     ],
   );
 
-  final LogSummary summary;
+  final String id;
+  final String title;
+  final DateTime? startedAt;
+  final DateTime completedAt;
+  final int durationSeconds;
+  final double totalVolumeKg;
+
+  /// Ước tính theo MET (D5); null khi chưa có cân nặng.
+  final double? estimatedCaloriesKcal;
+  final int completedSets;
+  final int plannedSets;
   final String? note;
   final List<LogExercise> exercises;
-
-  /// Kỷ lục lập được ở buổi này (rỗng nếu không có).
   final List<LogRecord> records;
 
-  String get id => summary.id;
+  /// Kỷ lục thật sự mới (có mức cũ để so sánh).
+  List<LogRecord> get badgeRecords =>
+      records.where((r) => r.showBadge).toList();
 }
 
 class LogPage {
@@ -210,12 +244,12 @@ class LogPage {
   });
 
   factory LogPage.fromJson(Map<String, dynamic> json) => LogPage(
-    items: (json['items'] as List)
+    items: ((json['content'] ?? json['items']) as List)
         .map((e) => LogSummary.fromJson(e as Map<String, dynamic>))
         .toList(),
-    page: json['page'] as int,
-    totalItems: json['totalItems'] as int,
-    hasNext: json['hasNext'] as bool,
+    page: json['page'] as int? ?? 0,
+    totalItems: json['totalElements'] as int? ?? 0,
+    hasNext: json['hasNext'] as bool? ?? false,
   );
 
   final List<LogSummary> items;
@@ -223,20 +257,3 @@ class LogPage {
   final int totalItems;
   final bool hasNext;
 }
-
-/// Giới hạn kỹ thuật, khớp backend (docs/04 BR-W08, docs/18).
-abstract final class LogLimits {
-  static const maxExercises = 20;
-  static const maxSets = 20;
-  static const repsMin = 1;
-  static const repsMax = 1000;
-  static const weightMax = 999.99;
-  static const noteMax = 1000;
-  static const workoutNameMax = 100;
-
-  /// Tập tự do chỉ ghi lùi được tối đa chừng này ngày (docs/42 §3 F1).
-  static const freeBackDays = 30;
-}
-
-DateTime? _instant(Object? value) =>
-    value == null ? null : DateTime.parse(value as String).toLocal();

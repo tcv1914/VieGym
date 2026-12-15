@@ -1,0 +1,13 @@
+{
+  "_notes": "Áp tuần tự trên tập thiết bị hiện tại. Mỗi rule: name_pattern (regex trên tên EN chữ thường), requires_any (tập hiện tại phải chứa ít nhất một mã), requires_none (tập hiện tại không được chứa mã nào), add, remove. Raw nguồn thường chỉ ghi 1 thiết bị; rule bổ sung thiết bị bắt buộc còn lại (ghế, xà...).",
+  "rules": [
+    {"id": "smith", "name_pattern": "\\bsmith\\b", "requires_any": ["BARBELL", "MACHINE"], "add": ["SMITH_MACHINE"], "remove": ["BARBELL", "MACHINE"]},
+    {"id": "ez_bar", "name_pattern": "\\be[- ]?z\\b", "requires_any": ["BARBELL"], "add": ["EZ_BAR"], "remove": ["BARBELL"]},
+    {"id": "leg_press", "name_pattern": "leg press", "requires_any": ["MACHINE", "BODYWEIGHT"], "add": ["LEG_PRESS"], "remove": ["MACHINE", "BODYWEIGHT"]},
+    {"id": "pull_up_bar", "name_pattern": "pull[- ]?ups?\\b|chin[- ]?ups?\\b|\\bchins\\b|mixed grip chin|muscle[- ]?up|\\bhanging\\b", "requires_any": ["BODYWEIGHT"], "add": ["PULL_UP_BAR"], "remove": ["BODYWEIGHT"]},
+    {"id": "bench_dip", "name_pattern": "bench dips?|dips? (on|between) (a )?bench|three bench dips", "requires_any": ["BODYWEIGHT"], "add": ["BENCH"], "remove": ["BODYWEIGHT"]},
+    {"id": "dip_station", "name_pattern": "\\bdips?\\b", "requires_any": ["BODYWEIGHT"], "requires_none": ["BENCH"], "add": ["DIP_STATION"], "remove": ["BODYWEIGHT"]},
+    {"id": "incline_decline", "name_pattern": "\\b(incline|decline)\\b", "requires_any": ["BARBELL", "DUMBBELL", "SMITH_MACHINE", "EZ_BAR", "KETTLEBELL", "CABLE_MACHINE"], "requires_none": ["ADJUSTABLE_BENCH"], "add": ["ADJUSTABLE_BENCH"], "remove": []},
+    {"id": "flat_bench", "name_pattern": "bench press|chest press|\\bbench\\b|\\bseated\\b|\\blying\\b|\\bflyes?\\b|\\bfly\\b|pullover|skull ?crusher|\\bpreacher\\b", "requires_any": ["BARBELL", "DUMBBELL", "SMITH_MACHINE", "EZ_BAR"], "requires_none": ["BENCH", "ADJUSTABLE_BENCH"], "add": ["BENCH"], "remove": []}
+  ]
+}

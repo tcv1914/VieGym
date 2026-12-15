@@ -1,26 +1,26 @@
 package com.viegym.backend.common.exception;
 
-import com.fasterxml.jackson.annotation.JsonAnyGetter;
-import com.fasterxml.jackson.annotation.JsonInclude;
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 
-@JsonInclude(JsonInclude.Include.NON_NULL)
+/**
+ * Body lỗi theo API_specs.md §1.5. {@code data} là null, trừ khi lỗi có thông tin bổ sung
+ * (ví dụ {@code workoutLogId}, {@code retryAfterSeconds}) thì các trường đó nằm trong {@code data}.
+ */
 public record ApiError(
+    boolean success,
     String code,
     String message,
-    Map<String, String> fieldErrors,
-    Instant timestamp,
-    String path,
-    /** Trải phẳng vào body, ví dụ {@code "workoutLogId": "uuid"}. */
-    @JsonAnyGetter
-    Map<String, Object> details
+    Map<String, Object> data,
+    List<FieldIssue> errors,
+    String correlationId,
+    Instant timestamp
 ) {
-    public ApiError(String code, String message, Map<String, String> fieldErrors, Instant timestamp, String path) {
-        this(code, message, fieldErrors, timestamp, path, null);
+    public record FieldIssue(String field, String code, String message) {
     }
 
-    public static ApiError of(String code, String message, String path) {
-        return new ApiError(code, message, null, Instant.now(), path);
+    public static ApiError of(String code, String message, String correlationId) {
+        return new ApiError(false, code, message, null, List.of(), correlationId, Instant.now());
     }
 }

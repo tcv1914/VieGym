@@ -1,0 +1,21 @@
+{
+ "count": 2,
+ "dataset": "muscle_groups",
+ "items": [
+  {
+   "code": "CHEST",
+   "nameEn": "Chest",
+   "nameVi": "Ngực",
+   "region": "CHEST",
+   "sortOrder": 1
+  },
+  {
+   "code": "TRICEPS",
+   "nameEn": "Triceps",
+   "nameVi": "Tay sau",
+   "region": "ARMS",
+   "sortOrder": 10
+  }
+ ],
+ "version": "v1"
+}

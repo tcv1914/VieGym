@@ -1,11 +1,14 @@
-// API client cho trang quản trị (docs/31 §5).
-// Token chỉ giữ trong bộ nhớ: tải lại trang thì đăng nhập lại (không lưu refresh token vào
-// localStorage). Access token hết hạn → tự refresh đúng một lần rồi gửi lại request.
+// API client cho trang quản trị (docs/31 §5, docs/51 §6).
+// Phiên admin nằm trong cookie HttpOnly (JS không đọc được); client chỉ giữ csrfToken trong bộ nhớ và
+// gửi header X-CSRF-Token cho request ghi. 401 / 403 CSRF_INVALID → refresh đúng một lần rồi gửi lại.
 
 export interface ApiErrorBody {
   code?: string;
   message?: string;
-  fieldErrors?: Record<string, string>;
+  /** Chi tiết riêng của từng lỗi (vd. currentRevision, workoutLogId). */
+  data?: Record<string, unknown> | null;
+  errors?: { field?: string; code?: string; message?: string }[];
+  correlationId?: string;
   [key: string]: unknown;
 }
 
@@ -13,49 +16,64 @@ export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
   readonly fieldErrors: Record<string, string>;
+  readonly details: Record<string, unknown>;
+  readonly correlationId: string | undefined;
   readonly body: ApiErrorBody;
+  /** Số giây phải chờ (header Retry-After của 429), nếu có. */
+  readonly retryAfterSeconds: number | undefined;
 
-  constructor(status: number, body: ApiErrorBody) {
+  constructor(
+    status: number,
+    body: ApiErrorBody,
+    headerCorrelationId?: string | null,
+    retryAfter?: string | null,
+  ) {
     super(body.message ?? `Lỗi ${status}`);
     this.status = status;
     this.code = body.code ?? 'UNKNOWN';
-    this.fieldErrors = body.fieldErrors ?? {};
+    const fields: Record<string, string> = {};
+    for (const e of body.errors ?? []) {
+      if (e.field && !(e.field in fields)) fields[e.field] = e.message ?? e.code ?? '';
+    }
+    this.fieldErrors = fields;
+    this.details = body.data && typeof body.data === 'object' ? body.data : {};
+    this.correlationId = body.correlationId ?? headerCorrelationId ?? undefined;
     this.body = body;
+    const secs = retryAfter ? Number(retryAfter) : NaN;
+    this.retryAfterSeconds = Number.isFinite(secs) && secs > 0 ? Math.ceil(secs) : undefined;
   }
 }
 
 export interface SessionUser {
   id: string;
   email: string;
-  fullName: string;
   role: 'USER' | 'ADMIN';
+  /** Backend admin web không trả họ tên; để trống thì UI dùng email. */
+  fullName?: string;
 }
 
-interface TokenResponse {
-  accessToken: string;
-  refreshToken: string;
-  user: SessionUser;
+interface AuthData {
+  admin: SessionUser;
+  csrfToken?: string;
 }
-
-interface Session {
-  accessToken: string;
-  refreshToken: string;
-  user: SessionUser;
-}
-
-export const NOT_ADMIN = 'NOT_ADMIN';
 
 type FetchFn = typeof fetch;
 
+const AUTH = '/api/v1/admin/auth';
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+
 export class ApiClient {
-  private session: Session | null = null;
+  // Token đăng nhập nằm trong cookie HttpOnly; trong bộ nhớ chỉ có csrfToken.
+  private csrfToken: string | null = null;
+  private currentUser: SessionUser | null = null;
   private refreshing: Promise<boolean> | null = null;
+  private bootstrapping: Promise<SessionUser | null> | null = null;
   private readonly listeners = new Set<(user: SessionUser | null) => void>();
 
   constructor(private readonly fetchFn: FetchFn = (...args) => fetch(...args)) {}
 
   get user(): SessionUser | null {
-    return this.session?.user ?? null;
+    return this.currentUser;
   }
 
   onSessionChange(listener: (user: SessionUser | null) => void): () => void {
@@ -63,21 +81,45 @@ export class ApiClient {
     return () => this.listeners.delete(listener);
   }
 
-  /** Chỉ nhận ADMIN; USER đăng nhập được ở backend nhưng bị đăng xuất ngay ở đây. */
   async login(email: string, password: string): Promise<SessionUser> {
-    const tokens = await this.send<TokenResponse>('POST', '/api/v1/auth/login', { email, password }, false);
-    if (tokens.user.role !== 'ADMIN') {
-      await this.revoke(tokens.refreshToken);
-      throw new ApiError(403, { code: NOT_ADMIN, message: 'Tài khoản không có quyền quản trị' });
-    }
-    this.setSession({ accessToken: tokens.accessToken, refreshToken: tokens.refreshToken, user: tokens.user });
-    return tokens.user;
+    const data = await this.send<AuthData>('POST', `${AUTH}/login`, { email, password });
+    this.csrfToken = data.csrfToken ?? null;
+    this.setUser(data.admin);
+    return data.admin;
   }
 
+  /**
+   * Khởi động app: refresh (đọc cookie refresh, lấy lại csrfToken sau khi tải trang) rồi hỏi danh tính.
+   * Không có phiên hợp lệ → null (hiện màn đăng nhập).
+   */
+  bootstrap(): Promise<SessionUser | null> {
+    // Dùng chung một lần chạy (StrictMode gắn effect hai lần; refresh token xoay vòng nên không gọi hai lần).
+    this.bootstrapping ??= this.doBootstrap().finally(() => {
+      this.bootstrapping = null;
+    });
+    return this.bootstrapping;
+  }
+
+  private async doBootstrap(): Promise<SessionUser | null> {
+    if (!(await this.refresh())) return null;
+    try {
+      const data = await this.send<{ admin: SessionUser }>('GET', `${AUTH}/session`);
+      this.setUser(data.admin);
+      return data.admin;
+    } catch {
+      this.clear();
+      return null;
+    }
+  }
+
+  /** Luôn xóa trạng thái ở client, kể cả khi máy chủ lỗi hoặc mất mạng. */
   async logout(): Promise<void> {
-    const refresh = this.session?.refreshToken;
-    this.setSession(null);
-    if (refresh) await this.revoke(refresh);
+    try {
+      await this.send('POST', `${AUTH}/logout`);
+    } catch {
+      // Logout idempotent; lỗi không chặn việc rời phiên ở client.
+    }
+    this.clear();
   }
 
   get<T>(path: string): Promise<T> {
@@ -92,42 +134,49 @@ export class ApiClient {
     return this.request<T>('PUT', path, body);
   }
 
+  patch<T>(path: string, body: unknown): Promise<T> {
+    return this.request<T>('PATCH', path, body);
+  }
+
+  delete<T>(path: string): Promise<T> {
+    return this.request<T>('DELETE', path);
+  }
+
   private async request<T>(method: string, path: string, body?: unknown): Promise<T> {
     try {
-      return await this.send<T>(method, path, body, true);
+      return await this.send<T>(method, path, body);
     } catch (e) {
-      // Access token hết hạn hoặc phiên bị thu hồi: thử refresh một lần.
-      if (e instanceof ApiError && e.status === 401 && this.session && (await this.refresh())) {
-        try {
-          return await this.send<T>(method, path, body, true);
-        } catch (retry) {
-          if (retry instanceof ApiError && retry.status === 401) this.setSession(null);
-          throw retry;
+      const retryable =
+        e instanceof ApiError && (e.status === 401 || (e.status === 403 && e.code === 'CSRF_INVALID'));
+      if (retryable) {
+        // Access cookie hết hạn / csrfToken lệch: refresh một lần rồi gửi lại đúng một lần.
+        if (await this.refresh()) {
+          try {
+            return await this.send<T>(method, path, body);
+          } catch (retry) {
+            if (retry instanceof ApiError && retry.status === 401) this.clear();
+            throw retry;
+          }
         }
+        throw e;
       }
       // Bị khóa giữa chừng: kết thúc phiên ở client.
-      if (e instanceof ApiError && (e.status === 401 || e.code === 'ACCOUNT_LOCKED')) this.setSession(null);
+      if (e instanceof ApiError && e.code === 'ACCOUNT_LOCKED') this.clear();
       throw e;
     }
   }
 
-  /** Nhiều request cùng gặp 401 chỉ refresh một lần (refresh token xoay vòng, BR-A04). */
+  /** Nhiều request cùng gặp 401 chỉ refresh một lần (refresh token xoay vòng). */
   private refresh(): Promise<boolean> {
     if (!this.refreshing) {
-      const current = this.session;
       this.refreshing = (async () => {
-        if (!current) return false;
         try {
-          const tokens = await this.send<TokenResponse>('POST', '/api/v1/auth/refresh',
-            { refreshToken: current.refreshToken }, false);
-          if (tokens.user.role !== 'ADMIN') {
-            this.setSession(null);
-            return false;
-          }
-          this.setSession({ accessToken: tokens.accessToken, refreshToken: tokens.refreshToken, user: tokens.user });
+          const data = await this.send<AuthData>('POST', `${AUTH}/refresh`);
+          this.csrfToken = data.csrfToken ?? null;
+          this.setUser(data.admin);
           return true;
         } catch {
-          this.setSession(null);
+          this.clear();
           return false;
         } finally {
           this.refreshing = null;
@@ -137,23 +186,16 @@ export class ApiClient {
     return this.refreshing;
   }
 
-  private async revoke(refreshToken: string): Promise<void> {
-    try {
-      await this.send('POST', '/api/v1/auth/logout', { refreshToken }, false);
-    } catch {
-      // Logout idempotent; lỗi mạng không chặn việc xóa phiên ở client.
-    }
-  }
-
-  private async send<T>(method: string, path: string, body: unknown, auth: boolean): Promise<T> {
+  private async send<T>(method: string, path: string, body?: unknown): Promise<T> {
     const headers: Record<string, string> = { Accept: 'application/json' };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
-    if (auth && this.session) headers.Authorization = `Bearer ${this.session.accessToken}`;
+    if (!SAFE_METHODS.has(method) && this.csrfToken) headers['X-CSRF-Token'] = this.csrfToken;
     let response: Response;
     try {
       response = await this.fetchFn(path, {
         method,
         headers,
+        credentials: 'include',
         body: body === undefined ? undefined : JSON.stringify(body),
       });
     } catch {
@@ -171,15 +213,29 @@ export class ApiClient {
     }
     if (!response.ok) {
       const errorBody = (json && typeof json === 'object' ? json : {}) as ApiErrorBody;
-      throw new ApiError(response.status, errorBody);
+      throw new ApiError(
+        response.status,
+        errorBody,
+        response.headers?.get('X-Correlation-Id'),
+        response.headers?.get('Retry-After'),
+      );
+    }
+    // Envelope {success, message, data}: trả riêng `data`.
+    if (json && typeof json === 'object' && typeof (json as { success?: unknown }).success === 'boolean') {
+      return (json as { data: T }).data;
     }
     return json as T;
   }
 
-  private setSession(session: Session | null) {
-    if (session === null && this.session === null) return;
-    this.session = session;
-    for (const listener of this.listeners) listener(session?.user ?? null);
+  private clear() {
+    this.csrfToken = null;
+    this.setUser(null);
+  }
+
+  private setUser(user: SessionUser | null) {
+    if (user === null && this.currentUser === null) return;
+    this.currentUser = user;
+    for (const listener of this.listeners) listener(user);
   }
 }
 
@@ -195,6 +251,10 @@ export function describeError(e: unknown): string {
         return 'Bạn không có quyền thực hiện chức năng này.';
       case 'ACCOUNT_LOCKED':
         return 'Tài khoản đã bị khóa.';
+      case 'RATE_LIMITED':
+        return e.retryAfterSeconds
+          ? `Thử quá nhiều lần. Vui lòng thử lại sau ${e.retryAfterSeconds} giây.`
+          : 'Thử quá nhiều lần. Vui lòng thử lại sau ít phút.';
       default:
         return e.message;
     }

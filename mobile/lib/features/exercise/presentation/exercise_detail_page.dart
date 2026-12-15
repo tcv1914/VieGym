@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_spacing.dart';
 import '../../../core/ui/gym_ui.dart';
 import '../../workout/progress/presentation/progress_section.dart';
 import '../application/exercise_list_controller.dart';
 import '../data/exercise_models.dart';
 import 'exercise_info.dart';
+import 'exercise_widgets.dart';
 
 /// Tải theo ID mỗi lần mở; bài bị ẩn sau khi danh sách đã tải → backend trả 404, hiện thông báo.
 class ExerciseDetailPage extends ConsumerWidget {
@@ -19,7 +22,6 @@ class ExerciseDetailPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final detail = ref.watch(exerciseDetailProvider(id));
-    final filters = ref.watch(exerciseFiltersProvider).value;
     return GymScaffold(
       appBar: GymAppBar(eyebrow: 'CHI TIẾT ĐỘNG TÁC', title: title),
       body: detail.when(
@@ -27,7 +29,7 @@ class ExerciseDetailPage extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => GymStateView(
           icon: Icons.error_outline_rounded,
-          accent: Theme.of(context).colorScheme.error,
+          accent: AppColors.error,
           message: error.toString(),
           action: FilledButton.icon(
             onPressed: () => ref.invalidate(exerciseDetailProvider(id)),
@@ -35,45 +37,65 @@ class ExerciseDetailPage extends ConsumerWidget {
             label: const Text('Thử lại'),
           ),
         ),
-        data: (d) => _Content(detail: d, filters: filters),
+        data: (d) => _Content(detail: d),
       ),
     );
   }
 }
 
 class _Content extends StatelessWidget {
-  const _Content({required this.detail, required this.filters});
+  const _Content({required this.detail});
 
   final ExerciseDetail detail;
-  final ExerciseFilters? filters;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final textTheme = Theme.of(context).textTheme;
     final s = detail.summary;
+    const gap = SizedBox(height: 14);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screenH,
+        AppSpacing.lg,
+        AppSpacing.screenH,
+        AppSpacing.x3,
+      ),
       children: [
-        ExerciseOverviewCard(detail: detail, filters: filters),
-        const SizedBox(height: 14),
+        ExerciseOverviewCard(
+          detail: detail,
+          trailing: ExerciseFavoriteButton(
+            exerciseId: s.id,
+            favorite: s.favorite,
+          ),
+        ),
+        if (detail.description != null) ...[
+          gap,
+          ExerciseDescriptionCard(text: detail.description!),
+        ],
+        gap,
         ExerciseStepsCard(steps: detail.steps),
         if (detail.commonMistakes.isNotEmpty) ...[
-          const SizedBox(height: 14),
+          gap,
           ExerciseMistakesCard(mistakes: detail.commonMistakes),
         ],
-        const SizedBox(height: 14),
+        if (detail.safetyNotes.isNotEmpty) ...[
+          gap,
+          ExerciseSafetyCard(notes: detail.safetyNotes),
+        ],
+        gap,
+        ExerciseEquipmentCard(equipment: s.equipment),
+        gap,
         ProgressSection(exerciseId: s.id),
-        const SizedBox(height: 14),
+        gap,
+        _Alternatives(exerciseId: s.id),
+        gap,
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: scheme.surfaceContainerLowest,
+            color: AppColors.surfaceNested,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: scheme.outlineVariant.withValues(alpha: 0.5),
-            ),
+            border: Border.all(color: AppColors.borderSubtle),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -81,21 +103,91 @@ class _Content extends StatelessWidget {
               if (detail.contentSource != null) ...[
                 Text(
                   'Nguồn nội dung: ${detail.contentSource}',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: AppColors.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 6),
               ],
               Text(
                 'Hướng dẫn mang tính tham khảo, không thay thế chỉ dẫn của huấn luyện viên.',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
+                style: textTheme.bodySmall?.copyWith(
+                  color: AppColors.textSecondary,
                   fontStyle: FontStyle.italic,
                 ),
               ),
             ],
           ),
+        ),
+      ],
+    );
+  }
+}
+
+/// "Bài thay thế" từ `/exercises/{id}/alternatives`.
+class _Alternatives extends ConsumerWidget {
+  const _Alternatives({required this.exerciseId});
+
+  final String exerciseId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final alternatives = ref.watch(exerciseAlternativesProvider(exerciseId));
+    final textTheme = Theme.of(context).textTheme;
+    final muted = textTheme.bodyMedium?.copyWith(
+      color: AppColors.textSecondary,
+    );
+    return Column(
+      key: const Key('exercise-alternatives'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Padding(
+          padding: EdgeInsets.only(bottom: AppSpacing.sm),
+          child: GymSectionHeader(
+            icon: Icons.swap_horiz_rounded,
+            title: 'Bài thay thế',
+          ),
+        ),
+        ...alternatives.when(
+          skipLoadingOnRefresh: !alternatives.hasError,
+          loading: () => const [
+            Padding(
+              padding: EdgeInsets.all(AppSpacing.lg),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+          ],
+          error: (e, _) => [
+            Row(
+              children: [
+                Expanded(
+                  child: Text('Không tải được bài thay thế.', style: muted),
+                ),
+                TextButton(
+                  onPressed: () =>
+                      ref.invalidate(exerciseAlternativesProvider(exerciseId)),
+                  child: const Text('Thử lại'),
+                ),
+              ],
+            ),
+          ],
+          data: (items) => items.isEmpty
+              ? [Text('Chưa có bài thay thế phù hợp.', style: muted)]
+              : [
+                  for (final e in items)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: ExerciseCard(
+                        key: Key('alternative-${e.id}'),
+                        exercise: e,
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                ExerciseDetailPage(id: e.id, title: e.name),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
         ),
       ],
     );

@@ -1,9 +1,7 @@
 package com.viegym.backend.dashboard;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.viegym.backend.health.entity.Goal;
-import com.viegym.backend.meal.dto.MealDtos.Nutrients;
-import com.viegym.backend.workout.dto.CalendarDtos.Streak;
+import com.viegym.backend.weight.WeightLogDtos.Direction;
 import com.viegym.backend.workout.entity.ScheduleStatus;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -12,41 +10,37 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
 
-/** Response của GET /dashboard (docs/05 §11, docs/25). Mọi khối luôn có mặt; thiếu dữ liệu → null/0/rỗng. */
+/** GET /dashboard (API_specs.md dòng 927–968, docs/52 D6). Mọi khối luôn có mặt; thiếu dữ liệu → null/rỗng. */
 public final class DashboardDtos {
     private DashboardDtos() {
     }
 
-    public record DashboardView(LocalDate date, String timezone, Health health, Nutrition nutrition,
-                                Training training, Instant generatedAt) {
+    public record DashboardView(LocalDate date, Nutrition nutrition, Workout workout, Body body,
+                                List<Object> recommendations, List<MissingData> missingData, Instant generatedAt) {
+    }
+
+    public enum MissingData {
+        HEALTH_PROFILE,
+        MEAL_PLAN,
+        WORKOUT_SCHEDULE
+    }
+
+    public record Macros(BigDecimal caloriesKcal, BigDecimal proteinG, BigDecimal carbsG, BigDecimal fatG) {
     }
 
     /**
-     * {@code hasProfile=false} → các trường còn lại null. {@code latestWeightLog} là bản ghi cân nặng có
-     * ngày đo mới nhất (null khi chưa ghi); {@code weightKg} vẫn là cân nặng của hồ sơ (BR-H02).
+     * {@code target}: NutritionTarget hiện hành (null nếu chưa có/INCOMPLETE). {@code consumed}: tổng các món đã
+     * đánh dấu ăn trong thực đơn ngày; null khi ngày đó chưa có thực đơn. {@code remaining} = target − consumed
+     * (âm = vượt), null khi thiếu một trong hai.
      */
-    public record Health(boolean hasProfile, BigDecimal weightKg, BigDecimal heightCm, BigDecimal bmi, Goal goal,
-                         WeightLogRef latestWeightLog) {
-    }
-
-    public record WeightLogRef(LocalDate logDate, BigDecimal weightKg) {
+    public record Nutrition(Macros target, Macros consumed, Macros remaining, boolean hasMealPlan) {
     }
 
     /**
-     * Lấy nguyên từ thực đơn ngày (docs/23 §3). {@code targets}/{@code remaining} null khi chưa có
-     * mục tiêu; {@code remaining} âm = vượt. Mục tiêu là mục tiêu hiện tại (NUT-BR09).
+     * {@code today}: lịch của {@code date} (kể cả đã hủy). {@code next}: buổi PLANNED sớm nhất từ hôm nay thực
+     * (30 ngày). {@code completion}: cửa sổ 3 ngày kết thúc ở {@code date}.
      */
-    public record Nutrition(int entryCount, Nutrients totals, Nutrients targets, Nutrients remaining,
-                            Instant targetsCalculatedAt, Nutrients eatenTotals, Nutrients eatenRemaining) {
-    }
-
-    /**
-     * {@code today}: lịch của {@code date} (kể cả đã hủy). {@code week}: tuần thứ Hai–Chủ nhật chứa
-     * {@code date}. {@code next}: buổi SCHEDULED sớm nhất từ hôm nay <b>thực</b> trong 30 ngày, không
-     * phụ thuộc {@code date}. {@code streak}: chuỗi ngày tập (BR-W16) theo hôm nay thực, cũng không phụ
-     * thuộc {@code date}.
-     */
-    public record Training(List<ScheduleRef> today, WeekStats week, ScheduleRef next, Streak streak) {
+    public record Workout(List<ScheduleRef> today, ScheduleRef next, Completion completion) {
     }
 
     public record ScheduleRef(UUID scheduleId, LocalDate scheduledDate,
@@ -55,9 +49,14 @@ public final class DashboardDtos {
     }
 
     /**
-     * {@code scheduled} = số lịch không hủy (mẫu số); {@code completed} ⊂ scheduled;
-     * {@code cancelled} chỉ để hiển thị, không vào mẫu số.
+     * {@code scheduledEligible} = lịch COMPLETED + lịch MISSED (quá cutoff + grace 4 giờ, docs/53 D1);
+     * loại CANCELLED và lịch chưa đến hạn. {@code rate} 2 chữ số, null khi mẫu số 0.
      */
-    public record WeekStats(LocalDate from, LocalDate to, int scheduled, int completed, int cancelled) {
+    public record Completion(LocalDate windowFrom, LocalDate windowTo, int scheduledEligible, int completedEligible,
+                             BigDecimal rate) {
+    }
+
+    /** {@code trend}: hướng 30 ngày của weight log, null khi dưới 2 điểm. */
+    public record Body(BigDecimal currentWeightKg, BigDecimal bmi, Direction trend) {
     }
 }

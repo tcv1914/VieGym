@@ -1,4 +1,5 @@
 import '../../../../core/format/number_format.dart';
+import '../../../exercise/data/exercise_models.dart';
 import '../../log/presentation/log_format.dart';
 import '../data/program_models.dart';
 
@@ -11,6 +12,7 @@ class ProgramDraft {
   ProgramDraft({
     this.programId,
     this.version,
+    this.programType = ProgramType.custom,
     this.name = '',
     this.description = '',
     List<DraftDay>? days,
@@ -19,6 +21,7 @@ class ProgramDraft {
   factory ProgramDraft.fromDetail(ProgramDetail p) => ProgramDraft(
     programId: p.id,
     version: p.version,
+    programType: p.programType,
     name: p.name,
     description: p.description ?? '',
     days: [
@@ -26,15 +29,26 @@ class ProgramDraft {
         DraftDay(
           id: d.id,
           name: d.name,
+          note: d.note ?? '',
           exercises: [
             for (final e in d.exercises)
               DraftExercise(
+                id: e.id,
                 exerciseId: e.exerciseId,
                 exerciseName: e.exerciseName,
                 thumbnailUrl: e.thumbnailUrl,
                 active: e.exerciseActive,
                 sets: '${e.targetSets}',
-                reps: '${e.targetReps}',
+                byDuration: e.isDuration,
+                reps: e.targetRepsMin == null ? '' : '${e.targetRepsMin}',
+                repsMax: e.targetRepsMax == null || e.targetRepsMax == e.targetRepsMin
+                    ? ''
+                    : '${e.targetRepsMax}',
+                duration: e.targetDurationSeconds == null
+                    ? ''
+                    : '${e.targetDurationSeconds}',
+                note: e.note ?? '',
+                warning: e.warning,
                 rest: '${e.restSeconds}',
                 weight: e.targetWeightKg == null
                     ? ''
@@ -48,6 +62,7 @@ class ProgramDraft {
   /// null = giáo án mới (POST).
   final String? programId;
   final int? version;
+  ProgramType programType;
   String name;
   String description;
   final List<DraftDay> days;
@@ -116,14 +131,43 @@ class ProgramDraft {
           ProgramLimits.setsMax,
           'Số hiệp',
         );
-        _range(
-          errors,
-          '$path.targetReps',
-          e.reps,
-          ProgramLimits.repsMin,
-          ProgramLimits.repsMax,
-          'Số lần',
-        );
+        if (e.byDuration) {
+          _range(
+            errors,
+            '$path.targetDurationSeconds',
+            e.duration,
+            ProgramLimits.durationMin,
+            ProgramLimits.durationMax,
+            'Thời lượng',
+            unit: ' giây',
+          );
+        } else {
+          _range(
+            errors,
+            '$path.targetRepsMin',
+            e.reps,
+            ProgramLimits.repsMin,
+            ProgramLimits.repsMax,
+            'Số lần',
+          );
+          if (e.repsMax.trim().isNotEmpty) {
+            _range(
+              errors,
+              '$path.targetRepsMax',
+              e.repsMax,
+              ProgramLimits.repsMin,
+              ProgramLimits.repsMax,
+              'Số lần tối đa',
+            );
+            final lo = parseWholeNumber(e.reps), hi = parseWholeNumber(e.repsMax);
+            if (lo != null && hi != null && hi < lo) {
+              errors['$path.targetRepsMax'] = 'Số lần tối đa phải từ $lo trở lên';
+            }
+          }
+        }
+        if (e.note.trim().length > ProgramLimits.noteMax) {
+          errors['$path.note'] = 'Ghi chú tối đa ${ProgramLimits.noteMax} ký tự';
+        }
         _range(
           errors,
           '$path.restSeconds',
@@ -160,31 +204,43 @@ class ProgramDraft {
   /// Body cho POST/PUT. Chỉ gọi khi [validate] rỗng. Không gửi userId/isTemplate/dayOrder.
   Map<String, dynamic> toJson() => {
     'name': name.trim(),
+    'programType': programType.code,
     'description': description.trim().isEmpty ? null : description.trim(),
     'version': ?version,
     'days': [
-      for (final d in days)
+      for (var i = 0; i < days.length; i++)
         {
-          'id': ?d.id,
-          'name': d.name.trim(),
+          'id': ?days[i].id,
+          'dayNumber': i + 1,
+          'name': days[i].name.trim(),
+          'note': days[i].note.trim().isEmpty ? null : days[i].note.trim(),
           'exercises': [
-            for (final e in d.exercises)
-              {
-                'exerciseId': e.exerciseId,
-                'targetSets': parseWholeNumber(e.sets),
-                'targetReps': parseWholeNumber(e.reps),
-                'restSeconds': parseWholeNumber(e.rest),
-                // Trống = chưa đặt: bỏ khóa, server lưu NULL.
-                'targetWeightKg': ?parseViDecimal(e.weight, maxDecimals: 2),
-              },
+            for (var j = 0; j < days[i].exercises.length; j++)
+              _exerciseJson(days[i].exercises[j], j + 1),
           ],
         },
     ],
   };
+
+  static Map<String, dynamic> _exerciseJson(DraftExercise e, int order) => {
+    'id': ?e.id,
+    'exerciseId': e.exerciseId,
+    'sortOrder': order,
+    'targetSets': parseWholeNumber(e.sets),
+    'targetRepsMin': e.byDuration ? null : parseWholeNumber(e.reps),
+    'targetRepsMax': e.byDuration
+        ? null
+        : parseWholeNumber(e.repsMax.trim().isEmpty ? e.reps : e.repsMax),
+    'targetDurationSeconds': e.byDuration ? parseWholeNumber(e.duration) : null,
+    'restSeconds': parseWholeNumber(e.rest),
+    'note': e.note.trim().isEmpty ? null : e.note.trim(),
+    // Trống = chưa đặt: bỏ khóa, server lưu NULL.
+    'targetWeightKg': ?parseViDecimal(e.weight, maxDecimals: 2),
+  };
 }
 
 class DraftDay {
-  DraftDay({this.id, this.name = '', List<DraftExercise>? exercises})
+  DraftDay({this.id, this.name = '', this.note = '', List<DraftExercise>? exercises})
     : key = ProgramDraft.newKey(),
       exercises = exercises ?? [];
 
@@ -193,6 +249,7 @@ class DraftDay {
   /// ID buổi đã có trên server; gửi lại để giữ buổi (lịch đã xếp vẫn trỏ vào nó).
   final String? id;
   String name;
+  String note;
   final List<DraftExercise> exercises;
 
   bool contains(String exerciseId) =>
@@ -201,27 +258,68 @@ class DraftDay {
 
 class DraftExercise {
   DraftExercise({
+    this.id,
     required this.exerciseId,
     required this.exerciseName,
     this.thumbnailUrl,
     this.active = true,
+    this.warning,
+    this.equipment,
+    this.byDuration = false,
     this.sets = '3',
     this.reps = '10',
+    this.repsMax = '',
+    this.duration = '',
+    this.note = '',
     this.rest = '60',
     this.weight = '',
   }) : key = ProgramDraft.newKey();
 
   final int key;
+
+  /// ID workout_exercise đã có trên server (PUT diff theo ID); null = bài mới.
+  final String? id;
   final String exerciseId;
   final String exerciseName;
   final String? thumbnailUrl;
   final bool active;
+
+  /// Cảnh báo của server (bài bị ẩn).
+  final String? warning;
+
+  /// Thiết bị bài cần; null = chưa biết (màn hình tải sau để cảnh báo thiếu thiết bị).
+  List<ExerciseEquipment>? equipment;
+
+  /// true: bài theo thời lượng (cardio/mobility) thay vì số lần.
+  bool byDuration;
   String sets;
+
+  /// Số lần tối thiểu; [repsMax] trống = bằng [reps].
   String reps;
+  String repsMax;
+  String duration;
+  String note;
   String rest;
 
   /// Tạ (kg) tùy chọn; trống = chưa đặt (docs/47 B3).
   String weight;
+
+  /// Đổi sang bài [to], giữ hiệp/lần/nghỉ/ghi chú/tạ và [id] dòng trên server.
+  DraftExercise replacedWith(ExerciseSummary to) => DraftExercise(
+    id: id,
+    exerciseId: to.id,
+    exerciseName: to.name,
+    thumbnailUrl: to.thumbnailUrl,
+    equipment: to.equipment,
+    byDuration: byDuration,
+    sets: sets,
+    reps: reps,
+    repsMax: repsMax,
+    duration: duration,
+    note: note,
+    rest: rest,
+    weight: weight,
+  );
 }
 
 /// "12" → 12; rỗng, số âm, có dấu chấm/phẩy → null.

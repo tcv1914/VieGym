@@ -4,14 +4,14 @@ import '../../../../core/format/date_format.dart';
 import '../../../auth/data/auth_repository.dart';
 import 'progress_models.dart';
 
-/// /api/v1/workout-records và /api/v1/exercises/{id}/progress (docs/42 §3 F4, F5).
+/// /api/v1/personal-records và /api/v1/exercises/{id}/progress (docs/42 §3 F4, F5).
 class ProgressApi {
   ProgressApi(this._auth);
 
   final AuthRepository _auth;
 
   Future<List<WorkoutRecord>> records() async => parseWorkoutRecords(
-    await _auth.authorizedRequestJson('GET', '/api/v1/workout-records'),
+    await _auth.authorizedRequestJson('GET', '/api/v1/personal-records?size=200'),
   );
 
   /// Khoảng đóng [from, to] theo ngày tập; tối đa 366 ngày.

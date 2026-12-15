@@ -1,0 +1,79 @@
+{
+ "count": 2,
+ "dataset": "exercises",
+ "items": [
+  {
+   "commonMistakes": [
+    "Lỗi một."
+   ],
+   "description": null,
+   "difficulty": "BEGINNER",
+   "equipment": [
+    {
+     "code": "BODYWEIGHT",
+     "required": true
+    }
+   ],
+   "importKey": "FREE_EXERCISE_DB:Bad_A_Valid",
+   "instructionSteps": [
+    "Bước một.",
+    "Bước hai."
+   ],
+   "media": [],
+   "movementPattern": null,
+   "muscleGroups": [
+    {
+     "code": "ABS",
+     "role": "PRIMARY"
+    }
+   ],
+   "nameEn": "Bad Batch Valid FX",
+   "nameVi": null,
+   "safetyNotes": [],
+   "searchName": "bad batch valid fx",
+   "slug": "bad-batch-valid-fx",
+   "source": "FREE_EXERCISE_DB",
+   "sourceExternalId": "Bad_A_Valid",
+   "sourceVersion": "fixture-1",
+   "verified": false,
+   "visibility": "PUBLIC"
+  },
+  {
+   "commonMistakes": [
+    "Lỗi một."
+   ],
+   "description": null,
+   "difficulty": "BEGINNER",
+   "equipment": [
+    {
+     "code": "HOVERBOARD",
+     "required": true
+    }
+   ],
+   "importKey": "FREE_EXERCISE_DB:Bad_B_Unknown",
+   "instructionSteps": [
+    "Bước một.",
+    "Bước hai."
+   ],
+   "media": [],
+   "movementPattern": null,
+   "muscleGroups": [
+    {
+     "code": "ABS",
+     "role": "PRIMARY"
+    }
+   ],
+   "nameEn": "Bad Batch Unknown FX",
+   "nameVi": null,
+   "safetyNotes": [],
+   "searchName": "bad batch unknown fx",
+   "slug": "bad-batch-unknown-fx",
+   "source": "FREE_EXERCISE_DB",
+   "sourceExternalId": "Bad_B_Unknown",
+   "sourceVersion": "fixture-1",
+   "verified": false,
+   "visibility": "PUBLIC"
+  }
+ ],
+ "version": "v1"
+}

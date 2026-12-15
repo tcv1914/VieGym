@@ -7,14 +7,16 @@ import '../../../ai/insight/application/insight_providers.dart';
 import '../../../ai/insight/presentation/training_coach_card.dart';
 import '../../../auth/presentation/logout_button.dart';
 import '../../../dashboard/application/dashboard_providers.dart';
+import '../../analytics/presentation/analytics_page.dart';
 import '../../calendar/application/calendar_providers.dart';
 import '../../calendar/presentation/month_calendar_page.dart';
-import '../../log/presentation/log_form_page.dart';
+import '../../session/presentation/active_session_banner.dart';
 import '../../log/presentation/log_history_page.dart';
 import '../../workout_widgets.dart';
 import '../application/schedule_providers.dart';
 import '../data/schedule_models.dart';
 import 'schedule_detail_page.dart';
+import 'schedule_assign_page.dart';
 import 'schedule_form_page.dart';
 
 /// Tab "Lịch tập": 7 ngày thứ Hai–Chủ nhật, nhóm theo `scheduledDate` (ngày theo múi giờ user).
@@ -47,10 +49,17 @@ class _ScheduleWeekPageState extends ConsumerState<ScheduleWeekPage> {
     setState(() => _monday = weekStart(created.item.date));
   }
 
-  /// Form tự làm mới lịch tuần/Tổng quan khi lưu; về lại đây thì không cần làm gì thêm.
-  Future<void> _freeWorkout() =>
-      Navigator.of(context)
-          .push(MaterialPageRoute(builder: (_) => const LogFormPage.free()));
+  /// MH14: xếp lịch theo thứ trong tuần cho N tuần.
+  Future<void> _assign() async {
+    final changed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => const ScheduleAssignPage()),
+    );
+    if (changed == true) {
+      ref.invalidate(weekSchedulesProvider);
+      ref.invalidate(dashboardProvider);
+      ref.invalidate(calendarMonthProvider);
+    }
+  }
 
   Future<void> _open(ScheduleItem item) async {
     await Navigator.of(
@@ -75,7 +84,7 @@ class _ScheduleWeekPageState extends ConsumerState<ScheduleWeekPage> {
         actions: [
           GymGlassAction(
             child: TextButton.icon(
-              key: const Key('open-free-workout'),
+              key: const Key('open-assign'),
               style: TextButton.styleFrom(
                 foregroundColor: Colors.white,
                 visualDensity: VisualDensity.compact,
@@ -84,9 +93,20 @@ class _ScheduleWeekPageState extends ConsumerState<ScheduleWeekPage> {
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              onPressed: _freeWorkout,
-              icon: const Icon(Icons.bolt_rounded),
-              label: const Text('Tập tự do'),
+              onPressed: _assign,
+              icon: const Icon(Icons.event_repeat_rounded),
+              label: const Text('Xếp theo thứ'),
+            ),
+          ),
+          GymGlassAction(
+            child: IconButton(
+              key: const Key('open-analytics'),
+              tooltip: 'Tiến độ & Phân tích',
+              color: Colors.white,
+              icon: const Icon(Icons.insights_rounded),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const AnalyticsPage()),
+              ),
             ),
           ),
           GymGlassAction(
@@ -216,6 +236,7 @@ class _ScheduleWeekPageState extends ConsumerState<ScheduleWeekPage> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 96),
             children: [
+              const ActiveSessionBanner(),
               const TrainingCoachCard(),
               if (list.items.isEmpty)
                 Container(
@@ -402,11 +423,8 @@ class StatusChip extends StatelessWidget {
     final (label, color) = switch (item.status) {
       ScheduleStatus.completed => ('Đã tập', GymColors.vibrantGreen),
       ScheduleStatus.cancelled => ('Đã hủy', scheme.outline),
-      ScheduleStatus.scheduled when item.isOverdue(today) => (
-        'Đã qua',
-        scheme.error,
-      ),
-      ScheduleStatus.scheduled => ('Đã xếp', GymColors.bodyBlue),
+      ScheduleStatus.missed => ('Bỏ lỡ', scheme.error),
+      ScheduleStatus.planned => ('Đã xếp', GymColors.bodyBlue),
     };
     return GymPill(label: label, color: color);
   }

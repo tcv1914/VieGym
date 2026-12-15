@@ -1,7 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api, describeError } from '../api/client';
-import type { AdminExerciseDetail, AdminExerciseItem, Difficulty, ExerciseFilters } from '../api/types';
+import {
+  DIFFICULTY_LABELS,
+  type AdminExerciseDetail,
+  type AdminExerciseItem,
+  type Difficulty,
+  type EquipmentOption,
+  type ExerciseCatalog,
+  type MuscleGroupOption,
+} from '../api/types';
 import { Alert, Modal, Pagination, StatusBadge } from '../components/common';
 import { IconDumbbell, IconEdit, IconPlus, IconSearch } from '../components/icons';
 import { useListParams } from '../components/useListParams';
@@ -14,13 +22,13 @@ function difficultyClass(d: Difficulty): string {
   return 'tag-diff-advanced';
 }
 
-const FILTER_KEYS = ['keyword', 'muscleGroup', 'active'] as const;
+const FILTER_KEYS = ['keyword', 'muscleGroupId', 'equipmentId', 'difficulty', 'visibility'] as const;
 
 export function ExercisesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { values, page, update, setPage, reset: resetFilters, hasFilters } = useListParams(FILTER_KEYS);
-  const { keyword, muscleGroup, active } = values;
-  const [filters, setFilters] = useState<ExerciseFilters | null>(null);
+  const { keyword, muscleGroupId, equipmentId, difficulty, visibility } = values;
+  const [filters, setFilters] = useState<ExerciseCatalog | null>(null);
   const [filtersError, setFiltersError] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null | undefined>(undefined);
   const [notice, setNotice] = useState<string | null>(null);
@@ -28,17 +36,22 @@ export function ExercisesPage() {
 
   const query = useMemo(() => {
     const q = new URLSearchParams();
-    if (debouncedKeyword.trim()) q.set('keyword', debouncedKeyword.trim());
-    if (muscleGroup) q.set('muscleGroup', muscleGroup);
-    if (active) q.set('active', active);
+    if (debouncedKeyword.trim()) q.set('q', debouncedKeyword.trim());
+    if (muscleGroupId) q.set('muscleGroupId', muscleGroupId);
+    if (equipmentId) q.set('equipmentId', equipmentId);
+    if (difficulty) q.set('difficulty', difficulty);
+    if (visibility) q.set('visibility', visibility);
     return q;
-  }, [debouncedKeyword, muscleGroup, active]);
+  }, [debouncedKeyword, muscleGroupId, equipmentId, difficulty, visibility]);
 
   const { data, loading, error, reload } = usePagedList<AdminExerciseItem>('/api/v1/admin/exercises', query, page);
 
   useEffect(() => {
-    // Nhãn tiếng Việt lấy từ backend, không giữ bộ danh mục thứ hai ở frontend.
-    api.get<ExerciseFilters>('/api/v1/exercise-filters').then(setFilters, (e) => setFiltersError(describeError(e)));
+    // Nhóm cơ và dụng cụ lấy từ API công khai (admin chưa có endpoint options riêng cho bài tập).
+    Promise.all([
+      api.get<MuscleGroupOption[]>('/api/v1/muscle-groups'),
+      api.get<EquipmentOption[]>('/api/v1/equipment'),
+    ]).then(([muscleGroups, equipment]) => setFilters({ muscleGroups, equipment }), (e) => setFiltersError(describeError(e)));
   }, []);
 
   useEffect(() => {
@@ -49,9 +62,6 @@ export function ExercisesPage() {
       setSearchParams(next, { replace: true });
     }
   }, [filters, searchParams, setSearchParams]);
-
-  const label = (list: { code: string; name: string }[] | undefined, code: string) =>
-    list?.find((o) => o.code === code)?.name ?? code;
 
   const saved = (exercise: AdminExerciseDetail, created: boolean) => {
     setEditing(undefined);
@@ -71,13 +81,13 @@ export function ExercisesPage() {
             <div>
               <h1>Thư viện Bài tập</h1>
               <p className="page-subtitle">
-                Quản lý danh mục bài tập thể hình, phân nhóm cơ, hướng dẫn kỹ thuật và hình động GIF minh họa.
+                Quản lý danh mục bài tập thể hình, phân nhóm cơ, dụng cụ và hướng dẫn kỹ thuật.
               </p>
             </div>
           </div>
         </div>
         <div className="page-header-actions">
-          {data && <span className="count-pill">{data.totalItems.toLocaleString('vi-VN')} bài tập</span>}
+          {data && <span className="count-pill">{data.totalElements.toLocaleString('vi-VN')} bài tập</span>}
           <button
             type="button"
             className="primary"
@@ -108,18 +118,34 @@ export function ExercisesPage() {
               onChange={(e) => update({ keyword: e.target.value })}
             />
           </div>
-          <select value={muscleGroup} onChange={(e) => update({ muscleGroup: e.target.value })} aria-label="Nhóm cơ">
+          <select value={muscleGroupId} onChange={(e) => update({ muscleGroupId: e.target.value })} aria-label="Nhóm cơ">
             <option value="">Mọi nhóm cơ</option>
             {filters?.muscleGroups.map((o) => (
-              <option key={o.code} value={o.code}>
+              <option key={o.id} value={o.id}>
                 {o.name}
               </option>
             ))}
           </select>
-          <select value={active} onChange={(e) => update({ active: e.target.value })} aria-label="Trạng thái">
+          <select value={equipmentId} onChange={(e) => update({ equipmentId: e.target.value })} aria-label="Thiết bị">
+            <option value="">Mọi thiết bị</option>
+            {filters?.equipment.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.name}
+              </option>
+            ))}
+          </select>
+          <select value={difficulty} onChange={(e) => update({ difficulty: e.target.value })} aria-label="Độ khó">
+            <option value="">Mọi độ khó</option>
+            {(Object.keys(DIFFICULTY_LABELS) as Difficulty[]).map((d) => (
+              <option key={d} value={d}>
+                {DIFFICULTY_LABELS[d]}
+              </option>
+            ))}
+          </select>
+          <select value={visibility} onChange={(e) => update({ visibility: e.target.value })} aria-label="Trạng thái">
             <option value="">Mọi trạng thái</option>
-            <option value="true">Đang hiển thị</option>
-            <option value="false">Đã ẩn</option>
+            <option value="PUBLIC">Đang hiển thị</option>
+            <option value="HIDDEN">Đã ẩn</option>
           </select>
           {hasFilters && (
             <button type="button" className="btn-ghost" onClick={resetFilters}>
@@ -135,44 +161,32 @@ export function ExercisesPage() {
         <table>
           <thead>
             <tr>
-              <th className="thumb-cell">Ảnh</th>
               <th>Tên bài tập</th>
               <th>Nhóm cơ</th>
-              <th>Thiết bị</th>
+              <th>Mẫu vận động</th>
               <th>Độ khó</th>
               <th>Trạng thái</th>
               <th className="action-col">Thao tác</th>
             </tr>
           </thead>
           <tbody>
-            {data?.items.map((x) => (
+            {data?.content.map((x) => (
               <tr key={x.id}>
-                <td className="thumb-cell">
-                  {x.thumbnailPreviewUrl ? (
-                    <img className="thumb-sm" src={x.thumbnailPreviewUrl} alt="" loading="lazy" />
-                  ) : (
-                    <span className="thumb-sm placeholder">
-                      <IconDumbbell size={16} />
-                    </span>
-                  )}
-                </td>
                 <td>
                   <div className="cell-title">{x.name}</div>
-                  <div className="code-sub">{x.code}</div>
+                  <div className="code-sub">{x.nameVi ? `${x.nameVi} · ${x.code}` : x.code}</div>
                 </td>
                 <td>
-                  <span className="tag tag-muscle">{label(filters?.muscleGroups, x.muscleGroup)}</span>
+                  <span className="tag tag-muscle">{x.primaryMuscleGroups.map((m) => m.name).join(', ') || '—'}</span>
                 </td>
                 <td>
-                  <span className="tag tag-neutral">{label(filters?.equipment, x.equipment)}</span>
+                  <span className="tag tag-neutral">{x.movementPattern ?? '—'}</span>
                 </td>
                 <td>
-                  <span className={`tag ${difficultyClass(x.difficulty)}`}>
-                    {label(filters?.difficulties, x.difficulty)}
-                  </span>
+                  <span className={`tag ${difficultyClass(x.difficulty)}`}>{DIFFICULTY_LABELS[x.difficulty] ?? x.difficulty}</span>
                 </td>
                 <td>
-                  <StatusBadge active={x.active} />
+                  <StatusBadge active={x.visibility === 'PUBLIC' && !x.deleted} off={x.deleted ? 'Đã xóa' : 'Đã ẩn'} offDanger={x.deleted} />
                 </td>
                 <td className="action-col">
                   <button
@@ -192,14 +206,14 @@ export function ExercisesPage() {
             ))}
             {!data && loading && (
               <tr>
-                <td colSpan={7} className="empty-cell">
+                <td colSpan={6} className="empty-cell">
                   Đang tải thư viện bài tập…
                 </td>
               </tr>
             )}
-            {data && data.items.length === 0 && (
+            {data && data.content.length === 0 && (
               <tr>
-                <td colSpan={7} className="empty-cell">
+                <td colSpan={6} className="empty-cell">
                   Không có bài tập nào phù hợp với bộ lọc hiện tại.
                 </td>
               </tr>
@@ -212,10 +226,10 @@ export function ExercisesPage() {
       {editing !== undefined && filters && (
         <Modal
           title={editing ? 'Chỉnh sửa bài tập' : 'Thêm bài tập mới'}
-          subtitle="Cập nhật phân loại nhóm cơ, hướng dẫn từng bước và ảnh/GIF minh họa."
+          subtitle="Cập nhật phân loại nhóm cơ, dụng cụ và hướng dẫn từng bước."
           onClose={() => setEditing(undefined)}
         >
-          <ExerciseForm id={editing} filters={filters} onSaved={saved} onCancel={() => setEditing(undefined)} />
+          <ExerciseForm id={editing} catalog={filters} onSaved={saved} onCancel={() => setEditing(undefined)} />
         </Modal>
       )}
     </section>

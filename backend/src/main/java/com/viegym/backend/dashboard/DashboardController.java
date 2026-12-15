@@ -14,14 +14,18 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/dashboard")
 public class DashboardController {
     private final DashboardService service;
+    private final com.viegym.backend.workout.ScheduleStateService states;
 
-    public DashboardController(DashboardService service) {
+    public DashboardController(DashboardService service, com.viegym.backend.workout.ScheduleStateService states) {
         this.service = service;
+        this.states = states;
     }
 
     @GetMapping
     public DashboardView get(@AuthenticationPrincipal AuthenticatedUser currentUser,
                              @RequestParam(required = false) LocalDate date) {
+        // Read model read-only: materialize lịch MISSED trước, trong giao dịch riêng (docs/53 D1).
+        states.materializeMissed(currentUser.userId());
         return service.get(currentUser.userId(), date);
     }
 }

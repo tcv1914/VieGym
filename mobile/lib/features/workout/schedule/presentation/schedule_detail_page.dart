@@ -7,9 +7,12 @@ import '../../../auth/presentation/auth_widgets.dart';
 import '../../../dashboard/application/dashboard_providers.dart';
 import '../../calendar/application/calendar_providers.dart';
 import '../../log/presentation/log_detail_page.dart';
-import '../../log/presentation/log_form_page.dart';
 import '../../program/data/program_models.dart';
 import '../../program/presentation/program_detail_page.dart';
+import '../../../../core/network/api_client.dart';
+import '../../session/application/session_controller.dart';
+import '../../session/presentation/active_session_banner.dart';
+import '../../session/presentation/live_session_page.dart';
 import '../../workout_widgets.dart';
 import '../application/schedule_providers.dart';
 import '../data/schedule_api.dart';
@@ -17,8 +20,8 @@ import '../data/schedule_models.dart';
 import 'schedule_form_page.dart';
 import 'schedule_week_page.dart';
 
-/// Chi tiết lịch: bài của buổi, bắt đầu ghi buổi tập, dời ngày giờ, hủy. Không có nút
-/// "đánh dấu đã tập" — COMPLETED chỉ có cùng kết quả đã lưu (BR-W04).
+/// Chi tiết lịch: bài của buổi, bắt đầu buổi tập trực tiếp, dời ngày giờ, hủy.
+/// Không có nút "đánh dấu đã tập": COMPLETED chỉ có khi kết thúc session.
 class ScheduleDetailPage extends ConsumerStatefulWidget {
   const ScheduleDetailPage({super.key, required this.id});
 
@@ -44,9 +47,65 @@ class _ScheduleDetailPageState extends ConsumerState<ScheduleDetailPage> {
   }
 
   Future<void> _startLog(ScheduleDetail detail) async {
-    await Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => LogFormPage(schedule: detail)));
+    setState(() => _busy = true);
+    try {
+      final c = ref.read(liveSessionProvider.notifier);
+      final existing = detail.item.activeSessionId;
+      if (existing != null) {
+        await c.restore();
+      } else {
+        await c.start(detail.item.id);
+      }
+      if (!mounted) return;
+      await _openLive();
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      if (e.code == 'ACTIVE_SESSION_EXISTS') {
+        await _offerResume(e);
+      } else {
+        showSnack(context, e.message);
+      }
+    } catch (e) {
+      if (mounted) showSnack(context, createErrorText(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Đang có buổi tập khác (409 ACTIVE_SESSION_EXISTS): đề nghị tiếp tục buổi đó.
+  Future<void> _offerResume(ApiException e) async {
+    final resume = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Bạn đang có buổi tập khác'),
+        content: const Text(
+          'Hãy tiếp tục hoặc kết thúc buổi đang tập trước khi bắt đầu buổi mới.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Để sau'),
+          ),
+          FilledButton(
+            key: const Key('session-resume-existing'),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Tiếp tục buổi đó'),
+          ),
+        ],
+      ),
+    );
+    if (resume != true || !mounted) return;
+    if (await ref.read(liveSessionProvider.notifier).restore() && mounted) {
+      await _openLive();
+    }
+  }
+
+  Future<void> _openLive() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const LiveSessionPage()),
+    );
     ref.invalidate(scheduleDetailProvider(widget.id));
+    ref.invalidate(activeSessionProvider);
   }
 
   void _openLog(String logId) =>
@@ -79,15 +138,7 @@ class _ScheduleDetailPageState extends ConsumerState<ScheduleDetailPage> {
     if (ok != true || !mounted) return;
     setState(() => _busy = true);
     try {
-      await ref
-          .read(scheduleApiProvider)
-          .update(
-            s.id,
-            date: s.date,
-            startTime: s.startTime,
-            note: s.note,
-            status: ScheduleStatus.cancelled,
-          );
+      await ref.read(scheduleApiProvider).cancel(s.id);
       ref.invalidate(weekSchedulesProvider);
       ref.invalidate(dashboardProvider);
       ref.invalidate(calendarMonthProvider);
@@ -121,7 +172,7 @@ class _ScheduleDetailPageState extends ConsumerState<ScheduleDetailPage> {
         data: (d) {
           final s = d.item;
           final now = today();
-          final editable = s.status == ScheduleStatus.scheduled;
+          final editable = s.status == ScheduleStatus.planned;
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
@@ -192,10 +243,10 @@ class _ScheduleDetailPageState extends ConsumerState<ScheduleDetailPage> {
                   message: 'Buổi này đã được gỡ khỏi giáo án; lịch vẫn giữ và tập được theo các bài dưới đây.',
                 ),
               ],
-              if (s.isOverdue(now)) ...[
+              if (s.status == ScheduleStatus.missed) ...[
                 const SizedBox(height: 12),
                 const AuthNoticeBanner(
-                  message: 'Ngày tập đã qua. Bạn vẫn ghi lại được kết quả nếu đã tập, hoặc dời sang ngày khác / hủy lịch.',
+                  message: 'Buổi này đã quá hạn và bị tính là bỏ lỡ. Bạn có thể xếp lịch mới từ giáo án.',
                 ),
               ],
               if (s.status == ScheduleStatus.completed &&
@@ -244,12 +295,16 @@ class _ScheduleDetailPageState extends ConsumerState<ScheduleDetailPage> {
                       fontSize: 16,
                     ),
                   ),
-                  onPressed: _busy || s.date.isAfter(now)
+                  onPressed: _busy || (s.date.isAfter(now) && s.activeSessionId == null)
                       ? null
                       : () => _startLog(d),
                   icon: const Icon(Icons.play_arrow_rounded, size: 22),
                   label: Text(
-                    s.date.isAfter(now) ? 'Chưa tới ngày tập' : 'Bắt đầu tập',
+                    s.activeSessionId != null
+                        ? 'Tiếp tục tập'
+                        : s.date.isAfter(now)
+                        ? 'Chưa tới ngày tập'
+                        : 'Bắt đầu tập',
                   ),
                 ),
                 const SizedBox(height: 10),

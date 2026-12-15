@@ -49,8 +49,17 @@ class AuthController extends AsyncNotifier<AuthState> {
   }
 
   /// Ném lỗi cho màn đăng nhập hiển thị; trạng thái chỉ đổi khi thành công.
-  Future<void> login(String email, String password) async {
-    final user = await _repository.login(email.trim(), password);
+  /// Trả challenge OTP (không đăng nhập) khi tài khoản còn PENDING.
+  Future<OtpChallenge?> login(String email, String password) async {
+    final result = await _repository.login(email.trim(), password);
+    final session = result.session;
+    if (session != null) state = AsyncData(Authenticated(session.user));
+    return result.challenge;
+  }
+
+  /// Xác thực OTP đăng ký xong thì đăng nhập luôn.
+  Future<void> verifyRegisterOtp(String challengeId, String code) async {
+    final user = await _repository.verifyRegisterOtp(challengeId, code);
     state = AsyncData(Authenticated(user));
   }
 
@@ -61,6 +70,26 @@ class AuthController extends AsyncNotifier<AuthState> {
           ? null
           : 'Đã đăng xuất trên máy này, nhưng chưa xác nhận được với máy chủ.',
     ));
+  }
+
+  /// Cập nhật cờ onboarding/tên ngay trên máy sau khi POST /health/profile hoặc
+  /// PUT /users/me thành công, không cần gọi lại /users/me.
+  void updateUser({
+    String? fullName,
+    bool? hasHealthProfile,
+    bool? equipmentCompleted,
+  }) {
+    final current = state.value;
+    if (current is! Authenticated) return;
+    state = AsyncData(
+      Authenticated(
+        current.user.copyWith(
+          fullName: fullName,
+          hasHealthProfile: hasHealthProfile,
+          equipmentCompleted: equipmentCompleted,
+        ),
+      ),
+    );
   }
 
   void retryRestore() => ref.invalidateSelf();

@@ -39,7 +39,6 @@ server:
 viegym:
   auth:
     issuer: viegym-backend
-    audience: viegym-mobile
     # BR-A03. Phiên có hạn tuyệt đối; refresh xoay vòng không kéo dài quá mốc này.
     access-token-ttl: 15m
     refresh-token-ttl: 30d
@@ -76,13 +75,19 @@ viegym:
     max-failures-per-email: 5
     max-failures-per-ip: 20
     window: 15m
-  password-reset:
-    # BR-A06 / docs/05 §2.
-    code-ttl: 15m
+  otp:
+    # docs/51 D2: OTP 6 số (REGISTER, PASSWORD_RESET), chỉ lưu BCrypt; đếm trên security_rate_limit_events.
+    code-ttl: 10m
+    resend-cooldown: 60s
     max-attempts: 5
-    per-email-per-hour: 3
-    reset-per-ip: 10
-    reset-ip-window: 15m
+    # Tối đa 5 mã/email và 30 mã/IP trong 1 giờ (gồm cả challenge "mồi" chống dò email).
+    max-sends-per-destination: 5
+    max-sends-per-ip: 30
+    send-window: 1h
+    # Verify sai từ một IP (mọi challenge) trong send-window.
+    max-verify-failures-per-ip: 50
+    # resetProof một lần sau khi verify OTP PASSWORD_RESET.
+    reset-proof-ttl: 10m
     # Người gửi hiển thị trong email; SMTP thật thường yêu cầu trùng tài khoản đăng nhập.
     mail-from: ${MAIL_FROM:VieGym <no-reply@viegym.local>}
   admin:

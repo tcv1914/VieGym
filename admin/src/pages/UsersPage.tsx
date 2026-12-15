@@ -55,7 +55,7 @@ export function UsersPage() {
           </div>
         </div>
         <div className="page-header-actions">
-          {data && <span className="count-pill">{data.totalItems.toLocaleString('vi-VN')} tài khoản</span>}
+          {data && <span className="count-pill">{data.totalElements.toLocaleString('vi-VN')} tài khoản</span>}
         </div>
       </div>
 
@@ -105,7 +105,7 @@ export function UsersPage() {
             </tr>
           </thead>
           <tbody>
-            {data?.items.map((u) => {
+            {data?.content.map((u) => {
               // Backend vẫn chặn; ở đây chỉ để không mời bấm nút chắc chắn bị từ chối.
               const locked = u.status === 'LOCKED';
               const manageable = u.role === 'USER' && u.id !== me?.id;
@@ -160,7 +160,7 @@ export function UsersPage() {
                 </td>
               </tr>
             )}
-            {data && data.items.length === 0 && (
+            {data && data.content.length === 0 && (
               <tr>
                 <td colSpan={6} className="empty-cell">
                   Không có tài khoản nào phù hợp với bộ lọc hiện tại.

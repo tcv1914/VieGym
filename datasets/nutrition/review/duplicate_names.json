@@ -1,0 +1,2142 @@
+[
+  {
+    "name": "banh bot loc",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-111027",
+        "kcal": 449.3,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-112053",
+        "kcal": 681.0,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-123045",
+        "kcal": 366.6,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000288",
+        "kcal": 298.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "banh canh ghe",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-113064",
+        "kcal": 337.8,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:SFF-112012",
+        "kcal": 590.0,
+        "region": "SFF"
+      }
+    ]
+  },
+  {
+    "name": "banh chay",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-122041",
+        "kcal": 200.5,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000289",
+        "kcal": 349.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "banh chung ran",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-122042",
+        "kcal": 416.0,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-123040",
+        "kcal": 374.5,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-223023",
+        "kcal": 647.7,
+        "region": "HAP"
+      }
+    ]
+  },
+  {
+    "name": "banh chuoi",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-122051",
+        "kcal": 177.1,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-223030",
+        "kcal": 167.1,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000330",
+        "kcal": 198.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "banh cuon",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-113053",
+        "kcal": 444.8,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-121061",
+        "kcal": 572.3,
+        "region": "HAN"
+      }
+    ]
+  },
+  {
+    "name": "banh cuon cha",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-123003",
+        "kcal": 492.3,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000292",
+        "kcal": 353.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "banh cuon thit",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAP-211009",
+        "kcal": 493.1,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000293",
+        "kcal": 440.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "banh da bo nhu",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAP-213016",
+        "kcal": 407.3,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:SFF-211055",
+        "kcal": 545.6,
+        "region": "SFF"
+      }
+    ]
+  },
+  {
+    "name": "banh da cua",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAP-211045",
+        "kcal": 420.5,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-213025",
+        "kcal": 420.6,
+        "region": "HAP"
+      }
+    ]
+  },
+  {
+    "name": "banh day gio",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-122066",
+        "kcal": 290.3,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-221019",
+        "kcal": 347.8,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-223022",
+        "kcal": 340.2,
+        "region": "HAP"
+      }
+    ]
+  },
+  {
+    "name": "banh duc",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-122053",
+        "kcal": 193.7,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000296",
+        "kcal": 110.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "banh gai",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-122048",
+        "kcal": 175.4,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000297",
+        "kcal": 361.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "banh gio",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-122030",
+        "kcal": 325.5,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-211107",
+        "kcal": 473.9,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-213078",
+        "kcal": 337.9,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-221017",
+        "kcal": 367.2,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000298",
+        "kcal": 437.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "banh my bit tet",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-111003",
+        "kcal": 997.0,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:SFF-111004",
+        "kcal": 920.0,
+        "region": "SFF"
+      }
+    ]
+  },
+  {
+    "name": "banh my cay",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAP-211020",
+        "kcal": 751.9,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-223029",
+        "kcal": 155.0,
+        "region": "HAP"
+      }
+    ]
+  },
+  {
+    "name": "banh my gio cha",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-122065",
+        "kcal": 337.1,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-221018",
+        "kcal": 195.7,
+        "region": "HAP"
+      }
+    ]
+  },
+  {
+    "name": "banh my nuong muoi ot",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAP-213079",
+        "kcal": 420.6,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:SFF-211094",
+        "kcal": 428.9,
+        "region": "SFF"
+      }
+    ]
+  },
+  {
+    "name": "banh my pate trung",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-113029",
+        "kcal": 351.5,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-223008",
+        "kcal": 444.2,
+        "region": "HAP"
+      }
+    ]
+  },
+  {
+    "name": "banh my sot vang",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-113035",
+        "kcal": 527.7,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000312",
+        "kcal": 382.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "banh nep",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-122040",
+        "kcal": 282.9,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-221004",
+        "kcal": 292.4,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000299",
+        "kcal": 576.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "banh ran duong",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-122032",
+        "kcal": 680.0,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000332",
+        "kcal": 252.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "banh ran man",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-121004",
+        "kcal": 406.1,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000333",
+        "kcal": 207.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "banh te",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-122052",
+        "kcal": 336.4,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000300",
+        "kcal": 251.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "banh tieu",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-123041",
+        "kcal": 199.6,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-223031",
+        "kcal": 469.5,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000335",
+        "kcal": 234.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "banh tom",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-111026",
+        "kcal": 553.1,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-113044",
+        "kcal": 558.0,
+        "region": "HAN"
+      }
+    ]
+  },
+  {
+    "name": "banh trang tron",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-121045",
+        "kcal": 436.7,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-223004",
+        "kcal": 510.8,
+        "region": "HAP"
+      }
+    ]
+  },
+  {
+    "name": "banh troi",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-113026",
+        "kcal": 355.3,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-223027",
+        "kcal": 87.0,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000301",
+        "kcal": 473.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "banh troi tau",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-113099",
+        "kcal": 255.9,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-122036",
+        "kcal": 354.8,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:SFF-113098",
+        "kcal": 393.2,
+        "region": "SFF"
+      }
+    ]
+  },
+  {
+    "name": "bi bo",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAP-213023",
+        "kcal": 684.1,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:SFF-211071",
+        "kcal": 994.4,
+        "region": "SFF"
+      }
+    ]
+  },
+  {
+    "name": "bong ngo",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAP-223013",
+        "kcal": 370.2,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:SFF-121077",
+        "kcal": 262.2,
+        "region": "SFF"
+      }
+    ]
+  },
+  {
+    "name": "bun bo nam bo",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-112017",
+        "kcal": 457.7,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000220",
+        "kcal": 429.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "bun ca",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-121047",
+        "kcal": 370.5,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-221029",
+        "kcal": 331.1,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000221",
+        "kcal": 439.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "bun ca cham",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-13034",
+        "kcal": 451.2,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:SFF-113034",
+        "kcal": 451.2,
+        "region": "SFF"
+      },
+      {
+        "importKey": "VIENDINHDUONG:SFF-213020",
+        "kcal": 670.4,
+        "region": "SFF"
+      }
+    ]
+  },
+  {
+    "name": "bun cha",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-113016",
+        "kcal": 1230.6,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-213032",
+        "kcal": 746.5,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000223",
+        "kcal": 518.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "bun cha nem",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-112037",
+        "kcal": 1209.1,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-211007",
+        "kcal": 810.5,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:SFF-113020",
+        "kcal": 901.1,
+        "region": "SFF"
+      }
+    ]
+  },
+  {
+    "name": "bun dau mam tom",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-112055",
+        "kcal": 1194.9,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-121019",
+        "kcal": 980.6,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-211051",
+        "kcal": 874.6,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-211078",
+        "kcal": 899.1,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-211079",
+        "kcal": 913.3,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-221039",
+        "kcal": 985.1,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000227",
+        "kcal": 700.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "bun doc mung",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-113019",
+        "kcal": 503.9,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-113061",
+        "kcal": 789.3,
+        "region": "HAN"
+      }
+    ]
+  },
+  {
+    "name": "bun gia cay",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-112056",
+        "kcal": 817.0,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000229",
+        "kcal": 669.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "bun nem cua be",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAP-213018",
+        "kcal": 929.9,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:SFF-113017",
+        "kcal": 596.3,
+        "region": "SFF"
+      }
+    ]
+  },
+  {
+    "name": "bun ngan",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-123009",
+        "kcal": 688.6,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-211056",
+        "kcal": 457.4,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-211088",
+        "kcal": 694.7,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-211106",
+        "kcal": 800.8,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-221034",
+        "kcal": 521.8,
+        "region": "HAP"
+      }
+    ]
+  },
+  {
+    "name": "bun oc",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-111023",
+        "kcal": 502.6,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-122062",
+        "kcal": 878.8,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-213081",
+        "kcal": 548.5,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000232",
+        "kcal": 330.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "bun oc nong",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-113052",
+        "kcal": 522.2,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-113103",
+        "kcal": 436.5,
+        "region": "HAN"
+      }
+    ]
+  },
+  {
+    "name": "bun rieu cua",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAP-211090",
+        "kcal": 497.5,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-221032",
+        "kcal": 321.0,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000233",
+        "kcal": 275.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "bun thang",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-113024",
+        "kcal": 534.5,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-113066",
+        "kcal": 391.7,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-113104",
+        "kcal": 466.2,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-221038",
+        "kcal": 378.2,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000235",
+        "kcal": 288.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "bun tom",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAP-211076",
+        "kcal": 458.4,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-213028",
+        "kcal": 382.4,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-213080",
+        "kcal": 422.7,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:SFF-211070",
+        "kcal": 286.8,
+        "region": "SFF"
+      }
+    ]
+  },
+  {
+    "name": "caramen",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-112047",
+        "kcal": 74.1,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-112060",
+        "kcal": 77.4,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:SFF-111007",
+        "kcal": 111.9,
+        "region": "SFF"
+      }
+    ]
+  },
+  {
+    "name": "chao do xanh",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-123008",
+        "kcal": 229.0,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-211048",
+        "kcal": 244.6,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-221025",
+        "kcal": 274.3,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000242",
+        "kcal": 153.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "chao ga",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-113008",
+        "kcal": 587.4,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-113065",
+        "kcal": 371.4,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-211069",
+        "kcal": 375.9,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000243",
+        "kcal": 225.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "chao long",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-111015",
+        "kcal": 362.6,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-113043",
+        "kcal": 313.8,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-113087",
+        "kcal": 262.4,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-113095",
+        "kcal": 358.5,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-211047",
+        "kcal": 500.2,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-211081",
+        "kcal": 291.1,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-213010",
+        "kcal": 257.9,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-221037",
+        "kcal": 464.7,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000244",
+        "kcal": 278.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "chao suon",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-112050",
+        "kcal": 332.9,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-113015",
+        "kcal": 358.6,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-123037",
+        "kcal": 319.7,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-211084",
+        "kcal": 574.7,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-221030",
+        "kcal": 199.7,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000247",
+        "kcal": 159.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "chao suon sun",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-113014",
+        "kcal": 420.1,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:SFF-111020",
+        "kcal": 470.5,
+        "region": "SFF"
+      }
+    ]
+  },
+  {
+    "name": "chao tim",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-112021",
+        "kcal": 327.2,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-221033",
+        "kcal": 350.6,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000249",
+        "kcal": 214.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "chao trai",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-112051",
+        "kcal": 383.5,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-113007",
+        "kcal": 498.0,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-221010",
+        "kcal": 251.5,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-221024",
+        "kcal": 196.8,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000250",
+        "kcal": 217.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "che do xanh",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAP-221006",
+        "kcal": 325.6,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000366",
+        "kcal": 227.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "che khuc bach",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-113076",
+        "kcal": 284.5,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:SFF-111036",
+        "kcal": 145.5,
+        "region": "SFF"
+      }
+    ]
+  },
+  {
+    "name": "che thap cam",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-112038",
+        "kcal": 442.0,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-211003",
+        "kcal": 629.1,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:SFF-121003",
+        "kcal": 593.2,
+        "region": "SFF"
+      }
+    ]
+  },
+  {
+    "name": "com nam",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:VPF-000002",
+        "kcal": 336.0,
+        "region": "VPF"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000007",
+        "kcal": 336.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "com rang dua bo",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-121017",
+        "kcal": 753.4,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-211059",
+        "kcal": 675.5,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:SFF-112003",
+        "kcal": 1022.3,
+        "region": "SFF"
+      }
+    ]
+  },
+  {
+    "name": "com rang thap cam",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-121018",
+        "kcal": 930.8,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-211049",
+        "kcal": 836.1,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-213064",
+        "kcal": 1068.1,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:SFF-112004",
+        "kcal": 1088.2,
+        "region": "SFF"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000004",
+        "kcal": 623.0,
+        "region": "VPF"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000009",
+        "kcal": 623.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "com suat 30k",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-121062",
+        "kcal": 718.8,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-121063",
+        "kcal": 866.2,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-211025",
+        "kcal": 813.3,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-213001",
+        "kcal": 798.2,
+        "region": "HAP"
+      }
+    ]
+  },
+  {
+    "name": "com suat 35k",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-121066",
+        "kcal": 669.7,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-211027",
+        "kcal": 888.4,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-213035",
+        "kcal": 597.4,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-213041",
+        "kcal": 713.0,
+        "region": "HAP"
+      }
+    ]
+  },
+  {
+    "name": "com suat 40k",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-121068",
+        "kcal": 596.7,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-121069",
+        "kcal": 631.1,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-211029",
+        "kcal": 841.7,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-211030",
+        "kcal": 704.8,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-211031",
+        "kcal": 833.4,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-213039",
+        "kcal": 727.4,
+        "region": "HAP"
+      }
+    ]
+  },
+  {
+    "name": "com suat 45k",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-121070",
+        "kcal": 740.4,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-121071",
+        "kcal": 686.2,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-121072",
+        "kcal": 925.0,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-213004",
+        "kcal": 967.1,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-213037",
+        "kcal": 934.6,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-213038",
+        "kcal": 952.5,
+        "region": "HAP"
+      }
+    ]
+  },
+  {
+    "name": "cua dong rang",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:VPF-000147",
+        "kcal": 207.0,
+        "region": "VPF"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000148",
+        "kcal": 224.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "dui ga ran",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-113070",
+        "kcal": 287.2,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000126",
+        "kcal": 251.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "ga tan",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAP-211043",
+        "kcal": 344.6,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-211052",
+        "kcal": 337.8,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-211095",
+        "kcal": 151.8,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-213054",
+        "kcal": 297.4,
+        "region": "HAP"
+      }
+    ]
+  },
+  {
+    "name": "hat de nuong",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-122047",
+        "kcal": 227.5,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-221036",
+        "kcal": 196.7,
+        "region": "HAP"
+      }
+    ]
+  },
+  {
+    "name": "hoa qua dam",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-113021",
+        "kcal": 297.2,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-223012",
+        "kcal": 335.9,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:SFF-113025",
+        "kcal": 233.2,
+        "region": "SFF"
+      },
+      {
+        "importKey": "VIENDINHDUONG:SFF-122060",
+        "kcal": 257.8,
+        "region": "SFF"
+      }
+    ]
+  },
+  {
+    "name": "kem dau xanh",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-113078",
+        "kcal": 139.2,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000344",
+        "kcal": 100.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "kem socola",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-113081",
+        "kcal": 134.9,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000345",
+        "kcal": 170.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "kem trung",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-113022",
+        "kcal": 218.9,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:SFF-213058",
+        "kcal": 390.8,
+        "region": "SFF"
+      }
+    ]
+  },
+  {
+    "name": "khoai lang chien",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-123026",
+        "kcal": 376.8,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000127",
+        "kcal": 574.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "khoai lang luoc",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-121025",
+        "kcal": 393.3,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-221015",
+        "kcal": 707.1,
+        "region": "HAP"
+      }
+    ]
+  },
+  {
+    "name": "khoai tay chien",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-113074",
+        "kcal": 216.1,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-123027",
+        "kcal": 296.0,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-221021",
+        "kcal": 372.1,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000129",
+        "kcal": 466.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "long lon luoc",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAP-223026",
+        "kcal": 303.8,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000078",
+        "kcal": 250.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "mien luon nuoc",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:SFF-113010",
+        "kcal": 338.2,
+        "region": "SFF"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000258",
+        "kcal": 255.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "mien ngan",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-111033",
+        "kcal": 519.3,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000260",
+        "kcal": 327.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "muc xao dua",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:VPF-000166",
+        "kcal": 175.0,
+        "region": "VPF"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000167",
+        "kcal": 203.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "my tim cat",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-113092",
+        "kcal": 517.5,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-113110",
+        "kcal": 517.5,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:SFF-113062",
+        "kcal": 332.7,
+        "region": "SFF"
+      }
+    ]
+  },
+  {
+    "name": "my van than",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAP-211050",
+        "kcal": 435.3,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-211100",
+        "kcal": 384.1,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-213072",
+        "kcal": 392.6,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:SFF-113067",
+        "kcal": 579.6,
+        "region": "SFF"
+      }
+    ]
+  },
+  {
+    "name": "nem lui",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAP-211086",
+        "kcal": 707.0,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000208",
+        "kcal": 382.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "nem thinh",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAP-213031",
+        "kcal": 640.0,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:SFF-211039",
+        "kcal": 612.3,
+        "region": "SFF"
+      }
+    ]
+  },
+  {
+    "name": "ngo luoc",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-122025",
+        "kcal": 286.4,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-221027",
+        "kcal": 301.4,
+        "region": "HAP"
+      }
+    ]
+  },
+  {
+    "name": "ngo nuong",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAP-221028",
+        "kcal": 265.6,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:SFF-123051",
+        "kcal": 400.6,
+        "region": "SFF"
+      }
+    ]
+  },
+  {
+    "name": "nom bo kho",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-112061",
+        "kcal": 397.6,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-113068",
+        "kcal": 349.0,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-211062",
+        "kcal": 494.5,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-213068",
+        "kcal": 184.8,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:SFF-111021",
+        "kcal": 416.5,
+        "region": "SFF"
+      },
+      {
+        "importKey": "VIENDINHDUONG:SFF-213066",
+        "kcal": 239.7,
+        "region": "SFF"
+      }
+    ]
+  },
+  {
+    "name": "pho bo chin",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-113045",
+        "kcal": 474.9,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-113089",
+        "kcal": 448.5,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-211019",
+        "kcal": 549.7,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-211087",
+        "kcal": 448.5,
+        "region": "HAP"
+      }
+    ]
+  },
+  {
+    "name": "pho bo sot vang",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-111001",
+        "kcal": 825.6,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-113041",
+        "kcal": 479.0,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000271",
+        "kcal": 483.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "pho bo tai",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-113047",
+        "kcal": 441.7,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-113091",
+        "kcal": 423.4,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-211018",
+        "kcal": 431.7,
+        "region": "HAP"
+      }
+    ]
+  },
+  {
+    "name": "pho bo xao",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-111011",
+        "kcal": 576.3,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000275",
+        "kcal": 517.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "pho chien phong",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAP-211060",
+        "kcal": 773.7,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:SFF-111012",
+        "kcal": 677.1,
+        "region": "SFF"
+      }
+    ]
+  },
+  {
+    "name": "pho cuon (10 cai)",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-111010",
+        "kcal": 781.4,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-111035",
+        "kcal": 712.0,
+        "region": "HAN"
+      }
+    ]
+  },
+  {
+    "name": "pho ga",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-111022",
+        "kcal": 445.3,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-113036",
+        "kcal": 826.9,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-113106",
+        "kcal": 455.7,
+        "region": "HAN"
+      }
+    ]
+  },
+  {
+    "name": "pho sot vang",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-113096",
+        "kcal": 582.1,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-211113",
+        "kcal": 660.6,
+        "region": "HAP"
+      }
+    ]
+  },
+  {
+    "name": "pho trau",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAP-213076",
+        "kcal": 572.7,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:SFF-213074",
+        "kcal": 466.7,
+        "region": "SFF"
+      }
+    ]
+  },
+  {
+    "name": "san luoc",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-121026",
+        "kcal": 281.7,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-221016",
+        "kcal": 580.2,
+        "region": "HAP"
+      }
+    ]
+  },
+  {
+    "name": "sui din",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAP-213026",
+        "kcal": 273.0,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:SFF-211114",
+        "kcal": 274.8,
+        "region": "SFF"
+      }
+    ]
+  },
+  {
+    "name": "tao pho",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-122044",
+        "kcal": 421.4,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-211089",
+        "kcal": 257.5,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-221023",
+        "kcal": 80.7,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000373",
+        "kcal": 137.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "tao pho thap cam",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:SFF-113040",
+        "kcal": 356.3,
+        "region": "SFF"
+      },
+      {
+        "importKey": "VIENDINHDUONG:SFF-121028",
+        "kcal": 236.9,
+        "region": "SFF"
+      }
+    ]
+  },
+  {
+    "name": "thit lon ba chi quay",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:VPF-000107",
+        "kcal": 473.0,
+        "region": "VPF"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000108",
+        "kcal": 309.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "trung vit lon",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-123002",
+        "kcal": 118.2,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000379",
+        "kcal": 82.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "vit rang me",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAP-213061",
+        "kcal": 851.2,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:SFF-211109",
+        "kcal": 656.2,
+        "region": "SFF"
+      }
+    ]
+  },
+  {
+    "name": "xoi che",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-122035",
+        "kcal": 803.8,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-211103",
+        "kcal": 404.6,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-221008",
+        "kcal": 604.5,
+        "region": "HAP"
+      }
+    ]
+  },
+  {
+    "name": "xoi do xanh",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-121038",
+        "kcal": 603.4,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-223034",
+        "kcal": 834.8,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000352",
+        "kcal": 438.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "xoi dua",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-121039",
+        "kcal": 596.3,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000350",
+        "kcal": 527.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "xoi khuc",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-122067",
+        "kcal": 611.0,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-223035",
+        "kcal": 512.6,
+        "region": "HAP"
+      }
+    ]
+  },
+  {
+    "name": "xoi lac",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAP-223033",
+        "kcal": 733.1,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000356",
+        "kcal": 490.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "xoi ngo",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:SFF-121036",
+        "kcal": 389.9,
+        "region": "SFF"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000362",
+        "kcal": 376.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "xoi thit",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAP-213075",
+        "kcal": 785.0,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000359",
+        "kcal": 681.0,
+        "region": "VPF"
+      }
+    ]
+  },
+  {
+    "name": "xoi thit thap cam",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAP-211082",
+        "kcal": 856.4,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-213056",
+        "kcal": 856.4,
+        "region": "HAP"
+      }
+    ]
+  },
+  {
+    "name": "xoi xeo",
+    "records": [
+      {
+        "importKey": "VIENDINHDUONG:HAN-113058",
+        "kcal": 588.0,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-113088",
+        "kcal": 723.9,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAN-121035",
+        "kcal": 461.4,
+        "region": "HAN"
+      },
+      {
+        "importKey": "VIENDINHDUONG:HAP-223036",
+        "kcal": 420.2,
+        "region": "HAP"
+      },
+      {
+        "importKey": "VIENDINHDUONG:VPF-000363",
+        "kcal": 425.0,
+        "region": "VPF"
+      }
+    ]
+  }
+]

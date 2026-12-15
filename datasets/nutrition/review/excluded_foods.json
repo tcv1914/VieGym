@@ -1,0 +1,544 @@
+[
+  {
+    "importKey": "VIENDINHDUONG:HAN-122017",
+    "name": "Củ từ luộc",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:HAN-122023",
+    "name": "Nước ép ổi (size l)",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:HAN-122024",
+    "name": "Nước ép cam (size l)",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:HAN-123033",
+    "name": "Nước mía",
+    "reasons": [
+      "carbs thiếu",
+      "fat thiếu",
+      "protein thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:HAP-211067",
+    "name": "Trà cúc táo đỏ",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:HAP-213057",
+    "name": "Trà hoa cúc",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:HAP-221012",
+    "name": "Nước ép dứa",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:HAP-221014",
+    "name": "Nước mía",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:HAP-223020",
+    "name": "Giò lợn",
+    "reasons": [
+      "carbs thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:SFF-122009",
+    "name": "Quả cóc dầm",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:SFF-122016",
+    "name": "Củ dong luộc",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:SFF-122070",
+    "name": "Kẹo bông gòn",
+    "reasons": [
+      "fat thiếu",
+      "protein thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:SFF-211066",
+    "name": "Nước trà hoa cúc",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000019",
+    "name": "Canh bí đao nấu sườn lợn",
+    "reasons": [
+      "carbs thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000044",
+    "name": "Cá quả (Cá lóc) kho",
+    "reasons": [
+      "carbs thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000053",
+    "name": "Thịt bò kho",
+    "reasons": [
+      "carbs thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000056",
+    "name": "Thịt lợn ba chỉ kho tàu",
+    "reasons": [
+      "carbs thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000059",
+    "name": "Thịt lợn thăn rim",
+    "reasons": [
+      "carbs thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000063",
+    "name": "Bí đỏ luộc",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000064",
+    "name": "Bí xanh luộc",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000067",
+    "name": "Dạ dày luộc",
+    "reasons": [
+      "carbs thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000069",
+    "name": "Dồi lợn luộc",
+    "reasons": [
+      "carbs thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000071",
+    "name": "Đậu cove luộc",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000073",
+    "name": "Đuôi lợn luộc",
+    "reasons": [
+      "carbs thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000076",
+    "name": "Ghẹ hấp",
+    "reasons": [
+      "carbs thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000077",
+    "name": "Giá đỗ luộc",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000079",
+    "name": "Lưỡi lợn luộc",
+    "reasons": [
+      "carbs thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000081",
+    "name": "Ngọn su su luộc",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000084",
+    "name": "Rau bắp cải luộc",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000087",
+    "name": "Rau mùng tơi luộc",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000088",
+    "name": "Rau ngót luộc",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000092",
+    "name": "Thịt bò bắp luộc",
+    "reasons": [
+      "carbs thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000093",
+    "name": "Thịt chân giò luộc",
+    "reasons": [
+      "carbs thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000094",
+    "name": "Thịt gà luộc",
+    "reasons": [
+      "carbs thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000095",
+    "name": "Thịt lợn ba chỉ luộc",
+    "reasons": [
+      "carbs thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000096",
+    "name": "Thịt lợn nạc vai luộc",
+    "reasons": [
+      "carbs thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000097",
+    "name": "Thịt lợn thăn luộc",
+    "reasons": [
+      "carbs thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000098",
+    "name": "Thịt vịt luộc",
+    "reasons": [
+      "carbs thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000112",
+    "name": "Cá nục rán",
+    "reasons": [
+      "carbs thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000116",
+    "name": "Cá thu rán",
+    "reasons": [
+      "carbs thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000118",
+    "name": "Cá trắm rán",
+    "reasons": [
+      "carbs thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000121",
+    "name": "Chả cá rán",
+    "reasons": [
+      "carbs thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000138",
+    "name": "Thịt lợn băm viên rán",
+    "reasons": [
+      "carbs thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000140",
+    "name": "Thịt lợn rán",
+    "reasons": [
+      "carbs thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000165",
+    "name": "Lươn xào sả ớt",
+    "reasons": [
+      "carbs thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000200",
+    "name": "Cà pháo muối",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000205",
+    "name": "Hành củ muối",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000206",
+    "name": "Kiệu muối",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000241",
+    "name": "Cháo đỗ đen",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000248",
+    "name": "Cháo thịt băm",
+    "reasons": [
+      "carbs thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000302",
+    "name": "Bánh xu xê",
+    "reasons": [
+      "carbs thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000308",
+    "name": "Bánh mỳ ngọt (Kinh Đô)",
+    "reasons": [
+      "protein thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000315",
+    "name": "Bánh dẻo thập cẩm",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000317",
+    "name": "Bánh đậu xanh",
+    "reasons": [
+      "carbs thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000320",
+    "name": "Bánh gạo",
+    "reasons": [
+      "carbs thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000367",
+    "name": "Chè hạt sen long nhãn",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000369",
+    "name": "Chè sen",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000374",
+    "name": "Trứng chim cút luộc",
+    "reasons": [
+      "carbs thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000396",
+    "name": "Phô mai tam giác",
+    "reasons": [
+      "carbs thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000397",
+    "name": "Bưởi",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000398",
+    "name": "Cam",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000399",
+    "name": "Chôm chôm",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000403",
+    "name": "Dưa lê",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000404",
+    "name": "Dưa vàng",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000405",
+    "name": "Dứa ta",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000407",
+    "name": "Đu đủ",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000408",
+    "name": "Gioi (mận)",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000412",
+    "name": "Mít dai",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000414",
+    "name": "Na",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000415",
+    "name": "Nhãn",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000416",
+    "name": "Nho ngọt",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000417",
+    "name": "Ổi",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000420",
+    "name": "Quýt",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000423",
+    "name": "Táo tây",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000425",
+    "name": "Vải thiều",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000426",
+    "name": "Vú sữa",
+    "reasons": [
+      "fat thiếu"
+    ]
+  },
+  {
+    "importKey": "VIENDINHDUONG:VPF-000428",
+    "name": "Chuối khô",
+    "reasons": [
+      "fat thiếu"
+    ]
+  }
+]

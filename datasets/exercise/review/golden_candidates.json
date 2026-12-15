@@ -1,0 +1,1110 @@
+[
+  {
+    "equipment": [
+      "BARBELL",
+      "BENCH"
+    ],
+    "importKey": "HASANEYLDRM:0025",
+    "nameEn": "Barbell Bench Press",
+    "nameVi": "Đẩy ngực với tạ đòn",
+    "primaryMuscle": "CHEST"
+  },
+  {
+    "equipment": [
+      "BARBELL"
+    ],
+    "importKey": "HASANEYLDRM:0027",
+    "nameEn": "Barbell Bent over Row",
+    "nameVi": "Chèo tạ đòn cúi người",
+    "primaryMuscle": "UPPER_BACK"
+  },
+  {
+    "equipment": [
+      "BARBELL",
+      "BENCH"
+    ],
+    "importKey": "HASANEYLDRM:0030",
+    "nameEn": "Barbell Close-Grip Bench Press",
+    "nameVi": "Đẩy ngực tay hẹp với tạ đòn",
+    "primaryMuscle": "TRICEPS"
+  },
+  {
+    "equipment": [
+      "BARBELL"
+    ],
+    "importKey": "HASANEYLDRM:0031",
+    "nameEn": "Barbell Curl",
+    "nameVi": "Cuốn tay trước với tạ đòn",
+    "primaryMuscle": "BICEPS"
+  },
+  {
+    "equipment": [
+      "BARBELL"
+    ],
+    "importKey": "HASANEYLDRM:0032",
+    "nameEn": "Barbell Deadlift",
+    "nameVi": "Deadlift với tạ đòn",
+    "primaryMuscle": "GLUTES"
+  },
+  {
+    "equipment": [
+      "BARBELL"
+    ],
+    "importKey": "HASANEYLDRM:0042",
+    "nameEn": "Barbell Front Squat",
+    "nameVi": "Squat trước với tạ đòn",
+    "primaryMuscle": "GLUTES"
+  },
+  {
+    "equipment": [
+      "BARBELL"
+    ],
+    "importKey": "HASANEYLDRM:0043",
+    "nameEn": "Barbell Full Squat",
+    "nameVi": "Squat với tạ đòn (Barbell Back Squat)",
+    "primaryMuscle": "GLUTES"
+  },
+  {
+    "equipment": [
+      "BARBELL"
+    ],
+    "importKey": "HASANEYLDRM:0044",
+    "nameEn": "Barbell Good Morning",
+    "nameVi": "Good morning với tạ đòn",
+    "primaryMuscle": "HAMSTRINGS"
+  },
+  {
+    "equipment": [
+      "BARBELL",
+      "BENCH"
+    ],
+    "importKey": "HASANEYLDRM:0056",
+    "nameEn": "Barbell Lying Close-Grip Triceps Extension",
+    "nameVi": "Duỗi tay sau nằm tay hẹp với tạ đòn",
+    "primaryMuscle": "TRICEPS"
+  },
+  {
+    "equipment": [
+      "BARBELL",
+      "BENCH"
+    ],
+    "importKey": "HASANEYLDRM:0060",
+    "nameEn": "Barbell Lying Triceps Extension Skull Crusher",
+    "nameVi": "Duỗi tay sau nằm kiểu skull crusher với tạ đòn",
+    "primaryMuscle": "TRICEPS"
+  },
+  {
+    "equipment": [
+      "BARBELL",
+      "BENCH"
+    ],
+    "importKey": "HASANEYLDRM:0061",
+    "nameEn": "Barbell Lying Triceps Extension",
+    "nameVi": "Duỗi tay sau nằm với tạ đòn",
+    "primaryMuscle": "TRICEPS"
+  },
+  {
+    "equipment": [
+      "BARBELL"
+    ],
+    "importKey": "HASANEYLDRM:0085",
+    "nameEn": "Barbell Romanian Deadlift",
+    "nameVi": "Romanian Deadlift với tạ đòn (RDL)",
+    "primaryMuscle": "GLUTES"
+  },
+  {
+    "equipment": [
+      "BARBELL",
+      "BENCH"
+    ],
+    "importKey": "HASANEYLDRM:0088",
+    "nameEn": "Barbell Seated Calf Raise",
+    "nameVi": "Nâng bắp chân ngồi với tạ đòn",
+    "primaryMuscle": "CALVES"
+  },
+  {
+    "equipment": [
+      "BARBELL",
+      "BENCH"
+    ],
+    "importKey": "HASANEYLDRM:0089",
+    "nameEn": "Barbell Seated Close-Grip Concentration Curl",
+    "nameVi": "Cuốn tay trước tập trung tay hẹp ngồi với tạ đòn",
+    "primaryMuscle": "BICEPS"
+  },
+  {
+    "equipment": [
+      "BARBELL",
+      "BENCH"
+    ],
+    "importKey": "HASANEYLDRM:0090",
+    "nameEn": "Barbell Seated Good Morning",
+    "nameVi": "Good morning ngồi với tạ đòn",
+    "primaryMuscle": "GLUTES"
+  },
+  {
+    "equipment": [
+      "BARBELL",
+      "BENCH"
+    ],
+    "importKey": "HASANEYLDRM:0091",
+    "nameEn": "Barbell Seated Overhead Press",
+    "nameVi": "Đẩy vai ngồi với tạ đòn",
+    "primaryMuscle": "FRONT_DELTS"
+  },
+  {
+    "equipment": [
+      "BARBELL",
+      "BENCH"
+    ],
+    "importKey": "HASANEYLDRM:0092",
+    "nameEn": "Barbell Seated Overhead Triceps Extension",
+    "nameVi": "Duỗi tay sau qua đầu ngồi với tạ đòn",
+    "primaryMuscle": "TRICEPS"
+  },
+  {
+    "equipment": [
+      "BARBELL"
+    ],
+    "importKey": "HASANEYLDRM:0116",
+    "nameEn": "Barbell Straight Leg Deadlift",
+    "nameVi": "Deadlift chân thẳng với tạ đòn",
+    "primaryMuscle": "HAMSTRINGS"
+  },
+  {
+    "equipment": [
+      "BARBELL",
+      "BENCH"
+    ],
+    "importKey": "HASANEYLDRM:0122",
+    "nameEn": "Barbell Wide Bench Press",
+    "nameVi": "Đẩy ngực tay rộng với tạ đòn",
+    "primaryMuscle": "CHEST"
+  },
+  {
+    "equipment": [
+      "PULL_UP_BAR"
+    ],
+    "importKey": "HASANEYLDRM:0139",
+    "nameEn": "Biceps Narrow Pull-Ups",
+    "nameVi": "Hít xà tay hẹp tập nhị đầu",
+    "primaryMuscle": "BICEPS"
+  },
+  {
+    "equipment": [
+      "PULL_UP_BAR"
+    ],
+    "importKey": "HASANEYLDRM:0140",
+    "nameEn": "Biceps Pull-Up",
+    "nameVi": "Hít xà đơn tập nhị đầu",
+    "primaryMuscle": "BICEPS"
+  },
+  {
+    "equipment": [
+      "CABLE_MACHINE"
+    ],
+    "importKey": "HASANEYLDRM:0150",
+    "nameEn": "Cable Bar Lateral Pulldown",
+    "nameVi": "Kéo xô xuống (Lat Pulldown)",
+    "primaryMuscle": "LATS"
+  },
+  {
+    "equipment": [
+      "CABLE_MACHINE"
+    ],
+    "importKey": "HASANEYLDRM:0162",
+    "nameEn": "Cable Front Raise",
+    "nameVi": "Nâng cáp phía trước",
+    "primaryMuscle": "FRONT_DELTS"
+  },
+  {
+    "equipment": [
+      "CABLE_MACHINE"
+    ],
+    "importKey": "HASANEYLDRM:0179",
+    "nameEn": "Cable Low Fly",
+    "nameVi": "Ép ngực cáp thấp",
+    "primaryMuscle": "CHEST"
+  },
+  {
+    "equipment": [
+      "CABLE_MACHINE"
+    ],
+    "importKey": "HASANEYLDRM:0190",
+    "nameEn": "Cable One Arm Curl",
+    "nameVi": "Cuốn cáp một tay",
+    "primaryMuscle": "BICEPS"
+  },
+  {
+    "equipment": [
+      "CABLE_MACHINE"
+    ],
+    "importKey": "HASANEYLDRM:0201",
+    "nameEn": "Cable Pushdown",
+    "nameVi": "Đẩy cáp xuống",
+    "primaryMuscle": "TRICEPS"
+  },
+  {
+    "equipment": [
+      "CABLE_MACHINE"
+    ],
+    "importKey": "HASANEYLDRM:0212",
+    "nameEn": "Cable Seated Crunch",
+    "nameVi": "Gập bụng ngồi với cáp",
+    "primaryMuscle": "ABS"
+  },
+  {
+    "equipment": [
+      "CABLE_MACHINE"
+    ],
+    "importKey": "HASANEYLDRM:0223",
+    "nameEn": "Cable Side Crunch",
+    "nameVi": "Gập bụng nghiêng bên với cáp",
+    "primaryMuscle": "ABS"
+  },
+  {
+    "equipment": [
+      "BODYWEIGHT"
+    ],
+    "importKey": "HASANEYLDRM:0259",
+    "nameEn": "Close-Grip Push-Up",
+    "nameVi": "Hít đất tay hẹp",
+    "primaryMuscle": "TRICEPS"
+  },
+  {
+    "equipment": [
+      "BODYWEIGHT"
+    ],
+    "importKey": "HASANEYLDRM:0276",
+    "nameEn": "Dead Bug",
+    "nameVi": "Dead Bug",
+    "primaryMuscle": "ABS"
+  },
+  {
+    "equipment": [
+      "DUMBBELL",
+      "BENCH"
+    ],
+    "importKey": "HASANEYLDRM:0289",
+    "nameEn": "Dumbbell Bench Press",
+    "nameVi": "Đẩy ngực với tạ đơn",
+    "primaryMuscle": "CHEST"
+  },
+  {
+    "equipment": [
+      "DUMBBELL"
+    ],
+    "importKey": "HASANEYLDRM:0292",
+    "nameEn": "Dumbbell One Arm Bent-Over Row",
+    "nameVi": "Chèo tạ đơn một tay (One-arm Dumbbell Row)",
+    "primaryMuscle": "UPPER_BACK"
+  },
+  {
+    "equipment": [
+      "DUMBBELL"
+    ],
+    "importKey": "HASANEYLDRM:0294",
+    "nameEn": "Dumbbell Biceps Curl",
+    "nameVi": "Cuốn tạ đơn (Dumbbell Curl)",
+    "primaryMuscle": "BICEPS"
+  },
+  {
+    "equipment": [
+      "DUMBBELL",
+      "BENCH"
+    ],
+    "importKey": "HASANEYLDRM:0308",
+    "nameEn": "Dumbbell Fly",
+    "nameVi": "Ép ngực với tạ đơn",
+    "primaryMuscle": "CHEST"
+  },
+  {
+    "equipment": [
+      "DUMBBELL"
+    ],
+    "importKey": "HASANEYLDRM:0313",
+    "nameEn": "Dumbbell Hammer Curl",
+    "nameVi": "Cuốn tạ búa (Hammer Curl)",
+    "primaryMuscle": "BICEPS"
+  },
+  {
+    "equipment": [
+      "DUMBBELL"
+    ],
+    "importKey": "HASANEYLDRM:0334",
+    "nameEn": "Dumbbell Lateral Raise",
+    "nameVi": "Nâng tạ đơn sang ngang (Lateral Raise)",
+    "primaryMuscle": "SIDE_DELTS"
+  },
+  {
+    "equipment": [
+      "DUMBBELL"
+    ],
+    "importKey": "HASANEYLDRM:0336",
+    "nameEn": "Dumbbell Lunge",
+    "nameVi": "Chùng chân với tạ đơn",
+    "primaryMuscle": "GLUTES"
+  },
+  {
+    "equipment": [
+      "DUMBBELL",
+      "BENCH"
+    ],
+    "importKey": "HASANEYLDRM:0350",
+    "nameEn": "Dumbbell Lying Supine Curl",
+    "nameVi": "Cuốn tạ đơn nằm ngửa",
+    "primaryMuscle": "BICEPS"
+  },
+  {
+    "equipment": [
+      "DUMBBELL",
+      "BENCH"
+    ],
+    "importKey": "HASANEYLDRM:0375",
+    "nameEn": "Dumbbell Pullover",
+    "nameVi": "Kéo tạ qua đầu với tạ đơn",
+    "primaryMuscle": "CHEST"
+  },
+  {
+    "equipment": [
+      "DUMBBELL",
+      "BENCH"
+    ],
+    "importKey": "HASANEYLDRM:0378",
+    "nameEn": "Dumbbell Rear Fly",
+    "nameVi": "Ép ngược với tạ đơn",
+    "primaryMuscle": "FRONT_DELTS"
+  },
+  {
+    "equipment": [
+      "DUMBBELL",
+      "BENCH"
+    ],
+    "importKey": "HASANEYLDRM:0383",
+    "nameEn": "Dumbbell Reverse Fly",
+    "nameVi": "Bay ngược với tạ đơn (Reverse Fly)",
+    "primaryMuscle": "REAR_DELTS"
+  },
+  {
+    "equipment": [
+      "DUMBBELL",
+      "BENCH"
+    ],
+    "importKey": "HASANEYLDRM:0391",
+    "nameEn": "Dumbbell Seated Curl",
+    "nameVi": "Cuốn tạ đơn ngồi",
+    "primaryMuscle": "BICEPS"
+  },
+  {
+    "equipment": [
+      "DUMBBELL",
+      "BENCH"
+    ],
+    "importKey": "HASANEYLDRM:0392",
+    "nameEn": "Dumbbell Seated Front Raise",
+    "nameVi": "Nâng tạ đơn ra trước ngồi",
+    "primaryMuscle": "FRONT_DELTS"
+  },
+  {
+    "equipment": [
+      "DUMBBELL",
+      "BENCH"
+    ],
+    "importKey": "HASANEYLDRM:0396",
+    "nameEn": "Dumbbell Seated Lateral Raise",
+    "nameVi": "Nâng tạ đơn sang ngang ngồi",
+    "primaryMuscle": "SIDE_DELTS"
+  },
+  {
+    "equipment": [
+      "DUMBBELL",
+      "BENCH"
+    ],
+    "importKey": "HASANEYLDRM:0400",
+    "nameEn": "Dumbbell Seated One Leg Calf Raise",
+    "nameVi": "Nâng bắp chân ngồi một chân với tạ đơn",
+    "primaryMuscle": "CALVES"
+  },
+  {
+    "equipment": [
+      "DUMBBELL",
+      "BENCH"
+    ],
+    "importKey": "HASANEYLDRM:0405",
+    "nameEn": "Dumbbell Seated Shoulder Press",
+    "nameVi": "Đẩy vai với tạ đơn (Dumbbell Shoulder Press)",
+    "primaryMuscle": "FRONT_DELTS"
+  },
+  {
+    "equipment": [
+      "PULL_UP_BAR"
+    ],
+    "importKey": "HASANEYLDRM:0472",
+    "nameEn": "Hanging Leg Raise",
+    "nameVi": "Nâng chân treo xà",
+    "primaryMuscle": "ABS"
+  },
+  {
+    "equipment": [
+      "PULL_UP_BAR"
+    ],
+    "importKey": "HASANEYLDRM:0475",
+    "nameEn": "Hanging Straight Leg Raise",
+    "nameVi": "Nâng chân thẳng treo xà",
+    "primaryMuscle": "ABS"
+  },
+  {
+    "equipment": [
+      "KETTLEBELL"
+    ],
+    "importKey": "HASANEYLDRM:0521",
+    "nameEn": "Kettlebell Alternating Renegade Row",
+    "nameVi": "Chèo luân phiên tư thế plank với tạ ấm",
+    "primaryMuscle": "UPPER_BACK"
+  },
+  {
+    "equipment": [
+      "KETTLEBELL"
+    ],
+    "importKey": "HASANEYLDRM:0522",
+    "nameEn": "Kettlebell Alternating Row",
+    "nameVi": "Chèo luân phiên với tạ ấm",
+    "primaryMuscle": "UPPER_BACK"
+  },
+  {
+    "equipment": [
+      "KETTLEBELL"
+    ],
+    "importKey": "HASANEYLDRM:0533",
+    "nameEn": "Kettlebell Front Squat",
+    "nameVi": "Squat trước với tạ ấm",
+    "primaryMuscle": "GLUTES"
+  },
+  {
+    "equipment": [
+      "KETTLEBELL"
+    ],
+    "importKey": "HASANEYLDRM:0534",
+    "nameEn": "Kettlebell Goblet Squat",
+    "nameVi": "Goblet squat với tạ ấm",
+    "primaryMuscle": "GLUTES"
+  },
+  {
+    "equipment": [
+      "KETTLEBELL"
+    ],
+    "importKey": "HASANEYLDRM:0536",
+    "nameEn": "Kettlebell Lunge Pass Through",
+    "nameVi": "Chùng chân chuyền tạ ấm",
+    "primaryMuscle": "GLUTES"
+  },
+  {
+    "equipment": [
+      "KETTLEBELL"
+    ],
+    "importKey": "HASANEYLDRM:0541",
+    "nameEn": "Kettlebell One Arm Row",
+    "nameVi": "Chèo một tay với tạ ấm",
+    "primaryMuscle": "UPPER_BACK"
+  },
+  {
+    "equipment": [
+      "KETTLEBELL"
+    ],
+    "importKey": "HASANEYLDRM:0549",
+    "nameEn": "Kettlebell Swing",
+    "nameVi": "Vung tạ ấm",
+    "primaryMuscle": "GLUTES"
+  },
+  {
+    "equipment": [
+      "MACHINE"
+    ],
+    "importKey": "HASANEYLDRM:0575",
+    "nameEn": "Lever Bicep Curl",
+    "nameVi": "Cuốn tay trước trên máy",
+    "primaryMuscle": "BICEPS"
+  },
+  {
+    "equipment": [
+      "MACHINE"
+    ],
+    "importKey": "HASANEYLDRM:0578",
+    "nameEn": "Lever Deadlift",
+    "nameVi": "Deadlift trên máy",
+    "primaryMuscle": "GLUTES"
+  },
+  {
+    "equipment": [
+      "MACHINE"
+    ],
+    "importKey": "HASANEYLDRM:0582",
+    "nameEn": "Lever Kneeling Leg Curl",
+    "nameVi": "Cuốn đùi sau quỳ trên máy",
+    "primaryMuscle": "HAMSTRINGS"
+  },
+  {
+    "equipment": [
+      "MACHINE"
+    ],
+    "importKey": "HASANEYLDRM:0585",
+    "nameEn": "Lever Leg Extension",
+    "nameVi": "Đá đùi trước trên máy",
+    "primaryMuscle": "QUADRICEPS"
+  },
+  {
+    "equipment": [
+      "MACHINE"
+    ],
+    "importKey": "HASANEYLDRM:0586",
+    "nameEn": "Lever Lying Leg Curl",
+    "nameVi": "Cuốn đùi sau nằm (Lying Leg Curl)",
+    "primaryMuscle": "HAMSTRINGS"
+  },
+  {
+    "equipment": [
+      "MACHINE"
+    ],
+    "importKey": "HASANEYLDRM:0594",
+    "nameEn": "Lever Seated Calf Raise",
+    "nameVi": "Nhón gót ngồi trên máy",
+    "primaryMuscle": "CALVES"
+  },
+  {
+    "equipment": [
+      "MACHINE"
+    ],
+    "importKey": "HASANEYLDRM:0596",
+    "nameEn": "Lever Seated Fly",
+    "nameVi": "Ép ngực ngồi trên máy",
+    "primaryMuscle": "CHEST"
+  },
+  {
+    "equipment": [
+      "MACHINE"
+    ],
+    "importKey": "HASANEYLDRM:0599",
+    "nameEn": "Lever Seated Leg Curl",
+    "nameVi": "Cuốn đùi sau ngồi trên máy",
+    "primaryMuscle": "HAMSTRINGS"
+  },
+  {
+    "equipment": [
+      "BODYWEIGHT"
+    ],
+    "importKey": "HASANEYLDRM:0630",
+    "nameEn": "Mountain Climber",
+    "nameVi": "Leo núi tại chỗ",
+    "primaryMuscle": "CARDIO"
+  },
+  {
+    "equipment": [
+      "PULL_UP_BAR"
+    ],
+    "importKey": "HASANEYLDRM:0652",
+    "nameEn": "Pull-Up",
+    "nameVi": "Hít xà đơn",
+    "primaryMuscle": "LATS"
+  },
+  {
+    "equipment": [
+      "BODYWEIGHT"
+    ],
+    "importKey": "HASANEYLDRM:0662",
+    "nameEn": "Push-Up",
+    "nameVi": "Hít đất",
+    "primaryMuscle": "CHEST"
+  },
+  {
+    "equipment": [
+      "BODYWEIGHT"
+    ],
+    "importKey": "HASANEYLDRM:0685",
+    "nameEn": "Run",
+    "nameVi": "Chạy bộ tại chỗ",
+    "primaryMuscle": "CARDIO"
+  },
+  {
+    "equipment": [
+      "PULL_UP_BAR"
+    ],
+    "importKey": "HASANEYLDRM:0688",
+    "nameEn": "Scapular Pull-Up",
+    "nameVi": "Hít xà bả vai",
+    "primaryMuscle": "TRAPS"
+  },
+  {
+    "equipment": [
+      "BODYWEIGHT"
+    ],
+    "importKey": "HASANEYLDRM:0730",
+    "nameEn": "Single Leg Platform Slide",
+    "nameVi": "Trượt một chân trên bục",
+    "primaryMuscle": "HAMSTRINGS"
+  },
+  {
+    "equipment": [
+      "BODYWEIGHT"
+    ],
+    "importKey": "HASANEYLDRM:0795",
+    "nameEn": "Standing Single Leg Curl",
+    "nameVi": "Cuốn chân đứng một chân",
+    "primaryMuscle": "HAMSTRINGS"
+  },
+  {
+    "equipment": [
+      "BODYWEIGHT"
+    ],
+    "importKey": "HASANEYLDRM:0809",
+    "nameEn": "Suspended Split Squat",
+    "nameVi": "Squat tách chân với dây treo",
+    "primaryMuscle": "QUADRICEPS"
+  },
+  {
+    "equipment": [
+      "PULL_UP_BAR"
+    ],
+    "importKey": "HASANEYLDRM:0841",
+    "nameEn": "Weighted Pull-Up",
+    "nameVi": "Hít xà có tạ",
+    "primaryMuscle": "LATS"
+  },
+  {
+    "equipment": [
+      "CABLE_MACHINE"
+    ],
+    "importKey": "HASANEYLDRM:0860",
+    "nameEn": "Cable Kickback",
+    "nameVi": "Đá tay sau cáp",
+    "primaryMuscle": "TRICEPS"
+  },
+  {
+    "equipment": [
+      "CABLE_MACHINE"
+    ],
+    "importKey": "HASANEYLDRM:0861",
+    "nameEn": "Cable Seated Row",
+    "nameVi": "Kéo cáp ngồi (Seated Cable Row)",
+    "primaryMuscle": "UPPER_BACK"
+  },
+  {
+    "equipment": [
+      "CABLE_MACHINE"
+    ],
+    "importKey": "HASANEYLDRM:0868",
+    "nameEn": "Cable Curl",
+    "nameVi": "Cuốn tay trước với cáp",
+    "primaryMuscle": "BICEPS"
+  },
+  {
+    "equipment": [
+      "CABLE_MACHINE"
+    ],
+    "importKey": "HASANEYLDRM:0873",
+    "nameEn": "Cable Reverse Crunch",
+    "nameVi": "Gập bụng ngược với cáp",
+    "primaryMuscle": "ABS"
+  },
+  {
+    "equipment": [
+      "RESISTANCE_BAND"
+    ],
+    "importKey": "HASANEYLDRM:0972",
+    "nameEn": "Band Bicycle Crunch",
+    "nameVi": "Gập bụng đạp xe với dây kháng lực",
+    "primaryMuscle": "ABS"
+  },
+  {
+    "equipment": [
+      "RESISTANCE_BAND"
+    ],
+    "importKey": "HASANEYLDRM:0975",
+    "nameEn": "Band Close-Grip Push-Up",
+    "nameVi": "Hít đất tay hẹp với dây kháng lực",
+    "primaryMuscle": "TRICEPS"
+  },
+  {
+    "equipment": [
+      "RESISTANCE_BAND"
+    ],
+    "importKey": "HASANEYLDRM:0978",
+    "nameEn": "Band Front Raise",
+    "nameVi": "Nâng dây ra trước",
+    "primaryMuscle": "FRONT_DELTS"
+  },
+  {
+    "equipment": [
+      "RESISTANCE_BAND"
+    ],
+    "importKey": "HASANEYLDRM:0987",
+    "nameEn": "Band One Arm Single Leg Split Squat",
+    "nameVi": "Squat tách chân một tay một chân với dây kháng lực",
+    "primaryMuscle": "QUADRICEPS"
+  },
+  {
+    "equipment": [
+      "RESISTANCE_BAND"
+    ],
+    "importKey": "HASANEYLDRM:0992",
+    "nameEn": "Band Push Sit-Up",
+    "nameVi": "Gập bụng đẩy tay với dây kháng lực",
+    "primaryMuscle": "ABS"
+  },
+  {
+    "equipment": [
+      "RESISTANCE_BAND"
+    ],
+    "importKey": "HASANEYLDRM:0993",
+    "nameEn": "Band Reverse Fly",
+    "nameVi": "Ép ngực ngược với dây kháng lực",
+    "primaryMuscle": "REAR_DELTS"
+  },
+  {
+    "equipment": [
+      "RESISTANCE_BAND"
+    ],
+    "importKey": "HASANEYLDRM:0997",
+    "nameEn": "Band Shoulder Press",
+    "nameVi": "Đẩy vai với dây kháng lực",
+    "primaryMuscle": "FRONT_DELTS"
+  },
+  {
+    "equipment": [
+      "RESISTANCE_BAND"
+    ],
+    "importKey": "HASANEYLDRM:1001",
+    "nameEn": "Band Single Leg Split Squat",
+    "nameVi": "Squat tách chân một chân với dây kháng lực",
+    "primaryMuscle": "QUADRICEPS"
+  },
+  {
+    "equipment": [
+      "RESISTANCE_BAND"
+    ],
+    "importKey": "HASANEYLDRM:1004",
+    "nameEn": "Band Squat",
+    "nameVi": "Squat với dây kháng lực",
+    "primaryMuscle": "GLUTES"
+  },
+  {
+    "equipment": [
+      "RESISTANCE_BAND"
+    ],
+    "importKey": "HASANEYLDRM:1008",
+    "nameEn": "Band Step-Up",
+    "nameVi": "Bước lên bục với dây kháng lực",
+    "primaryMuscle": "GLUTES"
+  },
+  {
+    "equipment": [
+      "BODYWEIGHT"
+    ],
+    "importKey": "HASANEYLDRM:1160",
+    "nameEn": "Burpee",
+    "nameVi": "Burpee",
+    "primaryMuscle": "CARDIO"
+  },
+  {
+    "equipment": [
+      "DUMBBELL"
+    ],
+    "importKey": "HASANEYLDRM:1201",
+    "nameEn": "Dumbbell Burpee",
+    "nameVi": "Burpee với tạ đơn",
+    "primaryMuscle": "CARDIO"
+  },
+  {
+    "equipment": [
+      "MACHINE"
+    ],
+    "importKey": "HASANEYLDRM:1253",
+    "nameEn": "Lever Donkey Calf Raise",
+    "nameVi": "Nhón gót kiểu lừa trên máy",
+    "primaryMuscle": "CALVES"
+  },
+  {
+    "equipment": [
+      "RESISTANCE_BAND"
+    ],
+    "importKey": "HASANEYLDRM:1254",
+    "nameEn": "Band Bench Press",
+    "nameVi": "Đẩy ngực với dây kháng lực",
+    "primaryMuscle": "CHEST"
+  },
+  {
+    "equipment": [
+      "DUMBBELL",
+      "BENCH"
+    ],
+    "importKey": "HASANEYLDRM:1285",
+    "nameEn": "Dumbbell One Arm Bench Fly",
+    "nameVi": "Ép ngực ghế phẳng một tay với tạ đơn",
+    "primaryMuscle": "CHEST"
+  },
+  {
+    "equipment": [
+      "PULL_UP_BAR"
+    ],
+    "importKey": "HASANEYLDRM:1326",
+    "nameEn": "Chin-Up",
+    "nameVi": "Hít xà đơn tay ngửa",
+    "primaryMuscle": "LATS"
+  },
+  {
+    "equipment": [
+      "KETTLEBELL"
+    ],
+    "importKey": "HASANEYLDRM:1345",
+    "nameEn": "Kettlebell Two Arm Row",
+    "nameVi": "Chèo hai tay với tạ ấm",
+    "primaryMuscle": "UPPER_BACK"
+  },
+  {
+    "equipment": [
+      "BARBELL"
+    ],
+    "importKey": "HASANEYLDRM:1372",
+    "nameEn": "Barbell Standing Calf Raise",
+    "nameVi": "Nâng bắp chân đứng với tạ đòn",
+    "primaryMuscle": "CALVES"
+  },
+  {
+    "equipment": [
+      "BODYWEIGHT"
+    ],
+    "importKey": "HASANEYLDRM:1373",
+    "nameEn": "Bodyweight Standing Calf Raise",
+    "nameVi": "Nhón bắp chân (Calf Raise)",
+    "primaryMuscle": "CALVES"
+  },
+  {
+    "equipment": [
+      "CABLE_MACHINE"
+    ],
+    "importKey": "HASANEYLDRM:1375",
+    "nameEn": "Cable Standing Calf Raise",
+    "nameVi": "Nâng gót đứng với cáp",
+    "primaryMuscle": "CALVES"
+  },
+  {
+    "equipment": [
+      "DUMBBELL",
+      "BENCH"
+    ],
+    "importKey": "HASANEYLDRM:1379",
+    "nameEn": "Dumbbell Seated Calf Raise",
+    "nameVi": "Nâng bắp chân ngồi với tạ đơn",
+    "primaryMuscle": "CALVES"
+  },
+  {
+    "equipment": [
+      "DUMBBELL",
+      "BENCH"
+    ],
+    "importKey": "HASANEYLDRM:1381",
+    "nameEn": "Dumbbell Seated One Leg Calf Raise - Palm Up",
+    "nameVi": "Nâng bắp chân ngồi một chân với tạ đơn, lòng bàn tay hướng lên",
+    "primaryMuscle": "CALVES"
+  },
+  {
+    "equipment": [
+      "MACHINE"
+    ],
+    "importKey": "HASANEYLDRM:1383",
+    "nameEn": "Hack Calf Raise",
+    "nameVi": "Nhón gót trên máy hack",
+    "primaryMuscle": "CALVES"
+  },
+  {
+    "equipment": [
+      "PULL_UP_BAR"
+    ],
+    "importKey": "HASANEYLDRM:1429",
+    "nameEn": "Wide Grip Pull-Up",
+    "nameVi": "Hít xà tay rộng",
+    "primaryMuscle": "LATS"
+  },
+  {
+    "equipment": [
+      "MACHINE"
+    ],
+    "importKey": "HASANEYLDRM:1452",
+    "nameEn": "Lever Seated Crunch",
+    "nameVi": "Gập bụng ngồi trên máy",
+    "primaryMuscle": "ABS"
+  },
+  {
+    "equipment": [
+      "BODYWEIGHT"
+    ],
+    "importKey": "HASANEYLDRM:1489",
+    "nameEn": "Sissy Squat",
+    "nameVi": "Squat ngả người",
+    "primaryMuscle": "QUADRICEPS"
+  },
+  {
+    "equipment": [
+      "DUMBBELL",
+      "BENCH"
+    ],
+    "importKey": "HASANEYLDRM:1624",
+    "nameEn": "Dumbbell Reverse Bench Press",
+    "nameVi": "Đẩy ngực nằm với tạ đơn nắm ngược",
+    "primaryMuscle": "CHEST"
+  },
+  {
+    "equipment": [
+      "CABLE_MACHINE"
+    ],
+    "importKey": "HASANEYLDRM:1641",
+    "nameEn": "Cable Seated Curl",
+    "nameVi": "Cuốn cáp ngồi",
+    "primaryMuscle": "BICEPS"
+  },
+  {
+    "equipment": [
+      "DUMBBELL"
+    ],
+    "importKey": "HASANEYLDRM:1760",
+    "nameEn": "Dumbbell Goblet Squat",
+    "nameVi": "Squat ôm tạ đơn (Goblet Squat)",
+    "primaryMuscle": "QUADRICEPS"
+  },
+  {
+    "equipment": [
+      "BARBELL",
+      "BENCH"
+    ],
+    "importKey": "HASANEYLDRM:2187",
+    "nameEn": "Barbell Reverse Close-Grip Bench Press",
+    "nameVi": "Đẩy ngực tay ngửa tay hẹp với tạ đòn",
+    "primaryMuscle": "TRICEPS"
+  },
+  {
+    "equipment": [
+      "DUMBBELL",
+      "BENCH"
+    ],
+    "importKey": "HASANEYLDRM:2188",
+    "nameEn": "Dumbbell Seated Triceps Extension",
+    "nameVi": "Duỗi tay sau qua đầu với tạ đơn (Overhead Dumbbell Extension)",
+    "primaryMuscle": "TRICEPS"
+  },
+  {
+    "equipment": [
+      "BODYWEIGHT"
+    ],
+    "importKey": "HASANEYLDRM:2368",
+    "nameEn": "Split Squats",
+    "nameVi": "Squat tách chân",
+    "primaryMuscle": "QUADRICEPS"
+  },
+  {
+    "equipment": [
+      "RESISTANCE_BAND"
+    ],
+    "importKey": "HASANEYLDRM:3007",
+    "nameEn": "Resistance Band Leg Extension",
+    "nameVi": "Duỗi đùi trước với dây kháng lực",
+    "primaryMuscle": "QUADRICEPS"
+  },
+  {
+    "equipment": [
+      "BODYWEIGHT"
+    ],
+    "importKey": "HASANEYLDRM:3013",
+    "nameEn": "Low Glute Bridge on Floor",
+    "nameVi": "Cầu mông (Glute Bridge)",
+    "primaryMuscle": "GLUTES"
+  },
+  {
+    "equipment": [
+      "BODYWEIGHT"
+    ],
+    "importKey": "HASANEYLDRM:3193",
+    "nameEn": "Glute-Ham Raise",
+    "nameVi": "Nâng thân gân kheo – mông",
+    "primaryMuscle": "HAMSTRINGS"
+  },
+  {
+    "equipment": [
+      "MACHINE"
+    ],
+    "importKey": "HASANEYLDRM:3195",
+    "nameEn": "Lever Lying Two-One Leg Curl",
+    "nameVi": "Cuốn đùi sau nằm hai chân lên một chân xuống trên máy",
+    "primaryMuscle": "HAMSTRINGS"
+  },
+  {
+    "equipment": [
+      "BODYWEIGHT"
+    ],
+    "importKey": "HASANEYLDRM:3360",
+    "nameEn": "Bear Crawl",
+    "nameVi": "Bò kiểu gấu",
+    "primaryMuscle": "CARDIO"
+  },
+  {
+    "equipment": [
+      "BODYWEIGHT"
+    ],
+    "importKey": "HASANEYLDRM:3361",
+    "nameEn": "Skater Hops",
+    "nameVi": "Nhảy trượt băng",
+    "primaryMuscle": "CARDIO"
+  },
+  {
+    "equipment": [
+      "BODYWEIGHT"
+    ],
+    "importKey": "HASANEYLDRM:3655",
+    "nameEn": "Walking High Knees Lunge",
+    "nameVi": "Chùng chân đi bộ kèm nâng gối cao",
+    "primaryMuscle": "CARDIO"
+  },
+  {
+    "equipment": [
+      "BODYWEIGHT"
+    ],
+    "importKey": "HASANEYLDRM:3656",
+    "nameEn": "Short Stride Run",
+    "nameVi": "Chạy bước ngắn",
+    "primaryMuscle": "CARDIO"
+  },
+  {
+    "equipment": [
+      "MACHINE"
+    ],
+    "importKey": "HASANEYLDRM:3666",
+    "nameEn": "Walking on Incline Treadmill",
+    "nameVi": "Đi bộ trên máy chạy bộ dốc lên",
+    "primaryMuscle": "CARDIO"
+  },
+  {
+    "equipment": [
+      "BODYWEIGHT"
+    ],
+    "importKey": "HASANEYLDRM:3672",
+    "nameEn": "Back and Forth Step",
+    "nameVi": "Bước tới lui",
+    "primaryMuscle": "CARDIO"
+  },
+  {
+    "equipment": [
+      "BODYWEIGHT"
+    ],
+    "importKey": "VIEGYM:bodyweight-squat",
+    "nameEn": "Bodyweight Squat",
+    "nameVi": "Squat không tạ (Bodyweight Squat)",
+    "primaryMuscle": "QUADRICEPS"
+  },
+  {
+    "equipment": [
+      "BODYWEIGHT"
+    ],
+    "importKey": "VIEGYM:plank",
+    "nameEn": "Plank",
+    "nameVi": "Plank",
+    "primaryMuscle": "ABS"
+  }
+]

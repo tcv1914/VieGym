@@ -1,90 +1,79 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api, ApiError, describeError } from '../api/client';
-import {
-  DATA_QUALITY_LABELS,
-  type AdminFoodDetail,
-  type DataQuality,
-  type FoodOptions,
-  type FoodRequest,
-} from '../api/types';
+import { type AdminFoodDetail, type FoodOptions, type FoodRequest } from '../api/types';
 import { Alert, Field, blankToNull, parseNumber, useModalClose, useModalDirty } from '../components/common';
 
 interface FormState {
   name: string;
   nameEn: string;
-  categoryCode: string;
-  region: string;
-  servingDescription: string;
-  servingSize: string;
+  slug: string;
+  category: string;
+  servingAmount: string;
   servingUnit: string;
-  kcalPerServing: string;
-  proteinPerServing: string;
-  carbsPerServing: string;
-  fatPerServing: string;
-  dataQuality: DataQuality;
-  source: string;
-  sourceUrl: string;
-  imageUrl: string;
-  reviewNote: string;
-  active: boolean;
+  gramsPerServing: string;
+  caloriesPerServing: string;
+  proteinGPerServing: string;
+  carbsGPerServing: string;
+  fatGPerServing: string;
+  dataSource: string;
+  sourceNote: string;
+  estimated: boolean;
+  visible: boolean;
 }
 
 const EMPTY: FormState = {
   name: '',
   nameEn: '',
-  categoryCode: '',
-  region: '',
-  servingDescription: '',
-  servingSize: '',
+  slug: '',
+  category: '',
+  servingAmount: '',
   servingUnit: '',
-  kcalPerServing: '',
-  proteinPerServing: '',
-  carbsPerServing: '',
-  fatPerServing: '',
-  dataQuality: 'SOURCED',
-  source: '',
-  sourceUrl: '',
-  imageUrl: '',
-  reviewNote: '',
-  active: true,
+  gramsPerServing: '',
+  caloriesPerServing: '',
+  proteinGPerServing: '',
+  carbsGPerServing: '',
+  fatGPerServing: '',
+  dataSource: '',
+  sourceNote: '',
+  estimated: false,
+  visible: true,
 };
 
 const NUMBER_FIELDS = [
-  'servingSize',
-  'kcalPerServing',
-  'proteinPerServing',
-  'carbsPerServing',
-  'fatPerServing',
+  'servingAmount',
+  'gramsPerServing',
+  'caloriesPerServing',
+  'proteinGPerServing',
+  'carbsGPerServing',
+  'fatGPerServing',
 ] as const;
 
 function fromDetail(d: AdminFoodDetail): FormState {
-  const s = (n: number | null) => (n === null ? '' : String(n));
+  const s = (n: number | null) => (n === null || n === undefined ? '' : String(n));
   return {
     name: d.name,
     nameEn: d.nameEn ?? '',
-    categoryCode: d.category.code,
-    region: d.region?.code ?? '',
-    servingDescription: d.servingDescription,
-    servingSize: s(d.servingSize),
-    servingUnit: d.servingUnit ?? '',
-    kcalPerServing: s(d.kcalPerServing),
-    proteinPerServing: s(d.proteinPerServing),
-    carbsPerServing: s(d.carbsPerServing),
-    fatPerServing: s(d.fatPerServing),
-    dataQuality: d.dataQuality,
-    source: d.source,
-    sourceUrl: d.sourceUrl ?? '',
-    imageUrl: d.imageUrl ?? '',
-    reviewNote: d.reviewNote ?? '',
-    active: d.active,
+    slug: d.slug ?? '',
+    category: d.category,
+    servingAmount: s(d.servingAmount),
+    servingUnit: d.servingUnit,
+    gramsPerServing: s(d.gramsPerServing),
+    caloriesPerServing: s(d.caloriesPerServing),
+    proteinGPerServing: s(d.proteinGPerServing),
+    carbsGPerServing: s(d.carbsGPerServing),
+    fatGPerServing: s(d.fatGPerServing),
+    dataSource: d.dataSource ?? '',
+    sourceNote: d.sourceNote ?? '',
+    estimated: d.estimated,
+    visible: d.visibility === 'PUBLIC',
   };
 }
 
 /** 4P + 4C + 9F; chỉ để admin tự đối chiếu, backend mới là nơi chặn (docs/20 §4). */
 function atwater(f: FormState): number | null {
-  const p = parseNumber(f.proteinPerServing);
-  const c = parseNumber(f.carbsPerServing);
-  const fat = parseNumber(f.fatPerServing);
+  const p = parseNumber(f.proteinGPerServing);
+  const c = parseNumber(f.carbsGPerServing);
+  const fat = parseNumber(f.fatGPerServing);
   if (p === null || c === null || fat === null || [p, c, fat].some(Number.isNaN)) return null;
   return 4 * p + 4 * c + 9 * fat;
 }
@@ -149,21 +138,19 @@ export function FoodForm({
     const body: FoodRequest = {
       name: form.name.trim(),
       nameEn: blankToNull(form.nameEn),
-      categoryCode: form.categoryCode,
-      region: blankToNull(form.region),
-      servingDescription: form.servingDescription.trim(),
-      servingSize: parseNumber(form.servingSize),
-      servingUnit: blankToNull(form.servingUnit),
-      kcalPerServing: parseNumber(form.kcalPerServing),
-      proteinPerServing: parseNumber(form.proteinPerServing),
-      carbsPerServing: parseNumber(form.carbsPerServing),
-      fatPerServing: parseNumber(form.fatPerServing),
-      dataQuality: form.dataQuality,
-      source: form.source.trim(),
-      sourceUrl: blankToNull(form.sourceUrl),
-      imageUrl: blankToNull(form.imageUrl),
-      reviewNote: blankToNull(form.reviewNote),
-      active: form.active,
+      slug: blankToNull(form.slug),
+      category: form.category.trim(),
+      servingAmount: parseNumber(form.servingAmount),
+      servingUnit: form.servingUnit,
+      gramsPerServing: parseNumber(form.gramsPerServing),
+      caloriesPerServing: parseNumber(form.caloriesPerServing),
+      proteinGPerServing: parseNumber(form.proteinGPerServing),
+      carbsGPerServing: parseNumber(form.carbsGPerServing),
+      fatGPerServing: parseNumber(form.fatGPerServing),
+      dataSource: blankToNull(form.dataSource),
+      sourceNote: blankToNull(form.sourceNote),
+      estimated: form.estimated,
+      visibility: form.visible ? 'PUBLIC' : 'HIDDEN',
       ...(detail ? { revision: detail.revision } : {}),
     };
     setBusy(true);
@@ -190,15 +177,14 @@ export function FoodForm({
   if (id && !detail) return <Alert kind="error">{error ?? 'Không tải được món ăn'}</Alert>;
 
   const estimated = atwater(form);
-  const kcal = parseNumber(form.kcalPerServing);
+  const kcal = parseNumber(form.caloriesPerServing);
   const diffPct =
     estimated !== null && kcal !== null && !Number.isNaN(kcal) && kcal > 0
       ? Math.round((Math.abs(kcal - estimated) / kcal) * 100)
       : null;
   const atwaterOk = diffPct === null || diffPct <= 15;
   const fe = fieldErrors;
-  const previewImg = /^https?:\/\/\S+$/i.test(form.imageUrl.trim()) ? form.imageUrl.trim() : null;
-
+  
   return (
     <form onSubmit={submit} noValidate className="form">
       {detail && (
@@ -222,12 +208,20 @@ export function FoodForm({
       )}
       <Alert kind="error">{error}</Alert>
 
+      {detail && detail.warnings.length > 0 && (
+        <Alert kind="info">
+          {detail.warnings.map((w) => (
+            <div key={w}>{w}</div>
+          ))}
+        </Alert>
+      )}
+
       <div className="grid-2">
         <Field label="Tên món *" error={fe.name}>
           <input
             placeholder="Ví dụ: Phở bò tái nạm"
             value={form.name}
-            maxLength={150}
+            maxLength={180}
             onChange={(e) => set('name', e.target.value)}
           />
         </Field>
@@ -239,44 +233,37 @@ export function FoodForm({
             onChange={(e) => set('nameEn', e.target.value)}
           />
         </Field>
-        <Field label="Danh mục *" error={fe.categoryCode}>
-          <select value={form.categoryCode} onChange={(e) => set('categoryCode', e.target.value)}>
-            <option value="">— Chọn danh mục —</option>
+        <Field label="Nhóm món *" error={fe.category} hint="Chọn nhóm có sẵn hoặc nhập tên nhóm mới">
+          <input
+            list="food-categories"
+            value={form.category}
+            maxLength={100}
+            onChange={(e) => set('category', e.target.value)}
+          />
+          <datalist id="food-categories">
             {options.categories.map((c) => (
-              <option key={c.code} value={c.code}>
-                {c.name}
-              </option>
+              <option key={c.code} value={c.name} />
             ))}
-          </select>
+          </datalist>
         </Field>
-        <Field label="Vùng miền" error={fe.region}>
-          <select value={form.region} onChange={(e) => set('region', e.target.value)}>
-            <option value="">— Không phân vùng —</option>
-            {options.regions.map((r) => (
-              <option key={r.code} value={r.code}>
-                {r.name}
-              </option>
-            ))}
-          </select>
+        <Field label="Slug" error={fe.slug} hint="Chữ thường, số, dấu gạch ngang; bỏ trống để hệ thống tự tạo">
+          <input value={form.slug} maxLength={200} onChange={(e) => set('slug', e.target.value)} />
         </Field>
       </div>
 
       <fieldset>
         <legend>Khẩu phần chuẩn &amp; Thành phần dinh dưỡng</legend>
         <div className="grid-3">
-          <Field label="Nhãn khẩu phần *" error={fe.servingDescription} hint="Ví dụ: 1 tô vừa, 1 đĩa, 100g">
+          <Field label="Lượng khẩu phần *" error={fe.servingAmount} hint="Ví dụ: 1, 100, 250">
             <input
-              value={form.servingDescription}
-              maxLength={100}
-              onChange={(e) => set('servingDescription', e.target.value)}
+              inputMode="decimal"
+              value={form.servingAmount}
+              onChange={(e) => set('servingAmount', e.target.value)}
             />
           </Field>
-          <Field label="Khối lượng" error={fe.servingSize} hint="Bỏ trống nếu nguồn không ghi">
-            <input inputMode="decimal" value={form.servingSize} onChange={(e) => set('servingSize', e.target.value)} />
-          </Field>
-          <Field label="Đơn vị" error={fe.servingUnit}>
+          <Field label="Đơn vị *" error={fe.servingUnit}>
             <select value={form.servingUnit} onChange={(e) => set('servingUnit', e.target.value)}>
-              <option value="">—</option>
+              <option value="">— Chọn đơn vị —</option>
               {options.servingUnits.map((u) => (
                 <option key={u} value={u}>
                   {u}
@@ -284,34 +271,41 @@ export function FoodForm({
               ))}
             </select>
           </Field>
+          <Field label="Khối lượng (gram)" error={fe.gramsPerServing} hint="Bỏ trống nếu nguồn không ghi">
+            <input
+              inputMode="decimal"
+              value={form.gramsPerServing}
+              onChange={(e) => set('gramsPerServing', e.target.value)}
+            />
+          </Field>
         </div>
         <div className="grid-4">
-          <Field label="Năng lượng (kcal) *" error={fe.kcalPerServing}>
+          <Field label="Năng lượng (kcal) *" error={fe.caloriesPerServing}>
             <input
               inputMode="decimal"
-              value={form.kcalPerServing}
-              onChange={(e) => set('kcalPerServing', e.target.value)}
+              value={form.caloriesPerServing}
+              onChange={(e) => set('caloriesPerServing', e.target.value)}
             />
           </Field>
-          <Field label="Đạm / Protein (g) *" error={fe.proteinPerServing}>
+          <Field label="Đạm / Protein (g) *" error={fe.proteinGPerServing}>
             <input
               inputMode="decimal"
-              value={form.proteinPerServing}
-              onChange={(e) => set('proteinPerServing', e.target.value)}
+              value={form.proteinGPerServing}
+              onChange={(e) => set('proteinGPerServing', e.target.value)}
             />
           </Field>
-          <Field label="Bột đường / Carbs (g) *" error={fe.carbsPerServing}>
+          <Field label="Bột đường / Carbs (g) *" error={fe.carbsGPerServing}>
             <input
               inputMode="decimal"
-              value={form.carbsPerServing}
-              onChange={(e) => set('carbsPerServing', e.target.value)}
+              value={form.carbsGPerServing}
+              onChange={(e) => set('carbsGPerServing', e.target.value)}
             />
           </Field>
-          <Field label="Chất béo / Fat (g) *" error={fe.fatPerServing}>
+          <Field label="Chất béo / Fat (g) *" error={fe.fatGPerServing}>
             <input
               inputMode="decimal"
-              value={form.fatPerServing}
-              onChange={(e) => set('fatPerServing', e.target.value)}
+              value={form.fatGPerServing}
+              onChange={(e) => set('fatGPerServing', e.target.value)}
             />
           </Field>
         </div>
@@ -323,7 +317,7 @@ export function FoodForm({
             </span>
             {diffPct !== null && (
               <span className="atwater-badge">
-                Độ lệch {diffPct}% {atwaterOk ? '· Đạt ngưỡng ≤ 15%' : '· Vượt ngưỡng 15% (không thể bật hiển thị)'}
+                Độ lệch {diffPct}% {atwaterOk ? '· Đạt ngưỡng ≤ 15%' : '· Vượt ngưỡng 15% (chỉ cảnh báo, vẫn lưu được)'}
               </span>
             )}
           </div>
@@ -331,59 +325,35 @@ export function FoodForm({
       </fieldset>
 
       <fieldset>
-        <legend>Nguồn dữ liệu &amp; Hình ảnh</legend>
-        <div className="grid-2">
-          <Field label="Mức tin cậy *" error={fe.dataQuality}>
-            <select value={form.dataQuality} onChange={(e) => set('dataQuality', e.target.value as DataQuality)}>
-              {options.dataQualities.map((q) => (
-                <option key={q} value={q}>
-                  {DATA_QUALITY_LABELS[q]}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Nguồn số liệu *" error={fe.source}>
-            <input
-              placeholder="Ví dụ: Bảng thành phần thực phẩm Việt Nam - Viện Dinh Dưỡng"
-              value={form.source}
-              maxLength={200}
-              onChange={(e) => set('source', e.target.value)}
-            />
-          </Field>
-          <Field label="URL nguồn tham khảo" error={fe.sourceUrl}>
-            <input
-              type="url"
-              placeholder="https://..."
-              value={form.sourceUrl}
-              maxLength={500}
-              onChange={(e) => set('sourceUrl', e.target.value)}
-            />
-          </Field>
-          <div className="media-row">
-            <Field label="URL ảnh minh họa" error={fe.imageUrl}>
-              <input
-                type="url"
-                placeholder="https://..."
-                value={form.imageUrl}
-                maxLength={500}
-                onChange={(e) => set('imageUrl', e.target.value)}
-              />
-            </Field>
-            {previewImg && <img className="thumb" src={previewImg} alt="" />}
-          </div>
-        </div>
-        <Field label="Ghi chú rà soát nội bộ" error={fe.reviewNote} hint="Lý do ẩn hoặc chờ rà soát; người dùng không nhìn thấy">
-          <textarea
-            rows={2}
-            value={form.reviewNote}
-            maxLength={300}
-            onChange={(e) => set('reviewNote', e.target.value)}
+        <legend>Nguồn dữ liệu</legend>
+        <Field label="Nguồn số liệu" error={fe.dataSource}>
+          <input
+            placeholder="Ví dụ: Bảng thành phần thực phẩm Việt Nam - Viện Dinh Dưỡng"
+            value={form.dataSource}
+            maxLength={255}
+            onChange={(e) => set('dataSource', e.target.value)}
           />
         </Field>
+        <Field label="Ghi chú nguồn / cách ước lượng" error={fe.sourceNote}>
+          <textarea
+            rows={2}
+            value={form.sourceNote}
+            maxLength={2000}
+            onChange={(e) => set('sourceNote', e.target.value)}
+          />
+        </Field>
+        <label className="checkbox-card">
+          <input type="checkbox" checked={form.estimated} onChange={(e) => set('estimated', e.target.checked)} />
+          <div>
+            <strong>Số liệu ước lượng</strong>
+            <span className="muted small">Chọn nếu số liệu không lấy nguyên từ nguồn truy xuất được.</span>
+          </div>
+        </label>
+        {fe.estimated && <span className="field-error">{fe.estimated}</span>}
       </fieldset>
 
       <label className="checkbox-card">
-        <input type="checkbox" checked={form.active} onChange={(e) => set('active', e.target.checked)} />
+        <input type="checkbox" checked={form.visible} onChange={(e) => set('visible', e.target.checked)} />
         <div>
           <strong>Hiển thị món ăn trong ứng dụng người dùng</strong>
           <span className="muted small">
@@ -391,6 +361,7 @@ export function FoodForm({
           </span>
         </div>
       </label>
+      {fe.visibility && <span className="field-error">{fe.visibility}</span>}
 
       <div className="form-actions">
         <button type="button" onClick={requestClose ?? onCancel} disabled={busy}>

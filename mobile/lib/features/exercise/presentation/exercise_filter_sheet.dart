@@ -1,24 +1,40 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_spacing.dart';
 import '../../../core/ui/gym_ui.dart';
+import '../data/catalog_models.dart';
 import '../data/exercise_models.dart';
 
-/// Chọn tối đa một giá trị mỗi nhóm. Trả truy vấn mới khi bấm Áp dụng, null khi đóng.
+/// Chọn tối đa một giá trị mỗi nhóm (nhóm cơ, thiết bị, độ khó). Trả truy vấn mới khi bấm
+/// Áp dụng, null khi đóng.
 Future<ExerciseQuery?> showExerciseFilterSheet(
   BuildContext context, {
-  required ExerciseFilters filters,
+  required List<MuscleGroup> muscleGroups,
+  required List<Equipment> equipment,
   required ExerciseQuery current,
 }) => showModalBottomSheet<ExerciseQuery>(
   context: context,
   isScrollControlled: true,
   showDragHandle: true,
-  builder: (_) => _FilterSheet(filters: filters, current: current),
+  builder: (_) => _FilterSheet(
+    muscleGroups: muscleGroups,
+    equipment: equipment,
+    current: current,
+  ),
 );
 
-class _FilterSheet extends StatefulWidget {
-  const _FilterSheet({required this.filters, required this.current});
+typedef _Option = (String id, String label);
 
-  final ExerciseFilters filters;
+class _FilterSheet extends StatefulWidget {
+  const _FilterSheet({
+    required this.muscleGroups,
+    required this.equipment,
+    required this.current,
+  });
+
+  final List<MuscleGroup> muscleGroups;
+  final List<Equipment> equipment;
   final ExerciseQuery current;
 
   @override
@@ -26,23 +42,21 @@ class _FilterSheet extends StatefulWidget {
 }
 
 class _FilterSheetState extends State<_FilterSheet> {
-  late String? _muscleGroup = widget.current.muscleGroup;
-  late String? _equipment = widget.current.equipment;
+  late String? _muscleGroup = widget.current.muscleGroupId;
+  late String? _equipment = widget.current.equipmentId;
   late String? _difficulty = widget.current.difficulty;
 
   int get _selectedCount =>
-      (_muscleGroup != null ? 1 : 0) +
-      (_equipment != null ? 1 : 0) +
-      (_difficulty != null ? 1 : 0);
+      [_muscleGroup, _equipment, _difficulty].where((v) => v != null).length;
 
   Widget _group(
     String title,
     IconData icon,
-    List<FilterOption> options,
+    String keyPrefix,
+    List<_Option> options,
     String? selected,
     ValueChanged<String?> onChanged,
   ) {
-    final scheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: 18),
       child: Column(
@@ -50,41 +64,27 @@ class _FilterSheetState extends State<_FilterSheet> {
         children: [
           Row(
             children: [
-              Icon(icon, size: 17, color: GymColors.vibrantGreen),
+              Icon(icon, size: 17, color: AppColors.textSecondary),
               const SizedBox(width: 6),
               Text(
                 title,
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+                style: Theme.of(context).textTheme.titleSmall
+                    ?.copyWith(fontWeight: FontWeight.w800),
               ),
             ],
           ),
           const SizedBox(height: 10),
           Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
             children: [
-              for (final o in options)
+              for (final (id, label) in options)
                 ChoiceChip(
-                  label: Text(o.name),
-                  selected: selected == o.code,
-                  selectedColor: GymColors.vibrantGreen.withValues(alpha: 0.16),
-                  checkmarkColor: GymColors.heroMid,
-                  labelStyle: TextStyle(
-                    fontWeight: selected == o.code
-                        ? FontWeight.w700
-                        : FontWeight.w500,
-                    color: selected == o.code
-                        ? GymColors.heroMid
-                        : scheme.onSurface,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                  key: Key('$keyPrefix-$id'),
+                  label: Text(label),
+                  selected: selected == id,
                   // Bấm lại chip đang chọn để bỏ lọc nhóm đó.
-                  onSelected: (on) =>
-                      setState(() => onChanged(on ? o.code : null)),
+                  onSelected: (on) => setState(() => onChanged(on ? id : null)),
                 ),
             ],
           ),
@@ -95,7 +95,6 @@ class _FilterSheetState extends State<_FilterSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final f = widget.filters;
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
@@ -113,21 +112,24 @@ class _FilterSheetState extends State<_FilterSheet> {
             _group(
               'Nhóm cơ',
               Icons.accessibility_new_rounded,
-              f.muscleGroups,
+              'filter-muscle',
+              [for (final m in widget.muscleGroups) (m.id, m.name)],
               _muscleGroup,
               (v) => _muscleGroup = v,
             ),
             _group(
               'Thiết bị',
               Icons.fitness_center_rounded,
-              f.equipment,
+              'filter-equipment',
+              [for (final e in widget.equipment) (e.id, e.name)],
               _equipment,
               (v) => _equipment = v,
             ),
             _group(
               'Độ khó',
               Icons.speed_rounded,
-              f.difficulties,
+              'filter-difficulty',
+              [for (final d in difficultyCodes) (d, difficultyLabel(d))],
               _difficulty,
               (v) => _difficulty = v,
             ),
@@ -137,12 +139,6 @@ class _FilterSheetState extends State<_FilterSheet> {
                 Expanded(
                   child: OutlinedButton(
                     key: const Key('filter-clear'),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(48),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
                     onPressed: () => setState(() {
                       _muscleGroup = null;
                       _equipment = null;
@@ -151,23 +147,14 @@ class _FilterSheetState extends State<_FilterSheet> {
                     child: const Text('Xóa lọc'),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: FilledButton(
                     key: const Key('filter-apply'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: GymColors.vibrantGreen,
-                      foregroundColor: Colors.white,
-                      minimumSize: const Size.fromHeight(48),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      textStyle: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
                     onPressed: () => Navigator.of(context).pop(
                       widget.current.withFilters(
-                        muscleGroup: _muscleGroup,
-                        equipment: _equipment,
+                        muscleGroupId: _muscleGroup,
+                        equipmentId: _equipment,
                         difficulty: _difficulty,
                       ),
                     ),

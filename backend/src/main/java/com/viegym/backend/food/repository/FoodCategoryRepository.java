@@ -7,4 +7,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface FoodCategoryRepository extends JpaRepository<FoodCategory, UUID> {
     Optional<FoodCategory> findByCode(String code);
+
+    Optional<FoodCategory> findFirstByNameIgnoreCaseOrderBySortOrder(String name);
+
+    Optional<FoodCategory> findFirstByOrderBySortOrderDesc();
 }

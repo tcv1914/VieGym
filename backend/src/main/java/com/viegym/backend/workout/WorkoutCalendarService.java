@@ -47,41 +47,44 @@ public class WorkoutCalendarService {
         LocalDate from = ym.atDay(1);
         LocalDate to = ym.atEndOfMonth();
 
-        // Mỗi ngày: [logCount, freeLogCount, scheduledCount, completedCount, cancelledCount]
+        // Mỗi ngày: [logCount, freeLogCount, plannedCount, completedCount, cancelledCount, missedCount]
         Map<LocalDate, int[]> byDate = new TreeMap<>();
         jdbc.query("""
-            SELECT workout_date AS d, COUNT(*) AS logs, COUNT(*) FILTER (WHERE schedule_id IS NULL) AS free
-            FROM workout_logs WHERE user_id = ? AND workout_date BETWEEN ? AND ?
-            GROUP BY workout_date
+            SELECT l.workout_date AS d, COUNT(*) AS logs, COUNT(*) FILTER (WHERE s.workout_program_id IS NULL) AS free
+            FROM workout_logs l JOIN workout_schedules s ON s.id = l.workout_schedule_id
+            WHERE l.user_id = ? AND l.workout_date BETWEEN ? AND ?
+            GROUP BY l.workout_date
             """, rs -> {
-            int[] c = byDate.computeIfAbsent(rs.getObject("d", LocalDate.class), k -> new int[5]);
+            int[] c = byDate.computeIfAbsent(rs.getObject("d", LocalDate.class), k -> new int[6]);
             c[0] = rs.getInt("logs");
             c[1] = rs.getInt("free");
         }, userId, from, to);
         jdbc.query("""
             SELECT scheduled_date AS d,
-                   COUNT(*) FILTER (WHERE status = 'SCHEDULED') AS scheduled,
+                   COUNT(*) FILTER (WHERE status = 'PLANNED') AS scheduled,
+                   COUNT(*) FILTER (WHERE status = 'MISSED') AS missed,
                    COUNT(*) FILTER (WHERE status = 'COMPLETED') AS completed,
                    COUNT(*) FILTER (WHERE status = 'CANCELLED') AS cancelled
             FROM workout_schedules WHERE user_id = ? AND scheduled_date BETWEEN ? AND ?
             GROUP BY scheduled_date
             """, rs -> {
-            int[] c = byDate.computeIfAbsent(rs.getObject("d", LocalDate.class), k -> new int[5]);
+            int[] c = byDate.computeIfAbsent(rs.getObject("d", LocalDate.class), k -> new int[6]);
             c[2] = rs.getInt("scheduled");
             c[3] = rs.getInt("completed");
             c[4] = rs.getInt("cancelled");
+            c[5] = rs.getInt("missed");
         }, userId, from, to);
 
-        int[] total = new int[5];
+        int[] total = new int[6];
         int workoutDays = 0;
         List<CalendarDay> days = new ArrayList<>();
         for (Map.Entry<LocalDate, int[]> e : byDate.entrySet()) {
             int[] c = e.getValue();
-            if (c[0] + c[2] + c[3] + c[4] == 0) {
+            if (c[0] + c[2] + c[3] + c[4] + c[5] == 0) {
                 continue;
             }
-            days.add(new CalendarDay(e.getKey(), c[0], c[1], c[2], c[3], c[4]));
-            for (int i = 0; i < 5; i++) {
+            days.add(new CalendarDay(e.getKey(), c[0], c[1], c[2], c[3], c[4], c[5]));
+            for (int i = 0; i < 6; i++) {
                 total[i] += c[i];
             }
             if (c[0] > 0) {
@@ -89,7 +92,8 @@ public class WorkoutCalendarService {
             }
         }
         return new CalendarView(ym.toString(), from, to, today, days,
-            new CalendarSummary(workoutDays, total[0], total[1], total[2], total[3], total[4]), streak(userId, today));
+            new CalendarSummary(workoutDays, total[0], total[1], total[2], total[3], total[4], total[5]),
+            streak(userId, today));
     }
 
     /** Chuỗi ngày tập theo hôm nay thực của user (BR-W16). */

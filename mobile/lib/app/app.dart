@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/theme/app_theme.dart';
 import '../core/ui/gym_ui.dart';
 import '../features/auth/application/auth_controller.dart';
 import '../features/auth/presentation/login_page.dart';
+import '../features/onboarding/presentation/onboarding_flow.dart';
 import 'home_shell.dart';
 
 class VieGymApp extends StatelessWidget {
@@ -11,59 +13,47 @@ class VieGymApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final base = ColorScheme.fromSeed(
-      seedColor: GymColors.vibrantGreen,
-      primary: GymColors.vibrantGreen,
-    );
     return MaterialApp(
       title: 'VieGym',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: base,
-        scaffoldBackgroundColor: GymColors.pageBg,
-        snackBarTheme: SnackBarThemeData(
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-        bottomSheetTheme: const BottomSheetThemeData(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-          ),
-        ),
-        dialogTheme: DialogThemeData(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
-          ),
-        ),
-        floatingActionButtonTheme: FloatingActionButtonThemeData(
-          backgroundColor: GymColors.vibrantGreen,
-          foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-        ),
-      ),
+      theme: AppTheme.light(),
       home: const AuthGate(),
     );
   }
 }
 
-/// Chọn màn theo trạng thái phiên: khôi phục → đăng nhập / các tab chính / lỗi mạng.
-class AuthGate extends ConsumerWidget {
+/// Chọn màn theo trạng thái phiên: khôi phục → đăng nhập / onboarding / các tab chính / lỗi mạng.
+/// Chưa có hồ sơ sức khỏe → onboarding (docs/52 D5); giữ nguyên tới khi xong cả màn kết quả và
+/// bước chọn thiết bị, dù cờ onboarding đã đổi ngay sau POST /health/profile.
+class AuthGate extends ConsumerStatefulWidget {
   const AuthGate({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends ConsumerState<AuthGate> {
+  bool _onboarding = false;
+
+  @override
+  Widget build(BuildContext context) {
     final auth = ref.watch(authControllerProvider);
     if (auth.isLoading) {
       return const GymScaffold(
         body: Center(child: CircularProgressIndicator()),
       );
     }
-    return switch (auth.value) {
+    final state = auth.value;
+    if (state is Authenticated && !state.user.hasHealthProfile) {
+      _onboarding = true;
+    } else if (state is! Authenticated) {
+      _onboarding = false;
+    }
+    return switch (state) {
+      Authenticated() when _onboarding => OnboardingFlow(
+        key: ValueKey(state.user.id),
+        onFinished: () => setState(() => _onboarding = false),
+      ),
       Authenticated() => const HomeShell(),
       Unauthenticated(:final message) => LoginPage(message: message),
       RestoreFailed(:final message) => _RestoreFailedPage(message: message),

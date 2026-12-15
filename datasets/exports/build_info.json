@@ -1,0 +1,24 @@
+{
+  "builtAt": "2026-12-15T05:02:03Z",
+  "counts": {
+    "equipment": 20,
+    "exercises": 1933,
+    "exercisesExcluded": 183,
+    "exercisesHidden": 676,
+    "exercisesMovementPatternNull": 72,
+    "exercisesPublic": 1257,
+    "foods": 947,
+    "foodsExcluded": 77,
+    "foodsHidden": 17,
+    "foodsPublic": 930,
+    "muscleGroups": 20
+  },
+  "datasetVersion": "v1",
+  "inputChecksums": {
+    "FREE_EXERCISE_DB": "5bb747e3fc658f095a60dcbf6d53c96627acdcc6ffb6fffde86f7e26995d40bf",
+    "HASANEYLDRM": "656634224b8977b99a6d765470ee123260d4979715eaa4e7c0b7c8bb0d79f93d",
+    "VIEGYM": "b218b3e11c2a6dbe38a226bbb27d8594e06e3c0efdc4bcc7fa895e6b44d1541f",
+    "VIEGYM_VI_DRAFT": "4b9fd6560bc527f833562cdab8d5767aba3192f59a765e1947dbeec5b187e1f7",
+    "VIENDINHDUONG": "54468deeb8bbd9d11fd3d8f22e9500f8b0425b0475412ebc24660b24aa125f78"
+  }
+}

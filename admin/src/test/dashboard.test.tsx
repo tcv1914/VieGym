@@ -15,15 +15,11 @@ describe('DashboardPage — Thống kê tổng quan Admin', () => {
       if (path === '/api/v1/system/health') {
         return { status: 'UP', service: 'viegym-backend', database: 'UP' };
       }
-      if (path === '/api/v1/exercise-filters') {
-        return {
-          muscleGroups: [
-            { code: 'CHEST', name: 'Ngực' },
-            { code: 'LEGS', name: 'Chân' },
-          ],
-          equipment: [{ code: 'BARBELL', name: 'Tạ đòn' }],
-          difficulties: [{ code: 'BEGINNER', name: 'Cơ bản' }],
-        };
+      if (path === '/api/v1/muscle-groups') {
+        return [
+          { id: 'mg-chest', code: 'CHEST', name: 'Ngực', nameEn: 'Chest', region: 'UPPER' },
+          { id: 'mg-legs', code: 'LEGS', name: 'Chân', nameEn: 'Legs', region: 'LOWER' },
+        ];
       }
       if (path === '/api/v1/admin/food-options') {
         return {
@@ -34,14 +30,14 @@ describe('DashboardPage — Thống kê tổng quan Admin', () => {
         };
       }
       if (path.startsWith('/api/v1/admin/users?status=ACTIVE')) {
-        return { items: [], page: 0, size: 1, totalItems: 14, totalPages: 14, hasNext: true };
+        return { content: [], page: 0, size: 1, totalElements: 14, totalPages: 14, hasNext: true };
       }
       if (path.startsWith('/api/v1/admin/users?status=LOCKED')) {
-        return { items: [], page: 0, size: 1, totalItems: 1, totalPages: 1, hasNext: false };
+        return { content: [], page: 0, size: 1, totalElements: 1, totalPages: 1, hasNext: false };
       }
       if (path.startsWith('/api/v1/admin/users')) {
         return {
-          items: [
+          content: [
             {
               id: 'u1',
               email: 'admin@viegym.vn',
@@ -53,72 +49,79 @@ describe('DashboardPage — Thống kê tổng quan Admin', () => {
           ],
           page: 0,
           size: 6,
-          totalItems: 15,
+          totalElements: 15,
           totalPages: 3,
           hasNext: true,
         };
       }
-      if (path.startsWith('/api/v1/admin/exercises?muscleGroup=CHEST')) {
-        return { items: [], page: 0, size: 1, totalItems: 180, totalPages: 180, hasNext: true };
+      if (path.startsWith('/api/v1/admin/exercises?muscleGroupId=mg-chest')) {
+        return { content: [], page: 0, size: 1, totalElements: 180, totalPages: 180, hasNext: true };
       }
-      if (path.startsWith('/api/v1/admin/exercises?muscleGroup=LEGS')) {
-        return { items: [], page: 0, size: 1, totalItems: 320, totalPages: 320, hasNext: true };
+      if (path.startsWith('/api/v1/admin/exercises?muscleGroupId=mg-legs')) {
+        return { content: [], page: 0, size: 1, totalElements: 320, totalPages: 320, hasNext: true };
       }
-      if (path.startsWith('/api/v1/admin/exercises?active=true')) {
-        return { items: [], page: 0, size: 1, totalItems: 1324, totalPages: 1324, hasNext: true };
+      if (path.startsWith('/api/v1/admin/exercises?visibility=PUBLIC')) {
+        return { content: [], page: 0, size: 1, totalElements: 1324, totalPages: 1324, hasNext: true };
       }
-      if (path.startsWith('/api/v1/admin/exercises?active=false')) {
-        return { items: [], page: 0, size: 1, totalItems: 3, totalPages: 3, hasNext: true };
+      if (path.startsWith('/api/v1/admin/exercises?visibility=HIDDEN')) {
+        return { content: [], page: 0, size: 1, totalElements: 3, totalPages: 3, hasNext: true };
       }
       if (path.startsWith('/api/v1/admin/exercises')) {
         return {
-          items: [
+          content: [
             {
               id: 'ex1',
               code: 'EX-001',
               name: 'Đẩy ngực ngang',
-              muscleGroup: 'CHEST',
-              equipment: 'BARBELL',
+              nameVi: null,
+              slug: 'dap-nguc-ngang',
               difficulty: 'BEGINNER',
-              thumbnailPreviewUrl: null,
-              active: true,
+              visibility: 'PUBLIC',
+              movementPattern: 'PUSH',
+              primaryMuscleGroups: [{ id: 'mg-chest', code: 'CHEST', name: 'Ngực' }],
+              deleted: false,
               revision: 1,
             },
           ],
           page: 0,
           size: 6,
-          totalItems: 1327,
+          totalElements: 1327,
           totalPages: 222,
           hasNext: true,
         };
       }
-      if (path.startsWith('/api/v1/admin/foods?category=PHO_BUN')) {
-        return { items: [], page: 0, size: 1, totalItems: 24, totalPages: 24, hasNext: true };
+      if (path.startsWith('/api/v1/admin/foods?category=' + encodeURIComponent('Phở & Bún'))) {
+        return { content: [], page: 0, size: 1, totalElements: 24, totalPages: 24, hasNext: true };
       }
-      if (path.startsWith('/api/v1/admin/foods?active=true')) {
-        return { items: [], page: 0, size: 1, totalItems: 58, totalPages: 58, hasNext: true };
+      if (path.startsWith('/api/v1/admin/foods?visibility=PUBLIC')) {
+        return { content: [], page: 0, size: 1, totalElements: 58, totalPages: 58, hasNext: true };
       }
-      if (path.startsWith('/api/v1/admin/foods?active=false')) {
-        return { items: [], page: 0, size: 1, totalItems: 2, totalPages: 2, hasNext: true };
+      if (path.startsWith('/api/v1/admin/foods?visibility=HIDDEN')) {
+        return { content: [], page: 0, size: 1, totalElements: 2, totalPages: 2, hasNext: true };
       }
       if (path.startsWith('/api/v1/admin/foods')) {
         return {
-          items: [
+          content: [
             {
               id: 'f1',
               code: 'VN-01',
               name: 'Phở bò tái',
-              category: { code: 'PHO_BUN', name: 'Phở & Bún' },
-              servingDescription: '1 tô',
-              kcalPerServing: 420,
-              dataQuality: 'SOURCED',
-              active: true,
+              nameEn: null,
+              slug: 'pho-bo-tai',
+              category: 'Phở & Bún',
+              servingAmount: 1,
+              servingUnit: 'bowl',
+              gramsPerServing: null,
+              caloriesPerServing: 420,
+              estimated: false,
+              visibility: 'PUBLIC',
+              deleted: false,
               revision: 1,
             },
           ],
           page: 0,
           size: 100,
-          totalItems: 60,
+          totalElements: 60,
           totalPages: 1,
           hasNext: false,
         };

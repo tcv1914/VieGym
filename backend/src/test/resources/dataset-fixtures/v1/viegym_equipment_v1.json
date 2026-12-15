@@ -1,0 +1,28 @@
+{
+ "count": 3,
+ "dataset": "equipment",
+ "items": [
+  {
+   "code": "BARBELL",
+   "isActive": true,
+   "nameEn": "Barbell",
+   "nameVi": "Tạ đòn",
+   "sortOrder": 3
+  },
+  {
+   "code": "BODYWEIGHT",
+   "isActive": true,
+   "nameEn": "Bodyweight",
+   "nameVi": "Trọng lượng cơ thể",
+   "sortOrder": 1
+  },
+  {
+   "code": "DUMBBELL",
+   "isActive": true,
+   "nameEn": "Dumbbell",
+   "nameVi": "Tạ đơn",
+   "sortOrder": 2
+  }
+ ],
+ "version": "v1"
+}

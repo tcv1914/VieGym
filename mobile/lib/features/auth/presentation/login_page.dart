@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/api_client.dart';
 import '../../system/connection_page.dart';
 import '../application/auth_controller.dart';
+import 'auth_errors.dart';
 import 'auth_widgets.dart';
+import 'otp_page.dart';
 import 'forgot_password_page.dart';
 import 'register_page.dart';
 
@@ -41,14 +43,21 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       _error = null;
     });
     try {
-      await ref
+      final challenge = await ref
           .read(authControllerProvider.notifier)
           .login(_email.text, _password.text);
-      // Thành công: AuthGate chuyển màn, widget này bị gỡ.
+      // Đăng nhập xong: AuthGate chuyển màn, widget này bị gỡ.
+      if (challenge != null && mounted) {
+        // Tài khoản PENDING: chưa có token, tiếp tục xác thực OTP.
+        setState(() => _submitting = false);
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => OtpPage(challenge: challenge)),
+        );
+      }
     } on ApiException catch (e) {
-      _setError(e.message);
+      _setError(authErrorMessage(e));
     } on NetworkException catch (e) {
-      _setError(e.toString());
+      _setError(authErrorMessage(e));
     } catch (_) {
       _setError('Không lưu được phiên đăng nhập trên máy, vui lòng thử lại.');
     }

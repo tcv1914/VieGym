@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/format/number_format.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_radius.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/ui/favorite_button.dart';
 import '../../../../core/ui/gym_ui.dart';
+import '../application/food_list_controller.dart';
 import '../data/food_models.dart';
 
-/// Ảnh món từ site nguồn. Null/lỗi mạng/lỗi ảnh → biểu tượng, thông tin dinh dưỡng vẫn hiện.
+/// Ảnh món (dữ liệu cũ của thực đơn). Null/lỗi mạng/lỗi ảnh → biểu tượng, số liệu vẫn hiện.
 class FoodImage extends StatelessWidget {
   const FoodImage({super.key, required this.url, this.size = 60});
 
@@ -15,22 +21,19 @@ class FoodImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final radius = BorderRadius.circular(size == null ? 18 : 14);
+    final radius = BorderRadius.circular(size == null ? AppRadius.card : 14);
     final placeholder = Container(
       key: const Key('food-image-placeholder'),
       width: size ?? double.infinity,
       height: size ?? 170,
       decoration: BoxDecoration(
-        color: GymColors.flameOrange.withValues(alpha: 0.10),
+        color: AppColors.surfaceNested,
         borderRadius: radius,
-        border: Border.all(
-          color: GymColors.flameOrange.withValues(alpha: 0.22),
-        ),
+        border: Border.all(color: AppColors.borderSubtle),
       ),
       child: Icon(
         Icons.restaurant_rounded,
-        color: GymColors.flameOrange,
+        color: AppColors.textTertiary,
         size: size == null ? 44 : 26,
       ),
     );
@@ -43,9 +46,9 @@ class FoodImage extends StatelessWidget {
           ? const BoxConstraints(maxHeight: 220, minHeight: 140)
           : null,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surfacePrimary,
         borderRadius: radius,
-        border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.5)),
+        border: Border.all(color: AppColors.borderDefault),
       ),
       clipBehavior: Clip.antiAlias,
       child: Image.network(
@@ -64,177 +67,245 @@ String kcalText(double kcal) => '${formatViCompact(kcal, maxDecimals: 1)} kcal';
 
 String gramText(double g) => '${formatViCompact(g)} g';
 
-/// "1 phần ăn theo nguồn" hoặc "1 bát (500 g)" nếu có khối lượng.
+/// "1 tô (350 g)" / "1 phần" ; shape cũ: "1 bát (500 g)".
 String servingText(FoodSummary f) {
+  final s = f.serving;
+  if (s != null) {
+    final base = '${formatViCompact(s.amount)} ${s.unit}';
+    final g = s.gramsPerServing;
+    return g == null ? base : '$base (${formatViCompact(g)} g)';
+  }
+  final desc = f.servingDescription ?? '1 phần';
   final size = f.servingSize;
-  if (size == null || f.servingUnit == null) return f.servingDescription;
-  return '${f.servingDescription} (${formatViCompact(size)} ${f.servingUnit})';
+  if (size == null || f.servingUnit == null) return desc;
+  return '$desc (${formatViCompact(size)} ${f.servingUnit})';
 }
 
 /// "Đạm 25 g · Bột đường 55 g · Béo 12 g"
 String macroLine(FoodSummary f) =>
     'Đạm ${gramText(f.protein)} · Bột đường ${gramText(f.carbs)} · Béo ${gramText(f.fat)}';
 
-/// Chọn danh mục và vùng; trả [FoodQuery] mới hoặc null nếu đóng.
-Future<FoodQuery?> showFoodFilterSheet(
-  BuildContext context, {
-  required FoodFilters filters,
-  required FoodQuery current,
-}) => showModalBottomSheet<FoodQuery>(
-  context: context,
-  isScrollControlled: true,
-  showDragHandle: true,
-  builder: (context) => _FoodFilterSheet(filters: filters, current: current),
-);
-
-class _FoodFilterSheet extends StatefulWidget {
-  const _FoodFilterSheet({required this.filters, required this.current});
-
-  final FoodFilters filters;
-  final FoodQuery current;
+/// Nhãn "Giá trị tham khảo" khi `estimated` (API_specs §5).
+class EstimatedBadge extends StatelessWidget {
+  const EstimatedBadge({super.key});
 
   @override
-  State<_FoodFilterSheet> createState() => _FoodFilterSheetState();
+  Widget build(BuildContext context) => Tooltip(
+    message: 'Số liệu ước tính, chỉ mang tính tham khảo',
+    child: Container(
+      key: const Key('food-estimated'),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: AppColors.informationSoft,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        border: Border.all(color: AppColors.informationBorder),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.info_outline_rounded,
+            size: 12,
+            color: AppColors.information,
+          ),
+          const SizedBox(width: 4),
+          Text(
+            'Giá trị tham khảo',
+            style: Theme.of(context).textTheme.labelSmall
+                ?.copyWith(color: AppColors.information),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
-class _FoodFilterSheetState extends State<_FoodFilterSheet> {
-  late String? _category = widget.current.category;
-  late String? _region = widget.current.region;
+/// Một chỉ số macro: chấm màu theo §11.2 + nhãn + số (màu không là tín hiệu duy nhất).
+class MacroValue extends StatelessWidget {
+  const MacroValue({
+    super.key,
+    required this.label,
+    required this.grams,
+    required this.color,
+  });
 
-  Widget _section(
-    String title,
-    IconData icon,
-    List<FoodOption> options,
-    String? selected,
-    ValueChanged<String?> onSelected,
-    String keyPrefix,
-  ) {
-    final scheme = Theme.of(context).colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  final String label;
+  final double grams;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 16, bottom: 8),
-          child: Row(
-            children: [
-              Icon(icon, size: 17, color: GymColors.vibrantGreen),
-              const SizedBox(width: 6),
-              Text(
-                title,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
-              ),
-            ],
-          ),
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final o in options)
-              ChoiceChip(
-                key: Key('$keyPrefix-${o.code}'),
-                label: Text(o.name),
-                selected: selected == o.code,
-                selectedColor: GymColors.vibrantGreen.withValues(alpha: 0.16),
-                checkmarkColor: GymColors.heroMid,
-                labelStyle: TextStyle(
-                  fontWeight: selected == o.code
-                      ? FontWeight.w700
-                      : FontWeight.w500,
-                  color: selected == o.code
-                      ? GymColors.heroMid
-                      : scheme.onSurface,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                onSelected: (on) => onSelected(on ? o.code : null),
-              ),
-          ],
+        const SizedBox(width: 4),
+        Text(
+          '$label ',
+          style: textTheme.labelSmall?.copyWith(color: AppColors.textTertiary),
+        ),
+        Text(
+          gramText(grams),
+          style: textTheme.labelMedium?.copyWith(color: AppColors.textPrimary),
         ),
       ],
     );
   }
+}
+
+/// Đạm / Bột đường / Béo một dòng.
+class MacroRow extends StatelessWidget {
+  const MacroRow({super.key, required this.food});
+
+  final FoodSummary food;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: AppSpacing.md,
+    runSpacing: 4,
+    children: [
+      MacroValue(
+        label: 'Đạm',
+        grams: food.protein,
+        color: AppColors.nutritionProtein,
+      ),
+      MacroValue(
+        label: 'Bột đường',
+        grams: food.carbs,
+        color: AppColors.nutritionCarbs,
+      ),
+      MacroValue(label: 'Béo', grams: food.fat, color: AppColors.nutritionFat),
+    ],
+  );
+}
+
+/// Trái tim yêu thích của một món; trạng thái dùng chung mọi màn trong phiên.
+class FoodFavoriteButton extends ConsumerWidget {
+  const FoodFavoriteButton({
+    super.key,
+    required this.foodId,
+    required this.favorite,
+    this.compact = false,
+  });
+
+  final String foodId;
+  final bool favorite;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final current = ref.watch(foodFavoritesProvider)[foodId] ?? favorite;
+    return FavoriteButton(
+      key: Key('food-fav-$foodId'),
+      favorite: current,
+      compact: compact,
+      onToggle: () =>
+          ref.read(foodFavoritesProvider.notifier).toggle(foodId, current),
+    );
+  }
+}
+
+/// Thẻ món: tên, nhóm · khẩu phần, kcal nổi bật (màu chữ chính), P/C/F, nhãn tham khảo.
+class FoodCard extends StatelessWidget {
+  const FoodCard({
+    super.key,
+    required this.food,
+    required this.onTap,
+    this.trailing,
+  });
+
+  final FoodSummary food;
+  final VoidCallback onTap;
+
+  /// Mặc định là nút yêu thích.
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.8,
-        maxChildSize: 0.95,
-        builder: (context, scroll) => ListView(
-          controller: scroll,
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-          children: [
-            const GymSectionHeader(
-              icon: Icons.tune_rounded,
-              title: 'Bộ lọc món ăn',
-              accent: GymColors.flameOrange,
-            ),
-            _section(
-              'Vùng đo của nguồn',
-              Icons.place_outlined,
-              widget.filters.regions,
-              _region,
-              (v) => setState(() => _region = v),
-              'food-region',
-            ),
-            _section(
-              'Danh mục',
-              Icons.category_outlined,
-              widget.filters.categories,
-              _category,
-              (v) => setState(() => _category = v),
-              'food-category',
-            ),
-            const SizedBox(height: 20),
-            Row(
+    final f = food;
+    final textTheme = Theme.of(context).textTheme;
+    final meta = [
+      if (f.categoryName.isNotEmpty) f.categoryName,
+      servingText(f),
+    ].join(' · ');
+    return GymCard(
+      cardKey: Key('food-${f.id}'),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.xs,
+        AppSpacing.md,
+      ),
+      onTap: onTap,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: OutlinedButton(
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(48),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    onPressed: () => setState(() {
-                      _category = null;
-                      _region = null;
-                    }),
-                    child: const Text('Bỏ chọn'),
+                Text(
+                  f.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: FilledButton(
-                    key: const Key('food-filter-apply'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: GymColors.vibrantGreen,
-                      foregroundColor: Colors.white,
-                      minimumSize: const Size.fromHeight(48),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      textStyle: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    onPressed: () => Navigator.pop(
-                      context,
-                      widget.current.withFilters(
-                        category: _category,
-                        region: _region,
-                      ),
-                    ),
-                    child: const Text('Áp dụng'),
+                const SizedBox(height: 2),
+                Text(
+                  meta,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: AppColors.textSecondary,
                   ),
                 ),
+                const SizedBox(height: AppSpacing.sm),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: formatViCompact(f.kcal, maxDecimals: 1),
+                            style: textTheme.titleMedium?.copyWith(
+                              color: AppColors.nutritionCalories,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          TextSpan(
+                            text: ' kcal',
+                            style: textTheme.labelMedium?.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (f.estimated) const EstimatedBadge(),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                MacroRow(food: f),
               ],
             ),
-          ],
-        ),
+          ),
+          trailing ??
+              FoodFavoriteButton(
+                foodId: f.id,
+                favorite: f.favorite,
+                compact: true,
+              ),
+        ],
       ),
     );
   }

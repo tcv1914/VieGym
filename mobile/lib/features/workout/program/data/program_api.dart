@@ -13,11 +13,16 @@ class ProgramApi {
   static const _base = '/api/v1/workout-programs';
 
   Future<List<ProgramSummary>> list({bool templates = false}) async {
-    final json = (await _auth.authorizedRequest(
+    final json = await _auth.authorizedRequestJson(
       'GET',
-      '$_base?scope=${templates ? 'templates' : 'mine'}',
-    ))!;
-    return (json['items'] as List)
+      templates ? '$_base/templates' : _base,
+    );
+    final items = json is List
+        ? json
+        : ((json as Map<String, dynamic>)['content'] ??
+              json['items'] ??
+              const []) as List;
+    return items
         .map((e) => ProgramSummary.fromJson(e as Map<String, dynamic>))
         .toList();
   }
@@ -33,8 +38,7 @@ class ProgramApi {
       ProgramDetail.fromJson(
         (await _auth.authorizedRequest(
           'POST',
-          _base,
-          body: {'templateId': templateId},
+          '$_base/templates/${Uri.encodeComponent(templateId)}/copy',
         ))!,
       );
 

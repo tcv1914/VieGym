@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_client.dart';
 import '../../../../core/ui/gym_ui.dart';
+import '../../../exercise/data/exercise_api.dart';
 import '../../../exercise/data/exercise_models.dart';
 import '../../../exercise/presentation/exercise_media.dart';
 import '../../workout_widgets.dart';
@@ -39,6 +40,61 @@ class _ProgramFormPageState extends ConsumerState<ProgramFormPage> {
   late bool _dirty = widget.initialDraft != null;
   bool _saving = false;
 
+  /// Thiết bị user đã chọn; null = chưa chọn lần nào hoặc không tải được → không cảnh báo thiếu thiết bị.
+  Set<String>? _ownedEquipment;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadEquipment();
+  }
+
+  Future<void> _loadEquipment() async {
+    final api = ref.read(exerciseApiProvider);
+    try {
+      final prefs = await api.equipmentPreferences();
+      if (!prefs.onboardingCompleted) return;
+      for (final day in _draft.days) {
+        for (final e in day.exercises) {
+          if (e.equipment != null || !e.active || e.warning != null) continue;
+          try {
+            e.equipment = (await api.detail(e.exerciseId)).summary.equipment;
+          } catch (_) {
+            // Không biết thiết bị của bài này thì không cảnh báo.
+          }
+        }
+      }
+      if (!mounted) return;
+      setState(() => _ownedEquipment = prefs.selectedEquipmentIds);
+    } catch (_) {
+      // Không tải được lựa chọn thiết bị: bỏ qua cảnh báo thiếu thiết bị.
+    }
+  }
+
+  /// Tên thiết bị bài cần mà user chưa chọn (BODYWEIGHT luôn có).
+  List<String> _missingEquipment(DraftExercise e) {
+    final owned = _ownedEquipment;
+    if (owned == null || e.equipment == null) return const [];
+    return [
+      for (final q in e.equipment!)
+        if (q.required && q.code != 'BODYWEIGHT' && !owned.contains(q.id)) q.name,
+    ];
+  }
+
+  Future<void> _suggest(DraftDay day, int j) async {
+    final e = day.exercises[j];
+    final picked = await showModalBottomSheet<ExerciseSummary>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => _SubstituteSheet(
+        exerciseId: e.exerciseId,
+        taken: day.exercises.map((x) => x.exerciseId).toSet(),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    _restructure(() => day.exercises[j] = e.replacedWith(picked));
+  }
+
   void _changed([String? path]) {
     final clearError = path != null && _errors.containsKey(path);
     if (_dirty && !clearError) return;
@@ -73,6 +129,7 @@ class _ProgramFormPageState extends ConsumerState<ProgramFormPage> {
           exerciseId: picked.id,
           exerciseName: picked.name,
           thumbnailUrl: picked.thumbnailUrl,
+          equipment: picked.equipment,
         ),
       ),
     );
@@ -104,6 +161,11 @@ class _ProgramFormPageState extends ConsumerState<ProgramFormPage> {
       });
       if (e.code == 'VERSION_CONFLICT') {
         await _conflict(e.message);
+      } else if (e.code == 'DAY_HAS_PLANNED_SCHEDULES') {
+        showSnack(
+          context,
+          'Buổi bạn xóa còn lịch đã xếp. Hãy hủy các lịch đó trước, rồi lưu lại.',
+        );
       } else {
         showSnack(
           context,
@@ -237,9 +299,25 @@ class _ProgramFormPageState extends ConsumerState<ProgramFormPage> {
                     },
                   ),
                   const SizedBox(height: 4),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final t in ProgramType.values)
+                        ChoiceChip(
+                          key: Key('program-type-${t.code}'),
+                          label: Text(t.label),
+                          selected: d.programType == t,
+                          onSelected: (_) {
+                            setState(() => d.programType = t);
+                            _changed();
+                          },
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
                   Text(
                     d.isNew
-                        ? 'Số hiệp, số lần và thời gian nghỉ là kế hoạch bạn tự đặt; mọi bài đều tính theo số lần.'
+                        ? 'Số hiệp, số lần và thời gian nghỉ là kế hoạch bạn tự đặt; bài theo số lần (tối thiểu–tối đa) hoặc theo thời lượng.'
                         : 'Thay đổi chỉ áp cho giáo án và các buổi chưa tập. Buổi bị gỡ vẫn được giữ trong lịch đã xếp.',
                     style: Theme.of(context).textTheme.bodySmall
                         ?.copyWith(color: scheme.onSurfaceVariant),
@@ -340,6 +418,20 @@ class _ProgramFormPageState extends ConsumerState<ProgramFormPage> {
                 ),
               ],
             ),
+            const SizedBox(height: 8),
+            TextFormField(
+              key: Key('day-note-$i'),
+              initialValue: day.note,
+              maxLength: ProgramLimits.noteMax,
+              decoration: gymInputDecoration(
+                context,
+                labelText: 'Ghi chú buổi (không bắt buộc)',
+              ).copyWith(isDense: true, counterText: ''),
+              onChanged: (v) {
+                day.note = v;
+                _changed();
+              },
+            ),
             if (_errors['days[$i].exercises'] != null)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
@@ -371,6 +463,43 @@ class _ProgramFormPageState extends ConsumerState<ProgramFormPage> {
         ),
       ),
     );
+  }
+
+  /// Cảnh báo bài ẩn (server) / thiếu thiết bị (app) kèm nút "Gợi ý thay".
+  List<Widget> _warnings(DraftDay day, int j, DraftExercise e, String path) {
+    final missing = _missingEquipment(e);
+    final hidden = e.warning != null || !e.active;
+    if (!hidden && missing.isEmpty) return const [];
+    const style = TextStyle(
+      color: Color(0xFFB45309),
+      fontSize: 12,
+      fontWeight: FontWeight.w600,
+    );
+    return [
+      if (hidden)
+        Text(
+          e.warning ?? 'Bài đã ngừng sử dụng',
+          key: Key('$path.warning'),
+          style: style,
+        ),
+      if (missing.isNotEmpty)
+        Text(
+          'Thiếu thiết bị: ${missing.join(', ')}',
+          key: Key('$path.equipment-warning'),
+          style: style,
+        ),
+      TextButton.icon(
+        key: Key('$path.suggest'),
+        style: TextButton.styleFrom(
+          padding: EdgeInsets.zero,
+          minimumSize: const Size(0, 32),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        ),
+        onPressed: () => _suggest(day, j),
+        icon: const Icon(Icons.swap_horiz_rounded, size: 18),
+        label: const Text('Gợi ý thay'),
+      ),
+    ];
   }
 
   Widget _exerciseRow(int i, int j) {
@@ -409,6 +538,7 @@ class _ProgramFormPageState extends ConsumerState<ProgramFormPage> {
                         exerciseError,
                         style: TextStyle(color: scheme.error, fontSize: 12),
                       ),
+                    ..._warnings(day, j, e, path),
                   ],
                 ),
               ),
@@ -439,13 +569,33 @@ class _ProgramFormPageState extends ConsumerState<ProgramFormPage> {
                 (v) => e.sets = v,
               ),
               const SizedBox(width: 8),
-              _number(
-                '$path.targetReps',
-                'Số lần',
-                'lần',
-                e.reps,
-                (v) => e.reps = v,
-              ),
+              if (e.byDuration)
+                _number(
+                  '$path.targetDurationSeconds',
+                  'Thời lượng',
+                  'giây',
+                  e.duration,
+                  (v) => e.duration = v,
+                  maxLength: 4,
+                )
+              else ...[
+                _number(
+                  '$path.targetRepsMin',
+                  'Lần tối thiểu',
+                  'lần',
+                  e.reps,
+                  (v) => e.reps = v,
+                ),
+                const SizedBox(width: 8),
+                _number(
+                  '$path.targetRepsMax',
+                  'Tối đa',
+                  'lần',
+                  e.repsMax,
+                  (v) => e.repsMax = v,
+                  hint: 'Tùy chọn',
+                ),
+              ],
               const SizedBox(width: 8),
               _number(
                 '$path.restSeconds',
@@ -455,14 +605,58 @@ class _ProgramFormPageState extends ConsumerState<ProgramFormPage> {
                 (v) => e.rest = v,
               ),
               const SizedBox(width: 8),
-              _number(
-                '$path.targetWeightKg',
-                'Tạ',
-                'kg',
-                e.weight,
-                (v) => e.weight = v,
-                decimal: true,
-                hint: 'Tùy chọn',
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (!e.byDuration) ...[
+                _number(
+                  '$path.targetWeightKg',
+                  'Tạ',
+                  'kg',
+                  e.weight,
+                  (v) => e.weight = v,
+                  decimal: true,
+                  hint: 'Tùy chọn',
+                ),
+                const SizedBox(width: 8),
+              ],
+              Expanded(
+                flex: 2,
+                child: TextFormField(
+                  key: Key('$path.note'),
+                  initialValue: e.note,
+                  maxLength: ProgramLimits.noteMax,
+                  decoration: gymInputDecoration(
+                    context,
+                    labelText: 'Ghi chú bài',
+                  ).copyWith(
+                    isDense: true,
+                    counterText: '',
+                    errorText: _errors['$path.note'],
+                  ),
+                  onChanged: (v) {
+                    e.note = v;
+                    _changed('$path.note');
+                  },
+                ),
+              ),
+            ],
+          ),
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Tính theo thời lượng (cardio, giãn cơ)',
+                  style: TextStyle(fontSize: 13),
+                ),
+              ),
+              Switch(
+                key: Key('$path.byDuration'),
+                value: e.byDuration,
+                onChanged: (v) => _restructure(() => e.byDuration = v),
               ),
             ],
           ),
@@ -479,6 +673,7 @@ class _ProgramFormPageState extends ConsumerState<ProgramFormPage> {
     ValueChanged<String> onChanged, {
     bool decimal = false,
     String? hint,
+    int maxLength = 3,
   }) => Expanded(
     child: TextFormField(
       key: Key(path),
@@ -493,7 +688,7 @@ class _ProgramFormPageState extends ConsumerState<ProgramFormPage> {
             ]
           : [
               FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(3),
+              LengthLimitingTextInputFormatter(maxLength),
             ],
       decoration:
           gymInputDecoration(
@@ -546,5 +741,91 @@ class _MoveButtons extends StatelessWidget {
         icon: const Icon(Icons.arrow_downward_rounded, size: 19),
       ),
     ],
+  );
+}
+
+/// Danh sách bài thay thế từ `/exercises/{id}/alternatives`; chọn một bài để trả về.
+class _SubstituteSheet extends ConsumerStatefulWidget {
+  const _SubstituteSheet({required this.exerciseId, required this.taken});
+
+  final String exerciseId;
+
+  /// Bài đã có trong buổi, không gợi ý lại.
+  final Set<String> taken;
+
+  @override
+  ConsumerState<_SubstituteSheet> createState() => _SubstituteSheetState();
+}
+
+class _SubstituteSheetState extends ConsumerState<_SubstituteSheet> {
+  late Future<List<ExerciseSummary>> _future = _load();
+
+  Future<List<ExerciseSummary>> _load() async => [
+    for (final a in await ref
+        .read(exerciseApiProvider)
+        .alternatives(widget.exerciseId, limit: 10))
+      if (!widget.taken.contains(a.id)) a,
+  ];
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.6,
+      ),
+      child: FutureBuilder<List<ExerciseSummary>>(
+        future: _future,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('Không tải được gợi ý thay thế'),
+                  TextButton(
+                    key: const Key('suggest-retry'),
+                    onPressed: () => setState(() => _future = _load()),
+                    child: const Text('Thử lại'),
+                  ),
+                ],
+              ),
+            );
+          }
+          final items = snapshot.data;
+          if (items == null) {
+            return const Padding(
+              padding: EdgeInsets.all(32),
+              child: Center(child: CircularProgressIndicator()),
+            );
+          }
+          if (items.isEmpty) {
+            return const Padding(
+              padding: EdgeInsets.all(20),
+              child: Text('Chưa có bài thay thế phù hợp với thiết bị của bạn'),
+            );
+          }
+          return ListView(
+            shrinkWrap: true,
+            children: [
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 16, 16, 4),
+                child: Text(
+                  'Gợi ý thay (giữ nguyên số hiệp, số lần, nghỉ, ghi chú)',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+              for (final a in items)
+                ListTile(
+                  key: Key('substitute-${a.id}'),
+                  leading: ExerciseThumbnail(url: a.thumbnailUrl, size: 40),
+                  title: Text(a.name),
+                  onTap: () => Navigator.of(context).pop(a),
+                ),
+            ],
+          );
+        },
+      ),
+    ),
   );
 }

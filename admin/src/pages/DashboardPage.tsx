@@ -2,12 +2,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, describeError } from '../api/client';
 import {
-  DATA_QUALITY_LABELS,
+  DIFFICULTY_LABELS,
   type AdminExerciseItem,
   type AdminFoodItem,
   type AdminUserItem,
-  type DataQuality,
-  type ExerciseFilters,
+  type MuscleGroupOption,
   type FoodOptions,
   type Page,
 } from '../api/types';
@@ -46,14 +45,13 @@ interface DashboardStats {
   activeExercises: number;
   hiddenExercises: number;
   sampleExercises: AdminExerciseItem[];
-  exerciseFilters: ExerciseFilters;
   muscleBreakdown: BreakdownItem[];
 
   totalFoods: number;
   activeFoods: number;
   hiddenFoods: number;
   categoryBreakdown: BreakdownItem[];
-  qualityBreakdown: Record<DataQuality, number>;
+  qualityBreakdown: { sourced: number; estimated: number };
   avgKcal: number;
 
   health: SystemHealth | null;
@@ -79,7 +77,7 @@ export function DashboardPage() {
         exPage,
         activeExPage,
         hiddenExPage,
-        exFilters,
+        muscleGroups,
         foodsPage,
         activeFoodsPage,
         hiddenFoodsPage,
@@ -90,59 +88,59 @@ export function DashboardPage() {
         api.get<Page<AdminUserItem>>('/api/v1/admin/users?status=ACTIVE&page=0&size=1'),
         api.get<Page<AdminUserItem>>('/api/v1/admin/users?status=LOCKED&page=0&size=1'),
         api.get<Page<AdminExerciseItem>>('/api/v1/admin/exercises?page=0&size=6'),
-        api.get<Page<AdminExerciseItem>>('/api/v1/admin/exercises?active=true&page=0&size=1'),
-        api.get<Page<AdminExerciseItem>>('/api/v1/admin/exercises?active=false&page=0&size=1'),
-        api.get<ExerciseFilters>('/api/v1/exercise-filters'),
+        api.get<Page<AdminExerciseItem>>('/api/v1/admin/exercises?visibility=PUBLIC&page=0&size=1'),
+        api.get<Page<AdminExerciseItem>>('/api/v1/admin/exercises?visibility=HIDDEN&page=0&size=1'),
+        api.get<MuscleGroupOption[]>('/api/v1/muscle-groups'),
         api.get<Page<AdminFoodItem>>('/api/v1/admin/foods?page=0&size=100'),
-        api.get<Page<AdminFoodItem>>('/api/v1/admin/foods?active=true&page=0&size=1'),
-        api.get<Page<AdminFoodItem>>('/api/v1/admin/foods?active=false&page=0&size=1'),
+        api.get<Page<AdminFoodItem>>('/api/v1/admin/foods?visibility=PUBLIC&page=0&size=1'),
+        api.get<Page<AdminFoodItem>>('/api/v1/admin/foods?visibility=HIDDEN&page=0&size=1'),
         api.get<FoodOptions>('/api/v1/admin/food-options'),
         api.get<SystemHealth>('/api/v1/system/health').catch(() => null),
       ]);
 
       const [muscleCounts, categoryCounts] = await Promise.all([
         Promise.all(
-          exFilters.muscleGroups.map(async (mg) => {
+          muscleGroups.map(async (mg) => {
             const res = await api.get<Page<AdminExerciseItem>>(
-              `/api/v1/admin/exercises?muscleGroup=${encodeURIComponent(mg.code)}&page=0&size=1`,
+              `/api/v1/admin/exercises?muscleGroupId=${encodeURIComponent(mg.id)}&page=0&size=1`,
             );
-            return { code: mg.code, name: mg.name, count: res.totalItems };
+            return { code: mg.id, name: mg.name, count: res.totalElements };
           }),
         ),
         Promise.all(
           foodOptions.categories.map(async (cat) => {
             const res = await api.get<Page<AdminFoodItem>>(
-              `/api/v1/admin/foods?category=${encodeURIComponent(cat.code)}&page=0&size=1`,
+              `/api/v1/admin/foods?category=${encodeURIComponent(cat.name)}&page=0&size=1`,
             );
-            return { code: cat.code, name: cat.name, count: res.totalItems };
+            return { code: cat.name, name: cat.name, count: res.totalElements };
           }),
         ),
       ]);
 
-      const qualityBreakdown: Record<DataQuality, number> = { SOURCED: 0, ESTIMATED: 0, DEMO: 0 };
+      const qualityBreakdown = { sourced: 0, estimated: 0 };
       let kcalSum = 0;
-      for (const item of foodsPage.items) {
-        qualityBreakdown[item.dataQuality] = (qualityBreakdown[item.dataQuality] ?? 0) + 1;
-        kcalSum += item.kcalPerServing;
+      for (const item of foodsPage.content) {
+        if (item.estimated) qualityBreakdown.estimated += 1;
+        else qualityBreakdown.sourced += 1;
+        kcalSum += item.caloriesPerServing;
       }
-      const avgKcal = foodsPage.items.length > 0 ? Math.round(kcalSum / foodsPage.items.length) : 0;
+      const avgKcal = foodsPage.content.length > 0 ? Math.round(kcalSum / foodsPage.content.length) : 0;
 
       setStats({
-        totalUsers: usersPage.totalItems,
-        activeUsers: activeUsersPage.totalItems,
-        lockedUsers: lockedUsersPage.totalItems,
-        recentUsers: usersPage.items,
+        totalUsers: usersPage.totalElements,
+        activeUsers: activeUsersPage.totalElements,
+        lockedUsers: lockedUsersPage.totalElements,
+        recentUsers: usersPage.content,
 
-        totalExercises: exPage.totalItems,
-        activeExercises: activeExPage.totalItems,
-        hiddenExercises: hiddenExPage.totalItems,
-        sampleExercises: exPage.items,
-        exerciseFilters: exFilters,
+        totalExercises: exPage.totalElements,
+        activeExercises: activeExPage.totalElements,
+        hiddenExercises: hiddenExPage.totalElements,
+        sampleExercises: exPage.content,
         muscleBreakdown: [...muscleCounts].sort((a, b) => b.count - a.count),
 
-        totalFoods: foodsPage.totalItems,
-        activeFoods: activeFoodsPage.totalItems,
-        hiddenFoods: hiddenFoodsPage.totalItems,
+        totalFoods: foodsPage.totalElements,
+        activeFoods: activeFoodsPage.totalElements,
+        hiddenFoods: hiddenFoodsPage.totalElements,
         categoryBreakdown: [...categoryCounts].sort((a, b) => b.count - a.count),
         qualityBreakdown,
         avgKcal,
@@ -174,9 +172,6 @@ export function DashboardPage() {
     : 0;
 
   const maxMuscle = Math.max(1, ...(stats?.muscleBreakdown.map((m) => m.count) ?? [1]));
-
-  const labelFrom = (list: { code: string; name: string }[] | undefined, code: string) =>
-    list?.find((o) => o.code === code)?.name ?? code;
 
   return (
     <section className="dashboard-section">
@@ -317,7 +312,7 @@ export function DashboardPage() {
                       key={item.code}
                       type="button"
                       className="bar-row"
-                      onClick={() => navigate(`/exercises?muscleGroup=${encodeURIComponent(item.code)}`)}
+                      onClick={() => navigate(`/exercises?muscleGroupId=${encodeURIComponent(item.code)}`)}
                     >
                       <span className="bar-label">{item.name}</span>
                       <span className="bar-track">
@@ -349,11 +344,12 @@ export function DashboardPage() {
               <div className="quality-strip">
                 <div className="quality-strip-title">Độ tin cậy số liệu (mẫu kiểm tra):</div>
                 <div className="quality-pills">
-                  {(['SOURCED', 'ESTIMATED', 'DEMO'] as DataQuality[]).map((q) => (
-                    <span key={q} className={`tag tag-quality-${q.toLowerCase()}`}>
-                      {DATA_QUALITY_LABELS[q]}: <strong>{stats.qualityBreakdown[q] ?? 0}</strong>
-                    </span>
-                  ))}
+                  <span className="tag tag-quality-sourced">
+                    Có nguồn: <strong>{stats.qualityBreakdown.sourced}</strong>
+                  </span>
+                  <span className="tag tag-quality-estimated">
+                    Ước tính: <strong>{stats.qualityBreakdown.estimated}</strong>
+                  </span>
                 </div>
               </div>
             </div>
@@ -414,22 +410,18 @@ export function DashboardPage() {
                 {stats.sampleExercises.map((ex) => (
                   <div key={ex.id} className="mini-row">
                     <div className="user-cell">
-                      {ex.thumbnailPreviewUrl ? (
-                        <img className="thumb-sm" src={ex.thumbnailPreviewUrl} alt="" />
-                      ) : (
-                        <span className="thumb-sm placeholder">
-                          <IconDumbbell size={16} />
-                        </span>
-                      )}
+                      <span className="thumb-sm placeholder">
+                        <IconDumbbell size={16} />
+                      </span>
                       <div>
                         <div className="cell-title">{ex.name}</div>
                         <div className="muted small">
-                          {labelFrom(stats.exerciseFilters.muscleGroups, ex.muscleGroup)} ·{' '}
-                          {labelFrom(stats.exerciseFilters.difficulties, ex.difficulty)}
+                          {ex.primaryMuscleGroups.map((m) => m.name).join(', ') || '—'} ·{' '}
+                          {DIFFICULTY_LABELS[ex.difficulty] ?? ex.difficulty}
                         </div>
                       </div>
                     </div>
-                    <StatusBadge active={ex.active} />
+                    <StatusBadge active={ex.visibility === 'PUBLIC' && !ex.deleted} />
                   </div>
                 ))}
                 {stats.sampleExercises.length === 0 && <p className="muted center">Chưa có bài tập nào.</p>}

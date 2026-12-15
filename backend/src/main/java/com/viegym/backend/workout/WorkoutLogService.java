@@ -1,431 +1,379 @@
 package com.viegym.backend.workout;
 
-import com.viegym.backend.auth.entity.User;
 import com.viegym.backend.auth.repository.UserRepository;
 import com.viegym.backend.common.exception.ApiException;
 import com.viegym.backend.common.web.PageResponse;
 import com.viegym.backend.exercise.entity.Exercise;
 import com.viegym.backend.exercise.repository.ExerciseRepository;
-import com.viegym.backend.workout.dto.LogDtos.CreateLogRequest;
+import com.viegym.backend.health.repository.HealthProfileRepository;
+import com.viegym.backend.workout.dto.LogDtos.ExerciseProgress;
 import com.viegym.backend.workout.dto.LogDtos.LogDetail;
-import com.viegym.backend.workout.dto.LogDtos.LogExerciseItem;
-import com.viegym.backend.workout.dto.LogDtos.LogExerciseRequest;
+import com.viegym.backend.workout.dto.LogDtos.LogExercise;
 import com.viegym.backend.workout.dto.LogDtos.LogRecord;
+import com.viegym.backend.workout.dto.LogDtos.LogSet;
 import com.viegym.backend.workout.dto.LogDtos.LogSummary;
-import com.viegym.backend.workout.dto.LogDtos.SetItem;
-import com.viegym.backend.workout.dto.LogDtos.SetRequest;
-import com.viegym.backend.workout.dto.LogDtos.UpdateLogRequest;
-import com.viegym.backend.workout.entity.WorkoutDay;
-import com.viegym.backend.workout.entity.WorkoutExercise;
-import com.viegym.backend.workout.entity.WorkoutLog;
-import com.viegym.backend.workout.entity.WorkoutLogExercise;
-import com.viegym.backend.workout.entity.WorkoutSchedule;
-import com.viegym.backend.workout.entity.WorkoutSetLog;
-import com.viegym.backend.workout.repository.WorkoutLogRepository;
-import com.viegym.backend.workout.repository.WorkoutScheduleRepository;
+import com.viegym.backend.workout.dto.LogDtos.PersonalRecordItem;
+import com.viegym.backend.workout.dto.LogDtos.ProgressPoint;
+import com.viegym.backend.workout.entity.RecordType;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.Clock;
-import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * UC06 — ghi nhận buổi tập (docs/18). Tạo log + bài + hiệp và chuyển lịch sang COMPLETED trong
- * cùng một giao dịch (BR-W05). Khóa hàng users rồi hàng lịch, cùng thứ tự với sửa/hủy lịch ngày 7,
- * nên hủy và hoàn thành cùng một lịch chạy tuần tự, không thể cùng thành công.
- *
- * <p>v1.1 (docs/42): tập tự do (không lịch), sửa và xóa log. Mọi thao tác ghi khóa theo thứ tự
- * users → log → lịch, nên sửa/xóa/ghi cùng một log chạy tuần tự: bên sau nhận 409 hoặc 404.
+ * Đọc lịch sử buổi tập, kỷ lục và tiến bộ theo bài (API_specs §4, docs/53 §3, D5–D6). Log chỉ sinh ra từ finish
+ * session; mọi truy vấn kèm user hiện tại (log người khác → 404).
  */
 @Service
 public class WorkoutLogService {
-    /** Đồng hồ điện thoại có thể lệch máy chủ một chút. */
-    static final Duration CLOCK_SKEW = Duration.ofMinutes(5);
-    static final Duration MAX_DURATION = Duration.ofHours(24);
-    static final int MAX_RANGE_DAYS = 366;
     static final int MAX_PAGE_SIZE = 100;
-    /** Tập tự do ghi bù được tối đa 30 ngày trước hôm nay (docs/42 F1). */
-    static final int FREE_BACKDATE_DAYS = 30;
-    static final int MAX_WORKOUT_NAME = 100;
-    private static final LocalDate MIN_DATE = LocalDate.of(2000, 1, 1);
-    private static final LocalDate MAX_DATE = LocalDate.of(9999, 12, 31);
+    static final int DEFAULT_RANGE_DAYS = 90;
+    static final int MAX_RANGE_DAYS = 366;
+    static final BigDecimal MET_STRENGTH = new BigDecimal("5.0");
+    static final BigDecimal MET_CARDIO = new BigDecimal("7.0");
 
+    /** Tổng hiệp dự kiến lấy từ snapshot session; log cũ (snapshot rỗng) dùng số hiệp đã ghi. */
+    private static final String PLANNED_SETS = """
+        (SELECT COALESCE(SUM((x->>'targetSets')::int), 0) FROM jsonb_array_elements(w.planned_snapshot) x)
+        """;
+    private static final String COMPLETED_SETS = """
+        (SELECT count(*) FROM workout_set_logs s JOIN workout_exercise_logs e ON e.id = s.workout_exercise_log_id
+         WHERE e.workout_log_id = l.id AND s.completed)
+        """;
+    private static final String ALL_SETS = """
+        (SELECT count(*) FROM workout_set_logs s JOIN workout_exercise_logs e ON e.id = s.workout_exercise_log_id
+         WHERE e.workout_log_id = l.id)
+        """;
+
+    private final NamedParameterJdbcTemplate jdbc;
     private final UserRepository userRepository;
-    private final WorkoutScheduleRepository scheduleRepository;
-    private final WorkoutLogRepository logRepository;
     private final ExerciseRepository exerciseRepository;
-    private final WorkoutStatsService statsService;
+    private final HealthProfileRepository profileRepository;
     private final Clock clock;
 
-    public WorkoutLogService(UserRepository userRepository, WorkoutScheduleRepository scheduleRepository,
-                             WorkoutLogRepository logRepository, ExerciseRepository exerciseRepository,
-                             WorkoutStatsService statsService, Clock clock) {
+    public WorkoutLogService(NamedParameterJdbcTemplate jdbc, UserRepository userRepository,
+                             ExerciseRepository exerciseRepository, HealthProfileRepository profileRepository,
+                             Clock clock) {
+        this.jdbc = jdbc;
         this.userRepository = userRepository;
-        this.scheduleRepository = scheduleRepository;
-        this.logRepository = logRepository;
         this.exerciseRepository = exerciseRepository;
-        this.statsService = statsService;
+        this.profileRepository = profileRepository;
         this.clock = clock;
     }
 
-    @Transactional
-    public LogDetail create(UUID userId, CreateLogRequest request) {
-        if (request.scheduleId() == null) {
-            return createFree(userId, request);
-        }
-        User user = userRepository.findForUpdate(userId).orElseThrow(WorkoutLogService::userNotFound);
-        WorkoutSchedule schedule = scheduleRepository.findOwnedForUpdate(request.scheduleId(), userId)
-            .orElseThrow(WorkoutLogService::scheduleNotFound);
-
-        // Gửi lặp (bấm hai lần, gửi lại sau khi mất mạng): không tạo log thứ hai, trả id log hiện có
-        // để app mở ra (BR-W06). Kiểm tra trước trạng thái vì lịch đã COMPLETED từ lần gửi đầu.
-        logRepository.findByScheduleId(schedule.getId()).ifPresent(existing -> {
-            throw alreadyLogged(existing.getId());
-        });
-        switch (schedule.getStatus()) {
-            case CANCELLED -> throw invalidState("Lịch này đã bị hủy, không ghi nhận được");
-            // Không xảy ra nếu mọi đường ghi COMPLETED đều đi qua đây; không trả thành công giả.
-            case COMPLETED -> throw invalidState("Buổi tập đã hoàn thành nhưng không tìm thấy kết quả");
-            case SCHEDULED -> {
-            }
-        }
-        // BR-W09: lịch tương lai không ghi được; muốn tập sớm thì dời lịch về hôm nay trước.
-        if (schedule.getScheduledDate().isAfter(today(user))) {
-            throw invalidState("Chưa tới ngày của buổi tập này. Hãy dời lịch về hôm nay nếu muốn tập sớm.");
-        }
-        Instant now = now();
-        checkTimes(request.startedAt(), request.endedAt(), now);
-
-        WorkoutDay day = schedule.getWorkoutDay();
-        Set<UUID> planned = day.getExercises().stream().map(WorkoutExercise::getExercise).map(Exercise::getId)
-            .collect(Collectors.toSet());
-        Map<UUID, Exercise> exercises = loadExercises(request.exercises(), planned);
-
-        // clientRequestId/workoutName/workoutDate của tập tự do bị bỏ qua khi có lịch.
-        WorkoutLog log = new WorkoutLog(userId, schedule.getId(), null, schedule.getScheduledDate(), day.getName(),
-            day.getProgram().getName(), truncate(request.startedAt()), truncate(request.endedAt()),
-            normalizeNote(request.note()), now);
-        addExercises(log, request.exercises(), exercises, Map.of(), now);
-        logRepository.save(log);
-        schedule.complete(now);
-        // Lộ lỗi ràng buộc ngay trong giao dịch này: lỗi thì rollback cả log lẫn trạng thái lịch.
-        logRepository.flush();
-        return toDetail(log, userId);
-    }
-
-    /**
-     * Tập tự do (docs/42 F1): không gắn lịch, không đổi lịch nào. Gửi lặp cùng {@code clientRequestId}
-     * → 409 WORKOUT_ALREADY_LOGGED kèm id log đã có (như BR-W06). Khóa users trước khi kiểm tra nên
-     * hai request song song chạy tuần tự; UNIQUE (user_id, client_request_id) là lớp cuối.
-     */
-    private LogDetail createFree(UUID userId, CreateLogRequest request) {
-        if (request.clientRequestId() == null) {
-            throw ApiException.validation("clientRequestId", "Thiếu mã yêu cầu của buổi tập tự do");
-        }
-        String name = normalizeWorkoutName(request.workoutName());
-        if (name == null) {
-            throw ApiException.validation("workoutName", "Vui lòng nhập tên buổi tập");
-        }
-        User user = userRepository.findForUpdate(userId).orElseThrow(WorkoutLogService::userNotFound);
-        // Kiểm tra trước ngày tập: gửi lại sau nửa đêm vẫn nhận ra log đã có.
-        logRepository.findByUserIdAndClientRequestId(userId, request.clientRequestId()).ifPresent(existing -> {
-            throw alreadyLogged(existing.getId());
-        });
-        LocalDate today = today(user);
-        LocalDate date = request.workoutDate() == null ? today : request.workoutDate();
-        if (date.isAfter(today)) {
-            throw ApiException.validation("workoutDate", "Ngày tập không được ở tương lai");
-        }
-        if (date.isBefore(today.minusDays(FREE_BACKDATE_DAYS))) {
-            throw ApiException.validation("workoutDate",
-                "Chỉ ghi được buổi tập trong " + FREE_BACKDATE_DAYS + " ngày gần đây");
-        }
-        Instant now = now();
-        checkTimes(request.startedAt(), request.endedAt(), now);
-        // Không có "bài trong kế hoạch": mọi bài phải còn hoạt động.
-        Map<UUID, Exercise> exercises = loadExercises(request.exercises(), Set.of());
-
-        WorkoutLog log = new WorkoutLog(userId, null, request.clientRequestId(), date, name, null,
-            truncate(request.startedAt()), truncate(request.endedAt()), normalizeNote(request.note()), now);
-        addExercises(log, request.exercises(), exercises, Map.of(), now);
-        logRepository.save(log);
-        logRepository.flush();
-        return toDetail(log, userId);
-    }
-
-    /**
-     * Sửa log (docs/42 F2): thay toàn bộ bài/hiệp, giữ ngày tập và trạng thái lịch. Bài đã có trong
-     * log cũ giữ tên snapshot và được giữ kể cả khi đã bị ẩn; bài mới phải còn hoạt động.
-     */
-    @Transactional
-    public LogDetail update(UUID userId, UUID id, UpdateLogRequest request) {
-        userRepository.findForUpdate(userId).orElseThrow(WorkoutLogService::userNotFound);
-        WorkoutLog log = logRepository.findOwnedForUpdate(id, userId).orElseThrow(WorkoutLogService::logNotFound);
-        checkRevision(request.revision(), log);
-        Instant now = now();
-        checkTimes(request.startedAt(), request.endedAt(), now);
-        String name = log.getWorkoutName();
-        // Log theo lịch: tên buổi là snapshot của lịch, workoutName gửi lên bị bỏ qua.
-        if (log.isFree() && request.workoutName() != null) {
-            name = normalizeWorkoutName(request.workoutName());
-            if (name == null) {
-                throw ApiException.validation("workoutName", "Vui lòng nhập tên buổi tập");
-            }
-        }
-        Map<UUID, String> oldNames = new HashMap<>();
-        for (WorkoutLogExercise e : log.getExercises()) {
-            oldNames.put(e.getExerciseId(), e.getExerciseName());
-        }
-        Map<UUID, Exercise> exercises = loadExercises(request.exercises(), oldNames.keySet());
-
-        // Xóa bài/hiệp cũ xuống DB trước khi chèn bài mới: UNIQUE (log, order_no) và (log, exercise_id).
-        log.getExercises().clear();
-        logRepository.flush();
-        addExercises(log, request.exercises(), exercises, oldNames, now);
-        log.edit(name, truncate(request.startedAt()), truncate(request.endedAt()), normalizeNote(request.note()),
-            now);
-        logRepository.flush();
-        return toDetail(log, userId);
-    }
-
-    /**
-     * Xóa cứng log (docs/42 F3). Log theo lịch: lịch quay về SCHEDULED, ghi lại được. Kỷ lục tính
-     * lúc đọc nên tự cập nhật.
-     */
-    @Transactional
-    public void delete(UUID userId, UUID id, Integer revision) {
-        if (revision == null) {
-            throw ApiException.validation("revision", "Thiếu revision của buổi tập cần xóa");
-        }
-        userRepository.findForUpdate(userId).orElseThrow(WorkoutLogService::userNotFound);
-        WorkoutLog log = logRepository.findOwnedForUpdate(id, userId).orElseThrow(WorkoutLogService::logNotFound);
-        checkRevision(revision, log);
-        Instant now = now();
-        if (log.getScheduleId() != null) {
-            scheduleRepository.findOwnedForUpdate(log.getScheduleId(), userId).ifPresent(s -> s.reopen(now));
-        }
-        logRepository.deleteLog(log.getId());
-    }
-
+    /** {@code from}/{@code to} theo ngày tập (timezone user); sort chỉ {@code completedAt,asc|desc}. */
     @Transactional(readOnly = true)
-    public LogDetail get(UUID userId, UUID id) {
-        return toDetail(logRepository.findOwned(id, userId).orElseThrow(WorkoutLogService::logNotFound), userId);
-    }
-
-    /** Khoảng đóng [from, to] theo ngày tập; thiếu một đầu = không giới hạn đầu đó. */
-    @Transactional(readOnly = true)
-    public PageResponse<LogSummary> list(UUID userId, LocalDate from, LocalDate to, int page, int size) {
+    public PageResponse<LogSummary> list(UUID userId, LocalDate from, LocalDate to, UUID exerciseId, int page,
+                                         int size, String sort) {
         if (page < 0) {
-            throw ApiException.validation("page", "Số trang phải từ 0");
+            throw ApiException.validation("page", "page phải ≥ 0");
         }
         if (size < 1 || size > MAX_PAGE_SIZE) {
-            throw ApiException.validation("size", "Kích thước trang phải từ 1 đến " + MAX_PAGE_SIZE);
+            throw ApiException.validation("size", "size từ 1 đến " + MAX_PAGE_SIZE);
         }
-        if (from != null && to != null) {
-            if (to.isBefore(from)) {
-                throw ApiException.validation("to", "Ngày kết thúc phải từ ngày bắt đầu trở đi");
-            }
-            if (ChronoUnit.DAYS.between(from, to) + 1 > MAX_RANGE_DAYS) {
-                throw ApiException.validation("to", "Khoảng ngày tối đa " + MAX_RANGE_DAYS + " ngày");
-            }
+        String direction = switch (sort == null ? "completedAt,desc" : sort) {
+            case "completedAt,desc", "completedAt" -> "DESC";
+            case "completedAt,asc" -> "ASC";
+            default -> throw ApiException.validation("sort", "Chỉ hỗ trợ completedAt,asc hoặc completedAt,desc");
+        };
+        if (from != null && to != null && to.isBefore(from)) {
+            throw ApiException.validation("to", "Ngày kết thúc phải từ ngày bắt đầu trở đi");
         }
-        Page<WorkoutLog> logs = logRepository.findPage(userId, from == null ? MIN_DATE : from,
-            to == null ? MAX_DATE : to, PageRequest.of(page, size));
-        Map<UUID, Totals> totals = totals(logs.getContent().stream().map(WorkoutLog::getId).toList());
-        return PageResponse.of(logs, l -> {
-            Totals t = totals.getOrDefault(l.getId(), Totals.EMPTY);
-            return new LogSummary(l.getId(), l.getScheduleId(), l.isFree(), l.getWorkoutDate(), l.getWorkoutName(),
-                l.getProgramName(), l.getStartedAt(), l.getEndedAt(), l.getRevision(), l.getUpdatedAt(),
-                t.exercises(), t.sets(), t.reps(), t.volume());
+        StringBuilder where = new StringBuilder(" WHERE l.user_id = :userId");
+        MapSqlParameterSource params = new MapSqlParameterSource("userId", userId);
+        if (from != null) {
+            where.append(" AND l.workout_date >= :from");
+            params.addValue("from", from);
+        }
+        if (to != null) {
+            where.append(" AND l.workout_date <= :to");
+            params.addValue("to", to);
+        }
+        if (exerciseId != null) {
+            where.append(" AND EXISTS (SELECT 1 FROM workout_exercise_logs x WHERE x.workout_log_id = l.id"
+                + " AND x.exercise_id = :exerciseId)");
+            params.addValue("exerciseId", exerciseId);
+        }
+        Long total = jdbc.queryForObject("SELECT count(*) FROM workout_logs l" + where, params, Long.class);
+        params.addValue("limit", size).addValue("offset", (long) page * size);
+        List<LogSummary> content = jdbc.query("""
+            SELECT l.id, l.title_snapshot, l.workout_date, l.started_at, l.completed_at, l.duration_seconds,
+                   l.total_volume_kg, l.workout_schedule_id,
+            """ + COMPLETED_SETS + " AS completed_sets, " + ALL_SETS + " AS all_sets, " + PLANNED_SETS
+            + """
+             AS planned_sets,
+                   (SELECT count(*) FROM personal_record_events p WHERE p.workout_log_id = l.id) AS pr_count
+            FROM workout_logs l JOIN workout_sessions w ON w.id = l.workout_session_id
+            """ + where + " ORDER BY l.completed_at " + direction + ", l.id " + direction
+            + " LIMIT :limit OFFSET :offset", params, (rs, n) -> {
+                int planned = rs.getInt("planned_sets");
+                return new LogSummary(rs.getObject("id", UUID.class), rs.getString("title_snapshot"),
+                    rs.getObject("workout_date", LocalDate.class), instant(rs, "started_at"),
+                    instant(rs, "completed_at"), rs.getInt("duration_seconds"),
+                    rs.getBigDecimal("total_volume_kg").setScale(2, RoundingMode.HALF_UP), rs.getInt("completed_sets"),
+                    planned > 0 ? planned : rs.getInt("all_sets"), rs.getInt("pr_count"),
+                    rs.getObject("workout_schedule_id", UUID.class));
+            });
+        long totalElements = total == null ? 0 : total;
+        int totalPages = (int) ((totalElements + size - 1) / size);
+        return new PageResponse<>(content, page, size, totalElements, totalPages, page + 1 < totalPages);
+    }
+
+    @Transactional(readOnly = true)
+    public LogDetail get(UUID userId, UUID logId) {
+        return detail(userId, logId).orElseThrow(() ->
+            new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy buổi tập"));
+    }
+
+    /** Chi tiết một log; kcal ước tính theo cân nặng hiện tại (D5), không lưu cột. */
+    java.util.Optional<LogDetail> detail(UUID userId, UUID logId) {
+        MapSqlParameterSource params = new MapSqlParameterSource("userId", userId).addValue("id", logId);
+        List<Object[]> headers = jdbc.query("""
+            SELECT l.id, l.workout_schedule_id, l.workout_session_id, l.title_snapshot, l.workout_date, l.started_at,
+                   l.completed_at, l.duration_seconds, l.total_volume_kg, l.note,
+            """ + PLANNED_SETS + " AS planned_sets FROM workout_logs l JOIN workout_sessions w ON w.id = "
+            + "l.workout_session_id WHERE l.id = :id AND l.user_id = :userId", params, (rs, n) -> new Object[] {
+                rs.getObject("workout_schedule_id", UUID.class), rs.getObject("workout_session_id", UUID.class),
+                rs.getString("title_snapshot"), rs.getObject("workout_date", LocalDate.class),
+                instant(rs, "started_at"), instant(rs, "completed_at"), rs.getInt("duration_seconds"),
+                rs.getBigDecimal("total_volume_kg"), rs.getString("note"), rs.getInt("planned_sets")});
+        if (headers.isEmpty()) {
+            return java.util.Optional.empty();
+        }
+        Object[] h = headers.get(0);
+
+        record ExerciseRow(UUID id, UUID exerciseId, String name, String nameVi, int sortOrder, Integer duration,
+                           BigDecimal volume, boolean completed, String pattern) {
+        }
+        List<ExerciseRow> rows = jdbc.query("""
+            SELECT e.id, e.exercise_id, e.exercise_name_snapshot, x.name_vi, e.sort_order, e.duration_seconds,
+                   e.exercise_volume_kg, e.completed, x.movement_pattern
+            FROM workout_exercise_logs e JOIN exercises x ON x.id = e.exercise_id
+            WHERE e.workout_log_id = :id ORDER BY e.sort_order
+            """, params, (rs, n) -> new ExerciseRow(rs.getObject("id", UUID.class),
+            rs.getObject("exercise_id", UUID.class), rs.getString("exercise_name_snapshot"), rs.getString("name_vi"),
+            rs.getInt("sort_order"), (Integer) rs.getObject("duration_seconds"), rs.getBigDecimal("exercise_volume_kg"),
+            rs.getBoolean("completed"), rs.getString("movement_pattern")));
+        Map<UUID, List<LogSet>> sets = new HashMap<>();
+        jdbc.query("""
+            SELECT s.workout_exercise_log_id, s.set_number, s.reps, s.weight_kg, s.duration_seconds, s.rpe, s.completed
+            FROM workout_set_logs s JOIN workout_exercise_logs e ON e.id = s.workout_exercise_log_id
+            WHERE e.workout_log_id = :id ORDER BY s.set_number
+            """, params, rs -> {
+            sets.computeIfAbsent(rs.getObject(1, UUID.class), k -> new ArrayList<>()).add(new LogSet(rs.getInt(2),
+                (Integer) intOrNull(rs, 3), rs.getBigDecimal(4), (Integer) intOrNull(rs, 5), rs.getBigDecimal(6),
+                rs.getBoolean(7)));
         });
+
+        int completedSets = 0;
+        int allSets = 0;
+        int cardioSeconds = 0;
+        List<LogExercise> exercises = new ArrayList<>();
+        for (ExerciseRow r : rows) {
+            List<LogSet> s = sets.getOrDefault(r.id(), List.of());
+            completedSets += (int) s.stream().filter(LogSet::completed).count();
+            allSets += s.size();
+            if ("CARDIO".equals(r.pattern())) {
+                cardioSeconds += r.duration() != null ? r.duration()
+                    : s.stream().filter(LogSet::completed).mapToInt(x -> x.durationSeconds() == null ? 0
+                        : x.durationSeconds()).sum();
+            }
+            exercises.add(new LogExercise(r.exerciseId(), r.name(), r.nameVi(), r.sortOrder(), r.duration(),
+                r.volume().setScale(2, RoundingMode.HALF_UP), r.completed(), s));
+        }
+        List<LogRecord> records = jdbc.query("""
+            SELECT p.exercise_id, x.name, p.record_type, p.value, p.previous_value
+            FROM personal_record_events p JOIN exercises x ON x.id = p.exercise_id
+            LEFT JOIN workout_exercise_logs e ON e.workout_log_id = p.workout_log_id AND e.exercise_id = p.exercise_id
+            WHERE p.workout_log_id = :id
+            ORDER BY e.sort_order NULLS LAST, CASE p.record_type WHEN 'MAX_WEIGHT' THEN 1 WHEN 'MAX_REPS' THEN 2 ELSE 3 END
+            """, params, (rs, n) -> {
+            RecordType type = RecordType.valueOf(rs.getString("record_type"));
+            return new LogRecord(rs.getObject("exercise_id", UUID.class), rs.getString("name"), type,
+                scaled(type, rs.getBigDecimal("value")), scaled(type, rs.getBigDecimal("previous_value")), true);
+        });
+        int duration = (int) h[6];
+        int planned = (int) h[9];
+        return java.util.Optional.of(new LogDetail(logId, logId, (UUID) h[0], (UUID) h[1], (String) h[2],
+            (LocalDate) h[3], (Instant) h[4], (Instant) h[5], duration,
+            ((BigDecimal) h[7]).setScale(2, RoundingMode.HALF_UP), kcal(userId, duration, cardioSeconds), true,
+            completedSets, planned > 0 ? planned : allSets, (String) h[8], exercises, records));
     }
 
     /**
-     * Bài trong {@code allowInactive} (buổi đã xếp, hoặc bài đã có trong log đang sửa) được ghi kể cả
-     * khi đã bị ẩn khỏi thư viện (người dùng đang ghi lại việc đã làm). Bài khác phải còn hoạt động
-     * (BR-W08, docs/42) → nếu không, 422 EXERCISE_INACTIVE.
+     * D5: kcal = MET × cân nặng hiện tại × giờ; MET 7.0 nếu ≥ 50% thời lượng là bài CARDIO, ngược lại 5.0.
+     * Không có cân nặng → null.
      */
-    private Map<UUID, Exercise> loadExercises(List<LogExerciseRequest> items, Set<UUID> allowInactive) {
-        Set<UUID> seen = new HashSet<>();
-        for (int i = 0; i < items.size(); i++) {
-            if (!seen.add(items.get(i).exerciseId())) {
-                throw ApiException.validation(exercisePath(i), "Bài này đã có trong buổi, hãy gộp các hiệp vào một bài");
-            }
-        }
-        Map<UUID, Exercise> found = exerciseRepository.findAllById(seen).stream()
-            .collect(Collectors.toMap(Exercise::getId, Function.identity()));
-        Map<String, String> inactive = new LinkedHashMap<>();
-        for (int i = 0; i < items.size(); i++) {
-            Exercise exercise = found.get(items.get(i).exerciseId());
-            if (exercise == null) {
-                throw ApiException.validation(exercisePath(i), "Không tìm thấy bài tập");
-            }
-            if (!exercise.isActive() && !allowInactive.contains(exercise.getId())) {
-                inactive.put(exercisePath(i), exercise.getName());
-            }
-        }
-        if (!inactive.isEmpty()) {
-            throw WorkoutProgramService.exerciseInactive(inactive);
-        }
-        return found;
-    }
-
-    /** {@code snapshotNames}: tên đã chụp của bài có sẵn trong log đang sửa; bài khác lấy tên hiện tại. */
-    private static void addExercises(WorkoutLog log, List<LogExerciseRequest> items, Map<UUID, Exercise> exercises,
-                                     Map<UUID, String> snapshotNames, Instant now) {
-        int orderNo = 1;
-        for (LogExerciseRequest item : items) {
-            Exercise exercise = exercises.get(item.exerciseId());
-            String name = snapshotNames.getOrDefault(exercise.getId(), exercise.getName());
-            WorkoutLogExercise logExercise = log.addExercise(exercise.getId(), name, orderNo++, now);
-            int setNo = 1;
-            for (SetRequest set : item.sets()) {
-                logExercise.addSet(setNo++, set.reps(), set.weightKg().setScale(2, RoundingMode.UNNECESSARY), now);
-            }
-        }
-    }
-
-    /** 409 kèm revision hiện tại, cùng mã với admin ngày 14 (BR-AD03) để app báo "đã sửa ở nơi khác". */
-    private static void checkRevision(int revision, WorkoutLog log) {
-        if (revision != log.getRevision()) {
-            throw new ApiException(HttpStatus.CONFLICT, "VERSION_CONFLICT",
-                "Buổi tập đã được sửa ở nơi khác. Hãy tải lại rồi sửa tiếp.", null,
-                Map.of("currentRevision", log.getRevision()));
-        }
-    }
-
-    private static void checkTimes(Instant startedAt, Instant endedAt, Instant now) {
-        Instant latest = now.plus(CLOCK_SKEW);
-        if (startedAt != null && startedAt.isAfter(latest)) {
-            throw ApiException.validation("startedAt", "Thời điểm bắt đầu không được ở tương lai");
-        }
-        if (endedAt != null && endedAt.isAfter(latest)) {
-            throw ApiException.validation("endedAt", "Thời điểm kết thúc không được ở tương lai");
-        }
-        if (startedAt != null && endedAt != null) {
-            if (endedAt.isBefore(startedAt)) {
-                throw ApiException.validation("endedAt", "Thời điểm kết thúc phải sau thời điểm bắt đầu");
-            }
-            if (Duration.between(startedAt, endedAt).compareTo(MAX_DURATION) > 0) {
-                throw ApiException.validation("endedAt", "Một buổi tập tối đa 24 giờ");
-            }
-        }
-    }
-
-    private LogDetail toDetail(WorkoutLog log, UUID userId) {
-        int sets = 0;
-        int reps = 0;
-        BigDecimal volume = BigDecimal.ZERO;
-        List<LogExerciseItem> exercises = new ArrayList<>();
-        for (WorkoutLogExercise e : log.getExercises()) {
-            List<SetItem> setItems = new ArrayList<>();
-            for (WorkoutSetLog s : e.getSets()) {
-                setItems.add(new SetItem(s.getSetNo(), s.getReps(), s.getWeightKg()));
-                sets++;
-                reps += s.getReps();
-                volume = volume.add(s.getWeightKg().multiply(BigDecimal.valueOf(s.getReps())));
-            }
-            exercises.add(new LogExerciseItem(e.getOrderNo(), e.getExerciseId(), e.getExerciseName(), setItems));
-        }
-        List<UUID> order = exercises.stream().map(LogExerciseItem::exerciseId).toList();
-        Map<UUID, String> names = exercises.stream()
-            .collect(Collectors.toMap(LogExerciseItem::exerciseId, LogExerciseItem::exerciseName));
-        List<LogRecord> records = statsService.recordsForLog(userId, log.getId(), order, names);
-        return new LogDetail(log.getId(), log.getScheduleId(), log.isFree(), log.getWorkoutDate(),
-            log.getWorkoutName(), log.getProgramName(), log.getStartedAt(), log.getEndedAt(), log.getNote(),
-            log.getRevision(), log.getCreatedAt(), log.getUpdatedAt(), exercises.size(), sets, reps,
-            volume.setScale(2, RoundingMode.UNNECESSARY), exercises, records);
-    }
-
-    private Map<UUID, Totals> totals(List<UUID> logIds) {
-        if (logIds.isEmpty()) {
-            return Map.of();
-        }
-        Map<UUID, Totals> result = new HashMap<>();
-        for (Object[] row : logRepository.totals(logIds)) {
-            result.put((UUID) row[0], new Totals(((Number) row[1]).intValue(), ((Number) row[2]).intValue(),
-                ((Number) row[3]).intValue(), toDecimal(row[4])));
-        }
-        return result;
-    }
-
-    private static BigDecimal toDecimal(Object value) {
-        BigDecimal decimal = value instanceof BigDecimal d ? d : new BigDecimal(value.toString());
-        return decimal.setScale(2, RoundingMode.HALF_UP);
-    }
-
-    private record Totals(int exercises, int sets, int reps, BigDecimal volume) {
-        static final Totals EMPTY = new Totals(0, 0, 0, BigDecimal.ZERO.setScale(2));
-    }
-
-    private static String exercisePath(int index) {
-        return "exercises[" + index + "].exerciseId";
-    }
-
-    /** Cắt khoảng trắng; rỗng → null; quá 100 ký tự → 400. */
-    private static String normalizeWorkoutName(String name) {
-        if (name == null || name.isBlank()) {
+    BigDecimal kcal(UUID userId, int durationSeconds, int cardioSeconds) {
+        BigDecimal weight = profileRepository.findByUserId(userId).map(p -> p.getCurrentWeightKg()).orElse(null);
+        if (weight == null) {
             return null;
         }
-        String stripped = name.strip();
-        if (stripped.length() > MAX_WORKOUT_NAME) {
-            throw ApiException.validation("workoutName", "Tên buổi tập tối đa " + MAX_WORKOUT_NAME + " ký tự");
+        BigDecimal met = durationSeconds > 0 && cardioSeconds * 2L >= durationSeconds ? MET_CARDIO : MET_STRENGTH;
+        return met.multiply(weight).multiply(BigDecimal.valueOf(durationSeconds))
+            .divide(BigDecimal.valueOf(3600), 1, RoundingMode.HALF_UP);
+    }
+
+    /** GET /personal-records: kỷ lục hiện tại, mới nhất trước. */
+    @Transactional(readOnly = true)
+    public PageResponse<PersonalRecordItem> records(UUID userId, UUID exerciseId, RecordType type, int page,
+                                                    int size) {
+        if (page < 0) {
+            throw ApiException.validation("page", "page phải ≥ 0");
         }
-        return stripped;
+        if (size < 1 || size > MAX_PAGE_SIZE) {
+            throw ApiException.validation("size", "size từ 1 đến " + MAX_PAGE_SIZE);
+        }
+        StringBuilder where = new StringBuilder(" WHERE r.user_id = :userId");
+        MapSqlParameterSource params = new MapSqlParameterSource("userId", userId);
+        if (exerciseId != null) {
+            where.append(" AND r.exercise_id = :exerciseId");
+            params.addValue("exerciseId", exerciseId);
+        }
+        if (type != null) {
+            where.append(" AND r.record_type = :type");
+            params.addValue("type", type.name());
+        }
+        Long total = jdbc.queryForObject("SELECT count(*) FROM personal_records r" + where, params, Long.class);
+        params.addValue("limit", size).addValue("offset", (long) page * size);
+        List<PersonalRecordItem> content = jdbc.query("""
+            SELECT r.id, r.exercise_id, x.name, x.name_vi, r.record_type, r.value, r.achieved_at, r.workout_log_id,
+                   (SELECT ev.previous_value FROM personal_record_events ev
+                    WHERE ev.user_id = r.user_id AND ev.exercise_id = r.exercise_id AND ev.record_type = r.record_type
+                      AND ev.workout_log_id = r.workout_log_id
+                    ORDER BY ev.created_at DESC LIMIT 1) AS previous_value
+            FROM personal_records r JOIN exercises x ON x.id = r.exercise_id
+            """ + where + " ORDER BY r.achieved_at DESC, x.name, r.record_type LIMIT :limit OFFSET :offset",
+            params, (rs, n) -> {
+                RecordType t = RecordType.valueOf(rs.getString("record_type"));
+                return new PersonalRecordItem(rs.getObject("id", UUID.class), rs.getObject("exercise_id", UUID.class),
+                    rs.getString("name"), rs.getString("name_vi"), t, scaled(t, rs.getBigDecimal("value")),
+                    scaled(t, rs.getBigDecimal("previous_value")), instant(rs, "achieved_at"),
+                    rs.getObject("workout_log_id", UUID.class));
+            });
+        long totalElements = total == null ? 0 : total;
+        int totalPages = (int) ((totalElements + size - 1) / size);
+        return new PageResponse<>(content, page, size, totalElements, totalPages, page + 1 < totalPages);
     }
 
-    private static String normalizeNote(String note) {
-        return note == null || note.isBlank() ? null : note.strip();
+    /** Kỷ lục cho ngữ cảnh AI: [tên bài, loại, giá trị, ngày đạt theo timezone user]. */
+    @Transactional(readOnly = true)
+    public List<AiRecord> recordsForAi(UUID userId, ZoneId zone) {
+        return jdbc.query("""
+            SELECT x.name, r.record_type, r.value, r.achieved_at FROM personal_records r
+            JOIN exercises x ON x.id = r.exercise_id WHERE r.user_id = :userId ORDER BY r.achieved_at DESC, x.name
+            """, new MapSqlParameterSource("userId", userId), (rs, n) -> {
+            RecordType t = RecordType.valueOf(rs.getString("record_type"));
+            return new AiRecord(rs.getString("name"), t, scaled(t, rs.getBigDecimal("value")),
+                LocalDate.ofInstant(instant(rs, "achieved_at"), zone));
+        });
     }
 
-    private static Instant truncate(Instant instant) {
-        return instant == null ? null : instant.truncatedTo(ChronoUnit.MICROS);
+    public record AiRecord(String exerciseName, RecordType type, BigDecimal value, LocalDate achievedOn) {
     }
 
-    private LocalDate today(User user) {
-        return LocalDate.now(clock.withZone(ZoneId.of(user.getTimezone())));
+    /** Buổi gần nhất cho ngữ cảnh AI. */
+    public record RecentWorkout(LocalDate workoutDate, String title, String programName, int exerciseCount,
+                                int setCount, int totalReps, BigDecimal totalVolumeKg) {
     }
 
-    private Instant now() {
-        return clock.instant().truncatedTo(ChronoUnit.MICROS);
+    @Transactional(readOnly = true)
+    public List<RecentWorkout> recent(UUID userId, LocalDate to, int limit) {
+        return jdbc.query("""
+            SELECT l.workout_date, l.title_snapshot, l.program_name_snapshot, l.total_volume_kg,
+                   (SELECT count(*) FROM workout_exercise_logs e WHERE e.workout_log_id = l.id) AS exercises,
+                   (SELECT count(*) FROM workout_set_logs s JOIN workout_exercise_logs e
+                        ON e.id = s.workout_exercise_log_id WHERE e.workout_log_id = l.id AND s.completed) AS sets,
+                   (SELECT COALESCE(SUM(s.reps), 0) FROM workout_set_logs s JOIN workout_exercise_logs e
+                        ON e.id = s.workout_exercise_log_id WHERE e.workout_log_id = l.id AND s.completed) AS reps
+            FROM workout_logs l WHERE l.user_id = :userId AND l.workout_date <= :to
+            ORDER BY l.workout_date DESC, l.completed_at DESC LIMIT :limit
+            """, new MapSqlParameterSource("userId", userId).addValue("to", to).addValue("limit", limit),
+            (rs, n) -> new RecentWorkout(rs.getObject("workout_date", LocalDate.class), rs.getString("title_snapshot"),
+                rs.getString("program_name_snapshot"), rs.getInt("exercises"), rs.getInt("sets"), rs.getInt("reps"),
+                rs.getBigDecimal("total_volume_kg").setScale(2, RoundingMode.HALF_UP)));
     }
 
-    private static ApiException alreadyLogged(UUID logId) {
-        return new ApiException(HttpStatus.CONFLICT, "WORKOUT_ALREADY_LOGGED",
-            "Buổi tập này đã được ghi nhận", null, Map.of("workoutLogId", logId));
+    /**
+     * Tiến bộ theo bài: mặc định 90 ngày đến hôm nay (timezone user), tối đa 366 ngày; chỉ hiệp completed.
+     * Mỗi log một điểm, tăng dần theo ngày.
+     */
+    @Transactional(readOnly = true)
+    public ExerciseProgress progress(UUID userId, UUID exerciseId, LocalDate from, LocalDate to) {
+        LocalDate end = to != null ? to : (from != null ? from.plusDays(DEFAULT_RANGE_DAYS - 1) : today(userId));
+        LocalDate start = from != null ? from : end.minusDays(DEFAULT_RANGE_DAYS - 1);
+        if (start.isAfter(end)) {
+            throw ApiException.validation("from", "Ngày bắt đầu phải trước hoặc bằng ngày kết thúc");
+        }
+        if (ChronoUnit.DAYS.between(start, end) + 1 > MAX_RANGE_DAYS) {
+            throw ApiException.validation("to", "Khoảng ngày tối đa " + MAX_RANGE_DAYS + " ngày");
+        }
+        Exercise exercise = exerciseRepository.findById(exerciseId)
+            .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy bài tập"));
+        List<ProgressPoint> points = jdbc.query("""
+            SELECT l.id, l.workout_date, COALESCE(MAX(s.weight_kg), 0) AS max_weight,
+                   MAX(ROUND(s.weight_kg * (1 + s.reps / 30.0), 2))
+                       FILTER (WHERE s.weight_kg > 0 AND s.reps BETWEEN 1 AND 12) AS est_1rm,
+                   COALESCE(SUM(s.reps * s.weight_kg), 0) AS volume, COALESCE(SUM(s.reps), 0) AS total_reps,
+                   COUNT(*) AS set_count
+            FROM workout_logs l
+            JOIN workout_exercise_logs e ON e.workout_log_id = l.id AND e.exercise_id = :exerciseId
+            JOIN workout_set_logs s ON s.workout_exercise_log_id = e.id AND s.completed
+            WHERE l.user_id = :userId AND l.workout_date BETWEEN :from AND :to
+            GROUP BY l.id, l.workout_date, l.completed_at
+            ORDER BY l.workout_date, l.completed_at, l.id
+            """, new MapSqlParameterSource("exerciseId", exerciseId).addValue("userId", userId)
+            .addValue("from", start).addValue("to", end), WorkoutLogService::point);
+        boolean weighted = points.stream().anyMatch(p -> p.maxWeightKg().signum() > 0);
+        return new ExerciseProgress(exercise.getId(), exercise.getName(), start, end, weighted, points);
     }
 
-    private static ApiException invalidState(String message) {
-        return new ApiException(HttpStatus.CONFLICT, "INVALID_STATE", message);
+    private static ProgressPoint point(ResultSet rs, int rowNum) throws SQLException {
+        BigDecimal est = rs.getBigDecimal("est_1rm");
+        return new ProgressPoint(rs.getObject("workout_date", LocalDate.class), rs.getObject("id", UUID.class),
+            rs.getBigDecimal("max_weight").setScale(2, RoundingMode.HALF_UP),
+            est == null ? null : est.setScale(2, RoundingMode.HALF_UP),
+            rs.getBigDecimal("volume").setScale(2, RoundingMode.HALF_UP), rs.getInt("total_reps"),
+            rs.getInt("set_count"));
     }
 
-    private static ApiException scheduleNotFound() {
-        return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy lịch tập");
+    static BigDecimal scaled(RecordType type, BigDecimal value) {
+        if (value == null) {
+            return null;
+        }
+        return type == RecordType.MAX_REPS ? value.setScale(0, RoundingMode.HALF_UP)
+            : value.setScale(2, RoundingMode.HALF_UP);
     }
 
-    private static ApiException logNotFound() {
-        return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy buổi tập đã ghi");
+    static Instant instant(ResultSet rs, String column) throws SQLException {
+        java.sql.Timestamp t = rs.getTimestamp(column);
+        return t == null ? null : t.toInstant();
     }
 
-    private static ApiException userNotFound() {
-        return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy tài khoản");
+    private static Object intOrNull(ResultSet rs, int column) throws SQLException {
+        int v = rs.getInt(column);
+        return rs.wasNull() ? null : v;
+    }
+
+    private LocalDate today(UUID userId) {
+        String timezone = userRepository.findById(userId)
+            .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy tài khoản"))
+            .getTimezone();
+        return LocalDate.now(clock.withZone(ZoneId.of(timezone)));
     }
 }

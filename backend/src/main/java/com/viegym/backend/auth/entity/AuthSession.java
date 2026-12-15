@@ -2,6 +2,8 @@ package com.viegym.backend.auth.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -12,6 +14,7 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 
+/** Một lần đăng nhập trên một thiết bị = một "họ" refresh token; JWT mang sid của phiên. */
 @Entity
 @Table(name = "auth_sessions")
 public class AuthSession {
@@ -22,6 +25,10 @@ public class AuthSession {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false, updatable = false)
     private User user;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, updatable = false, length = 30)
+    private SessionAudience audience;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -35,8 +42,9 @@ public class AuthSession {
     protected AuthSession() {
     }
 
-    public AuthSession(User user, Instant now, Instant expiresAt) {
+    public AuthSession(User user, SessionAudience audience, Instant now, Instant expiresAt) {
         this.user = user;
+        this.audience = audience;
         this.createdAt = now;
         this.expiresAt = expiresAt;
     }
@@ -51,6 +59,10 @@ public class AuthSession {
 
     public User getUser() {
         return user;
+    }
+
+    public SessionAudience getAudience() {
+        return audience;
     }
 
     public Instant getExpiresAt() {

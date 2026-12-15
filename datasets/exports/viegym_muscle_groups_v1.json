@@ -1,0 +1,147 @@
+{
+  "count": 20,
+  "dataset": "muscle_groups",
+  "items": [
+    {
+      "code": "CHEST",
+      "nameEn": "Chest",
+      "nameVi": "Ngực",
+      "region": "CHEST",
+      "sortOrder": 1
+    },
+    {
+      "code": "LATS",
+      "nameEn": "Lats",
+      "nameVi": "Cơ xô (lưng xô)",
+      "region": "BACK",
+      "sortOrder": 2
+    },
+    {
+      "code": "UPPER_BACK",
+      "nameEn": "Upper Back",
+      "nameVi": "Lưng trên",
+      "region": "BACK",
+      "sortOrder": 3
+    },
+    {
+      "code": "LOWER_BACK",
+      "nameEn": "Lower Back",
+      "nameVi": "Lưng dưới",
+      "region": "BACK",
+      "sortOrder": 4
+    },
+    {
+      "code": "TRAPS",
+      "nameEn": "Traps",
+      "nameVi": "Cơ thang",
+      "region": "BACK",
+      "sortOrder": 5
+    },
+    {
+      "code": "FRONT_DELTS",
+      "nameEn": "Front Delts",
+      "nameVi": "Vai trước",
+      "region": "SHOULDERS",
+      "sortOrder": 6
+    },
+    {
+      "code": "SIDE_DELTS",
+      "nameEn": "Side Delts",
+      "nameVi": "Vai giữa",
+      "region": "SHOULDERS",
+      "sortOrder": 7
+    },
+    {
+      "code": "REAR_DELTS",
+      "nameEn": "Rear Delts",
+      "nameVi": "Vai sau",
+      "region": "SHOULDERS",
+      "sortOrder": 8
+    },
+    {
+      "code": "BICEPS",
+      "nameEn": "Biceps",
+      "nameVi": "Tay trước",
+      "region": "ARMS",
+      "sortOrder": 9
+    },
+    {
+      "code": "TRICEPS",
+      "nameEn": "Triceps",
+      "nameVi": "Tay sau",
+      "region": "ARMS",
+      "sortOrder": 10
+    },
+    {
+      "code": "FOREARMS",
+      "nameEn": "Forearms",
+      "nameVi": "Cẳng tay",
+      "region": "ARMS",
+      "sortOrder": 11
+    },
+    {
+      "code": "ABS",
+      "nameEn": "Abs",
+      "nameVi": "Cơ bụng",
+      "region": "CORE",
+      "sortOrder": 12
+    },
+    {
+      "code": "OBLIQUES",
+      "nameEn": "Obliques",
+      "nameVi": "Cơ bụng chéo",
+      "region": "CORE",
+      "sortOrder": 13
+    },
+    {
+      "code": "QUADRICEPS",
+      "nameEn": "Quadriceps",
+      "nameVi": "Đùi trước",
+      "region": "LEGS",
+      "sortOrder": 14
+    },
+    {
+      "code": "HAMSTRINGS",
+      "nameEn": "Hamstrings",
+      "nameVi": "Đùi sau",
+      "region": "LEGS",
+      "sortOrder": 15
+    },
+    {
+      "code": "GLUTES",
+      "nameEn": "Glutes",
+      "nameVi": "Mông",
+      "region": "LEGS",
+      "sortOrder": 16
+    },
+    {
+      "code": "CALVES",
+      "nameEn": "Calves",
+      "nameVi": "Bắp chân",
+      "region": "LEGS",
+      "sortOrder": 17
+    },
+    {
+      "code": "ADDUCTORS",
+      "nameEn": "Adductors",
+      "nameVi": "Đùi trong",
+      "region": "LEGS",
+      "sortOrder": 18
+    },
+    {
+      "code": "ABDUCTORS",
+      "nameEn": "Abductors",
+      "nameVi": "Đùi ngoài / hông",
+      "region": "LEGS",
+      "sortOrder": 19
+    },
+    {
+      "code": "CARDIO",
+      "nameEn": "Cardio",
+      "nameVi": "Tim mạch",
+      "region": "CARDIO",
+      "sortOrder": 20
+    }
+  ],
+  "version": "v1"
+}

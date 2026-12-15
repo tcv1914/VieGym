@@ -109,7 +109,7 @@ ScheduleItem _schedule(String id, DateTime date) => ScheduleItem(
   id: id,
   date: date,
   startTime: '18:00',
-  status: ScheduleStatus.scheduled,
+  status: ScheduleStatus.missed,
   workoutDay: const ScheduleDayRef(
     id: 'd1',
     name: 'Buổi A',
@@ -145,10 +145,21 @@ class _FakeScheduleApi implements ScheduleApi {
 
   @override
   Future<ScheduleDetail> create({
+    String? workoutProgramId,
     required String workoutDayId,
     required DateTime date,
     String? startTime,
+    String? title,
     String? note,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<int> generate({
+    required String workoutProgramId,
+    required DateTime startDate,
+    required int weeks,
+    required List<int> weekdays,
+    String? startTime,
   }) => throw UnimplementedError();
 
   @override
@@ -157,42 +168,28 @@ class _FakeScheduleApi implements ScheduleApi {
     required DateTime date,
     String? startTime,
     String? note,
-    required ScheduleStatus status,
   }) => throw UnimplementedError();
+
+  @override
+  Future<void> cancel(String id, {String? reason}) =>
+      throw UnimplementedError();
 }
 
-LogDetail _log(String id, String day) => LogDetail.fromJson({
+LogSummary _log(String id, String day) => LogSummary.fromJson({
   'id': id,
-  'scheduleId': null,
-  'workoutDate': day,
-  'workoutName': 'Chiều tay',
-  'programName': null,
-  'startedAt': '${day}T11:00:00Z',
-  'endedAt': '${day}T11:45:00Z',
-  'note': null,
-  'exerciseCount': 1,
-  'setCount': 1,
-  'totalReps': 10,
+  'title': 'Chiều tay',
+  'completedAt': '${day}T11:45:00Z',
+  'durationSeconds': 2700,
   'totalVolumeKg': 600.0,
-  'revision': 1,
-  'free': true,
-  'records': <Map<String, dynamic>>[],
-  'exercises': [
-    {
-      'orderNo': 1,
-      'exerciseId': 'e1',
-      'exerciseName': 'Bench Press',
-      'sets': [
-        {'setNo': 1, 'reps': 10, 'weightKg': 60.0},
-      ],
-    },
-  ],
+  'completedSets': 1,
+  'plannedSets': 1,
+  'prCount': 0,
 });
 
 class _FakeLogApi implements LogApi {
   _FakeLogApi(this.logs);
 
-  final List<LogDetail> logs;
+  final List<LogSummary> logs;
   final queries = <String>[];
 
   @override
@@ -204,7 +201,6 @@ class _FakeLogApi implements LogApi {
   }) async {
     queries.add('${isoDate(from!)}..${isoDate(to!)} size=$size');
     final items = logs
-        .map((l) => l.summary)
         .where((s) => !s.workoutDate.isBefore(from) && !s.workoutDate.isAfter(to))
         .toList();
     return LogPage(items: items, page: 0, totalItems: items.length, hasNext: false);
@@ -212,18 +208,7 @@ class _FakeLogApi implements LogApi {
 
   @override
   Future<LogDetail> detail(String id) async =>
-      logs.firstWhere((l) => l.summary.id == id);
-
-  @override
-  Future<LogDetail> create(Map<String, dynamic> payload) =>
       throw UnimplementedError();
-
-  @override
-  Future<LogDetail> update(String id, Map<String, dynamic> payload) =>
-      throw UnimplementedError();
-
-  @override
-  Future<void> delete(String id, int revision) => throw UnimplementedError();
 }
 
 Widget _app(
@@ -494,7 +479,7 @@ void main() {
       expect(find.byKey(const Key('schedule-s2')), findsNothing);
       expect(find.byKey(const Key('day-log-l1')), findsOneWidget);
       expect(find.byKey(const Key('day-log-l2')), findsNothing);
-      expect(find.text('Đã qua'), findsOneWidget);
+      expect(find.text('Bỏ lỡ'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('day-log-l1')));
       await tester.pumpAndSettle();

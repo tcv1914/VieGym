@@ -24,10 +24,13 @@ public interface FoodRepository extends JpaRepository<Food, UUID>, JpaSpecificat
     @Query("select f from Food f join fetch f.category where f.id = :id and f.active = true")
     Optional<Food> findActive(UUID id);
 
+    boolean existsByCategoryNameIgnoreCase(String categoryName);
+
     /** Danh mục còn ít nhất một món hiển thị, theo thứ tự của nguồn. */
     @Query("""
         select c from FoodCategory c
-        where exists (select 1 from Food f where f.category = c and f.active = true)
+        where exists (select 1 from Food f where f.category = c and f.active = true
+            and f.visibility = 'PUBLIC' and f.deletedAt is null)
         order by c.sortOrder
         """)
     List<FoodCategory> categoriesWithActiveFoods();
@@ -40,4 +43,9 @@ public interface FoodRepository extends JpaRepository<Food, UUID>, JpaSpecificat
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select f from Food f join fetch f.category where f.id = :id")
     Optional<Food> findForUpdate(UUID id);
+
+    /** UNIQUE slug tính cả món đã xóa mềm. */
+    boolean existsBySlug(String slug);
+
+    boolean existsBySlugAndIdNot(String slug, UUID id);
 }

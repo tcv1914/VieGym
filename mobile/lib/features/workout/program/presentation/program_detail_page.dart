@@ -306,9 +306,11 @@ class ExerciseLine extends StatelessWidget {
           e.exerciseActive
               ? planText(
                   e.targetSets,
-                  e.targetReps,
+                  e.targetRepsMin,
                   e.restSeconds,
                   weightKg: e.targetWeightKg,
+                  repsMax: e.targetRepsMax,
+                  durationSeconds: e.targetDurationSeconds,
                 )
               : 'Bài đã ngừng sử dụng — cần thay bài khác',
           style: TextStyle(

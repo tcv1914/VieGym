@@ -1,8 +1,10 @@
 package com.viegym.backend.health;
 
 import com.viegym.backend.health.entity.ActivityLevel;
-import com.viegym.backend.health.entity.Goal;
-import com.viegym.backend.health.entity.Sex;
+import com.viegym.backend.health.entity.CalculationSex;
+import com.viegym.backend.health.entity.FitnessGoal;
+import com.viegym.backend.health.entity.HealthCalculationStatus;
+import com.viegym.backend.health.entity.HealthIncompleteReason;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
@@ -10,86 +12,91 @@ import java.time.LocalDate;
 import java.time.Period;
 
 /**
- * Công thức docs/04-business-rules.md §3 (Mifflin-St Jeor + chính sách mục tiêu đã chốt).
- * Không gọi database/HTTP/AI; ngày tính do nơi gọi truyền vào. Đổi hằng số nào ở đây thì
- * tăng {@link #FORMULA_VERSION} và cập nhật docs/11-health-calculation-rules.md cùng test.
+ * specs.md §6.1–§6.5 (docs/52 D1): BMI, Mifflin–St Jeor, hệ số vận động, offset mục tiêu, macro. Tính bằng
+ * decimal, chỉ làm tròn {@code HALF_UP} 2 chữ số ở bước cuối (giá trị trung gian không làm tròn). Không kẹp
+ * âm thầm: thiếu điều kiện hoặc vượt ngưỡng an toàn → {@code INCOMPLETE} kèm lý do.
+ * Không gọi database/HTTP; tuổi do nơi gọi tính tại ngày nghiệp vụ theo timezone user.
+ * Đổi hằng số nào ở đây thì tăng {@link #CALCULATION_VERSION} và cập nhật test.
  */
 public final class HealthCalculator {
-    public static final String FORMULA_VERSION = "MSJ-v1";
+    public static final String CALCULATION_VERSION = "health-v1";
     public static final int MIN_AGE = 18;
-    public static final int MAX_AGE = 80;
+    public static final BigDecimal MIN_CALORIES_KCAL = BigDecimal.valueOf(1200);
 
-    // Độ chính xác cho phép chia không hết (BMI, fat); chỉ làm tròn ở bước cuối (BR-G06).
-    private static final MathContext MC = MathContext.DECIMAL64;
-    private static final BigDecimal KCAL_PER_G_PROTEIN_OR_CARB = BigDecimal.valueOf(4);
-    private static final BigDecimal KCAL_PER_G_FAT = BigDecimal.valueOf(9);
-    private static final BigDecimal PROTEIN_MAX_SHARE = new BigDecimal("0.35");
-    private static final BigDecimal FAT_SHARE = new BigDecimal("0.25");
+    private static final MathContext MC = MathContext.DECIMAL128;
+    private static final BigDecimal FOUR = BigDecimal.valueOf(4);
+    private static final BigDecimal NINE = BigDecimal.valueOf(9);
+    private static final BigDecimal FAT_RATIO = new BigDecimal("0.25");
 
     private HealthCalculator() {
     }
 
-    public record Input(Sex sex, int age, BigDecimal heightCm, BigDecimal weightKg,
-                        ActivityLevel activityLevel, Goal goal) {
+    public record Input(CalculationSex calculationSex, int age, BigDecimal heightCm, BigDecimal weightKg,
+                        ActivityLevel activityLevel, FitnessGoal fitnessGoal) {
     }
 
-    /** Đã làm tròn theo docs/04 §3.6: BMI 2 chữ số, còn lại 1 chữ số, HALF_UP. */
-    public record Result(BigDecimal bmi, BigDecimal bmrKcal, BigDecimal tdeeKcal, BigDecimal targetKcal,
-                         BigDecimal proteinG, BigDecimal carbsG, BigDecimal fatG, boolean kcalFloorApplied) {
+    public record Target(BigDecimal caloriesKcal, BigDecimal proteinG, BigDecimal carbsG, BigDecimal fatG) {
     }
 
     /**
-     * Năm tròn. Sinh 29/2 thì năm không nhuận tính đủ tuổi từ 1/3 (cách của {@link Period}).
+     * Đã làm tròn. {@code bmi} luôn có. INCOMPLETE do sex/tuổi → bmr/tdee/target null; INCOMPLETE do ngưỡng
+     * kcal/macro → bmr/tdee vẫn có, target null.
      */
+    public record Result(HealthCalculationStatus status, HealthIncompleteReason incompleteReason, BigDecimal bmi,
+                         BigDecimal bmrKcal, BigDecimal tdeeKcal, Target target) {
+        public boolean complete() {
+            return status == HealthCalculationStatus.COMPLETE;
+        }
+    }
+
+    /** Năm tròn theo sinh nhật. Sinh 29/2 thì năm không nhuận đủ tuổi từ 1/3 (cách của {@link Period}). */
     public static int ageOn(LocalDate dateOfBirth, LocalDate date) {
         return Period.between(dateOfBirth, date).getYears();
     }
 
     public static Result calculate(Input in) {
         BigDecimal heightM = in.heightCm().movePointLeft(2);
-        BigDecimal bmi = in.weightKg().divide(heightM.multiply(heightM), MC);
+        BigDecimal bmi = round(in.weightKg().divide(heightM.multiply(heightM), MC));
+
+        // Tuổi kiểm trước: dưới 18 thì bổ sung sex cũng không tính được.
+        if (in.age() < MIN_AGE) {
+            return incomplete(HealthIncompleteReason.UNSUPPORTED_AGE, bmi, null, null);
+        }
+        if (in.calculationSex() == null || in.calculationSex() == CalculationSex.UNSPECIFIED) {
+            return incomplete(HealthIncompleteReason.CALCULATION_SEX_REQUIRED, bmi, null, null);
+        }
 
         BigDecimal bmr = BigDecimal.TEN.multiply(in.weightKg())
             .add(new BigDecimal("6.25").multiply(in.heightCm()))
             .subtract(BigDecimal.valueOf(5L * in.age()))
-            .add(sexConstant(in.sex()));
+            .add(in.calculationSex() == CalculationSex.MALE ? BigDecimal.valueOf(5) : BigDecimal.valueOf(-161));
         BigDecimal tdee = bmr.multiply(activityFactor(in.activityLevel()));
-
-        BigDecimal target = tdee.add(goalDelta(in.goal()));
-        BigDecimal floor = bmr.max(minimumKcal(in.sex()));
-        boolean floorApplied = target.compareTo(floor) < 0;
-        if (floorApplied) {
-            target = floor;
+        BigDecimal calories = tdee.add(goalOffset(in.fitnessGoal()));
+        if (bmr.signum() <= 0 || tdee.signum() <= 0) {
+            return incomplete(HealthIncompleteReason.INVALID_MACRO_RESULT, bmi, null, null);
+        }
+        if (calories.compareTo(MIN_CALORIES_KCAL) < 0) {
+            return incomplete(HealthIncompleteReason.CALORIES_BELOW_SAFETY_THRESHOLD, bmi, round(bmr), round(tdee));
         }
 
-        BigDecimal proteinByWeight = proteinPerKg(in.goal()).multiply(in.weightKg());
-        BigDecimal proteinCap = PROTEIN_MAX_SHARE.multiply(target).divide(KCAL_PER_G_PROTEIN_OR_CARB, MC);
-        BigDecimal protein = proteinByWeight.min(proteinCap);
-        BigDecimal fatKcal = FAT_SHARE.multiply(target);
-        BigDecimal fat = fatKcal.divide(KCAL_PER_G_FAT, MC);
-        // Dùng fatKcal chính xác thay vì fat_g × 9: fat_g đã bị cắt ở chữ số thứ 16 nên
-        // nhân lại có thể làm carbs 181,25 thành 181,2499… rồi làm tròn sai.
-        BigDecimal carbs = target
-            .subtract(protein.multiply(KCAL_PER_G_PROTEIN_OR_CARB))
-            .subtract(fatKcal)
-            .divide(KCAL_PER_G_PROTEIN_OR_CARB, MC);
-        // Trần protein 35% + fat 25% giữ carbs ≥ 40%; âm nghĩa là công thức bị sửa sai.
+        BigDecimal protein = in.weightKg().multiply(proteinFactor(in.fitnessGoal()));
+        BigDecimal fatKcal = calories.multiply(FAT_RATIO);
+        BigDecimal fat = fatKcal.divide(NINE, MC);
+        // fatKcal chính xác thay cho fat × 9 (fat đã bị cắt ở chữ số thứ 34).
+        BigDecimal carbs = calories.subtract(protein.multiply(FOUR)).subtract(fatKcal).divide(FOUR, MC);
         if (carbs.signum() < 0) {
-            throw new IllegalStateException("carbs_g âm: kiểm tra lại chính sách macro");
+            return incomplete(HealthIncompleteReason.INVALID_MACRO_RESULT, bmi, round(bmr), round(tdee));
         }
-
-        return new Result(round(bmi, 2), round(bmr, 1), round(tdee, 1), round(target, 1),
-            round(protein, 1), round(carbs, 1), round(fat, 1), floorApplied);
+        return new Result(HealthCalculationStatus.COMPLETE, null, bmi, round(bmr), round(tdee),
+            new Target(round(calories), round(protein), round(carbs), round(fat)));
     }
 
-    private static BigDecimal sexConstant(Sex sex) {
-        return switch (sex) {
-            case MALE -> BigDecimal.valueOf(5);
-            case FEMALE -> BigDecimal.valueOf(-161);
-        };
+    private static Result incomplete(HealthIncompleteReason reason, BigDecimal bmi, BigDecimal bmr,
+                                     BigDecimal tdee) {
+        return new Result(HealthCalculationStatus.INCOMPLETE, reason, bmi, bmr, tdee, null);
     }
 
-    private static BigDecimal activityFactor(ActivityLevel level) {
+    static BigDecimal activityFactor(ActivityLevel level) {
         return switch (level) {
             case SEDENTARY -> new BigDecimal("1.2");
             case LIGHT -> new BigDecimal("1.375");
@@ -99,30 +106,24 @@ public final class HealthCalculator {
         };
     }
 
-    private static BigDecimal goalDelta(Goal goal) {
+    static BigDecimal goalOffset(FitnessGoal goal) {
         return switch (goal) {
-            case LOSE_WEIGHT -> BigDecimal.valueOf(-500);
-            case MAINTAIN -> BigDecimal.ZERO;
+            case LOSE_WEIGHT -> BigDecimal.valueOf(-400);
+            case MAINTAIN_WEIGHT -> BigDecimal.ZERO;
+            case GAIN_WEIGHT -> BigDecimal.valueOf(400);
             case GAIN_MUSCLE -> BigDecimal.valueOf(300);
         };
     }
 
-    private static BigDecimal minimumKcal(Sex sex) {
-        return switch (sex) {
-            case MALE -> BigDecimal.valueOf(1500);
-            case FEMALE -> BigDecimal.valueOf(1200);
-        };
-    }
-
-    private static BigDecimal proteinPerKg(Goal goal) {
+    static BigDecimal proteinFactor(FitnessGoal goal) {
         return switch (goal) {
-            case LOSE_WEIGHT -> new BigDecimal("2.0");
-            case MAINTAIN -> new BigDecimal("1.6");
-            case GAIN_MUSCLE -> new BigDecimal("1.8");
+            case LOSE_WEIGHT, GAIN_MUSCLE -> new BigDecimal("2.0");
+            case GAIN_WEIGHT -> new BigDecimal("1.6");
+            case MAINTAIN_WEIGHT -> new BigDecimal("1.4");
         };
     }
 
-    private static BigDecimal round(BigDecimal value, int scale) {
-        return value.setScale(scale, RoundingMode.HALF_UP);
+    private static BigDecimal round(BigDecimal value) {
+        return value.setScale(2, RoundingMode.HALF_UP);
     }
 }

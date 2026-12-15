@@ -22,17 +22,17 @@ export function pageWindow(current: number, total: number, radius = 1): (number 
 
 export function Pagination<T>({ page, onPage }: { page: Page<T> | null; onPage: (p: number) => void }) {
   if (!page) return null;
-  const from = page.totalItems === 0 ? 0 : page.page * page.size + 1;
-  const to = Math.min((page.page + 1) * page.size, page.totalItems);
+  const from = page.totalElements === 0 ? 0 : page.page * page.size + 1;
+  const to = Math.min((page.page + 1) * page.size, page.totalElements);
   return (
     <nav className="pagination" aria-label="Phân trang">
       <span className="pagination-meta">
-        {page.totalItems === 0 ? (
+        {page.totalElements === 0 ? (
           'Không có bản ghi'
         ) : (
           <>
             Hiển thị <strong>{from.toLocaleString('vi-VN')}–{to.toLocaleString('vi-VN')}</strong> trên{' '}
-            <strong>{page.totalItems.toLocaleString('vi-VN')}</strong> bản ghi
+            <strong>{page.totalElements.toLocaleString('vi-VN')}</strong> bản ghi
           </>
         )}
       </span>

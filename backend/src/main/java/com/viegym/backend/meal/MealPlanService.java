@@ -84,7 +84,7 @@ public class MealPlanService {
         Food food = foodRepository.findById(request.foodId())
             .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy món ăn"));
         // A4: món bị ẩn trước khi xác nhận → không thêm mới; mục đã có vẫn giữ (NUT-BR06).
-        if (!food.isActive()) {
+        if (!food.isAvailable()) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "FOOD_INACTIVE",
                 "Món này không còn sử dụng được, vui lòng chọn món khác", Map.of("foodId", food.getName()));
         }
@@ -202,12 +202,12 @@ public class MealPlanService {
         Nutrients eatenRemaining = null;
         Instant calculatedAt = null;
         if (target != null) {
-            MealNutrition t = new MealNutrition(target.getTargetKcal(), target.getProteinG(), target.getCarbsG(),
+            MealNutrition t = new MealNutrition(target.getCaloriesKcal(), target.getProteinG(), target.getCarbsG(),
                 target.getFatG());
             targets = t.rounded();
             remaining = total.remainingOf(t).rounded();
             eatenRemaining = eatenTotal.remainingOf(t).rounded();
-            calculatedAt = target.getCalculatedAt();
+            calculatedAt = target.getEffectiveFrom();
         }
         return new MealPlanView(date, entries.size(), meals, mealTotals, total.rounded(), targets, remaining,
             calculatedAt, eatenTotal.rounded(), eatenRemaining);
