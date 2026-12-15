@@ -200,3 +200,23 @@ export interface AdminUserItem {
   status: UserStatus;
   createdAt: string;
 }
+
+// Audit logs (docs/51 §6).
+export type AuditResult = 'SUCCEEDED' | 'DENIED' | 'FAILED';
+
+export interface AuditLogItem {
+  id: string;
+  actorId: string | null;
+  actorEmail: string | null;
+  actorRole: string | null;
+  action: string;
+  targetType: string;
+  targetId: string | null;
+  result: AuditResult;
+  /** JSON đã được server redact (giá trị nhạy cảm là "[REDACTED]"). */
+  changeSummary: unknown;
+  correlationId: string | null;
+  ipAddress: string | null;
+  userAgent: string | null;
+  createdAt: string;
+}

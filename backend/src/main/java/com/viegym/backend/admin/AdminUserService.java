@@ -3,8 +3,8 @@ package com.viegym.backend.admin;
 import com.viegym.backend.admin.AdminDtos.AdminUserItem;
 import com.viegym.backend.admin.AdminDtos.UserStatusRequest;
 import com.viegym.backend.admin.audit.AdminAudit;
-import com.viegym.backend.admin.audit.AuditLog.Action;
-import com.viegym.backend.admin.audit.AuditLog.EntityType;
+import com.viegym.backend.admin.audit.AdminAudit.Action;
+import com.viegym.backend.admin.audit.AdminAudit.EntityType;
 import com.viegym.backend.auth.SessionService;
 import com.viegym.backend.auth.entity.User;
 import com.viegym.backend.auth.entity.UserRole;
@@ -91,6 +91,10 @@ public class AdminUserService {
         if (user.getRole() != UserRole.USER) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "ADMIN_ACCOUNT_PROTECTED",
                 "Không khóa/mở tài khoản quản trị trong MVP");
+        }
+        // PENDING chỉ do luồng đăng ký đặt; admin chỉ khóa/mở khóa.
+        if (request.status() == UserStatus.PENDING) {
+            throw ApiException.validation("status", "Chỉ hỗ trợ LOCKED hoặc ACTIVE");
         }
         boolean lock = request.status() == UserStatus.LOCKED;
         if (lock && request.reason() == null) {

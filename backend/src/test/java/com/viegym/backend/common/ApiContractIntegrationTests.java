@@ -1,5 +1,7 @@
 package com.viegym.backend.common;
 
+import com.viegym.backend.TestAccounts;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -34,6 +36,9 @@ class ApiContractIntegrationTests {
 
     @Autowired
     MockMvc mvc;
+
+    @Autowired
+    org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     @Test
     void successIsWrappedInEnvelope() throws Exception {
@@ -98,7 +103,7 @@ class ApiContractIntegrationTests {
     @Test
     void validationErrorHasFieldIssuesAndGeneratedCorrelationId() throws Exception {
         MvcResult result = mvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"email\":\"\",\"password\":\"\",\"fullName\":\"\"}"))
+                .content("{\"email\":\"\",\"password\":\"\",\"displayName\":\"\"}"))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.success").value(false))
             .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
@@ -183,12 +188,11 @@ class ApiContractIntegrationTests {
     }
 
     private static String registerJson(String email) {
-        return "{\"email\":\"%s\",\"password\":\"%s\",\"fullName\":\"Test\"}".formatted(email, PASSWORD);
+        return "{\"email\":\"%s\",\"password\":\"%s\",\"displayName\":\"Test\"}".formatted(email, PASSWORD);
     }
 
     private String login(String email) throws Exception {
-        mvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON).content(registerJson(email)))
-            .andExpect(status().isCreated());
+        TestAccounts.signUp(jdbc, email, PASSWORD, "Test");
         String body = mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"%s\",\"password\":\"%s\"}".formatted(email, PASSWORD)))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();

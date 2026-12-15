@@ -1,5 +1,7 @@
 package com.viegym.backend.health;
 
+import com.viegym.backend.TestAccounts;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
@@ -84,7 +86,7 @@ class HealthProfileIntegrationTests {
         assertThat(saved).doesNotContain("userId");
 
         me(a.access).andExpect(jsonPath("$.data.hasHealthProfile").value(true));
-        loginRequest(a.email).andExpect(jsonPath("$.data.user.hasHealthProfile").value(true));
+        loginRequest(a.email).andExpect(jsonPath("$.data.user.onboarding.healthProfileCompleted").value(true));
     }
 
     // H05 — mỗi request sai đều 400 và không đổi hồ sơ đã lưu.
@@ -177,7 +179,7 @@ class HealthProfileIntegrationTests {
         Account a = newAccount();
         mvc.perform(post("/api/v1/auth/logout").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"refreshToken\":\"%s\"}".formatted(a.refresh)))
-            .andExpect(status().isNoContent());
+            .andExpect(status().isOk());
         getProfile(a.access).andExpect(status().isUnauthorized());
         putProfile(a.access, demoProfile()).andExpect(status().isUnauthorized());
     }
@@ -219,9 +221,7 @@ class HealthProfileIntegrationTests {
 
     private Account newAccount() throws Exception {
         String email = "h" + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
-        mvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"email\":\"%s\",\"password\":\"%s\",\"fullName\":\"Test\"}".formatted(email, PASSWORD)))
-            .andExpect(status().isCreated());
+        TestAccounts.signUp(jdbc, email, PASSWORD, "Test");
         String body = loginRequest(email).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         return new Account(email, UUID.fromString(JsonPath.read(body, "$.data.user.id")),
             JsonPath.read(body, "$.data.accessToken"), JsonPath.read(body, "$.data.refreshToken"));

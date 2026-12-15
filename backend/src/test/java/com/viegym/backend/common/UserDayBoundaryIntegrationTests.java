@@ -1,5 +1,7 @@
 package com.viegym.backend.common;
 
+import com.viegym.backend.TestAccounts;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -43,6 +45,9 @@ class UserDayBoundaryIntegrationTests {
     MockMvc mvc;
 
     @Autowired
+    org.springframework.jdbc.core.JdbcTemplate jdbc;
+
+    @Autowired
     MutableClock clock;
 
     @AfterEach
@@ -81,9 +86,7 @@ class UserDayBoundaryIntegrationTests {
 
     private String newUser() throws Exception {
         String email = "tz" + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
-        mvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"email\":\"%s\",\"password\":\"Matkhau123\",\"fullName\":\"TZ\"}".formatted(email)))
-            .andExpect(status().isCreated());
+        TestAccounts.signUp(jdbc, email, "Matkhau123", "TZ");
         String body = mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"%s\",\"password\":\"Matkhau123\"}".formatted(email)))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();

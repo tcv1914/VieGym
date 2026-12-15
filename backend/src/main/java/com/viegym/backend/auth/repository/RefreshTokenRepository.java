@@ -27,18 +27,30 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, UUID
     @Query("select t from RefreshToken t join fetch t.session where t.tokenHash = :tokenHash")
     Optional<RefreshToken> findByTokenHash(String tokenHash);
 
+    // Token đã xoay vòng giữ status REVOKED từ lúc xoay; chỉ đóng dấu revoked_at cho token chưa thu hồi.
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("""
-        update RefreshToken t set t.revokedAt = :now
+        update RefreshToken t set t.revokedAt = :now,
+            t.status = com.viegym.backend.auth.entity.RefreshTokenStatus.REVOKED
         where t.session.id = :sessionId and t.revokedAt is null
         """)
     int revokeAllOfSession(UUID sessionId, Instant now);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("""
-        update RefreshToken t set t.revokedAt = :now
+        update RefreshToken t set t.revokedAt = :now,
+            t.status = com.viegym.backend.auth.entity.RefreshTokenStatus.REVOKED
         where t.session.id in (select s.id from AuthSession s where s.user.id = :userId)
           and t.revokedAt is null
         """)
     int revokeAllOfUser(UUID userId, Instant now);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("""
+        update RefreshToken t set t.revokedAt = :now,
+            t.status = com.viegym.backend.auth.entity.RefreshTokenStatus.REVOKED
+        where t.session.id in (select s.id from AuthSession s where s.user.id = :userId and s.id <> :keepSessionId)
+          and t.revokedAt is null
+        """)
+    int revokeAllOfUserExcept(UUID userId, UUID keepSessionId, Instant now);
 }

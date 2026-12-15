@@ -4,9 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/api_client.dart';
 import '../data/auth_api.dart';
 import 'auth_widgets.dart';
+import 'otp_page.dart';
 import 'password_rules.dart';
 
-/// Đăng ký xong quay lại màn đăng nhập (trả về email); backend không cấp token ở đây.
+/// Đăng ký xong chưa có token: chuyển sang màn nhập OTP; xác thực xong là đăng nhập.
 class RegisterPage extends ConsumerStatefulWidget {
   const RegisterPage({super.key});
 
@@ -50,14 +51,18 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     });
     final email = _email.text.trim();
     try {
-      await ref
+      final challenge = await ref
           .read(authApiProvider)
           .register(
             email: email,
             password: _password.text,
-            fullName: _fullName.text.trim(),
+            displayName: _fullName.text.trim(),
           );
-      if (mounted) Navigator.of(context).pop(email.toLowerCase());
+      if (!mounted) return;
+      setState(() => _submitting = false);
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => OtpPage(challenge: challenge)),
+      );
     } on ApiException catch (e) {
       _fail(e.fieldErrors.isEmpty ? e.message : null, e.fieldErrors);
     } on NetworkException catch (e) {
@@ -149,7 +154,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                               if (value.length > 100) {
                                 return 'Họ tên tối đa 100 ký tự';
                               }
-                              return _fieldErrors['fullName'];
+                              return _fieldErrors['displayName'] ?? _fieldErrors['fullName'];
                             },
                           ),
                           const SizedBox(height: 14),

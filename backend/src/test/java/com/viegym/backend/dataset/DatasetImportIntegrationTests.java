@@ -1,5 +1,7 @@
 package com.viegym.backend.dataset;
 
+import com.viegym.backend.TestAccounts;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -278,9 +280,7 @@ class DatasetImportIntegrationTests {
 
     private String newAccess() throws Exception {
         String email = "d" + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
-        mvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"email\":\"%s\",\"password\":\"Matkhau123\",\"fullName\":\"Test\"}".formatted(email)))
-            .andExpect(status().isCreated());
+        TestAccounts.signUp(jdbc, email, "Matkhau123", "Test");
         String body = mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"%s\",\"password\":\"Matkhau123\"}".formatted(email)))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();

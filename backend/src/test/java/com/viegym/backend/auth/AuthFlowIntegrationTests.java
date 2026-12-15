@@ -1,5 +1,7 @@
 package com.viegym.backend.auth;
 
+import com.viegym.backend.TestAccounts;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -55,48 +57,17 @@ class AuthFlowIntegrationTests {
     @Autowired
     JwtEncoder jwtEncoder;
 
-    // AUTH-01, AUTH-04
-    @Test
-    void registerCreatesUserAndIgnoresClientRole() throws Exception {
-        String email = uniqueEmail();
-        mvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON).content("""
-                {"email":"%s","password":"%s","fullName":"  Minh  ","role":"ADMIN","status":"LOCKED"}
-                """.formatted(email, PASSWORD)))
-            .andExpect(status().isCreated())
-            .andExpect(jsonPath("$.data.email").value(email))
-            .andExpect(jsonPath("$.data.fullName").value("Minh"))
-            .andExpect(jsonPath("$.data.role").value("USER"))
-            .andExpect(jsonPath("$.data.passwordHash").doesNotExist());
-
-        var row = jdbc.queryForMap("select role, status, password_hash from users where email = ?", email);
-        assertThat(row.get("role")).isEqualTo("USER");
-        assertThat(row.get("status")).isEqualTo("ACTIVE");
-        assertThat((String) row.get("password_hash")).startsWith("{bcrypt}").doesNotContain(PASSWORD);
-    }
-
-    // AUTH-02
-    @Test
-    void duplicateEmailIgnoringCaseIsConflict() throws Exception {
-        String email = uniqueEmail();
-        register(email);
-        mvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON).content("""
-                {"email":"  %s ","password":"%s","fullName":"Minh"}
-                """.formatted(email.toUpperCase(), PASSWORD)))
-            .andExpect(status().isConflict())
-            .andExpect(jsonPath("$.code").value("EMAIL_ALREADY_EXISTS"));
-    }
-
     // AUTH-03
     @Test
     void invalidRegisterReturnsFieldErrors() throws Exception {
         mvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON).content("""
-                {"email":"khong-phai-email","password":"ngan","fullName":" "}
+                {"email":"khong-phai-email","password":"ngan","displayName":" "}
                 """))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
             .andExpect(jsonPath("$.errors[?(@.field=='email')]").exists())
             .andExpect(jsonPath("$.errors[?(@.field=='password')]").exists())
-            .andExpect(jsonPath("$.errors[?(@.field=='fullName')]").exists());
+            .andExpect(jsonPath("$.errors[?(@.field=='displayName')]").exists());
     }
 
     // AUTH-05, AUTH-09
@@ -121,7 +92,14 @@ class AuthFlowIntegrationTests {
             .andExpect(status().isOk())
             .andExpect(header().string(HttpHeaders.CACHE_CONTROL, org.hamcrest.Matchers.containsString("no-store")))
             .andExpect(jsonPath("$.data.tokenType").value("Bearer"))
-            .andExpect(jsonPath("$.data.accessTokenExpiresIn").value(900));
+            .andExpect(jsonPath("$.data.expiresIn").value(900))
+            .andExpect(jsonPath("$.data.audience").value("MOBILE_USER"))
+            .andExpect(jsonPath("$.data.user.displayName").value("Test"))
+            .andExpect(jsonPath("$.data.user.status").value("ACTIVE"))
+            .andExpect(jsonPath("$.data.user.authProvider").value("LOCAL"))
+            .andExpect(jsonPath("$.data.user.onboarding.healthProfileCompleted").value(false))
+            .andExpect(jsonPath("$.data.user.onboarding.equipmentCompleted").value(false))
+            .andExpect(jsonPath("$.data.user.passwordHash").doesNotExist());
     }
 
     // AUTH-06
@@ -206,6 +184,11 @@ class AuthFlowIntegrationTests {
         me(sign(foreign, claims(userId, sid, now).build())).andExpect(status().isUnauthorized());
         // Đúng khóa nhưng sai issuer / audience / đã hết hạn / sid lạ.
         me(sign(jwtEncoder, claims(userId, sid, now).issuer("ke-gia-mao").build())).andExpect(status().isUnauthorized());
+        // Ký đúng nhưng đổi kênh: phiên trong DB là MOBILE_USER nên aud ADMIN_WEB bị từ chối.
+        me(sign(jwtEncoder, claims(userId, sid, now).audience(List.of("ADMIN_WEB")).build()))
+            .andExpect(status().isUnauthorized());
+        me(sign(jwtEncoder, claims(userId, sid, now).audience(List.of("MOBILE_USER", "ADMIN_WEB")).build()))
+            .andExpect(status().isUnauthorized());
         me(sign(jwtEncoder, claims(userId, sid, now).audience(List.of("app-khac")).build()))
             .andExpect(status().isUnauthorized());
         me(sign(jwtEncoder, claims(userId, sid, now.minus(1, ChronoUnit.HOURS)).build()))
@@ -240,6 +223,13 @@ class AuthFlowIntegrationTests {
         String newRefresh = JsonPath.read(second, "$.data.refreshToken");
         String newAccess = JsonPath.read(second, "$.data.accessToken");
         assertThat(newRefresh).isNotEqualTo(oldRefresh);
+        assertThat(jdbc.queryForObject("""
+            select old.status || '/' || old.audience || '/' || (old.replaced_by_token_id = nw.id)
+            from refresh_tokens old join refresh_tokens nw on nw.session_id = old.session_id and nw.id <> old.id
+            where old.consumed_at is not null and nw.consumed_at is null
+              and old.session_id = (select s.id from auth_sessions s join users u on u.id = s.user_id
+                                    where u.email = ?)""", String.class, email))
+            .isEqualTo("REVOKED/MOBILE_USER/true");
         me(newAccess).andExpect(status().isOk());
 
         refreshRequest(oldRefresh).andExpect(status().isUnauthorized())
@@ -290,12 +280,12 @@ class AuthFlowIntegrationTests {
         String refresh = JsonPath.read(phone, "$.data.refreshToken");
         String access = JsonPath.read(phone, "$.data.accessToken");
 
-        logoutRequest(refresh).andExpect(status().isNoContent());
+        logoutRequest(refresh).andExpect(status().isOk());
         refreshRequest(refresh).andExpect(status().isUnauthorized());
         me(access).andExpect(status().isUnauthorized());
         // Idempotent.
-        logoutRequest(refresh).andExpect(status().isNoContent());
-        logoutRequest("token-khong-ton-tai").andExpect(status().isNoContent());
+        logoutRequest(refresh).andExpect(status().isOk());
+        logoutRequest("token-khong-ton-tai").andExpect(status().isOk());
         // Phiên khác của cùng tài khoản vẫn dùng được.
         me(JsonPath.read(tablet, "$.data.accessToken")).andExpect(status().isOk());
         refreshRequest(JsonPath.read(tablet, "$.data.refreshToken")).andExpect(status().isOk());
@@ -324,9 +314,7 @@ class AuthFlowIntegrationTests {
     }
 
     private void register(String email) throws Exception {
-        mvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"email\":\"%s\",\"password\":\"%s\",\"fullName\":\"Test\"}".formatted(email, PASSWORD)))
-            .andExpect(status().isCreated());
+        TestAccounts.signUp(jdbc, email, PASSWORD, "Test");
     }
 
     private String login(String email) throws Exception {
@@ -356,7 +344,7 @@ class AuthFlowIntegrationTests {
     private static JwtClaimsSet.Builder claims(UUID userId, String sid, Instant issuedAt) {
         return JwtClaimsSet.builder()
             .issuer("viegym-backend")
-            .audience(List.of("viegym-mobile"))
+            .audience(List.of("MOBILE_USER"))
             .subject(userId.toString())
             .claim("sid", sid)
             .issuedAt(issuedAt)

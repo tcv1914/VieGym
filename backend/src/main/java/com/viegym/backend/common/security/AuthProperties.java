@@ -12,7 +12,6 @@ import org.springframework.validation.annotation.Validated;
 @ConfigurationProperties("viegym.auth")
 public record AuthProperties(
     @NotBlank String issuer,
-    @NotBlank String audience,
     @NotNull Duration accessTokenTtl,
     @NotNull Duration refreshTokenTtl,
     @NotNull Duration sessionTtl,

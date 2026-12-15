@@ -6,6 +6,7 @@ import '../../../core/ui/gym_ui.dart';
 import '../../ai/insight/application/insight_providers.dart';
 import '../../ai/insight/presentation/health_coach_card.dart';
 import '../../auth/application/auth_controller.dart';
+import '../../auth/presentation/account_security_page.dart';
 import '../../auth/presentation/logout_button.dart';
 import '../../exercise/presentation/equipment_selection_page.dart';
 import '../../weight/presentation/weight_page.dart';
@@ -251,6 +252,22 @@ class HealthSummaryPage extends ConsumerWidget {
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<bool>(
                     builder: (_) => const EquipmentSelectionPage(),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            GymCard(
+              padding: EdgeInsets.zero,
+              child: ListTile(
+                key: const Key('settings-security'),
+                leading: const Icon(Icons.shield_outlined),
+                title: const Text('Bảo mật tài khoản'),
+                subtitle: const Text('Đổi mật khẩu, xác thực 2 lớp'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const AccountSecurityPage(),
                   ),
                 ),
               ),

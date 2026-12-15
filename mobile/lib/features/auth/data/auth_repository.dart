@@ -21,15 +21,41 @@ class AuthRepository {
   // Single-flight: mọi request gặp 401 cùng lúc chờ chung một lần refresh.
   Future<void>? _refreshing;
 
+  // 401 do sai mật khẩu hiện tại, không phải access token hết hạn: không refresh/đăng xuất.
+  static const _notTokenFailure = {'INVALID_CREDENTIALS', 'INVALID_CURRENT_PASSWORD'};
+
   /// Gọi khi backend từ chối refresh (phiên bị thu hồi, hết hạn, tài khoản khóa).
   void Function(String message)? onSessionExpired;
 
-  Future<AuthUser> login(String email, String password) async {
-    final pair = await _authApi.login(email, password);
-    // Chỉ coi là đã đăng nhập sau khi refresh token đã ghi xong.
-    await _store.saveRefresh(pair.refreshToken);
-    _accessToken = pair.accessToken;
-    return pair.user;
+  /// Đăng nhập: phiên (đã lưu token) hoặc challenge OTP khi tài khoản còn PENDING.
+  Future<LoginResult> login(String email, String password) async {
+    final result = await _authApi.login(email, password);
+    final session = result.session;
+    if (session != null) await _startSession(session);
+    return result;
+  }
+
+  /// Xác thực OTP đăng ký; thành công thì đăng nhập luôn.
+  Future<AuthUser> verifyRegisterOtp(String challengeId, String code) async {
+    final result = await _authApi.verifyOtp(
+        challengeId: challengeId, purpose: 'REGISTER', code: code);
+    final session = result.session;
+    if (session == null) throw StateError('Thiếu session sau khi xác thực OTP');
+    await _startSession(session);
+    return session.user;
+  }
+
+  // Chỉ coi là đã đăng nhập sau khi refresh token đã ghi xong.
+  Future<void> _startSession(AuthSession session) async {
+    await _store.saveRefresh(session.refreshToken);
+    _accessToken = session.accessToken;
+  }
+
+  Future<void> changePassword(String currentPassword, String newPassword) async {
+    await authorizedRequest('POST', '/api/v1/auth/password/change', body: {
+      'currentPassword': currentPassword,
+      'newPassword': newPassword,
+    });
   }
 
   /// App mở lại: dùng refresh token đã lưu để lấy phiên mới. null = chưa đăng nhập.
@@ -67,7 +93,7 @@ class AuthRepository {
       return await _api.requestJson(method, path,
           body: body, accessToken: usedToken, timeout: timeout);
     } on ApiException catch (e) {
-      if (e.statusCode != 401) rethrow;
+      if (e.statusCode != 401 || _notTokenFailure.contains(e.code)) rethrow;
     }
     // Request khác có thể đã refresh xong trong lúc chờ; khi đó dùng luôn token mới.
     if (_accessToken == usedToken) await _refreshShared();
@@ -75,25 +101,23 @@ class AuthRepository {
       return await _api.requestJson(method, path,
           body: body, accessToken: _accessToken, timeout: timeout);
     } on ApiException catch (e) {
-      if (e.statusCode == 401) {
+      if (e.statusCode == 401 && !_notTokenFailure.contains(e.code)) {
         await _expire(const SessionExpiredException());
       }
       rethrow;
     }
   }
 
-  /// Trả false nếu máy chủ chưa xác nhận thu hồi (mất mạng); phiên local vẫn bị xóa.
+  /// Trả false nếu máy chủ chưa xác nhận thu hồi (mất mạng, lỗi bất kỳ); phiên local luôn bị xóa.
   Future<bool> logout() async {
-    final refresh = await _store.readRefresh();
     var confirmed = true;
-    if (refresh != null) {
-      try {
-        await _authApi.logout(refresh);
-      } on NetworkException {
-        confirmed = false;
-      } on ApiException {
-        confirmed = false;
+    try {
+      final refresh = await _store.readRefresh();
+      if (refresh != null) {
+        await _authApi.logout(refresh, accessToken: _accessToken);
       }
+    } catch (_) {
+      confirmed = false;
     }
     await _clearLocal();
     return confirmed;
@@ -107,7 +131,7 @@ class AuthRepository {
     if (refresh == null) {
       await _expire(const SessionExpiredException());
     }
-    final TokenPair pair;
+    final AuthSession pair;
     try {
       pair = await _authApi.refresh(refresh);
     } on ApiException catch (e) {

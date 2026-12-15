@@ -10,8 +10,9 @@ public class SessionAuthentication extends AbstractAuthenticationToken {
     private final Jwt jwt;
 
     public SessionAuthentication(AuthenticatedUser principal, Jwt jwt) {
-        // Quyền lấy từ role hiện tại trong database, không từ claim của token.
-        super(List.of(new SimpleGrantedAuthority("ROLE_" + principal.role().name())));
+        // Quyền lấy từ role hiện tại trong database và kênh (audience) của phiên, không từ claim tùy ý.
+        super(List.of(new SimpleGrantedAuthority("ROLE_" + principal.role().name()),
+            new SimpleGrantedAuthority(principal.audience().authority())));
         this.principal = principal;
         this.jwt = jwt;
         setAuthenticated(true);

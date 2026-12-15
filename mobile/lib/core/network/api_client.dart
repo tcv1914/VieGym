@@ -16,12 +16,14 @@ class ApiException implements Exception {
     this.fieldErrors = const {},
     this.details = const {},
     this.correlationId,
+    this.retryAfterSeconds,
   });
 
   factory ApiException.fromResponse(
     int statusCode,
     Object? body, {
     String? correlationId,
+    int? retryAfterSeconds,
   }) {
     if (body is Map<String, dynamic>) {
       final errors = body['errors'];
@@ -44,12 +46,14 @@ class ApiException implements Exception {
         fieldErrors: fields,
         details: details is Map<String, dynamic> ? details : const {},
         correlationId: body['correlationId'] as String? ?? correlationId,
+        retryAfterSeconds: retryAfterSeconds,
       );
     }
     return ApiException(
       'Backend trả mã $statusCode',
       statusCode: statusCode,
       correlationId: correlationId,
+      retryAfterSeconds: retryAfterSeconds,
     );
   }
 
@@ -63,6 +67,9 @@ class ApiException implements Exception {
 
   /// Mã truy vết (body hoặc header `X-Correlation-Id`).
   final String? correlationId;
+
+  /// Header `Retry-After` (giây) khi bị giới hạn tần suất (429).
+  final int? retryAfterSeconds;
 
   @override
   String toString() => message;
@@ -145,6 +152,7 @@ class ApiClient {
       response.statusCode,
       json,
       correlationId: response.headers['x-correlation-id'],
+      retryAfterSeconds: int.tryParse(response.headers['retry-after'] ?? ''),
     );
   }
 }

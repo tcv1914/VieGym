@@ -9,8 +9,8 @@ import com.viegym.backend.admin.AdminDtos.ExerciseRequest;
 import com.viegym.backend.admin.AdminDtos.MuscleGroupLine;
 import com.viegym.backend.admin.AdminDtos.MuscleGroupRef;
 import com.viegym.backend.admin.audit.AdminAudit;
-import com.viegym.backend.admin.audit.AuditLog.Action;
-import com.viegym.backend.admin.audit.AuditLog.EntityType;
+import com.viegym.backend.admin.audit.AdminAudit.Action;
+import com.viegym.backend.admin.audit.AdminAudit.EntityType;
 import com.viegym.backend.catalog.CatalogEquipment;
 import com.viegym.backend.catalog.CatalogEquipmentRepository;
 import com.viegym.backend.catalog.CatalogMuscleGroup;
@@ -162,7 +162,7 @@ public class AdminExerciseService {
             throw slugTaken();
         }
         syncLinks(exercise.getId(), prepared);
-        audit.record(actorId, Action.CREATE, EntityType.EXERCISE, exercise.getId(), null, null);
+        audit.recordCreate(actorId, EntityType.EXERCISE, exercise.getId(), request);
         return toDetail(exercise);
     }
 

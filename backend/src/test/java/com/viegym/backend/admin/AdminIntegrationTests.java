@@ -1,5 +1,7 @@
 package com.viegym.backend.admin;
 
+import com.viegym.backend.TestAccounts;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -65,6 +67,9 @@ class AdminIntegrationTests {
     UserRepository userRepository;
 
     @Autowired
+    com.viegym.backend.auth.SessionService sessionService;
+
+    @Autowired
     PasswordEncoder passwordEncoder;
 
     @Autowired
@@ -106,10 +111,11 @@ class AdminIntegrationTests {
         // Field role trong đăng ký bị bỏ qua: không tự thành ADMIN.
         String email = "r" + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
         mvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"email\":\"%s\",\"password\":\"%s\",\"fullName\":\"X\",\"role\":\"ADMIN\"}"
+                .content("{\"email\":\"%s\",\"password\":\"%s\",\"displayName\":\"X\",\"role\":\"ADMIN\",\"status\":\"ACTIVE\"}"
                     .formatted(email, PASSWORD)))
             .andExpect(status().isCreated());
-        assertThat(jdbc.queryForObject("select role from users where email = ?", String.class, email)).isEqualTo("USER");
+        assertThat(jdbc.queryForObject("select role || '/' || status from users where email = ?", String.class, email))
+            .isEqualTo("USER/PENDING");
 
         Account admin = newAdmin();
         call(delete(FOODS + "/" + UUID.randomUUID()), admin.access, null).andExpect(status().isNotFound());
@@ -521,8 +527,8 @@ class AdminIntegrationTests {
         call(get("/api/v1/users/me"), fresh, null).andExpect(status().isOk());
 
         assertThat(jdbc.queryForList("""
-            select action || ':' || coalesce(reason, '-') || ':' || actor_id from admin_audit_logs
-            where entity_type = 'USER' and entity_id = ? order by created_at""", String.class, a.id))
+            select action || ':' || coalesce(change_summary->>'reason', '-') || ':' || actor_id from audit_logs
+            where target_type = 'USER' and target_id = ? order by created_at""", String.class, a.id))
             .containsExactly("LOCK:Spam:" + admin.id, "UNLOCK:-:" + admin.id);
     }
 
@@ -591,12 +597,15 @@ class AdminIntegrationTests {
         String email = "boot" + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
         bootstrap(" " + email.toUpperCase() + " ", "Quantri2026");
         assertThat(jdbc.queryForObject("select role from users where email = ?", String.class, email)).isEqualTo("ADMIN");
-        String access = JsonPath.read(body(login(email, "Quantri2026").andExpect(status().isOk())), "$.data.accessToken");
-        call(get(FOODS), access, null).andExpect(status().isOk());
-        // Chạy lại: không tạo thêm, không đổi mật khẩu.
+        assertThat(count("select count(*) from users where email = ? and status = 'ACTIVE' "
+            + "and email_verified_at is not null", email)).isEqualTo(1);
+        call(get(FOODS), adminAccount(email).access, null).andExpect(status().isOk());
+        // Chạy lại: không tạo thêm, không đổi mật khẩu (403 ADMIN_WEB_ONLY chỉ khi đúng mật khẩu).
         bootstrap(email, "Khac123456");
         assertThat(count("select count(*) from users where email = ?", email)).isEqualTo(1);
-        login(email, "Quantri2026").andExpect(status().isOk());
+        login(email, "Quantri2026").andExpect(status().isForbidden())
+            .andExpect(jsonPath("$.code").value("ADMIN_WEB_ONLY"));
+        login(email, "Khac123456").andExpect(status().isUnauthorized());
 
         Account user = newUser();
         bootstrap(user.email, "Quantri2026");
@@ -627,15 +636,19 @@ class AdminIntegrationTests {
 
     private Account newAdmin() throws Exception {
         String email = "adm" + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
-        register(email, "Admin");
-        jdbc.update("update users set role = 'ADMIN' where email = ?", email);
-        return loginAccount(email);
+        TestAccounts.createAdmin(jdbc, email, PASSWORD, "Admin");
+        return adminAccount(email);
+    }
+
+    /** Admin không đăng nhập qua /auth/login (403 ADMIN_WEB_ONLY): phiên ADMIN_WEB tạo trực tiếp. */
+    private Account adminAccount(String email) {
+        var session = TestAccounts.adminWebSession(sessionService, userRepository, email);
+        return new Account(session.user().getEmail(), session.user().getId(), session.accessToken(),
+            session.refreshToken());
     }
 
     private void register(String email, String fullName) throws Exception {
-        mvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"email\":\"%s\",\"password\":\"%s\",\"fullName\":\"%s\"}".formatted(email, PASSWORD, fullName)))
-            .andExpect(status().isCreated());
+        TestAccounts.signUp(jdbc, email, PASSWORD, fullName);
     }
 
     private Account loginAccount(String email) throws Exception {
@@ -682,8 +695,9 @@ class AdminIntegrationTests {
 
     private List<String> audit(String type, String id) {
         return jdbc.queryForList("""
-            select action || ':' || coalesce(changed_fields, 'null') from admin_audit_logs
-            where entity_type = ? and entity_id = ?::uuid order by created_at""", String.class, type, id);
+            select action || ':' || coalesce((select string_agg(f, ',' order by n)
+                from jsonb_array_elements_text(change_summary->'changedFields') with ordinality t(f, n)), 'null')
+            from audit_logs where target_type = ? and target_id = ?::uuid order by created_at""", String.class, type, id);
     }
 
     private static Map<String, Object> food(String name, String kcal, String protein, String carbs, String fat,

@@ -19,4 +19,11 @@ public interface AuthSessionRepository extends JpaRepository<AuthSession, UUID> 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("update AuthSession s set s.revokedAt = :now where s.user.id = :userId and s.revokedAt is null")
     int revokeAllOfUser(UUID userId, Instant now);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("""
+        update AuthSession s set s.revokedAt = :now
+        where s.user.id = :userId and s.id <> :keepSessionId and s.revokedAt is null
+        """)
+    int revokeAllOfUserExcept(UUID userId, UUID keepSessionId, Instant now);
 }

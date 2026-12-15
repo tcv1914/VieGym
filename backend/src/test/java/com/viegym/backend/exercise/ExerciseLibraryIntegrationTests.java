@@ -1,5 +1,7 @@
 package com.viegym.backend.exercise;
 
+import com.viegym.backend.TestAccounts;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -204,7 +206,7 @@ class ExerciseLibraryIntegrationTests {
         String login = login(newEmail()).andReturn().getResponse().getContentAsString();
         mvc.perform(post("/api/v1/auth/logout").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"refreshToken\":\"%s\"}".formatted(JsonPath.<String>read(login, "$.data.refreshToken"))))
-            .andExpect(status().isNoContent());
+            .andExpect(status().isOk());
         mvc.perform(get("/api/v1/exercises")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + JsonPath.read(login, "$.data.accessToken")))
             .andExpect(status().isUnauthorized());
@@ -317,9 +319,7 @@ class ExerciseLibraryIntegrationTests {
 
     /** Đăng ký rồi đăng nhập tài khoản mới. */
     private ResultActions login(String email) throws Exception {
-        mvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"email\":\"%s\",\"password\":\"%s\",\"fullName\":\"Test\"}".formatted(email, PASSWORD)))
-            .andExpect(status().isCreated());
+        TestAccounts.signUp(jdbc, email, PASSWORD, "Test");
         return mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"%s\",\"password\":\"%s\"}".formatted(email, PASSWORD)))
             .andExpect(status().isOk());

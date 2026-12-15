@@ -25,7 +25,7 @@ public class SessionJwtConverter implements Converter<Jwt, AbstractAuthenticatio
     public AbstractAuthenticationToken convert(Jwt jwt) {
         UUID userId = parseUuid(jwt.getSubject());
         UUID sessionId = parseUuid(jwt.getClaimAsString(JwtConfig.SESSION_CLAIM));
-        AuthenticatedUser principal = sessionService.authenticate(userId, sessionId);
+        AuthenticatedUser principal = sessionService.authenticate(userId, sessionId, JwtConfig.audienceOf(jwt));
         return new SessionAuthentication(principal, jwt);
     }
 

@@ -6,6 +6,14 @@ import { safeRedirectPath } from '../auth/redirect';
 import { Alert, Field } from '../components/common';
 import { IconBowl, IconDumbbell, IconEye, IconEyeOff, IconShield, IconUsers } from '../components/icons';
 
+function describeRateLimit(err: ApiError): string {
+  const secs = err.retryAfterSeconds;
+  if (!secs) return 'Thử đăng nhập quá nhiều lần. Vui lòng thử lại sau ít phút.';
+  return secs >= 60
+    ? `Thử đăng nhập quá nhiều lần. Vui lòng thử lại sau ${Math.ceil(secs / 60)} phút.`
+    : `Thử đăng nhập quá nhiều lần. Vui lòng thử lại sau ${secs} giây.`;
+}
+
 export function LoginPage() {
   const user = useCurrentUser();
   const navigate = useNavigate();
@@ -32,6 +40,7 @@ export function LoginPage() {
     } catch (err) {
       if (err instanceof ApiError && err.code === 'VALIDATION_ERROR') setFieldErrors(err.fieldErrors);
       else if (err instanceof ApiError && err.code === 'INVALID_CREDENTIALS') setError('Email hoặc mật khẩu không đúng');
+      else if (err instanceof ApiError && err.status === 429) setError(describeRateLimit(err));
       else setError(describeError(err));
     } finally {
       setBusy(false);
@@ -139,7 +148,7 @@ export function LoginPage() {
           </button>
 
           <p className="login-security-note">
-            Phiên đăng nhập được lưu trên bộ nhớ trình duyệt (không lưu token vào localStorage) nhằm đảm bảo an toàn
+            Phiên đăng nhập dùng cookie HttpOnly, không lưu token trong trình duyệt (localStorage/sessionStorage) nhằm đảm bảo an toàn
             bảo mật.
           </p>
         </form>

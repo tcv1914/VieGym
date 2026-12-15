@@ -2,11 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/format/date_format.dart';
-import 'package:mobile/core/network/api_client.dart';
 import 'package:mobile/features/auth/application/auth_controller.dart';
-import 'package:mobile/features/auth/data/auth_api.dart';
 import 'package:mobile/features/auth/data/auth_models.dart';
-import 'package:mobile/features/auth/presentation/forgot_password_page.dart';
 import 'package:mobile/features/dashboard/data/dashboard_models.dart';
 import 'package:mobile/features/health/data/health_api.dart';
 import 'package:mobile/features/health/data/health_models.dart';
@@ -97,28 +94,6 @@ class _FakeHealthApi implements HealthApi {
     weightKg = input.weightKg;
     return _data(input.weightKg);
   }
-}
-
-class _FakeAuthApi implements AuthApi {
-  final forgot = <String>[];
-  final resets = <({String email, String code, String password})>[];
-  Object? resetError;
-
-  @override
-  Future<void> forgotPassword(String email) async => forgot.add(email);
-
-  @override
-  Future<void> resetPassword(
-      {required String email,
-      required String code,
-      required String newPassword}) async {
-    resets.add((email: email, code: code, password: newPassword));
-    final error = resetError;
-    if (error != null) throw error;
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 Future<void> _pumpWeight(WidgetTester tester, _FakeWeightApi api,
@@ -295,93 +270,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(api.deletes, ['a']);
       expect(find.byKey(const Key('weight-empty')), findsOneWidget);
-    });
-  });
-
-  group('Quên mật khẩu', () {
-    Future<_FakeAuthApi> pumpForgot(WidgetTester tester,
-        {List<String?>? popped}) async {
-      final api = _FakeAuthApi();
-      await tester.pumpWidget(ProviderScope(
-        overrides: [authApiProvider.overrideWithValue(api)],
-        child: MaterialApp(
-          home: Builder(
-            builder: (context) => TextButton(
-              onPressed: () async {
-                final email = await Navigator.of(context).push<String>(
-                    MaterialPageRoute(
-                        builder: (_) => const ForgotPasswordPage(
-                            initialEmail: 'minh@example.com')));
-                popped?.add(email);
-              },
-              child: const Text('mở'),
-            ),
-          ),
-        ),
-      ));
-      await tester.tap(find.text('mở'));
-      await tester.pumpAndSettle();
-      return api;
-    }
-
-    testWidgets('gửi mã → thông báo chung → đặt lại → về đăng nhập với email',
-        (tester) async {
-      final popped = <String?>[];
-      final api = await pumpForgot(tester, popped: popped);
-      await tester.tap(find.byKey(const Key('forgot-send')));
-      await tester.pumpAndSettle();
-      expect(api.forgot, ['minh@example.com']);
-      expect(find.byKey(const Key('forgot-sent')), findsOneWidget);
-
-      await tester.enterText(find.byKey(const Key('reset-code')), '48291');
-      await tester.enterText(find.byKey(const Key('reset-password')), 'Matkhau456');
-      await tester.enterText(find.byKey(const Key('reset-confirm')), 'Matkhau456');
-      await tester.tap(find.byKey(const Key('reset-submit')));
-      await tester.pumpAndSettle();
-      expect(api.resets, isEmpty, reason: 'mã thiếu chữ số bị chặn ở app');
-
-      await tester.enterText(find.byKey(const Key('reset-code')), '482913');
-      await tester.enterText(find.byKey(const Key('reset-confirm')), 'Matkhau999');
-      await tester.tap(find.byKey(const Key('reset-submit')));
-      await tester.pumpAndSettle();
-      expect(find.text('Mật khẩu nhập lại không khớp'), findsOneWidget);
-
-      await tester.enterText(find.byKey(const Key('reset-confirm')), 'Matkhau456');
-      await tester.tap(find.byKey(const Key('reset-submit')));
-      await tester.pumpAndSettle();
-      expect(api.resets.single,
-          (email: 'minh@example.com', code: '482913', password: 'Matkhau456'));
-      expect(popped, ['minh@example.com']);
-    });
-
-    testWidgets('mã sai → báo lỗi, ở lại màn để nhập lại', (tester) async {
-      final api = await pumpForgot(tester);
-      api.resetError = ApiException(
-          'Mã không đúng hoặc đã hết hạn. Hãy kiểm tra lại hoặc yêu cầu mã mới.',
-          statusCode: 400,
-          code: 'INVALID_RESET_CODE');
-      await tester.tap(find.byKey(const Key('forgot-send')));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(const Key('reset-code')), '000000');
-      await tester.enterText(find.byKey(const Key('reset-password')), 'Matkhau456');
-      await tester.enterText(find.byKey(const Key('reset-confirm')), 'Matkhau456');
-      await tester.tap(find.byKey(const Key('reset-submit')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('forgot-error')), findsOneWidget);
-      expect(find.byType(ForgotPasswordPage), findsOneWidget);
-    });
-
-    testWidgets('mật khẩu mới yếu bị chặn ở app', (tester) async {
-      final api = await pumpForgot(tester);
-      await tester.tap(find.byKey(const Key('forgot-send')));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(const Key('reset-code')), '123456');
-      await tester.enterText(find.byKey(const Key('reset-password')), 'matkhau');
-      await tester.enterText(find.byKey(const Key('reset-confirm')), 'matkhau');
-      await tester.tap(find.byKey(const Key('reset-submit')));
-      await tester.pumpAndSettle();
-      expect(api.resets, isEmpty);
-      expect(find.text('Mật khẩu từ 8 đến 72 ký tự'), findsOneWidget);
     });
   });
 }

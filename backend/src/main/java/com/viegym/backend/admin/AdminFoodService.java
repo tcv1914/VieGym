@@ -5,8 +5,8 @@ import com.viegym.backend.admin.AdminDtos.AdminFoodItem;
 import com.viegym.backend.admin.AdminDtos.AdminFoodOptions;
 import com.viegym.backend.admin.AdminDtos.FoodRequest;
 import com.viegym.backend.admin.audit.AdminAudit;
-import com.viegym.backend.admin.audit.AuditLog.Action;
-import com.viegym.backend.admin.audit.AuditLog.EntityType;
+import com.viegym.backend.admin.audit.AdminAudit.Action;
+import com.viegym.backend.admin.audit.AdminAudit.EntityType;
 import com.viegym.backend.common.exception.ApiException;
 import com.viegym.backend.common.web.PageResponse;
 import com.viegym.backend.exercise.SearchText;
@@ -117,7 +117,7 @@ public class AdminFoodService {
         } catch (DataIntegrityViolationException ex) {
             throw slugTaken();
         }
-        audit.record(actorId, Action.CREATE, EntityType.FOOD, food.getId(), null, null);
+        audit.recordCreate(actorId, EntityType.FOOD, food.getId(), request);
         return toDetail(food);
     }
 

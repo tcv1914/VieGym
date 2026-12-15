@@ -1,5 +1,6 @@
 package com.viegym.backend.auth;
 
+import com.viegym.backend.auth.entity.SessionAudience;
 import com.viegym.backend.common.security.AuthProperties;
 import com.viegym.backend.common.security.JwtConfig;
 import java.nio.charset.StandardCharsets;
@@ -31,11 +32,11 @@ public class TokenService {
         this.properties = properties;
     }
 
-    /** Chỉ chứa định danh; role, email, dữ liệu sức khỏe không nằm trong JWT. */
-    public String issueAccessToken(UUID userId, UUID sessionId, Instant now) {
+    /** Chỉ chứa định danh + kênh (aud); role, email, dữ liệu sức khỏe không nằm trong JWT. */
+    public String issueAccessToken(UUID userId, UUID sessionId, SessionAudience audience, Instant now) {
         JwtClaimsSet claims = JwtClaimsSet.builder()
             .issuer(properties.issuer())
-            .audience(List.of(properties.audience()))
+            .audience(List.of(audience.name()))
             .subject(userId.toString())
             .claim(JwtConfig.SESSION_CLAIM, sessionId.toString())
             .issuedAt(now)
@@ -61,6 +62,11 @@ public class TokenService {
      * người dùng — mật khẩu đi qua PasswordEncoder.
      */
     public static String hashRefreshToken(String rawToken) {
+        return sha256Hex(rawToken);
+    }
+
+    /** SHA-256 hex; chỉ cho giá trị ngẫu nhiên entropy cao hoặc khóa tra cứu, không cho mật khẩu/OTP. */
+    public static String sha256Hex(String rawToken) {
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256")
                 .digest(rawToken.getBytes(StandardCharsets.UTF_8));

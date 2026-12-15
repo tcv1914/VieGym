@@ -49,8 +49,17 @@ class AuthController extends AsyncNotifier<AuthState> {
   }
 
   /// Ném lỗi cho màn đăng nhập hiển thị; trạng thái chỉ đổi khi thành công.
-  Future<void> login(String email, String password) async {
-    final user = await _repository.login(email.trim(), password);
+  /// Trả challenge OTP (không đăng nhập) khi tài khoản còn PENDING.
+  Future<OtpChallenge?> login(String email, String password) async {
+    final result = await _repository.login(email.trim(), password);
+    final session = result.session;
+    if (session != null) state = AsyncData(Authenticated(session.user));
+    return result.challenge;
+  }
+
+  /// Xác thực OTP đăng ký xong thì đăng nhập luôn.
+  Future<void> verifyRegisterOtp(String challengeId, String code) async {
+    final user = await _repository.verifyRegisterOtp(challengeId, code);
     state = AsyncData(Authenticated(user));
   }
 
