@@ -67,10 +67,24 @@ AI consent: `{mode:"ENABLED|DISABLED", consentVersion:"v1.0", acceptedAt, update
 
 | Gói | Trạng thái |
 |---|---|
-| 6A | chưa bắt đầu |
-| 6B | chưa bắt đầu |
-| 6C | chưa bắt đầu |
-| 6D | chưa bắt đầu |
+| 6A | Đã áp dụng V40 trên dev và sửa ánh xạ SMALLINT của entry và template. |
+| 6B | Đã áp dụng V41–42. API thông báo sinh nhắc khi tải danh sách hoặc lưu tùy chọn. Gợi ý ngày đọc các đánh giá đã lưu khi có consent. |
+| 6C | Đã thêm lưu thực đơn theo ngày thành mẫu và áp dụng MERGE, báo số món bị bỏ qua. |
+| 6D | Đã nối consent vào onboarding, chuyển chat sang API hội thoại, tách lịch nhắc khỏi hộp thư đã gửi. |
+
+### Kết quả kiểm thử ngày 15/12/2026
+
+- Backend chạy `mvnw.cmd -o -q test` với PostgreSQL Testcontainers. Cả 261 ca trong 34 nhóm đều đạt, không bỏ qua ca nào. Chỉ tính các báo cáo Surefire của lần chạy này.
+- Flutter chạy `flutter test --no-pub`, đạt 230/230. `dart analyze lib test` không phát hiện vấn đề.
+- API dev V42 chạy trên localhost. Tài khoản QA đăng ký qua OTP trên Mailpit. Đã xóa các món và mẫu do kịch bản kiểm tra tạo.
+
+| Luồng | Kết quả và phạm vi kiểm tra |
+|---|---|
+| Bữa ăn | API dev thêm, sửa, xóa theo phần và đối chiếu tổng với dashboard. Cả 930 món công khai trên dev đều thiếu khối lượng nên đầu vào gram trả 422 GRAM_NOT_SUPPORTED. Testcontainers dùng món có khối lượng xác định để kiểm tra quy đổi, làm tròn, sửa theo khẩu phần cũ, cảnh báo vượt mức và mục tiêu ngày cũ. |
+| Mẫu | API dev lưu mẫu và áp dụng MERGE vào ngày đã có món. Kiểm thử tích hợp xác nhận bỏ qua món ẩn, tính lại lượng theo gram nếu khẩu phần thay đổi và chặn truy cập chéo tài khoản. |
+| Thông báo | Kiểm thử tích hợp kiểm tra chuyển trạng thái theo giờ địa phương, giờ yên lặng, đọc và xóa lặp, 404 với tài khoản khác. Flutter kiểm tra đọc hết vẫn giữ lịch tương lai và đường dẫn buổi tập. |
+| Nhắc cục bộ | Trên CPH2565 Android 15, ADB ghi nhận ID 601 trên kênh viegym_reminders khi bản thử riêng chạy nền và đã cấp quyền. Đã gỡ bản thử. Chưa thử từ chối quyền trên máy hoặc iOS. |
+| AI | API dev kiểm tra chế độ khi tạo hội thoại trước và sau thay đổi quyền. Kiểm thử tích hợp dùng AI giả để quan sát dữ liệu gửi đi, xác nhận rút quyền chặn lịch sử và dữ liệu cá nhân, kiểm tra gửi lại cùng Idempotency-Key và áp dụng gợi ý theo cấu trúc thực đơn v2. |
 
 ## 6. Câu hỏi cho người dùng — 2026-12-15: người dùng giữ cả 6 mặc định
 
@@ -78,5 +92,5 @@ AI consent: `{mode:"ENABLED|DISABLED", consentVersion:"v1.0", acceptedAt, update
 2. Nhắc ngoài app (D5): thêm gói `flutter_local_notifications` để nhắc khi app tắt, hay chỉ trung tâm thông báo trong app? Mặc định: **thêm gói** (spec nói local/in-app).
 3. Nhắc uống nước: thuộc cờ nào (spec không có `hydrationEnabled`)? Mặc định: dùng `mealEnabled`, 1 lần/ngày 10:00.
 4. Meal template (D7): làm luôn trong đợt 6 hay để sau? Mặc định: **làm backend, mobile tùy tiến độ**.
-5. Consent AI (D8–D9): tài khoản cũ mặc định DISABLED và hỏi lại ở tab AI Coach — đồng ý? Khi DISABLED, các thẻ insight cá nhân hóa (coach card) ẩn hẳn hay hiện lời mời bật?
+5. Consent AI (D8–D9): tài khoản cũ mặc định DISABLED và hỏi lại ở tab AI Coach — đồng ý? Khi DISABLED, các thẻ insight cá nhân hóa (coach card) ẩn hẳn hay hiện lời mời bật? → chốt: **hiện lời mời bật**.
 6. Giữ `eaten` (D10) và `consumed` tính mọi món, đúng spec?

@@ -7,6 +7,7 @@ import '../../../../core/network/api_client.dart';
 import '../../../../core/ui/gym_ui.dart';
 import '../../../ai/insight/presentation/nutrition_coach_card.dart';
 import '../../../auth/presentation/logout_button.dart';
+import '../../../auth/data/auth_repository.dart';
 import '../../../workout/workout_widgets.dart';
 import '../../food/application/food_list_controller.dart';
 import '../../food/data/food_models.dart';
@@ -33,7 +34,22 @@ class MealPlanPage extends ConsumerWidget {
         sectionTabs: sectionTabs,
         eyebrow: 'NHẬT KÝ DINH DƯỠNG',
         title: 'Thực đơn',
-        actions: const [GymGlassAction(child: LogoutButton())],
+        actions: [
+          PopupMenuButton<String>(
+            tooltip: 'Mẫu thực đơn',
+            icon: const Icon(Icons.bookmarks_outlined),
+            onSelected: (action) => _template(context, ref, state, action),
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: 'save',
+                enabled: (state.plan?.entryCount ?? 0) > 0,
+                child: const Text('Lưu thành mẫu'),
+              ),
+              const PopupMenuItem(value: 'apply', child: Text('Dùng mẫu')),
+            ],
+          ),
+          const GymGlassAction(child: LogoutButton()),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(48),
           child: Padding(
@@ -44,6 +60,99 @@ class MealPlanPage extends ConsumerWidget {
       ),
       body: _body(context, ref, state, controller),
     );
+  }
+
+  Future<void> _template(
+    BuildContext context,
+    WidgetRef ref,
+    MealPlanState state,
+    String action,
+  ) async {
+    const path = '/api/v1/meal-templates';
+    final api = ref.read(authRepositoryProvider);
+    String message;
+    try {
+      if (action == 'save') {
+        final name = await showDialog<String>(
+          context: context,
+          builder: (dialog) {
+            var draft = '';
+            return AlertDialog(
+              title: const Text('Lưu thực đơn'),
+              content: TextField(
+                autofocus: true,
+                maxLength: 160,
+                decoration: const InputDecoration(labelText: 'Tên mẫu'),
+                onChanged: (value) => draft = value.trim(),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialog),
+                  child: const Text('Hủy'),
+                ),
+                FilledButton(
+                  onPressed: () {
+                    if (draft.isNotEmpty) Navigator.pop(dialog, draft);
+                  },
+                  child: const Text('Lưu'),
+                ),
+              ],
+            );
+          },
+        );
+        if (name == null || !context.mounted) return;
+        await api.authorizedRequest(
+          'POST',
+          path,
+          body: {'name': name, 'sourceMealPlanId': state.plan!.id},
+        );
+        message = 'Đã lưu mẫu $name';
+      } else {
+        final data = await api.authorizedRequest('GET', path);
+        if (!context.mounted) return;
+        final items = data!['items'] as List;
+        final id = await showDialog<String>(
+          context: context,
+          builder: (dialog) => SimpleDialog(
+            title: Text('Thêm món vào ngày ${viDate(state.date)}'),
+            children: [
+              if (items.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.all(20),
+                  child: Text('Bạn chưa lưu mẫu thực đơn nào.'),
+                ),
+              for (final item in items)
+                SimpleDialogOption(
+                  onPressed: () => Navigator.pop(dialog, item['id']),
+                  child: Text("${item['name']} · ${item['itemCount']} món"),
+                ),
+            ],
+          ),
+        );
+        if (id == null || !context.mounted) return;
+        final result = await api.authorizedRequest(
+          'POST',
+          '$path/$id/apply',
+          body: {'targetDate': isoDate(state.date), 'mode': 'MERGE'},
+        );
+        if (!context.mounted) return;
+        final plan = MealPlan.fromJson(
+          result!['mealPlan'] as Map<String, dynamic>,
+        );
+        ref.read(mealPlanProvider.notifier).applySavedPlan(plan);
+        final blocked = result['blockedItems'] as List;
+        message = "Đã thêm ${result['appliedCount']} món";
+        if (blocked.isNotEmpty) {
+          message += ', bỏ qua ${blocked.length} món không còn khả dụng';
+        }
+      }
+    } catch (_) {
+      message = 'Không thể xử lý mẫu thực đơn. Vui lòng thử lại.';
+    }
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+    }
   }
 
   Widget _body(
@@ -160,14 +269,15 @@ class MealPlanPage extends ConsumerWidget {
         fat: food.fat,
       ),
       mealType: type,
+      gramsPerServing: food.gramsPerServing,
       submitLabel: 'Thêm',
-      onSubmit: (mealType, servings) => _guard(
+      onSubmit: (mealType, amount) => _guard(
         controller,
         () => controller.add(
           date: date,
           mealType: mealType,
           foodId: food.id,
-          servings: servings,
+          amount: amount,
         ),
       ),
     );
@@ -179,6 +289,9 @@ class MealPlanPage extends ConsumerWidget {
     MealEntry entry,
   ) {
     final controller = ref.read(mealPlanProvider.notifier);
+    final original = entry.enteredByGram
+        ? EntryAmount.grams(entry.inputAmount!)
+        : EntryAmount.servings(entry.servingMultiplier);
     return showMealEntrySheet(
       context,
       title: 'Sửa món',
@@ -186,19 +299,19 @@ class MealPlanPage extends ConsumerWidget {
       servingLabel: entryServingText(entry),
       perServing: entry.perServing,
       mealType: entry.mealType,
-      servings: entry.servings,
+      gramsPerServing: entry.gramsPerServing,
+      initial: original,
       submitLabel: 'Lưu',
-      onSubmit: (mealType, servings) => _guard(
+      onSubmit: (mealType, amount) => _guard(
         controller,
         () => controller.updateEntry(
-          entry.id,
+          entry,
           mealType: mealType == entry.mealType ? null : mealType,
-          servings: servings == entry.servings ? null : servings,
+          amount: amount == original ? null : amount,
         ),
-        unchanged: mealType == entry.mealType && servings == entry.servings,
+        unchanged: mealType == entry.mealType && amount == original,
       ),
-      onDelete: () =>
-          _guard(controller, () => controller.deleteEntry(entry.id)),
+      onDelete: () => _guard(controller, () => controller.deleteEntry(entry)),
     );
   }
 
@@ -348,6 +461,9 @@ class _DateBar extends ConsumerWidget {
   }
 }
 
+/// Đỏ-cam cho vượt mục tiêu (cảnh báo, không chặn); giữ nền sáng và màu chủ đạo xanh.
+const _overColor = Color(0xFFE5532D);
+
 class _TotalsCard extends StatelessWidget {
   const _TotalsCard({required this.plan});
 
@@ -357,9 +473,9 @@ class _TotalsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final t = plan.eatenTotals;
-    final target = plan.targets;
-    final remaining = plan.eatenRemaining;
+    final t = plan.consumed;
+    final target = plan.target;
+    final remaining = plan.remaining;
     final isOver = remaining != null && remaining.kcal < 0;
 
     return GymCard(
@@ -372,38 +488,23 @@ class _TotalsCard extends StatelessWidget {
             title: 'Tổng kết năng lượng ngày',
             accent: GymColors.flameOrange,
           ),
+          if (plan.warnings.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            _WarningBanner(warnings: plan.warnings),
+          ],
           const SizedBox(height: 8),
           Text(
             target == null
-                ? 'Đã ăn ${kcalText(t.kcal)}'
-                : 'Đã ăn ${kcalText(t.kcal)} / Mục tiêu ${kcalText(target.kcal)}',
+                ? 'Tổng ${kcalText(t.kcal)}'
+                : 'Tổng ${kcalText(t.kcal)} / Mục tiêu ${kcalText(target.kcal)}',
             key: const Key('meal-total-kcal'),
             style: theme.textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.w800,
             ),
           ),
-          const SizedBox(height: 2),
-          Text(
-            'Kế hoạch ${kcalText(plan.totals.kcal)}',
-            key: const Key('meal-plan-kcal'),
-            style: TextStyle(
-              color: scheme.onSurfaceVariant,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
           if (target != null && remaining != null) ...[
             const SizedBox(height: 8),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: LinearProgressIndicator(
-                minHeight: 8,
-                value: target.kcal <= 0
-                    ? null
-                    : (t.kcal / target.kcal).clamp(0, 1).toDouble(),
-                backgroundColor: scheme.outlineVariant.withValues(alpha: 0.4),
-                color: isOver ? scheme.error : GymColors.vibrantGreen,
-              ),
-            ),
+            _bar(scheme, t.kcal, target.kcal, GymColors.vibrantGreen, 8),
             const SizedBox(height: 6),
             Text(
               isOver
@@ -412,23 +513,47 @@ class _TotalsCard extends StatelessWidget {
               key: const Key('meal-remaining'),
               style: TextStyle(
                 fontWeight: FontWeight.w700,
-                color: isOver ? scheme.error : GymColors.heroMid,
+                color: isOver ? _overColor : GymColors.heroMid,
               ),
             ),
           ],
           const SizedBox(height: 8),
-          _macroRow('Đạm', t.protein, target?.protein, GymColors.proteinBlue),
-          const SizedBox(height: 3),
-          _macroRow('Bột đường', t.carbs, target?.carbs, GymColors.carbsAmber),
-          const SizedBox(height: 3),
-          _macroRow('Béo', t.fat, target?.fat, GymColors.fatRose),
+          _macro(
+            scheme,
+            'Đạm',
+            't-protein',
+            t.protein,
+            target?.protein,
+            remaining?.protein,
+            GymColors.proteinBlue,
+          ),
+          const SizedBox(height: 6),
+          _macro(
+            scheme,
+            'Bột đường',
+            't-carbs',
+            t.carbs,
+            target?.carbs,
+            remaining?.carbs,
+            GymColors.carbsAmber,
+          ),
+          const SizedBox(height: 6),
+          _macro(
+            scheme,
+            'Béo',
+            't-fat',
+            t.fat,
+            target?.fat,
+            remaining?.fat,
+            GymColors.fatRose,
+          ),
           const SizedBox(height: 6),
           Text(
             target == null
                 ? 'Chưa có mục tiêu để so sánh. Hãy hoàn thiện hồ sơ ở tab Sức khỏe.'
-                : 'So với mục tiêu hiện tại'
-                      '${plan.targetsCalculatedAt == null ? '' : ' (tính ngày ${viDate(plan.targetsCalculatedAt!)})'}'
-                      ', kể cả khi xem ngày cũ.',
+                : plan.isSnapshot
+                ? 'Theo mục tiêu đã lưu của ngày này.'
+                : 'So với mục tiêu hiện tại.',
             key: const Key('meal-target-note'),
             style: theme.textTheme.bodySmall?.copyWith(
               color: scheme.onSurfaceVariant,
@@ -439,29 +564,128 @@ class _TotalsCard extends StatelessWidget {
     );
   }
 
-  Widget _macroRow(String label, double eaten, double? target, Color dot) =>
-      Row(
-        children: [
-          Container(
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              label,
-              style: const TextStyle(fontWeight: FontWeight.w600),
+  Widget _bar(
+    ColorScheme scheme,
+    double value,
+    double target,
+    Color color,
+    double height,
+  ) => ClipRRect(
+    borderRadius: BorderRadius.circular(8),
+    child: LinearProgressIndicator(
+      minHeight: height,
+      value: target <= 0 ? null : (value / target).clamp(0, 1).toDouble(),
+      backgroundColor: scheme.outlineVariant.withValues(alpha: 0.4),
+      color: target > 0 && value > target ? _overColor : color,
+    ),
+  );
+
+  Widget _macro(
+    ColorScheme scheme,
+    String label,
+    String id,
+    double eaten,
+    double? target,
+    double? remaining,
+    Color dot,
+  ) {
+    final over = remaining != null && remaining < 0;
+    return Column(
+      key: Key('meal-macro-$id'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                label,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ),
+            Text(
+              target == null
+                  ? gramText(eaten)
+                  : '${gramText(eaten)} / ${gramText(target)}',
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                color: over ? _overColor : null,
+              ),
+            ),
+          ],
+        ),
+        if (target != null && remaining != null) ...[
+          const SizedBox(height: 3),
+          _bar(scheme, eaten, target, dot, 5),
+          const SizedBox(height: 2),
+          Text(
+            over
+                ? 'Vượt ${gramText(-remaining)}'
+                : 'Còn ${gramText(remaining)}',
+            key: Key('meal-macro-remaining-$id'),
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: over ? _overColor : scheme.onSurfaceVariant,
             ),
           ),
-          Text(
-            target == null
-                ? gramText(eaten)
-                : '${gramText(eaten)} / ${gramText(target)}',
-            style: const TextStyle(fontWeight: FontWeight.w700),
-          ),
         ],
-      );
+      ],
+    );
+  }
+}
+
+/// Cảnh báo vượt mục tiêu: chỉ thông tin, không chặn việc ghi.
+class _WarningBanner extends StatelessWidget {
+  const _WarningBanner({required this.warnings});
+
+  final List<MealWarning> warnings;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    key: const Key('meal-warning-banner'),
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    decoration: BoxDecoration(
+      color: _overColor.withValues(alpha: 0.1),
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: _overColor.withValues(alpha: 0.4)),
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Icon(Icons.warning_amber_rounded, size: 20, color: _overColor),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final w in warnings)
+                Text(
+                  w.text,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: _overColor,
+                  ),
+                ),
+              const SizedBox(height: 2),
+              Text(
+                'Chỉ là cảnh báo, bạn vẫn có thể lưu món.',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class _MealSection extends StatelessWidget {
@@ -496,7 +720,7 @@ class _MealSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final entries = plan.meals[type] ?? const [];
-    final total = plan.mealTotals[type] ?? Nutrients.zero;
+    final total = plan.mealTotal(type);
     // Chỉ tích được hôm nay và ngày đã qua (docs/47 §A2).
     final canEat = !plan.date.isAfter(today());
     final allEaten = entries.isNotEmpty && entries.every((e) => e.eaten);
@@ -660,9 +884,9 @@ class _EntryRow extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '${formatViCompact(e.servings)} × ${entryServingText(e)}\n'
-                    'Đạm ${gramText(e.total.protein)} · Bột đường ${gramText(e.total.carbs)} · '
-                    'Béo ${gramText(e.total.fat)}',
+                    '${entryAmountText(e)}\n'
+                    'Đạm ${gramText(e.nutrition.protein)} · Bột đường ${gramText(e.nutrition.carbs)} · '
+                    'Béo ${gramText(e.nutrition.fat)}',
                     style: TextStyle(
                       color: scheme.onSurfaceVariant,
                       fontSize: 12.5,
@@ -688,7 +912,7 @@ class _EntryRow extends StatelessWidget {
                   onPressed: onEdit,
                 ),
                 GymPill(
-                  label: kcalText(e.total.kcal),
+                  label: kcalText(e.nutrition.kcal),
                   color: GymColors.flameOrange,
                 ),
               ],
@@ -700,11 +924,17 @@ class _EntryRow extends StatelessWidget {
   }
 }
 
+/// "1 khẩu phần (350 g)" / "1 khẩu phần".
 String entryServingText(MealEntry e) {
   final size = e.servingSize;
-  if (size == null || e.servingUnit == null) return e.servingDescription;
-  return '${e.servingDescription} (${formatViCompact(size)} ${e.servingUnit})';
+  if (size == null || e.servingUnit == null) return '1 khẩu phần';
+  return '1 khẩu phần (${formatViCompact(size)} ${e.servingUnit})';
 }
+
+/// "150 g" khi nhập gram, ngược lại "1,5 × 1 khẩu phần (350 g)".
+String entryAmountText(MealEntry e) => e.enteredByGram
+    ? '${formatViCompact(e.inputAmount!)} g'
+    : '${formatViCompact(e.servingMultiplier)} × ${entryServingText(e)}';
 
 /// Tìm món ngày 9 ở chế độ chọn, với trạng thái tìm kiếm riêng (không đổi từ khóa của tab Món ăn).
 class MealFoodPickerPage extends StatelessWidget {

@@ -2,6 +2,7 @@ package com.viegym.backend.common;
 
 import com.viegym.backend.TestAccounts;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -70,19 +71,82 @@ class UserDayBoundaryIntegrationTests {
         String token = newUser();
         String workoutDay = workoutDay(token);
 
-        mealPlan(token).andExpect(status().isOk()).andExpect(jsonPath("$.data.date").value(day.toString()));
+        mealPlan(token).andExpect(status().isOk()).andExpect(jsonPath("$.data.planDate").value(day.toString()));
         dashboard(token).andExpect(jsonPath("$.data.date").value(day.toString()));
         weight(token, next).andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors[?(@.field=='loggedDate')]").exists());
         weight(token, day).andExpect(status().isCreated());
         schedule(token, workoutDay, day).andExpect(status().isCreated());
 
         clock.set(midnight);
-        mealPlan(token).andExpect(jsonPath("$.data.date").value(next.toString()));
+        mealPlan(token).andExpect(jsonPath("$.data.planDate").value(next.toString()));
         dashboard(token).andExpect(jsonPath("$.data.date").value(next.toString()));
         weight(token, next).andExpect(status().isCreated());
         // Ngày `day` đã qua theo giờ VN dù UTC vẫn đang là `day`.
         schedule(token, workoutDay, day).andExpect(status().isBadRequest());
         schedule(token, workoutDay, next).andExpect(status().isCreated());
+    }
+
+    @Test
+    void remindersRespectLocalTimeAndStayIsolatedBetweenAccounts() throws Exception {
+        LocalDate day = LocalDate.now(VN).plusDays(1);
+        clock.set(day.atTime(9, 59).atZone(VN).toInstant());
+        String owner = "Bearer " + newUser();
+        String other = "Bearer " + newUser();
+        String path = "/api/v1/notifications";
+        String scheduled = mvc.perform(get(path).header(HttpHeaders.AUTHORIZATION, owner))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.unreadCount").value(0))
+            .andExpect(jsonPath("$.data.items.length()").value(1))
+            .andExpect(jsonPath("$.data.items[0].type").value("HYDRATION"))
+            .andExpect(jsonPath("$.data.items[0].status").value("SCHEDULED"))
+            .andReturn().getResponse().getContentAsString();
+        String id = JsonPath.read(scheduled, "$.data.items[0].id");
+        mvc.perform(post(path + "/read-all").header(HttpHeaders.AUTHORIZATION, owner))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.data.updatedCount").value(0));
+        clock.set(day.atTime(10, 0).atZone(VN).toInstant());
+        mvc.perform(get(path).header(HttpHeaders.AUTHORIZATION, owner))
+            .andExpect(jsonPath("$.data.items.length()").value(1))
+            .andExpect(jsonPath("$.data.items[0].id").value(id))
+            .andExpect(jsonPath("$.data.items[0].status").value("SENT"))
+            .andExpect(jsonPath("$.data.unreadCount").value(1));
+        String item = path + "/" + id;
+        mvc.perform(post(item + "/read").header(HttpHeaders.AUTHORIZATION, other)).andExpect(status().isNotFound());
+        mvc.perform(delete(item).header(HttpHeaders.AUTHORIZATION, other)).andExpect(status().isNotFound());
+        String read = mvc.perform(post(item + "/read").header(HttpHeaders.AUTHORIZATION, owner))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("READ"))
+            .andExpect(jsonPath("$.data.readAt").isNotEmpty()).andReturn().getResponse().getContentAsString();
+        String readAt = JsonPath.read(read, "$.data.readAt");
+        mvc.perform(post(item + "/read").header(HttpHeaders.AUTHORIZATION, owner))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.data.readAt").value(readAt));
+        mvc.perform(delete(item).header(HttpHeaders.AUTHORIZATION, owner)).andExpect(status().isNoContent());
+        mvc.perform(delete(item).header(HttpHeaders.AUTHORIZATION, owner)).andExpect(status().isNoContent());
+        mvc.perform(get(path).header(HttpHeaders.AUTHORIZATION, owner))
+            .andExpect(jsonPath("$.data.items").isEmpty()).andExpect(jsonPath("$.data.unreadCount").value(0));
+    }
+
+    @Test
+    void quietHoursSuppressRemindersUntilPreferencesChange() throws Exception {
+        LocalDate day = LocalDate.now(VN).plusDays(1);
+        clock.set(day.atTime(9, 0).atZone(VN).toInstant());
+        String owner = "Bearer " + newUser();
+        String path = "/api/v1/notifications";
+        String prefs = """
+            {"workoutEnabled":true,"mealEnabled":true,"weightEnabled":false,
+             "recommendationEnabled":true,"weeklyReviewEnabled":false,
+             "quietHoursStart":"22:00","quietHoursEnd":"%s","timezone":"Asia/Ho_Chi_Minh"}
+            """;
+        mvc.perform(put(path + "/preferences").header(HttpHeaders.AUTHORIZATION, owner)
+            .contentType(MediaType.APPLICATION_JSON).content(prefs.formatted("11:00"))).andExpect(status().isOk());
+        mvc.perform(get(path).header(HttpHeaders.AUTHORIZATION, owner)).andExpect(jsonPath("$.data.items").isEmpty());
+        mvc.perform(put(path + "/preferences").header(HttpHeaders.AUTHORIZATION, owner)
+            .contentType(MediaType.APPLICATION_JSON).content(prefs.formatted("10:00"))).andExpect(status().isOk());
+        mvc.perform(get(path).header(HttpHeaders.AUTHORIZATION, owner))
+            .andExpect(jsonPath("$.data.items[0].status").value("SCHEDULED"));
+        mvc.perform(put(path + "/preferences").header(HttpHeaders.AUTHORIZATION, owner)
+            .contentType(MediaType.APPLICATION_JSON).content(prefs.formatted("11:00"))).andExpect(status().isOk());
+        clock.set(day.atTime(12, 0).atZone(VN).toInstant());
+        mvc.perform(get(path).header(HttpHeaders.AUTHORIZATION, owner))
+            .andExpect(jsonPath("$.data.items").isEmpty()).andExpect(jsonPath("$.data.unreadCount").value(0));
     }
 
     private String newUser() throws Exception {

@@ -49,7 +49,8 @@ import tools.jackson.databind.json.JsonMapper;
 @Import(TestcontainersConfiguration.class)
 class MealPlanIntegrationTests {
     private static final String PLANS = "/api/v1/meal-plans";
-    private static final String ENTRIES = "/api/v1/meal-plans/entries";
+    private static final String ENTRIES = PLANS + "/entries";
+    private static final String DATED_ENTRIES = PLANS + "/{date}/entries";
     private static final String PASSWORD = "Matkhau123";
     private static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
     private static final JsonMapper JSON = JsonMapper.builder().build();
@@ -65,6 +66,7 @@ class MealPlanIntegrationTests {
     @AfterEach
     void removeFixtureFoods() {
         for (String id : fixtureFoods) {
+            jdbc.update("delete from meal_template_items where food_id = ?::uuid", id);
             jdbc.update("delete from meal_entries where food_id = ?::uuid", id);
             jdbc.update("delete from foods where id = ?::uuid", id);
         }
@@ -97,12 +99,11 @@ class MealPlanIntegrationTests {
         return LocalDate.now(ZONE);
     }
 
-    private static Map<String, Object> entry(LocalDate date, String mealType, String foodId, Object servings) {
+    private static Map<String, Object> entry(String mealType, String foodId, Object multiplier) {
         Map<String, Object> body = new HashMap<>();
-        body.put("date", date.toString());
         body.put("mealType", mealType);
         body.put("foodId", foodId);
-        body.put("servings", servings);
+        body.put("servingMultiplier", multiplier);
         return body;
     }
 
@@ -128,16 +129,16 @@ class MealPlanIntegrationTests {
         return call(get(PLANS + (date == null ? "" : "?date=" + date)), token, null);
     }
 
-    private ResultActions add(String token, Object body) throws Exception {
-        return call(post(ENTRIES), token, body);
+    private ResultActions add(String token, LocalDate date, Object body) throws Exception {
+        return call(post(DATED_ENTRIES, date), token, body);
     }
 
     private ResultActions update(String token, String entryId, Object body) throws Exception {
-        return call(put(ENTRIES + "/" + entryId), token, body);
+        return call(put(DATED_ENTRIES + "/{id}", today(), entryId), token, body);
     }
 
     private ResultActions remove(String token, String entryId) throws Exception {
-        return call(delete(ENTRIES + "/" + entryId), token, null);
+        return call(delete(DATED_ENTRIES + "/{id}", today(), entryId), token, null);
     }
 
     private static String body(ResultActions result) throws Exception {
@@ -163,10 +164,10 @@ class MealPlanIntegrationTests {
 
     private static ResultActions expectTotals(ResultActions result, double kcal, double protein, double carbs,
                                               double fat) throws Exception {
-        return result.andExpect(jsonPath("$.data.totals.kcal").value(kcal))
-            .andExpect(jsonPath("$.data.totals.proteinG").value(protein))
-            .andExpect(jsonPath("$.data.totals.carbsG").value(carbs))
-            .andExpect(jsonPath("$.data.totals.fatG").value(fat));
+        return result.andExpect(jsonPath("$.data.consumed.caloriesKcal").value(kcal))
+            .andExpect(jsonPath("$.data.consumed.proteinG").value(protein))
+            .andExpect(jsonPath("$.data.consumed.carbsG").value(carbs))
+            .andExpect(jsonPath("$.data.consumed.fatG").value(fat));
     }
 
     private void putProfile(String token, String weightKg) throws Exception {
@@ -189,44 +190,44 @@ class MealPlanIntegrationTests {
         LocalDate day = today();
 
         getPlan(token, day).andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.date").value(day.toString()))
+            .andExpect(jsonPath("$.data.planDate").value(day.toString()))
             .andExpect(jsonPath("$.data.entryCount").value(0))
-            .andExpect(jsonPath("$.data.meals.BREAKFAST", hasSize(0)))
-            .andExpect(jsonPath("$.data.meals.SNACK", hasSize(0)))
-            .andExpect(jsonPath("$.data.totals.kcal").value(0.0))
-            .andExpect(jsonPath("$.data.targets").doesNotExist())
+            .andExpect(jsonPath("$.data.meals[0].entries", hasSize(0)))
+            .andExpect(jsonPath("$.data.meals[3].entries", hasSize(0)))
+            .andExpect(jsonPath("$.data.consumed.caloriesKcal").value(0.0))
+            .andExpect(jsonPath("$.data.target").doesNotExist())
             .andExpect(jsonPath("$.data.remaining").doesNotExist());
         assertThat(planCount(token)).isZero();
 
-        String first = body(add(token, entry(day, "LUNCH", a, 1.5)).andExpect(status().isCreated())
-            .andExpect(jsonPath("$.data.meals.LUNCH[0].foodName").value("Món A"))
-            .andExpect(jsonPath("$.data.meals.LUNCH[0].servings").value(1.5))
-            .andExpect(jsonPath("$.data.meals.LUNCH[0].kcal").value(300.0))
-            .andExpect(jsonPath("$.data.meals.LUNCH[0].kcalPerServing").value(200.0))
-            .andExpect(jsonPath("$.data.meals.LUNCH[0].servingDescription").value("1 phần test")));
-        String entryA = JsonPath.read(first, "$.data.meals.LUNCH[0].id");
+        String first = body(add(token, day, entry("LUNCH", a, 1.5)).andExpect(status().isCreated())
+            .andExpect(jsonPath("$.data.meals[1].entries[0].foodName").value("Món A"))
+            .andExpect(jsonPath("$.data.meals[1].entries[0].servingMultiplier").value(1.5))
+            .andExpect(jsonPath("$.data.meals[1].entries[0].nutrition.caloriesKcal").value(300.0))
+            .andExpect(jsonPath("$.data.meals[1].entries[0].nutrition.proteinG").value(15.0))
+            .andExpect(jsonPath("$.data.meals[1].entries[0].servingDescription").value("1 phần test")));
+        String entryA = JsonPath.read(first, "$.data.meals[1].entries[0].id");
 
-        String second = body(expectTotals(add(token, entry(day, "DINNER", b, 2)).andExpect(status().isCreated()),
+        String second = body(expectTotals(add(token, day, entry("DINNER", b, 2)).andExpect(status().isCreated()),
             500.0, 25.0, 75.0, 10.0)
             .andExpect(jsonPath("$.data.entryCount").value(2))
-            .andExpect(jsonPath("$.data.mealTotals.LUNCH.kcal").value(300.0))
-            .andExpect(jsonPath("$.data.mealTotals.DINNER.kcal").value(200.0))
-            .andExpect(jsonPath("$.data.mealTotals.BREAKFAST.kcal").value(0.0)));
-        String entryB = JsonPath.read(second, "$.data.meals.DINNER[0].id");
+            .andExpect(jsonPath("$.data.meals[1].totals.caloriesKcal").value(300.0))
+            .andExpect(jsonPath("$.data.meals[2].totals.caloriesKcal").value(200.0))
+            .andExpect(jsonPath("$.data.meals[0].totals.caloriesKcal").value(0.0)));
+        String entryB = JsonPath.read(second, "$.data.meals[2].entries[0].id");
 
-        expectTotals(update(token, entryA, Map.of("servings", 1)).andExpect(status().isOk()), 400.0, 20.0, 60.0, 8.0)
-            .andExpect(jsonPath("$.data.meals.LUNCH[0].servings").value(1.0));
+        expectTotals(update(token, entryA, Map.of("servingMultiplier", 1)).andExpect(status().isOk()), 400.0, 20.0, 60.0, 8.0)
+            .andExpect(jsonPath("$.data.meals[1].entries[0].servingMultiplier").value(1.0));
         expectTotals(getPlan(token, day).andExpect(status().isOk()), 400.0, 20.0, 60.0, 8.0);
 
         expectTotals(remove(token, entryB).andExpect(status().isOk()), 200.0, 10.0, 30.0, 4.0)
-            .andExpect(jsonPath("$.data.meals.DINNER", hasSize(0)));
+            .andExpect(jsonPath("$.data.meals[2].entries", hasSize(0)));
 
         // Đổi bữa: mục chuyển sang bữa mới, tổng giữ nguyên.
         update(token, entryA, Map.of("mealType", "SNACK")).andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.meals.LUNCH", hasSize(0)))
-            .andExpect(jsonPath("$.data.meals.SNACK[0].id").value(entryA))
-            .andExpect(jsonPath("$.data.mealTotals.SNACK.kcal").value(200.0))
-            .andExpect(jsonPath("$.data.totals.kcal").value(200.0));
+            .andExpect(jsonPath("$.data.meals[1].entries", hasSize(0)))
+            .andExpect(jsonPath("$.data.meals[3].entries[0].id").value(entryA))
+            .andExpect(jsonPath("$.data.meals[3].totals.caloriesKcal").value(200.0))
+            .andExpect(jsonPath("$.data.consumed.caloriesKcal").value(200.0));
 
         remove(token, entryA).andExpect(status().isOk()).andExpect(jsonPath("$.data.entryCount").value(0));
         assertThat(planCount(token)).isEqualTo(1);
@@ -239,47 +240,110 @@ class MealPlanIntegrationTests {
         String token = newUser();
         String a = foodA();
         LocalDate day = today();
-        record Case(String field, Object body) {
+        for (Object multiplier : java.util.Arrays.asList(0, -1, 20.01, 21, 1.2551, null)) {
+            add(token, day, entry("LUNCH", a, multiplier)).andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.errors[?(@.field=='servingMultiplier')]").exists());
         }
-        Map<String, Object> noDate = entry(day, "LUNCH", a, 1);
-        noDate.remove("date");
+        record Case(String field, Object body) {}
         List<Case> cases = List.of(
-            new Case("servings", entry(day, "LUNCH", a, 0)),
-            new Case("servings", entry(day, "LUNCH", a, -1)),
-            new Case("servings", entry(day, "LUNCH", a, 20.01)),
-            new Case("servings", entry(day, "LUNCH", a, 21)),
-            new Case("servings", entry(day, "LUNCH", a, 1.255)),
-            new Case("servings", entry(day, "LUNCH", a, null)),
-            new Case("servings", entry(day, "LUNCH", a, "abc")),
-            new Case("mealType", entry(day, "BRUNCH", a, 1)),
-            new Case("mealType", entry(day, null, a, 1)),
-            new Case("foodId", entry(day, "LUNCH", null, 1)),
-            new Case("foodId", entry(day, "LUNCH", "khong-phai-uuid", 1)),
-            new Case("date", noDate),
-            new Case("date", entry(LocalDate.of(1999, 12, 31), "LUNCH", a, 1)));
+            new Case("servingMultiplier", entry("LUNCH", a, "abc")),
+            new Case("mealType", entry("BRUNCH", a, 1)),
+            new Case("mealType", entry(null, a, 1)),
+            new Case("foodId", entry("LUNCH", null, 1)),
+            new Case("foodId", entry("LUNCH", "khong-phai-uuid", 1)));
         for (Case c : cases) {
-            add(token, c.body()).andExpect(status().isBadRequest())
+            add(token, day, c.body()).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
                 .andExpect(jsonPath("$.errors[?(@.field=='" + c.field() + "')]").exists());
         }
-        call(post(ENTRIES), token, "{").andExpect(status().isBadRequest());
+        add(token, LocalDate.of(1999, 12, 31), entry("LUNCH", a, 1)).andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.errors[?(@.field=='date')]").exists());
+        call(post(ENTRIES), token, entry("LUNCH", a, 1)).andExpect(status().isNotFound());
+        call(post(DATED_ENTRIES, day), token, "{").andExpect(status().isBadRequest());
         assertThat(planCount(token)).isZero();
 
         // Biên hợp lệ: 0.01 và 20.
-        add(token, entry(day, "LUNCH", a, 0.01)).andExpect(status().isCreated());
-        String created = body(add(token, entry(day, "LUNCH", a, 20)).andExpect(status().isCreated())
-            .andExpect(jsonPath("$.data.totals.kcal").value(4002.0)));
-        String entryId = JsonPath.read(created, "$.data.meals.LUNCH[1].id");
+        add(token, day, entry("LUNCH", a, 0.01)).andExpect(status().isCreated());
+        String created = body(add(token, day, entry("LUNCH", a, 20)).andExpect(status().isCreated())
+            .andExpect(jsonPath("$.data.consumed.caloriesKcal").value(4002.0)));
+        String entryId = JsonPath.read(created, "$.data.meals[1].entries[1].id");
 
-        update(token, entryId, Map.of()).andExpect(status().isBadRequest());
-        update(token, entryId, Map.of("servings", 0)).andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.errors[?(@.field=='servings')]").exists());
-        update(token, entryId, Map.of("servings", 1.001)).andExpect(status().isBadRequest());
+        update(token, entryId, Map.of()).andExpect(status().isUnprocessableContent());
+        update(token, entryId, Map.of("servingMultiplier", 0)).andExpect(status().isUnprocessableContent())
+            .andExpect(jsonPath("$.errors[?(@.field=='servingMultiplier')]").exists());
+        update(token, entryId, Map.of("servingMultiplier", 1.0001)).andExpect(status().isUnprocessableContent());
         update(token, entryId, Map.of("mealType", "BRUNCH")).andExpect(status().isBadRequest());
-        getPlan(token, day).andExpect(jsonPath("$.data.totals.kcal").value(4002.0));
+        getPlan(token, day).andExpect(jsonPath("$.data.consumed.caloriesKcal").value(4002.0));
         getPlan(token, null).andExpect(status().isOk());
         call(get(PLANS + "?date=2026-13-01"), token, null).andExpect(status().isBadRequest());
-        call(put(ENTRIES + "/khong-phai-uuid"), token, Map.of("servings", 1)).andExpect(status().isBadRequest());
+        call(put(DATED_ENTRIES + "/khong-phai-uuid", day), token, Map.of("servingMultiplier", 1)).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void gramEntryRoundsMultiplierAndKeepsOriginalPortionForEdits() throws Exception {
+        String token = newUser();
+        String food = foodA();
+        Map<String, Object> grams = Map.of("mealType", "SNACK", "mealSortOrder", 2,
+            "foodId", food, "inputUnit", "GRAM", "inputAmount", 100);
+        add(token, today(), grams).andExpect(status().isUnprocessableContent())
+            .andExpect(jsonPath("$.code").value("GRAM_NOT_SUPPORTED"));
+        jdbc.update("update foods set grams_per_serving = 150 where id = ?::uuid", food);
+        Map<String, Object> both = new HashMap<>(grams);
+        both.put("servingMultiplier", 1);
+        add(token, today(), both).andExpect(status().isUnprocessableContent())
+            .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+        String plan = body(add(token, today(), grams).andExpect(status().isCreated())
+            .andExpect(jsonPath("$.data.meals[4].sortOrder").value(2))
+            .andExpect(jsonPath("$.data.meals[4].entries[0].inputAmount").value(100))
+            .andExpect(jsonPath("$.data.meals[4].entries[0].servingMultiplier").value(0.667))
+            .andExpect(jsonPath("$.data.meals[4].entries[0].servingSize").value(150))
+            .andExpect(jsonPath("$.data.meals[4].entries[0].servingUnit").value("g"))
+            .andExpect(jsonPath("$.data.consumed.caloriesKcal").value(133.4)));
+        String id = JsonPath.read(plan, "$.data.meals[4].entries[0].id");
+        jdbc.update("update foods set grams_per_serving = 300 where id = ?::uuid", food);
+        update(token, id, Map.of("inputAmount", 75, "inputUnit", "GRAM")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.meals[4].entries[0].servingMultiplier").value(0.5))
+            .andExpect(jsonPath("$.data.consumed.caloriesKcal").value(100));
+        call(delete(DATED_ENTRIES + "/{id}", today().minusDays(1), id), token, null)
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void templateMergeUsesCurrentPortionAndSkipsUnavailableFoods() throws Exception {
+        String token = newUser();
+        String other = newUser();
+        String a = foodA();
+        String b = foodB();
+        jdbc.update("update foods set grams_per_serving = 100 where id = ?::uuid", a);
+        add(token, today(), entry("BREAKFAST", b, 1)).andExpect(status().isCreated());
+        String plan = body(add(token, today(), Map.of("foodId", a, "mealType", "LUNCH",
+            "inputUnit", "GRAM", "inputAmount", 100)).andExpect(status().isCreated()));
+        String planId = JsonPath.read(plan, "$.data.id");
+        String base = "/api/v1/meal-templates";
+        var source = Map.of("name", "Mẫu", "sourceMealPlanId", planId);
+        call(post(base), other, source).andExpect(status().isNotFound());
+        String created = body(call(post(base), token, source).andExpect(status().isCreated())
+            .andExpect(jsonPath("$.data.itemCount").value(2)));
+        String path = base + "/" + JsonPath.read(created, "$.data.id");
+        call(get(path), other, null).andExpect(status().isNotFound());
+        call(put(path), token, Map.of("name", "Mẫu mới")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.name").value("Mẫu mới"));
+        LocalDate next = today().plusDays(1);
+        add(token, next, entry("DINNER", b, 1)).andExpect(status().isCreated());
+        jdbc.update("update foods set is_active = false where id = ?::uuid", b);
+        jdbc.update("update foods set grams_per_serving = 200 where id = ?::uuid", a);
+        var apply = Map.of("targetDate", next.toString(), "mode", "MERGE");
+        call(post(path + "/apply"), other, apply).andExpect(status().isNotFound());
+        call(post(path + "/apply"), token, apply).andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.appliedCount").value(1))
+            .andExpect(jsonPath("$.data.blockedItems[0].foodId").value(b))
+            .andExpect(jsonPath("$.data.mealPlan.entryCount").value(2))
+            .andExpect(jsonPath("$.data.mealPlan.meals[1].entries[0].servingMultiplier").value(0.5))
+            .andExpect(jsonPath("$.data.mealPlan.consumed.caloriesKcal").value(200));
+        call(delete(path), token, null).andExpect(status().isNoContent());
+        call(get(path), token, null).andExpect(status().isNotFound());
+        getPlan(token, today()).andExpect(jsonPath("$.data.entryCount").value(2));
     }
 
     // M03, M04, NUT-BR08, BR-N04 — mỗi lần thêm là một mục riêng; kcal app gửi lên bị bỏ qua.
@@ -287,16 +351,16 @@ class MealPlanIntegrationTests {
     void eachAddIsSeparateEntryAndClientNutritionIgnored() throws Exception {
         String token = newUser();
         String a = foodA();
-        Map<String, Object> body = entry(today(), "BREAKFAST", a, 1);
+        Map<String, Object> body = entry("BREAKFAST", a, 1);
         body.put("kcal", 1);
         body.put("kcalPerServing", 1);
         body.put("userId", UUID.randomUUID().toString());
 
-        add(token, body).andExpect(status().isCreated());
-        add(token, body).andExpect(status().isCreated())
-            .andExpect(jsonPath("$.data.meals.BREAKFAST", hasSize(2)))
-            .andExpect(jsonPath("$.data.meals.BREAKFAST[0].kcalPerServing").value(200.0))
-            .andExpect(jsonPath("$.data.totals.kcal").value(400.0));
+        add(token, today(), body).andExpect(status().isCreated());
+        add(token, today(), body).andExpect(status().isCreated())
+            .andExpect(jsonPath("$.data.meals[0].entries", hasSize(2)))
+            .andExpect(jsonPath("$.data.meals[0].entries[0].nutrition.caloriesKcal").value(200.0))
+            .andExpect(jsonPath("$.data.consumed.caloriesKcal").value(400.0));
         assertThat(entryCount(token)).isEqualTo(2);
         assertThat(planCount(token)).isEqualTo(1);
     }
@@ -313,7 +377,7 @@ class MealPlanIntegrationTests {
         try {
             List<Callable<Integer>> tasks = List.of(a, b).stream().<Callable<Integer>>map(food -> () -> {
                 start.await();
-                return add(token, entry(day, "LUNCH", food, 1)).andReturn().getResponse().getStatus();
+                return add(token, day, entry("LUNCH", food, 1)).andReturn().getResponse().getStatus();
             }).toList();
             List<Future<Integer>> results = tasks.stream().map(pool::submit).toList();
             start.countDown();
@@ -332,8 +396,8 @@ class MealPlanIntegrationTests {
     void foodEditDoesNotChangeEntries() throws Exception {
         String token = newUser();
         String a = foodA();
-        String created = body(add(token, entry(today(), "LUNCH", a, 1.5)).andExpect(status().isCreated()));
-        String entryId = JsonPath.read(created, "$.data.meals.LUNCH[0].id");
+        String created = body(add(token, today(), entry("LUNCH", a, 1.5)).andExpect(status().isCreated()));
+        String entryId = JsonPath.read(created, "$.data.meals[1].entries[0].id");
         assertThat(count("select food_revision from meal_entries where id = ?::uuid", entryId)).isEqualTo(1);
 
         jdbc.update("""
@@ -341,17 +405,17 @@ class MealPlanIntegrationTests {
                              revision = revision + 1 where id = ?::uuid
             """, a);
 
-        getPlan(token, today()).andExpect(jsonPath("$.data.meals.LUNCH[0].foodName").value("Món A"))
-            .andExpect(jsonPath("$.data.meals.LUNCH[0].kcal").value(300.0));
-        update(token, entryId, Map.of("servings", 2)).andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.meals.LUNCH[0].foodName").value("Món A"))
-            .andExpect(jsonPath("$.data.totals.kcal").value(400.0))
-            .andExpect(jsonPath("$.data.totals.proteinG").value(20.0));
+        getPlan(token, today()).andExpect(jsonPath("$.data.meals[1].entries[0].foodName").value("Món A"))
+            .andExpect(jsonPath("$.data.meals[1].entries[0].nutrition.caloriesKcal").value(300.0));
+        update(token, entryId, Map.of("servingMultiplier", 2)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.meals[1].entries[0].foodName").value("Món A"))
+            .andExpect(jsonPath("$.data.consumed.caloriesKcal").value(400.0))
+            .andExpect(jsonPath("$.data.consumed.proteinG").value(20.0));
 
         // Mục thêm sau khi sửa lấy số liệu mới và revision mới.
-        add(token, entry(today(), "DINNER", a, 1)).andExpect(status().isCreated())
-            .andExpect(jsonPath("$.data.meals.DINNER[0].foodName").value("Món A đã sửa"))
-            .andExpect(jsonPath("$.data.totals.kcal").value(1399.0));
+        add(token, today(), entry("DINNER", a, 1)).andExpect(status().isCreated())
+            .andExpect(jsonPath("$.data.meals[2].entries[0].foodName").value("Món A đã sửa"))
+            .andExpect(jsonPath("$.data.consumed.caloriesKcal").value(1399.0));
         assertThat(count("select max(food_revision) from meal_entries where food_id = ?::uuid", a)).isEqualTo(2);
     }
 
@@ -360,18 +424,18 @@ class MealPlanIntegrationTests {
     void inactiveFoodBlocksNewEntriesOnly() throws Exception {
         String token = newUser();
         String a = foodA();
-        String created = body(add(token, entry(today(), "LUNCH", a, 1)).andExpect(status().isCreated()));
-        String entryId = JsonPath.read(created, "$.data.meals.LUNCH[0].id");
+        String created = body(add(token, today(), entry("LUNCH", a, 1)).andExpect(status().isCreated()));
+        String entryId = JsonPath.read(created, "$.data.meals[1].entries[0].id");
         jdbc.update("update foods set is_active = false where id = ?::uuid", a);
 
-        add(token, entry(today(), "LUNCH", a, 1)).andExpect(status().isUnprocessableContent())
-            .andExpect(jsonPath("$.code").value("FOOD_INACTIVE"));
-        add(token, entry(today(), "LUNCH", UUID.randomUUID().toString(), 1)).andExpect(status().isNotFound());
+        add(token, today(), entry("LUNCH", a, 1)).andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.code").value("NOT_FOUND"));
+        add(token, today(), entry("LUNCH", UUID.randomUUID().toString(), 1)).andExpect(status().isNotFound());
         assertThat(entryCount(token)).isEqualTo(1);
 
-        getPlan(token, today()).andExpect(jsonPath("$.data.meals.LUNCH[0].foodName").value("Món A"));
-        update(token, entryId, Map.of("servings", 2)).andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.totals.kcal").value(400.0));
+        getPlan(token, today()).andExpect(jsonPath("$.data.meals[1].entries[0].foodName").value("Món A"));
+        update(token, entryId, Map.of("servingMultiplier", 2)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.consumed.caloriesKcal").value(400.0));
         remove(token, entryId).andExpect(status().isOk()).andExpect(jsonPath("$.data.entryCount").value(0));
     }
 
@@ -381,20 +445,20 @@ class MealPlanIntegrationTests {
         String tokenA = newUser();
         String tokenB = newUser();
         String a = foodA();
-        String created = body(add(tokenA, entry(today(), "LUNCH", a, 1)).andExpect(status().isCreated()));
-        String entryId = JsonPath.read(created, "$.data.meals.LUNCH[0].id");
+        String created = body(add(tokenA, today(), entry("LUNCH", a, 1)).andExpect(status().isCreated()));
+        String entryId = JsonPath.read(created, "$.data.meals[1].entries[0].id");
 
         getPlan(tokenB, today()).andExpect(jsonPath("$.data.entryCount").value(0));
-        update(tokenB, entryId, Map.of("servings", 5)).andExpect(status().isNotFound())
+        update(tokenB, entryId, Map.of("servingMultiplier", 5)).andExpect(status().isNotFound())
             .andExpect(jsonPath("$.code").value("NOT_FOUND"));
         remove(tokenB, entryId).andExpect(status().isNotFound());
-        getPlan(tokenA, today()).andExpect(jsonPath("$.data.meals.LUNCH[0].servings").value(1.0));
+        getPlan(tokenA, today()).andExpect(jsonPath("$.data.meals[1].entries[0].servingMultiplier").value(1.0));
         getPlan(tokenA, today().minusDays(1)).andExpect(jsonPath("$.data.entryCount").value(0));
         assertThat(planCount(tokenB)).isZero();
 
         mvc.perform(get(PLANS)).andExpect(status().isUnauthorized());
-        mvc.perform(post(ENTRIES).contentType(MediaType.APPLICATION_JSON)
-            .content(JSON.writeValueAsString(entry(today(), "LUNCH", a, 1)))).andExpect(status().isUnauthorized());
+        mvc.perform(post(DATED_ENTRIES, today()).contentType(MediaType.APPLICATION_JSON)
+            .content(JSON.writeValueAsString(entry("LUNCH", a, 1)))).andExpect(status().isUnauthorized());
     }
 
     // M09, A7, A8, NUT-BR09 — so với mục tiêu hiện tại; vượt thì remaining âm; đổi hồ sơ không đổi mục đã ghi.
@@ -403,25 +467,33 @@ class MealPlanIntegrationTests {
         String token = newUser();
         String a = foodA();
         LocalDate yesterday = today().minusDays(1);
-        add(token, entry(yesterday, "DINNER", a, 1)).andExpect(status().isCreated())
-            .andExpect(jsonPath("$.data.targets").doesNotExist());
+        add(token, yesterday, entry("DINNER", a, 1)).andExpect(status().isCreated())
+            .andExpect(jsonPath("$.data.target").doesNotExist());
 
         putProfile(token, "65");
         String plan = body(getPlan(token, yesterday).andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.targets.kcal").isNumber())
-            .andExpect(jsonPath("$.data.targetsCalculatedAt").isNotEmpty()));
-        double target = ((Number) JsonPath.read(plan, "$.data.targets.kcal")).doubleValue();
-        double remaining = ((Number) JsonPath.read(plan, "$.data.remaining.kcal")).doubleValue();
+            .andExpect(jsonPath("$.data.target.caloriesKcal").isNumber())
+            .andExpect(jsonPath("$.data.targetSource").value("CURRENT")));
+        double target = ((Number) JsonPath.read(plan, "$.data.target.caloriesKcal")).doubleValue();
+        double remaining = ((Number) JsonPath.read(plan, "$.data.remaining.caloriesKcal")).doubleValue();
         assertThat(remaining).isEqualTo(target - 200.0);
 
-        add(token, entry(today(), "LUNCH", a, 20)).andExpect(status().isCreated())
-            .andExpect(jsonPath("$.data.remaining.kcal").value(target - 4000.0));
+        add(token, today(), entry("LUNCH", a, 20)).andExpect(status().isCreated())
+            .andExpect(jsonPath("$.data.remaining.caloriesKcal").value(org.hamcrest.Matchers.closeTo(target - 4000.0, 0.001), Double.class))
+            .andExpect(jsonPath("$.data.warnings[0].code").value("CALORIES_OVER"))
+            .andExpect(jsonPath("$.data.warnings[0].overBy").value(org.hamcrest.Matchers.closeTo(4000.0 - target, 0.001), Double.class));
         assertThat(target - 4000.0).isNegative();
 
+        LocalDate withSnapshot = yesterday.minusDays(1);
+        add(token, withSnapshot, entry("DINNER", a, 1)).andExpect(status().isCreated())
+            .andExpect(jsonPath("$.data.targetSource").value("SNAPSHOT"));
         changeGoal(token, "GAIN_WEIGHT");
+        getPlan(token, withSnapshot).andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.targetSource").value("SNAPSHOT"))
+            .andExpect(jsonPath("$.data.target.caloriesKcal").value(target));
         String after = body(getPlan(token, yesterday));
-        assertThat(((Number) JsonPath.read(after, "$.data.targets.kcal")).doubleValue()).isGreaterThan(target);
-        assertThat(((Number) JsonPath.read(after, "$.data.totals.kcal")).doubleValue()).isEqualTo(200.0);
+        assertThat(((Number) JsonPath.read(after, "$.data.target.caloriesKcal")).doubleValue()).isGreaterThan(target);
+        assertThat(((Number) JsonPath.read(after, "$.data.consumed.caloriesKcal")).doubleValue()).isEqualTo(200.0);
     }
 
     // M10, BR-N07 — ngày theo múi giờ user; tối đa 7 ngày tới; ngày quá khứ ghi được.
@@ -436,18 +508,18 @@ class MealPlanIntegrationTests {
         LocalDate todayBehind = LocalDate.now(ZoneId.of("Pacific/Pago_Pago"));
         assertThat(todayAhead).isAfter(todayBehind);
 
-        getPlan(ahead, null).andExpect(jsonPath("$.data.date").value(todayAhead.toString()));
-        getPlan(behind, null).andExpect(jsonPath("$.data.date").value(todayBehind.toString()));
+        getPlan(ahead, null).andExpect(jsonPath("$.data.planDate").value(todayAhead.toString()));
+        getPlan(behind, null).andExpect(jsonPath("$.data.planDate").value(todayBehind.toString()));
 
         String a = foodA();
         LocalDate lastAhead = todayAhead.plusDays(7);
-        add(ahead, entry(lastAhead, "LUNCH", a, 1)).andExpect(status().isCreated())
-            .andExpect(jsonPath("$.data.date").value(lastAhead.toString()));
-        add(ahead, entry(lastAhead.plusDays(1), "LUNCH", a, 1)).andExpect(status().isBadRequest())
+        add(ahead, lastAhead, entry("LUNCH", a, 1)).andExpect(status().isCreated())
+            .andExpect(jsonPath("$.data.planDate").value(lastAhead.toString()));
+        add(ahead, lastAhead.plusDays(1), entry("LUNCH", a, 1)).andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.errors[?(@.field=='date')]").exists());
         // Cùng ngày đó là quá 7 ngày với user ở múi giờ chậm hơn.
-        add(behind, entry(lastAhead, "LUNCH", a, 1)).andExpect(status().isBadRequest());
-        add(behind, entry(todayBehind.minusDays(30), "LUNCH", a, 1)).andExpect(status().isCreated());
+        add(behind, lastAhead, entry("LUNCH", a, 1)).andExpect(status().isBadRequest());
+        add(behind, todayBehind.minusDays(30), entry("LUNCH", a, 1)).andExpect(status().isCreated());
         assertThat(count("select count(*) from meal_plans where user_id = ?::uuid and plan_date = ?",
             userId(ahead), lastAhead)).isEqualTo(1);
     }
@@ -462,28 +534,26 @@ class MealPlanIntegrationTests {
             Map.of("date", date.toString(), "mealType", mealType, "eaten", eaten));
     }
 
-    // docs/47 §A5 — tích/bỏ tích một món: eatenTotals theo servings, totals (kế hoạch) giữ nguyên,
-    // idempotent giữ eaten_at, sửa servings không đổi eaten.
+    // D10: tích/bỏ tích không đổi consumed, sửa số phần không đổi eaten.
     @Test
     void markEntryEatenAndUneaten() throws Exception {
         String token = newUser();
         putProfile(token, "65");
         String a = foodA();
         String b = foodB();
-        String first = body(add(token, entry(today(), "LUNCH", a, 1.5)).andExpect(status().isCreated())
-            .andExpect(jsonPath("$.data.meals.LUNCH[0].eaten").value(false))
-            .andExpect(jsonPath("$.data.eatenTotals.kcal").value(0.0)));
-        String entryA = JsonPath.read(first, "$.data.meals.LUNCH[0].id");
-        add(token, entry(today(), "DINNER", b, 2)).andExpect(status().isCreated());
+        String first = body(add(token, today(), entry("LUNCH", a, 1.5)).andExpect(status().isCreated())
+            .andExpect(jsonPath("$.data.meals[1].entries[0].eaten").value(false))
+            .andExpect(jsonPath("$.data.consumed.caloriesKcal").value(300.0)));
+        String entryA = JsonPath.read(first, "$.data.meals[1].entries[0].id");
+        add(token, today(), entry("DINNER", b, 2)).andExpect(status().isCreated());
 
         setEaten(token, entryA, true).andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.meals.LUNCH[0].eaten").value(true))
-            .andExpect(jsonPath("$.data.meals.LUNCH[0].eatenAt").isNotEmpty())
-            .andExpect(jsonPath("$.data.eatenTotals.kcal").value(300.0))
-            .andExpect(jsonPath("$.data.eatenTotals.proteinG").value(15.0))
-            .andExpect(jsonPath("$.data.totals.kcal").value(500.0))
-            .andExpect(jsonPath("$.data.eatenRemaining.kcal").isNumber())
-            .andExpect(jsonPath("$.data.remaining.kcal").isNumber());
+            .andExpect(jsonPath("$.data.meals[1].entries[0].eaten").value(true))
+            .andExpect(jsonPath("$.data.meals[1].entries[0].eatenAt").isNotEmpty())
+            .andExpect(jsonPath("$.data.meals[1].totals.caloriesKcal").value(300.0))
+            .andExpect(jsonPath("$.data.meals[1].totals.proteinG").value(15.0))
+            .andExpect(jsonPath("$.data.consumed.caloriesKcal").value(500.0))
+            .andExpect(jsonPath("$.data.remaining.caloriesKcal").isNumber());
         String eatenAt = jdbc.queryForObject("select eaten_at::text from meal_entries where id = ?::uuid",
             String.class, entryA);
 
@@ -492,16 +562,15 @@ class MealPlanIntegrationTests {
         assertThat(jdbc.queryForObject("select eaten_at::text from meal_entries where id = ?::uuid",
             String.class, entryA)).isEqualTo(eatenAt);
 
-        // Sửa servings giữ eaten, tổng đã ăn theo servings mới.
-        update(token, entryA, Map.of("servings", 1)).andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.meals.LUNCH[0].eaten").value(true))
-            .andExpect(jsonPath("$.data.eatenTotals.kcal").value(200.0));
+        // Sửa số phần giữ eaten, tổng bữa thay đổi theo số phần mới.
+        update(token, entryA, Map.of("servingMultiplier", 1)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.meals[1].entries[0].eaten").value(true))
+            .andExpect(jsonPath("$.data.meals[1].totals.caloriesKcal").value(200.0));
 
         setEaten(token, entryA, false).andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.meals.LUNCH[0].eaten").value(false))
-            .andExpect(jsonPath("$.data.meals.LUNCH[0].eatenAt").doesNotExist())
-            .andExpect(jsonPath("$.data.eatenTotals.kcal").value(0.0))
-            .andExpect(jsonPath("$.data.totals.kcal").value(400.0));
+            .andExpect(jsonPath("$.data.meals[1].entries[0].eaten").value(false))
+            .andExpect(jsonPath("$.data.meals[1].entries[0].eatenAt").doesNotExist())
+            .andExpect(jsonPath("$.data.consumed.caloriesKcal").value(400.0));
     }
 
     // docs/47 §A2 — cả bữa: chỉ bữa đó, bữa trống không đổi gì, bỏ đánh dấu cả bữa.
@@ -510,22 +579,24 @@ class MealPlanIntegrationTests {
         String token = newUser();
         String a = foodA();
         String b = foodB();
-        add(token, entry(today(), "LUNCH", a, 1)).andExpect(status().isCreated());
-        add(token, entry(today(), "LUNCH", b, 2)).andExpect(status().isCreated());
-        add(token, entry(today(), "DINNER", b, 1)).andExpect(status().isCreated());
+        add(token, today(), entry("LUNCH", a, 1)).andExpect(status().isCreated());
+        add(token, today(), entry("LUNCH", b, 2)).andExpect(status().isCreated());
+        add(token, today(), entry("DINNER", b, 1)).andExpect(status().isCreated());
 
         setMealEaten(token, today(), "LUNCH", true).andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.meals.LUNCH[0].eaten").value(true))
-            .andExpect(jsonPath("$.data.meals.LUNCH[1].eaten").value(true))
-            .andExpect(jsonPath("$.data.meals.DINNER[0].eaten").value(false))
-            .andExpect(jsonPath("$.data.eatenTotals.kcal").value(400.0))
-            .andExpect(jsonPath("$.data.totals.kcal").value(500.0));
+            .andExpect(jsonPath("$.data.meals[1].entries[0].eaten").value(true))
+            .andExpect(jsonPath("$.data.meals[1].entries[1].eaten").value(true))
+            .andExpect(jsonPath("$.data.meals[2].entries[0].eaten").value(false))
+            .andExpect(jsonPath("$.data.meals[1].totals.caloriesKcal").value(400.0))
+            .andExpect(jsonPath("$.data.consumed.caloriesKcal").value(500.0));
 
         setMealEaten(token, today(), "BREAKFAST", true).andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.eatenTotals.kcal").value(400.0));
+            .andExpect(jsonPath("$.data.meals[1].totals.caloriesKcal").value(400.0));
 
         setMealEaten(token, today(), "LUNCH", false).andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.eatenTotals.kcal").value(0.0));
+            .andExpect(jsonPath("$.data.meals[1].entries[0].eaten").value(false))
+            .andExpect(jsonPath("$.data.meals[1].entries[1].eaten").value(false))
+            .andExpect(jsonPath("$.data.consumed.caloriesKcal").value(500.0));
 
         // Ngày chưa có thực đơn: 200, không tạo dữ liệu.
         setMealEaten(token, today().minusDays(3), "LUNCH", true).andExpect(status().isOk())
@@ -540,19 +611,20 @@ class MealPlanIntegrationTests {
         String other = newUser();
         String a = foodA();
         LocalDate tomorrow = today().plusDays(1);
-        String future = body(add(token, entry(tomorrow, "LUNCH", a, 1)).andExpect(status().isCreated()));
-        String futureEntry = JsonPath.read(future, "$.data.meals.LUNCH[0].id");
-        String past = body(add(token, entry(today().minusDays(2), "LUNCH", a, 1)).andExpect(status().isCreated()));
-        String pastEntry = JsonPath.read(past, "$.data.meals.LUNCH[0].id");
+        String future = body(add(token, tomorrow, entry("LUNCH", a, 1)).andExpect(status().isCreated()));
+        String futureEntry = JsonPath.read(future, "$.data.meals[1].entries[0].id");
+        String past = body(add(token, today().minusDays(2), entry("LUNCH", a, 1)).andExpect(status().isCreated()));
+        String pastEntry = JsonPath.read(past, "$.data.meals[1].entries[0].id");
 
         setEaten(token, futureEntry, true).andExpect(status().isUnprocessableEntity())
             .andExpect(jsonPath("$.code").value("MEAL_DATE_IN_FUTURE"));
         setMealEaten(token, tomorrow, "LUNCH", true).andExpect(status().isUnprocessableEntity())
             .andExpect(jsonPath("$.code").value("MEAL_DATE_IN_FUTURE"));
-        assertThat(count("select count(*) from meal_entries where eaten_at is not null")).isZero();
+        assertThat(count("select count(*) from meal_entries where id = ?::uuid and eaten_at is not null", futureEntry)).isZero();
 
         setEaten(token, pastEntry, true).andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.eatenTotals.kcal").value(200.0));
+            .andExpect(jsonPath("$.data.meals[1].entries[0].eaten").value(true))
+            .andExpect(jsonPath("$.data.consumed.caloriesKcal").value(200.0));
 
         setEaten(other, pastEntry, true).andExpect(status().isNotFound())
             .andExpect(jsonPath("$.code").value("NOT_FOUND"));

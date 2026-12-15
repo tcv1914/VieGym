@@ -45,6 +45,9 @@ Map<String, dynamic> _msg(
 };
 
 class _FakeAiApi implements AiApi {
+  final created = <Map<String, Object?>>[];
+  String mode = 'PERSONALIZED';
+  String? createdMode;
   final chats = <Map<String, Object?>>[];
   final history = <String, List<ChatMessage>>{};
   Object? Function(Map<String, Object?> call)? fail;
@@ -52,11 +55,25 @@ class _FakeAiApi implements AiApi {
   int _n = 0;
 
   @override
-  Future<ChatResult> chat({
-    required String clientRequestId,
-    required String message,
-    String? conversationId,
+  Future<AiConversation> createConversation({
+    required String title,
+    String requestedMode = 'PERSONALIZED',
   }) async {
+    created.add({'title': title, 'requestedMode': requestedMode});
+    return AiConversation.fromJson({
+      'id': 'c1',
+      'title': title,
+      'requestedMode': createdMode ?? requestedMode,
+    });
+  }
+
+  @override
+  Future<ChatResult> sendMessage({
+    required String conversationId,
+    required String content,
+    required String clientRequestId,
+  }) async {
+    final message = content;
     final call = {
       'key': clientRequestId,
       'message': message,
@@ -68,15 +85,13 @@ class _FakeAiApi implements AiApi {
     final error = fail?.call(call);
     if (error != null) throw error;
     _n++;
-    final conv = conversationId ?? 'c1';
+    final conv = conversationId;
     final result = ChatResult.fromJson({
-      'requestId': 'r$_n',
-      'clientRequestId': clientRequestId,
-      'status': 'SUCCEEDED',
-      'conversation': {'id': conv, 'title': message},
       'userMessage': _msg('q-$clientRequestId', 'USER', message),
       'assistantMessage': _msg('a$_n', 'ASSISTANT', 'Đáp: $message'),
-    });
+      'mode': mode,
+      'correlationId': 'corr-$_n',
+    }, conversationId: conv, clientRequestId: clientRequestId);
     history[conv] = [
       ...?history[conv],
       result.userMessage,
@@ -151,7 +166,8 @@ void main() {
         expect(st().conversationId, 'c1');
         expect(st().messages.map((m) => m.content), ['Câu 1', 'Đáp: Câu 1']);
         expect(st().pending, isNull);
-        expect(api.chats.single['conversationId'], isNull);
+        expect(api.created.single['requestedMode'], 'PERSONALIZED');
+        expect(api.chats.single['conversationId'], 'c1');
 
         await ctrl().send('Câu 2');
         expect(api.chats.last['conversationId'], 'c1');
@@ -302,13 +318,10 @@ void main() {
         api.hold = null;
         hold.complete(
           ChatResult.fromJson({
-            'requestId': 'r1',
-            'clientRequestId': api.chats.single['key'],
-            'status': 'SUCCEEDED',
-            'conversation': {'id': 'c1', 'title': 't'},
             'userMessage': _msg('q1', 'USER', 'Hôm nay ăn gì?'),
             'assistantMessage': _msg('a1', 'ASSISTANT', '<b>Phở</b> và rau'),
-          }),
+            'mode': 'PERSONALIZED',
+          }, conversationId: 'c1'),
         );
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('ai-typing')), findsNothing);

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/ui/gym_ui.dart';
 import '../../workout/workout_widgets.dart';
 import '../application/chat_controller.dart';
+import '../consent/presentation/consent_page.dart';
 import '../data/ai_models.dart';
 import 'coach_text.dart';
 
@@ -156,6 +157,16 @@ class _ChatPageState extends ConsumerState<ChatPage> {
               ],
             ),
           ),
+          if (state.showModeBanner)
+            _ModeBanner(
+              key: const Key('ai-mode-banner'),
+              general: state.mode == modeGeneral,
+              onDismiss: _controller.dismissModeBanner,
+              onEnable: () async {
+                final enabled = await openConsentPage(context);
+                if (enabled == true) _controller.dismissModeBanner();
+              },
+            ),
           if (state.notice != null)
             MaterialBanner(
               key: const Key('ai-notice'),
@@ -512,4 +523,44 @@ class _PendingBubble extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Báo câu trả lời gần nhất khác chế độ lúc tạo hội thoại (consent đổi) hoặc chỉ dùng kiến thức chung.
+class _ModeBanner extends StatelessWidget {
+  const _ModeBanner({
+    super.key,
+    required this.general,
+    required this.onEnable,
+    required this.onDismiss,
+  });
+
+  final bool general;
+  final VoidCallback onEnable;
+  final VoidCallback onDismiss;
+
+  @override
+  Widget build(BuildContext context) => MaterialBanner(
+    backgroundColor: GymColors.accentLime.withValues(alpha: 0.25),
+    leading: const Icon(Icons.info_outline_rounded, color: GymColors.heroMid),
+    content: Text(
+      general
+          ? 'Câu trả lời này chỉ dùng kiến thức chung, không dựa trên dữ liệu của bạn '
+                '(cá nhân hóa AI đang tắt).'
+          : 'Cá nhân hóa AI đã bật: câu trả lời này dùng dữ liệu của bạn.',
+    ),
+    actions: [
+      if (general)
+        TextButton(
+          key: const Key('ai-mode-enable'),
+          onPressed: onEnable,
+          child: const Text('Bật cá nhân hóa AI'),
+        )
+      else
+        TextButton(
+          key: const Key('ai-mode-dismiss'),
+          onPressed: onDismiss,
+          child: const Text('Đã hiểu'),
+        ),
+    ],
+  );
 }

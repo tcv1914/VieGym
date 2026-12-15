@@ -27,17 +27,24 @@ class AiConversation {
     required this.id,
     required this.title,
     required this.lastMessageAt,
+    this.requestedMode,
   });
 
   factory AiConversation.fromJson(Map<String, dynamic> json) => AiConversation(
-    id: json['id'] as String,
-    title: json['title'] as String,
-    lastMessageAt: DateTime.parse(json['lastMessageAt'] as String).toLocal(),
+    id: '${json['id']}',
+    title: json['title'] as String? ?? '',
+    lastMessageAt: json['lastMessageAt'] == null
+        ? DateTime.now()
+        : DateTime.parse(json['lastMessageAt'] as String).toLocal(),
+    requestedMode: json['requestedMode'] as String?,
   );
 
   final String id;
   final String title;
   final DateTime lastMessageAt;
+
+  /// PERSONALIZED | GENERAL_KNOWLEDGE (server có thể hạ về GENERAL_KNOWLEDGE khi consent tắt).
+  final String? requestedMode;
 }
 
 /// Tin nhắn đã lưu trên server. [requestStatus]/[clientRequestId] chỉ có ở tin của người dùng.
@@ -53,10 +60,12 @@ class ChatMessage {
   });
 
   factory ChatMessage.fromJson(Map<String, dynamic> json) => ChatMessage(
-    id: json['id'] as String,
+    id: '${json['id']}',
     role: json['role'] == 'ASSISTANT' ? ChatRole.assistant : ChatRole.user,
     content: json['content'] as String,
-    createdAt: DateTime.parse(json['createdAt'] as String).toLocal(),
+    createdAt: json['createdAt'] == null
+        ? DateTime.now()
+        : DateTime.parse(json['createdAt'] as String).toLocal(),
     requestStatus: _status(json['requestStatus']),
     clientRequestId: json['clientRequestId'] as String?,
     errorCode: json['errorCode'] as String?,
@@ -74,32 +83,44 @@ class ChatMessage {
       role == ChatRole.user && requestStatus == RequestStatus.failed;
 }
 
+/// Kết quả `POST /ai/conversations/{id}/messages` (API_specs §6): [mode] là chế độ thực tế của
+/// câu trả lời theo consent tại thời điểm gửi.
 class ChatResult {
   const ChatResult({
     required this.conversationId,
-    required this.conversationTitle,
     required this.userMessage,
     this.assistantMessage,
+    this.mode,
+    this.correlationId,
   });
 
-  factory ChatResult.fromJson(Map<String, dynamic> json) {
-    final conversation = json['conversation'] as Map<String, dynamic>;
-    final user = json['userMessage'] as Map<String, dynamic>;
+  factory ChatResult.fromJson(
+    Map<String, dynamic> json, {
+    required String conversationId,
+    String? clientRequestId,
+  }) {
     final answer = json['assistantMessage'] as Map<String, dynamic>?;
     return ChatResult(
-      conversationId: conversation['id'] as String,
-      conversationTitle: conversation['title'] as String,
+      conversationId: conversationId,
       userMessage: ChatMessage.fromJson({
-        ...user,
-        'requestStatus': json['status'],
-        'clientRequestId': json['clientRequestId'],
+        ...(json['userMessage'] as Map<String, dynamic>),
+        'requestStatus': 'SUCCEEDED',
+        'clientRequestId': clientRequestId,
       }),
       assistantMessage: answer == null ? null : ChatMessage.fromJson(answer),
+      mode: json['mode'] as String?,
+      correlationId: json['correlationId'] as String?,
     );
   }
 
   final String conversationId;
-  final String conversationTitle;
   final ChatMessage userMessage;
   final ChatMessage? assistantMessage;
+
+  /// PERSONALIZED | GENERAL_KNOWLEDGE.
+  final String? mode;
+  final String? correlationId;
 }
+
+const modePersonalized = 'PERSONALIZED';
+const modeGeneral = 'GENERAL_KNOWLEDGE';

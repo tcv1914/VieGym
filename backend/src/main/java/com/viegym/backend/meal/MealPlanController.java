@@ -1,11 +1,11 @@
 package com.viegym.backend.meal;
 
 import com.viegym.backend.common.security.AuthenticatedUser;
-import com.viegym.backend.meal.dto.MealDtos.AddEntryRequest;
 import com.viegym.backend.meal.dto.MealDtos.EatenRequest;
+import com.viegym.backend.meal.dto.MealDtos.EntryRequest;
+import com.viegym.backend.meal.dto.MealDtos.EntryUpdateRequest;
 import com.viegym.backend.meal.dto.MealDtos.MealEatenRequest;
-import com.viegym.backend.meal.dto.MealDtos.MealPlanView;
-import com.viegym.backend.meal.dto.MealDtos.UpdateEntryRequest;
+import com.viegym.backend.meal.dto.MealDtos.MealPlanResponse;
 import jakarta.validation.Valid;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -23,8 +23,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * docs/05 §10. Mọi thao tác ghi trả toàn bộ thực đơn của ngày để app cập nhật tổng ngay
- * (DELETE trả 200, không 204). Mục của người khác → 404.
+ * docs/54 §3 (API_specs §5). Ngày nằm trên path. Mọi thao tác ghi trả toàn bộ thực đơn của ngày để app cập nhật
+ * tổng ngay (DELETE trả 200 + thực đơn, không 204). Mục của người khác → 404.
  */
 @RestController
 @RequestMapping("/api/v1/meal-plans")
@@ -36,38 +36,40 @@ public class MealPlanController {
     }
 
     @GetMapping
-    public MealPlanView get(@AuthenticationPrincipal AuthenticatedUser currentUser,
-                            @RequestParam(required = false) LocalDate date) {
-        return service.get(currentUser.userId(), date);
+    public MealPlanResponse get(@AuthenticationPrincipal AuthenticatedUser currentUser,
+                                @RequestParam(required = false) LocalDate date) {
+        return service.getPlan(currentUser.userId(), date);
     }
 
-    @PostMapping("/entries")
+    @PostMapping("/{date}/entries")
     @ResponseStatus(HttpStatus.CREATED)
-    public MealPlanView add(@AuthenticationPrincipal AuthenticatedUser currentUser,
-                            @Valid @RequestBody AddEntryRequest request) {
-        return service.add(currentUser.userId(), request);
+    public MealPlanResponse add(@AuthenticationPrincipal AuthenticatedUser currentUser, @PathVariable LocalDate date,
+                                @Valid @RequestBody EntryRequest request) {
+        return service.addEntry(currentUser.userId(), date, request);
     }
 
-    @PutMapping("/entries/{id}")
-    public MealPlanView update(@AuthenticationPrincipal AuthenticatedUser currentUser, @PathVariable UUID id,
-                               @Valid @RequestBody UpdateEntryRequest request) {
-        return service.update(currentUser.userId(), id, request);
+    @PutMapping("/{date}/entries/{id}")
+    public MealPlanResponse update(@AuthenticationPrincipal AuthenticatedUser currentUser,
+                                   @PathVariable LocalDate date, @PathVariable UUID id,
+                                   @Valid @RequestBody EntryUpdateRequest request) {
+        return service.updateEntry(currentUser.userId(), date, id, request);
+    }
+
+    @DeleteMapping("/{date}/entries/{id}")
+    public MealPlanResponse delete(@AuthenticationPrincipal AuthenticatedUser currentUser,
+                                   @PathVariable LocalDate date, @PathVariable UUID id) {
+        return service.deleteEntry(currentUser.userId(), date, id);
     }
 
     @PutMapping("/entries/{id}/eaten")
-    public MealPlanView setEaten(@AuthenticationPrincipal AuthenticatedUser currentUser, @PathVariable UUID id,
-                                 @Valid @RequestBody EatenRequest request) {
+    public MealPlanResponse setEaten(@AuthenticationPrincipal AuthenticatedUser currentUser, @PathVariable UUID id,
+                                     @Valid @RequestBody EatenRequest request) {
         return service.setEaten(currentUser.userId(), id, request.eaten());
     }
 
     @PutMapping("/eaten")
-    public MealPlanView setMealEaten(@AuthenticationPrincipal AuthenticatedUser currentUser,
-                                     @Valid @RequestBody MealEatenRequest request) {
+    public MealPlanResponse setMealEaten(@AuthenticationPrincipal AuthenticatedUser currentUser,
+                                         @Valid @RequestBody MealEatenRequest request) {
         return service.setMealEaten(currentUser.userId(), request);
-    }
-
-    @DeleteMapping("/entries/{id}")
-    public MealPlanView delete(@AuthenticationPrincipal AuthenticatedUser currentUser, @PathVariable UUID id) {
-        return service.delete(currentUser.userId(), id);
     }
 }

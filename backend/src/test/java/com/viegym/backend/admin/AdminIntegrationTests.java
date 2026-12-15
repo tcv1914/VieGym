@@ -282,8 +282,8 @@ class AdminIntegrationTests {
         String id = JsonPath.read(body(call(post(FOODS), admin.access, food(name, "400", "20", "60", "8.9", true))),
             "$.data.id");
         LocalDate today = LocalDate.now(ZONE);
-        call(post("/api/v1/meal-plans/entries"), user.access,
-            Map.of("date", today.toString(), "mealType", "LUNCH", "foodId", id, "servings", 1.5))
+        call(post("/api/v1/meal-plans/{date}/entries", today), user.access,
+            Map.of("mealType", "LUNCH", "foodId", id, "servingMultiplier", 1.5))
             .andExpect(status().isCreated());
 
         Map<String, Object> edit = food(name, "500", "25", "75", "11.1", false);
@@ -294,11 +294,11 @@ class AdminIntegrationTests {
         call(get("/api/v1/foods?q=" + name), user.access, null).andExpect(jsonPath("$.data.content.length()").value(0));
         call(get("/api/v1/foods/" + id), user.access, null).andExpect(status().isNotFound());
         call(get("/api/v1/meal-plans?date=" + today), user.access, null).andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.meals.LUNCH[0].foodName").value(name))
-            .andExpect(jsonPath("$.data.meals.LUNCH[0].kcal").value(600.0));
-        call(post("/api/v1/meal-plans/entries"), user.access,
-            Map.of("date", today.toString(), "mealType", "DINNER", "foodId", id, "servings", 1))
-            .andExpect(status().isUnprocessableContent()).andExpect(jsonPath("$.code").value("FOOD_INACTIVE"));
+            .andExpect(jsonPath("$.data.meals[1].entries[0].foodName").value(name))
+            .andExpect(jsonPath("$.data.meals[1].entries[0].nutrition.caloriesKcal").value(600.0));
+        call(post("/api/v1/meal-plans/{date}/entries", today), user.access,
+            Map.of("mealType", "DINNER", "foodId", id, "servingMultiplier", 1))
+            .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("NOT_FOUND"));
         // Admin vẫn thấy món ẩn.
         call(get(FOODS + "?visibility=HIDDEN&q=" + name), admin.access, null)
             .andExpect(jsonPath("$.data.content.length()").value(1));
@@ -320,7 +320,7 @@ class AdminIntegrationTests {
         call(get(FOODS + "/" + id), admin.access, null).andExpect(jsonPath("$.data.deleted").value(true));
         call(get("/api/v1/foods/" + id), user.access, null).andExpect(status().isNotFound());
         call(get("/api/v1/meal-plans?date=" + today), user.access, null)
-            .andExpect(jsonPath("$.data.meals.LUNCH[0].foodName").value(name));
+            .andExpect(jsonPath("$.data.meals[1].entries[0].foodName").value(name));
         call(put(FOODS + "/" + id), admin.access, reactivate).andExpect(status().isNotFound());
         assertThat(audit("FOOD", id)).last().isEqualTo("DEACTIVATE:deleted");
     }

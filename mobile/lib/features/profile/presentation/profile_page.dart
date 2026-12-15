@@ -5,7 +5,9 @@ import '../../../core/format/number_format.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/ui/gym_ui.dart';
 import '../../auth/application/auth_controller.dart';
+import '../../ai/consent/presentation/consent_page.dart';
 import '../../auth/presentation/account_security_page.dart';
+import '../../notification/presentation/notification_prefs_page.dart';
 import '../../weight/application/weight_providers.dart';
 import '../../auth/presentation/logout_button.dart';
 import '../../exercise/presentation/equipment_selection_page.dart';
@@ -180,6 +182,26 @@ class ProfilePage extends ConsumerWidget {
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<bool>(
                   builder: (_) => const EquipmentSelectionPage(),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            _tile(
+              key: 'settings-ai-consent',
+              icon: Icons.auto_awesome_outlined,
+              title: 'Cá nhân hóa AI',
+              subtitle: 'Cho phép AI dùng dữ liệu của bạn để gợi ý',
+              onTap: () => openConsentPage(context),
+            ),
+            const SizedBox(height: 10),
+            _tile(
+              key: 'settings-notifications',
+              icon: Icons.notifications_none_rounded,
+              title: 'Nhắc nhở và thông báo',
+              subtitle: 'Loại nhắc, giờ yên lặng',
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const NotificationPrefsPage(),
                 ),
               ),
             ),

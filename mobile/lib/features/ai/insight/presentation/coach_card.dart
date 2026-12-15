@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_client.dart';
 import '../../../../core/ui/gym_ui.dart';
+import '../../consent/presentation/consent_page.dart';
 import '../../../onboarding/presentation/onboarding_flow.dart';
 import '../../../workout/workout_widgets.dart';
 import '../../presentation/coach_text.dart';
@@ -140,6 +141,9 @@ class _CoachCardState extends ConsumerState<CoachCard> {
       );
     }
     if (e is ApiException && e.code == 'AI_DISABLED') return null;
+    if (e is ApiException && e.code == 'AI_CONSENT_REQUIRED') {
+      return ConsentInviteCard(onChanged: widget.onRetry);
+    }
     return Row(
       key: const Key('coach-error'),
       children: [
@@ -150,6 +154,9 @@ class _CoachCardState extends ConsumerState<CoachCard> {
   }
 
   Widget? _dataBody(BuildContext context, Insight data) {
+    if (!data.personalizationEnabled) {
+      return ConsentInviteCard(onChanged: widget.onRetry);
+    }
     final aiOff = data.evaluationError == 'AI_DISABLED';
     final evaluation = data.evaluation;
     final children = <Widget>[

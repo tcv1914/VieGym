@@ -68,6 +68,11 @@ public class AiChatRequest {
     @Column(name = "completed_at")
     private Instant completedAt;
 
+    /** docs/54 D9: chế độ thực tế của lượt hỏi (theo consent lúc gửi/thử lại). */
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30)
+    private com.viegym.backend.ai.AiMode mode = com.viegym.backend.ai.AiMode.GENERAL_KNOWLEDGE;
+
     protected AiChatRequest() {
     }
 
@@ -112,6 +117,14 @@ public class AiChatRequest {
         this.errorCode = errorCode;
         this.updatedAt = now;
         this.completedAt = now;
+    }
+
+    public com.viegym.backend.ai.AiMode getMode() {
+        return mode;
+    }
+
+    public void setMode(com.viegym.backend.ai.AiMode mode) {
+        this.mode = mode;
     }
 
     public UUID getId() {

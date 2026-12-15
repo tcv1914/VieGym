@@ -1,6 +1,7 @@
 package com.viegym.backend.ai.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.viegym.backend.ai.AiMode;
 import com.viegym.backend.ai.entity.AiChatRequest;
 import com.viegym.backend.ai.entity.AiMessage;
 import jakarta.validation.constraints.NotNull;
@@ -13,21 +14,6 @@ public final class AiDtos {
     private AiDtos() {
     }
 
-    /**
-     * Chỉ câu hỏi và định danh; không nhận hồ sơ, thực đơn, userId hay system prompt (BR-AI02).
-     * Trường lạ bị bỏ qua. Độ dài 1–2.000 sau trim kiểm tra ở service.
-     */
-    public record ChatRequest(
-        @NotNull(message = "Thiếu mã yêu cầu")
-        UUID clientRequestId,
-
-        UUID conversationId,
-
-        @NotNull(message = "Vui lòng nhập câu hỏi")
-        @Size(max = 10_000, message = "Câu hỏi tối đa 2.000 ký tự")
-        String message) {
-    }
-
     public record ConversationRef(UUID id, String title) {
     }
 
@@ -37,11 +23,37 @@ public final class AiDtos {
         }
     }
 
+    /**
+     * {@code mode}: chế độ thực tế của lượt hỏi (docs/54 D9) — khác chế độ lúc tạo hội thoại thì app hiện banner.
+     * {@code correlationId}: id của request HTTP này (X-Correlation-Id).
+     */
     public record ChatResult(UUID requestId, UUID clientRequestId, AiChatRequest.Status status,
-                             ConversationRef conversation, MessageItem userMessage, MessageItem assistantMessage) {
+                             ConversationRef conversation, MessageItem userMessage, MessageItem assistantMessage,
+                             AiMode mode, String correlationId) {
     }
 
-    public record ConversationItem(UUID id, String title, Instant lastMessageAt, Instant createdAt) {
+    /** POST /ai/conversations (API_specs.md §6). requestedMode mặc định PERSONALIZED (consent vẫn là cổng). */
+    public record CreateConversationRequest(
+        @Size(max = 1000, message = "Tiêu đề tối đa 150 ký tự")
+        String title,
+        AiMode requestedMode) {
+    }
+
+    /** POST /ai/conversations/{id}/messages. clientRequestId tùy chọn (gửi lặp cùng mã → cùng kết quả). */
+    public record SendMessageRequest(
+        UUID clientRequestId,
+
+        @NotNull(message = "Vui lòng nhập câu hỏi")
+        @Size(max = 10_000, message = "Câu hỏi tối đa 2.000 ký tự")
+        String content) {
+    }
+
+    /** {@code requestedMode}: người dùng yêu cầu; {@code mode}: chế độ thực tế lúc này theo consent. */
+    public record ConversationView(UUID id, String title, String status, AiMode requestedMode, AiMode mode,
+                                   Instant lastMessageAt, Instant createdAt) {
+    }
+
+    public record ConversationItem(UUID id, String title, Instant lastMessageAt, Instant createdAt, AiMode requestedMode) {
     }
 
     /**

@@ -16,8 +16,9 @@ import com.viegym.backend.exercise.SearchText;
 import com.viegym.backend.health.entity.NutritionTarget;
 import com.viegym.backend.meal.MealNutrition;
 import com.viegym.backend.meal.MealPlanService;
+import com.viegym.backend.ai.consent.AiConsentService;
 import com.viegym.backend.meal.dto.MealDtos.AddEntryRequest;
-import com.viegym.backend.meal.dto.MealDtos.MealPlanView;
+import com.viegym.backend.meal.dto.MealDtos.MealPlanResponse;
 import com.viegym.backend.meal.entity.MealType;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -85,6 +86,7 @@ public class MealSuggestionService {
     private static final Pattern AVOID_SPLIT = Pattern.compile("[,;/\\n]+|\\s+(?:và|hoặc|va|hoac)\\s+");
 
     private final AiProperties properties;
+    private final AiConsentService consent;
     private final InsightDataLoader loader;
     private final AiInsightStore store;
     private final AiQuota quota;
@@ -101,7 +103,8 @@ public class MealSuggestionService {
                                  AiQuota quota, StructuredGenerator generator, InsightJson json,
                                  InsightService insightService, MealPlanService mealPlanService,
                                  UserRepository userRepository, JdbcTemplate jdbc,
-                                 PlatformTransactionManager transactionManager, Clock clock) {
+                                 PlatformTransactionManager transactionManager, Clock clock, AiConsentService consent) {
+        this.consent = consent;
         this.properties = properties;
         this.loader = loader;
         this.store = store;
@@ -248,9 +251,10 @@ public class MealSuggestionService {
      * Thêm mọi món của gợi ý vào thực đơn ngày đó trong một giao dịch; chỉ một lần (409). Của người khác hoặc
      * không tồn tại → 404; món đã ẩn → 422 FOOD_INACTIVE (không thêm món nào).
      */
-    public MealPlanView apply(UUID userId, UUID suggestionId) {
+    public MealPlanResponse apply(UUID userId, UUID suggestionId) {
         return tx.execute(status -> {
             userRepository.findForUpdate(userId).orElseThrow(InsightErrors::userNotFound);
+            consent.requirePersonalization(userId);
             Row row = store.findOwnedForUpdate(suggestionId, userId)
                 .filter(r -> r.kind() == Kind.MEAL_SUGGESTION && r.succeeded() && r.resultJson() != null)
                 .orElseThrow(InsightErrors::notFound);
@@ -259,15 +263,16 @@ public class MealSuggestionService {
                     "Gợi ý này đã được áp dụng");
             }
             MealSuggestion s = json.read(row.resultJson(), MealSuggestion.class);
-            MealPlanView view = null;
+            List<AddEntryRequest> entries = new ArrayList<>();
             for (SuggestedMeal meal : s.meals()) {
                 for (SuggestedFood item : meal.items()) {
-                    view = mealPlanService.add(userId, new AddEntryRequest(s.date(), meal.mealType(), item.foodId(),
+                    entries.add(new AddEntryRequest(s.date(), meal.mealType(), item.foodId(),
                         item.servings().setScale(2, RoundingMode.HALF_UP)));
                 }
             }
+            MealPlanResponse plan = mealPlanService.applySuggestion(userId, s.date(), entries);
             store.markApplied(row.id(), now());
-            return view != null ? view : mealPlanService.get(userId, s.date());
+            return plan;
         });
     }
 

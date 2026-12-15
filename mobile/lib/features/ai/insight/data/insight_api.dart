@@ -82,7 +82,7 @@ class InsightApi {
     ),
   );
 
-  /// Trả thực đơn ngày đó sau khi thêm các món (MealPlanView).
+  /// Trả thực đơn ngày đó sau khi thêm các món (MealPlanResponse).
   Future<MealPlan> applyMealSuggestion(String id) async => MealPlan.fromJson(
     await _call(
       'POST',

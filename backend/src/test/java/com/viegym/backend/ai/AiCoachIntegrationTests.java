@@ -19,7 +19,6 @@ import com.viegym.backend.ai.AiClient.AiCallException;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -49,7 +48,6 @@ import tools.jackson.databind.json.JsonMapper;
 @AutoConfigureMockMvc
 @Import({TestcontainersConfiguration.class, AiCoachIntegrationTests.FakeAiConfig.class})
 class AiCoachIntegrationTests {
-    private static final String CHAT = "/api/v1/ai/coach/chat";
     private static final String CONVERSATIONS = "/api/v1/ai/conversations";
     private static final String PASSWORD = "Matkhau123";
     private static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
@@ -159,13 +157,25 @@ class AiCoachIntegrationTests {
         return id;
     }
 
-    private String newUser(String fullName) throws Exception {
+    private String signIn(String fullName) throws Exception {
         String email = "ai" + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
         TestAccounts.signUp(jdbc, email, PASSWORD, fullName);
         String body = mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"%s\",\"password\":\"%s\"}".formatted(email, PASSWORD)))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         return JsonPath.read(body, "$.data.accessToken");
+    }
+
+    private void consent(String token, String mode) throws Exception {
+        call(put("/api/v1/ai/consent"), token,
+            Map.of("mode", mode, "consentVersion", "v1.0", "source", "SETTINGS"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.data.mode").value(mode));
+    }
+
+    private String newUser(String name) throws Exception {
+        String token = signIn(name);
+        consent(token, "ENABLED");
+        return token;
     }
 
     private String newUser() throws Exception {
@@ -181,16 +191,18 @@ class AiCoachIntegrationTests {
         return mvc.perform(request);
     }
 
-    private static Map<String, Object> ask(UUID key, String conversationId, String message) {
-        Map<String, Object> body = new HashMap<>();
-        body.put("clientRequestId", key.toString());
-        body.put("conversationId", conversationId);
-        body.put("message", message);
-        return body;
+    private String createConversation(String token, String title) throws Exception {
+        String created = body(call(post(CONVERSATIONS), token, Map.of("title", title, "requestedMode", "PERSONALIZED"))
+            .andExpect(status().isCreated()).andExpect(jsonPath("$.data.status").value("ACTIVE")));
+        return JsonPath.read(created, "$.data.id");
     }
 
     private ResultActions chat(String token, UUID key, String conversationId, String message) throws Exception {
-        return call(post(CHAT), token, ask(key, conversationId, message));
+        if (conversationId == null) {
+            conversationId = createConversation(token, com.viegym.backend.ai.entity.AiConversation.titleOf(message));
+        }
+        return call(post(CONVERSATIONS + "/{id}/messages", conversationId).header("Idempotency-Key", key.toString()),
+            token, Map.of("content", message));
     }
 
     private static String body(ResultActions result) throws Exception {
@@ -216,8 +228,8 @@ class AiCoachIntegrationTests {
     }
 
     private void addEntry(String token, String foodId, double servings) throws Exception {
-        call(post("/api/v1/meal-plans/entries"), token, Map.of("date", today().toString(), "mealType", "LUNCH",
-            "foodId", foodId, "servings", servings)).andExpect(status().isCreated());
+        call(post("/api/v1/meal-plans/{date}/entries", today()), token, Map.of("mealType", "LUNCH",
+            "foodId", foodId, "servingMultiplier", servings)).andExpect(status().isCreated());
     }
 
     /** Vector 768 chiều đã chuẩn hóa, các thành phần đầu cho trước. */
@@ -270,6 +282,39 @@ class AiCoachIntegrationTests {
     }
 
     // ---------- tests ----------
+
+    @Test
+    void consentChangesTakeEffectInExistingConversation() throws Exception {
+        String token = signIn("Test");
+        putProfile(token);
+        String created = body(call(post(CONVERSATIONS), token, Map.of("requestedMode", "PERSONALIZED"))
+            .andExpect(status().isCreated()).andExpect(jsonPath("$.data.mode").value("GENERAL_KNOWLEDGE")));
+        String id = JsonPath.read(created, "$.data.id");
+        call(post(CONVERSATIONS + "/{id}/messages", id), token, Map.of("content", "Xin chào"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.data.mode").value("GENERAL_KNOWLEDGE"))
+            .andExpect(jsonPath("$.data.correlationId").isNotEmpty());
+        assertThat(ai.calls.get(0).context().profile().status()).isEqualTo("NOT_SHARED");
+        consent(token, "ENABLED");
+        chat(token, UUID.randomUUID(), id, "Mục tiêu của tôi?").andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.mode").value("PERSONALIZED"));
+        assertThat(ai.calls.get(1).context().profile().status()).isEqualTo("READY");
+
+        consent(token, "DISABLED");
+        chat(token, UUID.randomUUID(), id, "Kiến thức chung").andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.mode").value("GENERAL_KNOWLEDGE"));
+        AiClient.Call last = ai.calls.get(2);
+        assertThat(last.history()).isEmpty();
+        assertThat(last.context().profile().status()).isEqualTo("NOT_SHARED");
+        assertThat(last.context().targets()).isNull();
+        assertThat(last.context().todayMealPlan()).isNull();
+        assertThat(last.context().recentWorkouts()).isEmpty();
+        assertThat(last.context().upcomingSchedules()).isEmpty();
+        call(get("/api/v1/ai/recommendations/daily"), token, null).andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.personalizationEnabled").value(false))
+            .andExpect(jsonPath("$.data.recommendations").isEmpty());
+        assertThat(count("select count(*) from ai_consent_histories where user_id=?::uuid", userId(token)))
+            .isEqualTo(2);
+    }
 
     // AI01 — context có đúng tổng thực đơn server tính; lưu câu hỏi + câu trả lời; tiêu đề từ câu đầu.
     @Test
@@ -359,8 +404,8 @@ class AiCoachIntegrationTests {
         call(get(CONVERSATIONS), a, null).andExpect(jsonPath("$.data.content", hasSize(0)));
         assertThat(ai.calls).isEmpty();
         assertThat(questions(a)).isZero();
-        mvc.perform(post(CHAT).contentType(MediaType.APPLICATION_JSON)
-            .content(JSON.writeValueAsString(ask(UUID.randomUUID(), null, "x")))).andExpect(status().isUnauthorized());
+        mvc.perform(post(CONVERSATIONS + "/{id}/messages", bConversation).contentType(MediaType.APPLICATION_JSON)
+            .content(JSON.writeValueAsString(Map.of("content", "x")))).andExpect(status().isUnauthorized());
     }
 
     // AI04 — gửi lại cùng key sau khi thành công: trả kết quả cũ, không gọi AI lần nữa, không trùng tin.
@@ -369,7 +414,8 @@ class AiCoachIntegrationTests {
         String token = newUser();
         UUID key = UUID.randomUUID();
         String first = body(chat(token, key, null, "Gợi ý bữa tối").andExpect(status().isOk()));
-        String second = body(chat(token, key, null, "Gợi ý bữa tối").andExpect(status().isOk()));
+        String conversationId = JsonPath.read(first, "$.data.conversation.id");
+        String second = body(chat(token, key, conversationId, "Gợi ý bữa tối").andExpect(status().isOk()));
 
         assertThat((String) JsonPath.read(second, "$.data.requestId")).isEqualTo(JsonPath.read(first, "$.data.requestId"));
         assertThat((String) JsonPath.read(second, "$.data.assistantMessage.id"))
@@ -378,7 +424,7 @@ class AiCoachIntegrationTests {
         assertThat(questions(token)).isEqualTo(1);
 
         // Cùng key, khác nội dung → 409, không ghi đè câu cũ.
-        chat(token, key, null, "Câu khác").andExpect(status().isConflict())
+        chat(token, key, conversationId, "Câu khác").andExpect(status().isConflict())
             .andExpect(jsonPath("$.code").value("CLIENT_REQUEST_ID_REUSED"));
         assertThat(questions(token)).isEqualTo(1);
     }
@@ -406,16 +452,16 @@ class AiCoachIntegrationTests {
         ai.behavior = c -> {
             throw new AiCallException(AiCallException.UPSTREAM);
         };
-        chat(token, key, null, "Tôi nên tập gì hôm nay?").andExpect(status().isBadGateway())
+        chat(token, key, conversationId, "Tôi nên tập gì hôm nay?").andExpect(status().isBadGateway())
             .andExpect(jsonPath("$.code").value("AI_UPSTREAM_ERROR"));
         ai.behavior = c -> {
             throw new AiCallException(AiCallException.EMPTY);
         };
-        chat(token, key, null, "Tôi nên tập gì hôm nay?").andExpect(status().isBadGateway())
+        chat(token, key, conversationId, "Tôi nên tập gì hôm nay?").andExpect(status().isBadGateway())
             .andExpect(jsonPath("$.code").value("AI_EMPTY_RESPONSE"));
 
         ai.behavior = FakeAiClient::ok;
-        chat(token, key, null, "Tôi nên tập gì hôm nay?").andExpect(status().isOk())
+        chat(token, key, conversationId, "Tôi nên tập gì hôm nay?").andExpect(status().isOk())
             .andExpect(jsonPath("$.data.status").value("SUCCEEDED"));
         assertThat(questions(token)).isEqualTo(1);
         assertThat(count("select attempt_count from ai_chat_requests where client_request_id = ?::uuid",
@@ -438,7 +484,7 @@ class AiCoachIntegrationTests {
         ai.behavior = FakeAiClient::ok;
         ai.calls.clear();
 
-        chat(token, key, null, "Câu treo").andExpect(status().isConflict())
+        chat(token, key, conversationId, "Câu treo").andExpect(status().isConflict())
             .andExpect(jsonPath("$.code").value("AI_REQUEST_IN_PROGRESS"));
         chat(token, UUID.randomUUID(), conversationId, "Câu khác cùng hội thoại").andExpect(status().isConflict())
             .andExpect(jsonPath("$.code").value("AI_REQUEST_IN_PROGRESS"));
@@ -475,11 +521,14 @@ class AiCoachIntegrationTests {
     void invalidInputIsRejectedBeforeProvider() throws Exception {
         String token = newUser();
         chat(token, UUID.randomUUID(), null, "x".repeat(2001)).andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.errors[?(@.field=='message')]").exists());
+            .andExpect(jsonPath("$.errors[?(@.field=='content')]").exists());
         chat(token, UUID.randomUUID(), null, "   ").andExpect(status().isBadRequest());
-        call(post(CHAT), token, Map.of("message", "thiếu key")).andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.errors[?(@.field=='clientRequestId')]").exists());
-        call(post(CHAT), token, "{\"clientRequestId\":\"abc\",\"message\":\"x\"}").andExpect(status().isBadRequest());
+        String path = CONVERSATIONS + "/" + createConversation(token, "Kiểm tra dữ liệu") + "/messages";
+        call(post(path), token, Map.of("clientRequestId", UUID.randomUUID())).andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.errors[?(@.field=='content')]").exists());
+        call(post(path), token, Map.of("clientRequestId", "abc", "content", "x")).andExpect(status().isBadRequest());
+        call(post(path).header("Idempotency-Key", UUID.randomUUID().toString()), token,
+            Map.of("clientRequestId", UUID.randomUUID(), "content", "x")).andExpect(status().isBadRequest());
         chat(token, UUID.randomUUID(), UUID.randomUUID().toString(), "hội thoại không tồn tại")
             .andExpect(status().isNotFound());
         assertThat(ai.calls).isEmpty();
@@ -657,7 +706,7 @@ class AiCoachIntegrationTests {
 
         ai.embedding = t -> vec(0, 0, 1);
         ai.behavior = FakeAiClient::ok;
-        String result = body(chat(token, key, null, "Cho tôi lời khuyên").andExpect(status().isOk()));
+        String result = body(chat(token, key, conversationId, "Cho tôi lời khuyên").andExpect(status().isOk()));
         assertThat(ai.calls.get(1).knowledge()).extracting(AiClient.KnowledgeItem::title)
             .containsExactly("Tài liệu test — Ngủ đủ giấc");
         assertThat(sources(JsonPath.read(result, "$.data.assistantMessage.id"))).extracting(r -> r.get("chunk_id"))

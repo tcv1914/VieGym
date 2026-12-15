@@ -48,6 +48,7 @@ class Insight {
     required this.refreshesLeft,
     required this.suggestionsLeft,
     required this.canSuggest,
+    this.personalizationEnabled = true,
   });
 
   factory Insight.fromJson(Map<String, dynamic> json) => Insight(
@@ -66,6 +67,7 @@ class Insight {
     refreshesLeft: (json['refreshesLeft'] as num?)?.toInt() ?? 0,
     suggestionsLeft: (json['suggestionsLeft'] as num?)?.toInt() ?? 0,
     canSuggest: json['canSuggest'] as bool? ?? false,
+    personalizationEnabled: json['personalizationEnabled'] as bool? ?? true,
   );
 
   final String domain;
@@ -78,6 +80,9 @@ class Insight {
   final int refreshesLeft;
   final int suggestionsLeft;
   final bool canSuggest;
+
+  /// false khi người dùng chưa đồng ý cá nhân hóa AI (docs/54 D9): hiện lời mời thay vì thẻ coach.
+  final bool personalizationEnabled;
 }
 
 enum ProgramEquipment {
