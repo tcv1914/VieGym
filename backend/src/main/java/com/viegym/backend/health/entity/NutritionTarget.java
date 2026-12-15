@@ -11,7 +11,10 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Mục tiêu hiện tại của user (BR-H03); chỉ đổi khi lưu hồ sơ (BR-H04). */
+/**
+ * database.md §5.2: một target hiện hành mỗi user (UNIQUE user_id). Chỉ ghi khi POST/PUT health profile có
+ * {@code calculationStatus=COMPLETE}; ghi cân nặng không đổi target.
+ */
 @Entity
 @Table(name = "nutrition_targets")
 public class NutritionTarget {
@@ -22,35 +25,26 @@ public class NutritionTarget {
     @Column(name = "user_id", nullable = false, updatable = false)
     private UUID userId;
 
-    @Column(nullable = false, precision = 5, scale = 2)
-    private BigDecimal bmi;
+    @Column(name = "health_profile_id", nullable = false)
+    private UUID healthProfileId;
 
-    @Column(name = "bmr_kcal", nullable = false, precision = 6, scale = 1)
-    private BigDecimal bmrKcal;
+    @Column(name = "calories_kcal", nullable = false, precision = 8, scale = 2)
+    private BigDecimal caloriesKcal;
 
-    @Column(name = "tdee_kcal", nullable = false, precision = 6, scale = 1)
-    private BigDecimal tdeeKcal;
-
-    @Column(name = "target_kcal", nullable = false, precision = 6, scale = 1)
-    private BigDecimal targetKcal;
-
-    @Column(name = "protein_g", nullable = false, precision = 5, scale = 1)
+    @Column(name = "protein_g", nullable = false, precision = 7, scale = 2)
     private BigDecimal proteinG;
 
-    @Column(name = "carbs_g", nullable = false, precision = 5, scale = 1)
+    @Column(name = "carbs_g", nullable = false, precision = 7, scale = 2)
     private BigDecimal carbsG;
 
-    @Column(name = "fat_g", nullable = false, precision = 5, scale = 1)
+    @Column(name = "fat_g", nullable = false, precision = 7, scale = 2)
     private BigDecimal fatG;
 
-    @Column(name = "kcal_floor_applied", nullable = false)
-    private boolean kcalFloorApplied;
+    @Column(name = "calculation_version", nullable = false, length = 30)
+    private String calculationVersion;
 
-    @Column(name = "formula_version", nullable = false, length = 20)
-    private String formulaVersion;
-
-    @Column(name = "calculated_at", nullable = false)
-    private Instant calculatedAt;
+    @Column(name = "effective_from", nullable = false)
+    private Instant effectiveFrom;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -66,34 +60,23 @@ public class NutritionTarget {
         this.createdAt = now;
     }
 
-    public void apply(HealthCalculator.Result result, Instant now) {
-        this.bmi = result.bmi();
-        this.bmrKcal = result.bmrKcal();
-        this.tdeeKcal = result.tdeeKcal();
-        this.targetKcal = result.targetKcal();
-        this.proteinG = result.proteinG();
-        this.carbsG = result.carbsG();
-        this.fatG = result.fatG();
-        this.kcalFloorApplied = result.kcalFloorApplied();
-        this.formulaVersion = HealthCalculator.FORMULA_VERSION;
-        this.calculatedAt = now;
+    public void apply(UUID healthProfileId, HealthCalculator.Target target, Instant now) {
+        this.healthProfileId = healthProfileId;
+        this.caloriesKcal = target.caloriesKcal();
+        this.proteinG = target.proteinG();
+        this.carbsG = target.carbsG();
+        this.fatG = target.fatG();
+        this.calculationVersion = HealthCalculator.CALCULATION_VERSION;
+        this.effectiveFrom = now;
         this.updatedAt = now;
     }
 
-    public BigDecimal getBmi() {
-        return bmi;
+    public UUID getUserId() {
+        return userId;
     }
 
-    public BigDecimal getBmrKcal() {
-        return bmrKcal;
-    }
-
-    public BigDecimal getTdeeKcal() {
-        return tdeeKcal;
-    }
-
-    public BigDecimal getTargetKcal() {
-        return targetKcal;
+    public BigDecimal getCaloriesKcal() {
+        return caloriesKcal;
     }
 
     public BigDecimal getProteinG() {
@@ -108,15 +91,11 @@ public class NutritionTarget {
         return fatG;
     }
 
-    public boolean isKcalFloorApplied() {
-        return kcalFloorApplied;
+    public String getCalculationVersion() {
+        return calculationVersion;
     }
 
-    public String getFormulaVersion() {
-        return formulaVersion;
-    }
-
-    public Instant getCalculatedAt() {
-        return calculatedAt;
+    public Instant getEffectiveFrom() {
+        return effectiveFrom;
     }
 }

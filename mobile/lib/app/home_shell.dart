@@ -7,9 +7,9 @@ import '../features/dashboard/application/dashboard_providers.dart';
 import '../features/dashboard/presentation/dashboard_page.dart';
 import '../features/exercise/presentation/equipment_selection_page.dart';
 import '../features/exercise/presentation/exercise_list_page.dart';
-import '../features/health/presentation/health_home_page.dart';
 import '../features/nutrition/food/presentation/food_list_page.dart';
 import '../features/nutrition/meal/presentation/meal_plan_page.dart';
+import '../features/profile/presentation/profile_page.dart';
 import '../features/workout/program/presentation/program_list_page.dart';
 import '../features/workout/schedule/presentation/schedule_week_page.dart';
 import 'home_tab.dart';
@@ -25,7 +25,7 @@ class HomeShell extends ConsumerWidget {
     (Icons.home_outlined, Icons.home_rounded, 'Tổng quan'),
     (Icons.fitness_center_outlined, Icons.fitness_center_rounded, 'Tập luyện'),
     (Icons.restaurant_outlined, Icons.restaurant_rounded, 'Dinh dưỡng'),
-    (Icons.monitor_heart_outlined, Icons.monitor_heart_rounded, 'Sức khỏe'),
+    (Icons.person_outline_rounded, Icons.person_rounded, 'Cá nhân'),
     (Icons.auto_awesome_outlined, Icons.auto_awesome_rounded, 'AI Coach'),
   ];
 
@@ -39,7 +39,7 @@ class HomeShell extends ConsumerWidget {
           (_) => const DashboardPage(),
           (_) => const _TrainingSection(),
           (_) => const _NutritionSection(),
-          (_) => const HealthHomePage(),
+          (_) => const ProfilePage(),
           (_) => const ConversationListPage(),
         ],
       ),

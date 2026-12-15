@@ -4,6 +4,7 @@ import com.viegym.backend.TestAccounts;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -71,7 +72,7 @@ class UserDayBoundaryIntegrationTests {
 
         mealPlan(token).andExpect(status().isOk()).andExpect(jsonPath("$.data.date").value(day.toString()));
         dashboard(token).andExpect(jsonPath("$.data.date").value(day.toString()));
-        weight(token, next).andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors[?(@.field=='logDate')]").exists());
+        weight(token, next).andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors[?(@.field=='loggedDate')]").exists());
         weight(token, day).andExpect(status().isCreated());
         schedule(token, workoutDay, day).andExpect(status().isCreated());
 
@@ -114,8 +115,8 @@ class UserDayBoundaryIntegrationTests {
     }
 
     private ResultActions weight(String token, LocalDate date) throws Exception {
-        return mvc.perform(post("/api/v1/weight-logs").header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
-            .contentType(MediaType.APPLICATION_JSON).content("{\"logDate\":\"%s\",\"weightKg\":65}".formatted(date)));
+        return mvc.perform(put("/api/v1/weight-logs/" + date).header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+            .contentType(MediaType.APPLICATION_JSON).content("{\"weightKg\":65}"));
     }
 
     private ResultActions schedule(String token, String dayId, LocalDate date) throws Exception {

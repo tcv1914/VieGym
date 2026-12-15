@@ -72,6 +72,26 @@ class AuthController extends AsyncNotifier<AuthState> {
     ));
   }
 
+  /// Cập nhật cờ onboarding/tên ngay trên máy sau khi POST /health/profile hoặc
+  /// PUT /users/me thành công, không cần gọi lại /users/me.
+  void updateUser({
+    String? fullName,
+    bool? hasHealthProfile,
+    bool? equipmentCompleted,
+  }) {
+    final current = state.value;
+    if (current is! Authenticated) return;
+    state = AsyncData(
+      Authenticated(
+        current.user.copyWith(
+          fullName: fullName,
+          hasHealthProfile: hasHealthProfile,
+          equipmentCompleted: equipmentCompleted,
+        ),
+      ),
+    );
+  }
+
   void retryRestore() => ref.invalidateSelf();
 }
 

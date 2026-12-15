@@ -1,7 +1,5 @@
 package com.viegym.backend.weight;
 
-import com.viegym.backend.TestAccounts;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -11,16 +9,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import com.viegym.backend.TestAccounts;
 import com.viegym.backend.TestcontainersConfiguration;
+import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.Callable;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
+import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -31,14 +26,16 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
-/** W01–W04 của plan/huong-dan-ngay-13.md §6 theo quy tắc docs ngày 2 (BR-WL01..02, BR-H02). */
+/** API_specs.md §3 weight-logs (docs/52 4A) trên PostgreSQL thật. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 class WeightLogIntegrationTests {
+    private static final String LOGS = "/api/v1/weight-logs";
     private static final String PASSWORD = "Matkhau123";
-    private static final ZoneId USER_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+    private static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
 
     @Autowired
     MockMvc mvc;
@@ -46,163 +43,168 @@ class WeightLogIntegrationTests {
     @Autowired
     JdbcTemplate jdbc;
 
-    // W01 — fixture plan: ngày 1 = 70, ngày 3 = 69,5, ngày 7 = 69,8; trả tăng dần theo ngày.
-    @Test
-    void fixtureIsListedAscendingByDate() throws Exception {
-        Account a = newAccount();
-        LocalDate today = today();
-        save(a, today, "69.8", null).andExpect(status().isCreated());
-        save(a, today.minusDays(6), "70", null).andExpect(status().isCreated())
-            .andExpect(jsonPath("$.data.weightKg").value(70.0));
-        save(a, today.minusDays(4), "69.5", "Sau khi ngủ dậy").andExpect(status().isCreated())
-            .andExpect(jsonPath("$.data.note").value("Sau khi ngủ dậy"));
-
-        list(a, null, null).andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.items.length()").value(3))
-            .andExpect(jsonPath("$.data.items[0].logDate").value(today.minusDays(6).toString()))
-            .andExpect(jsonPath("$.data.items[0].weightKg").value(70.0))
-            .andExpect(jsonPath("$.data.items[1].weightKg").value(69.5))
-            .andExpect(jsonPath("$.data.items[2].logDate").value(today.toString()))
-            .andExpect(jsonPath("$.data.items[2].weightKg").value(69.8))
-            .andExpect(jsonPath("$.data.items[0].userId").doesNotExist());
-    }
-
-    // BR-WL01 — cùng ngày thì ghi đè (200, cùng id), kể cả ghi chú.
-    @Test
-    void sameDateUpdatesExistingLog() throws Exception {
-        Account a = newAccount();
-        LocalDate day = today().minusDays(2);
-        String id = JsonPath.read(save(a, day, "65", "cũ").andExpect(status().isCreated())
-            .andReturn().getResponse().getContentAsString(), "$.data.id");
-        save(a, day, "64.6", null).andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.id").value(id))
-            .andExpect(jsonPath("$.data.weightKg").value(64.6))
-            .andExpect(jsonPath("$.data.note").doesNotExist());
-        assertThat(jdbc.queryForObject("select count(*) from weight_logs where user_id = ?", Integer.class, a.id))
-            .isEqualTo(1);
+    private static LocalDate today() {
+        return LocalDate.now(ZONE);
     }
 
     @Test
-    void concurrentSameDateSavesKeepOneRow() throws Exception {
+    void putLatestDateCreatesThenUpdatesAndRecalculatesMetricsButNotTarget() throws Exception {
+        Account a = newAccountWithProfile();
+        LocalDate yesterday = today().minusDays(1);
+        // Profile onboarding đã ghi log hôm nay (70.2). Ghi đè hôm nay → ngày mới nhất → metric tính lại.
+        // 80 kg: BMI 80 / 2.975625 = 26.885… → 26.89; BMR 800 + 1078.125 − 140 + 5 = 1743.125 → 1743.13;
+        // TDEE 2701.84375 → 2701.84.
+        weight(a, today(), "{\"weightKg\":80,\"note\":\" Buổi sáng \"}")
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.weightLog.loggedDate").value(today().toString()))
+            .andExpect(jsonPath("$.data.weightLog.weightKg").value(80.0))
+            .andExpect(jsonPath("$.data.weightLog.note").value("Buổi sáng"))
+            .andExpect(jsonPath("$.data.metricsUpdated").value(true))
+            .andExpect(jsonPath("$.data.metrics.bmi").value(26.89))
+            .andExpect(jsonPath("$.data.metrics.bmrKcal").value(1743.13))
+            .andExpect(jsonPath("$.data.metrics.tdeeKcal").value(2701.84))
+            .andExpect(jsonPath("$.data.nutritionTargetChanged").value(false));
+        profile(a).andExpect(jsonPath("$.data.profile.currentWeightKg").value(80.0))
+            .andExpect(jsonPath("$.data.metrics.bmi").value(26.89))
+            // Target giữ nguyên giá trị lúc onboarding (70.2 kg).
+            .andExpect(jsonPath("$.data.nutritionTarget.proteinG").value(140.4))
+            .andExpect(jsonPath("$.data.nutritionTarget.caloriesKcal").value(2849.94));
+
+        // Retry cùng payload: 200, không đổi gì (updated_at giữ nguyên).
+        Timestamp before = updatedAt(a, today());
+        weight(a, today(), "{\"weightKg\":80,\"note\":\"Buổi sáng\"}").andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.weightLog.weightKg").value(80.0));
+        assertThat(updatedAt(a, today())).isEqualTo(before);
+        assertThat(count(a)).isEqualTo(1);
+
+        // Ngày cũ hơn: tạo mới (201) nhưng không đụng metric hiện tại.
+        weight(a, yesterday, "{\"weightKg\":60}")
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.data.weightLog.loggedDate").value(yesterday.toString()))
+            .andExpect(jsonPath("$.data.metricsUpdated").value(false))
+            .andExpect(jsonPath("$.data.metrics").value(Matchers.nullValue()))
+            .andExpect(jsonPath("$.data.nutritionTargetChanged").value(false));
+        weight(a, yesterday, "{\"weightKg\":61}").andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.metricsUpdated").value(false));
+        profile(a).andExpect(jsonPath("$.data.profile.currentWeightKg").value(80.0))
+            .andExpect(jsonPath("$.data.metrics.bmi").value(26.89));
+    }
+
+    @Test
+    void futureDateAndBadBodyAreRejected() throws Exception {
+        Account a = newAccountWithProfile();
+        weight(a, today().plusDays(1), "{\"weightKg\":70}").andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+            .andExpect(jsonPath("$.errors[?(@.field=='loggedDate')]").exists());
+        weight(a, today(), "{\"weightKg\":300.01}").andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.errors[?(@.field=='weightKg')]").exists());
+        weight(a, today(), "{}").andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.errors[?(@.field=='weightKg')]").exists());
+        assertThat(count(a)).isEqualTo(1);
+    }
+
+    @Test
+    void withoutHealthProfileLogIsSavedWithoutMetrics() throws Exception {
         Account a = newAccount();
-        LocalDate day = today();
-        CountDownLatch start = new CountDownLatch(1);
-        ExecutorService pool = Executors.newFixedThreadPool(2);
-        try {
-            Callable<Integer> call = () -> {
-                start.await();
-                return save(a, day, "66", null).andReturn().getResponse().getStatus();
-            };
-            List<Future<Integer>> results = List.of(pool.submit(call), pool.submit(call));
-            start.countDown();
-            assertThat(List.of(results.get(0).get(), results.get(1).get())).containsExactlyInAnyOrder(201, 200);
-        } finally {
-            pool.shutdown();
+        weight(a, today(), "{\"weightKg\":70}").andExpect(status().isCreated())
+            .andExpect(jsonPath("$.data.metricsUpdated").value(false))
+            .andExpect(jsonPath("$.data.metrics").value(Matchers.nullValue()));
+    }
+
+    @Test
+    void listIsPagedAndSortedByLoggedDate() throws Exception {
+        Account a = newAccount();
+        for (int i = 0; i < 5; i++) {
+            weight(a, today().minusDays(i), "{\"weightKg\":%d}".formatted(70 + i)).andExpect(status().isCreated());
         }
-        assertThat(jdbc.queryForObject("select count(*) from weight_logs where user_id = ?", Integer.class, a.id))
-            .isEqualTo(1);
+        call(get(LOGS).param("size", "2"), a.access, null).andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.content.length()").value(2))
+            .andExpect(jsonPath("$.data.content[0].loggedDate").value(today().toString()))
+            .andExpect(jsonPath("$.data.content[1].loggedDate").value(today().minusDays(1).toString()))
+            .andExpect(jsonPath("$.data.page").value(0))
+            .andExpect(jsonPath("$.data.size").value(2))
+            .andExpect(jsonPath("$.data.totalElements").value(5))
+            .andExpect(jsonPath("$.data.totalPages").value(3))
+            .andExpect(jsonPath("$.data.hasNext").value(true));
+        call(get(LOGS).param("from", today().minusDays(3).toString()).param("to", today().minusDays(1).toString())
+                .param("sort", "loggedDate,asc").param("page", "1").param("size", "2"), a.access, null)
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.content.length()").value(1))
+            .andExpect(jsonPath("$.data.content[0].loggedDate").value(today().minusDays(1).toString()))
+            .andExpect(jsonPath("$.data.totalElements").value(3))
+            .andExpect(jsonPath("$.data.hasNext").value(false));
+        call(get(LOGS).param("sort", "weightKg,desc"), a.access, null).andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.errors[?(@.field=='sort')]").exists());
     }
 
-    // BR-WL02 + khoảng hợp lệ docs/03.
     @Test
-    void invalidInputIsRejected() throws Exception {
+    void trendNeedsTwoPointsAndFollowsWindow() throws Exception {
         Account a = newAccount();
-        LocalDate today = today();
-        save(a, today.plusDays(1), "65", null).andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.errors[?(@.field=='logDate')]").exists());
-        for (String weight : List.of("29.9", "300.1", "64.65", "0")) {
-            save(a, today, weight, null).andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors[?(@.field=='weightKg')]").exists());
-        }
-        save(a, today, "65", "x".repeat(501)).andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.errors[?(@.field=='note')]").exists());
-        mvc.perform(post("/api/v1/weight-logs").header(HttpHeaders.AUTHORIZATION, "Bearer " + a.access)
-                .contentType(MediaType.APPLICATION_JSON).content("{\"weightKg\":65}"))
-            .andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors[?(@.field=='logDate')]").exists());
-        save(a, today, "30", null).andExpect(status().isCreated());
-        save(a, today.minusDays(1), "300", null).andExpect(status().isCreated());
+        trend(a, null).andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.days").value(30))
+            .andExpect(jsonPath("$.data.from").value(today().minusDays(29).toString()))
+            .andExpect(jsonPath("$.data.to").value(today().toString()))
+            .andExpect(jsonPath("$.data.sufficientData").value(false))
+            .andExpect(jsonPath("$.data.changeKg").value(Matchers.nullValue()))
+            .andExpect(jsonPath("$.data.direction").value(Matchers.nullValue()))
+            .andExpect(jsonPath("$.data.points.length()").value(0));
+
+        weight(a, today().minusDays(20), "{\"weightKg\":71.5}").andExpect(status().isCreated());
+        trend(a, 30).andExpect(jsonPath("$.data.sufficientData").value(false))
+            .andExpect(jsonPath("$.data.startWeightKg").value(71.5))
+            .andExpect(jsonPath("$.data.currentWeightKg").value(71.5))
+            .andExpect(jsonPath("$.data.changeKg").value(Matchers.nullValue()))
+            .andExpect(jsonPath("$.data.direction").value(Matchers.nullValue()));
+
+        weight(a, today(), "{\"weightKg\":70.2}").andExpect(status().isCreated());
+        weight(a, today().minusDays(40), "{\"weightKg\":90}").andExpect(status().isCreated());
+        trend(a, 30).andExpect(jsonPath("$.data.sufficientData").value(true))
+            .andExpect(jsonPath("$.data.startWeightKg").value(71.5))
+            .andExpect(jsonPath("$.data.currentWeightKg").value(70.2))
+            .andExpect(jsonPath("$.data.changeKg").value(-1.3))
+            .andExpect(jsonPath("$.data.direction").value("DOWN"))
+            .andExpect(jsonPath("$.data.points.length()").value(2))
+            .andExpect(jsonPath("$.data.points[0].date").value(today().minusDays(20).toString()))
+            .andExpect(jsonPath("$.data.points[1].weightKg").value(70.2));
+        // Cửa sổ 7 ngày chỉ còn 1 điểm.
+        trend(a, 7).andExpect(jsonPath("$.data.from").value(today().minusDays(6).toString()))
+            .andExpect(jsonPath("$.data.sufficientData").value(false));
+        weight(a, today().minusDays(3), "{\"weightKg\":70.2}").andExpect(status().isCreated());
+        trend(a, 7).andExpect(jsonPath("$.data.changeKg").value(0.0))
+            .andExpect(jsonPath("$.data.direction").value("STABLE"));
+        weight(a, today().minusDays(3), "{\"weightKg\":69}").andExpect(status().isOk());
+        trend(a, 14).andExpect(jsonPath("$.data.direction").value("UP"));
+        trend(a, 10).andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors[?(@.field=='days')]").exists());
     }
 
     @Test
-    void rangeIsValidatedAndDefaultsToNinetyDays() throws Exception {
-        Account a = newAccount();
-        LocalDate today = today();
-        save(a, today.minusDays(89), "70", null).andExpect(status().isCreated());
-        save(a, today.minusDays(90), "71", null).andExpect(status().isCreated());
-
-        list(a, null, null).andExpect(jsonPath("$.data.items.length()").value(1))
-            .andExpect(jsonPath("$.data.items[0].weightKg").value(70.0));
-        list(a, today.minusDays(365).toString(), today.toString()).andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.items.length()").value(2));
-        list(a, today.minusDays(366).toString(), today.toString()).andExpect(status().isBadRequest());
-        list(a, today.toString(), today.minusDays(1).toString()).andExpect(status().isBadRequest());
-        list(a, "2026-13-01", null).andExpect(status().isBadRequest());
+    void deletingLatestLogResyncsProfileFromPreviousLog() throws Exception {
+        Account a = newAccountWithProfile();
+        weight(a, today().minusDays(2), "{\"weightKg\":75}").andExpect(status().isCreated());
+        call(delete(LOGS + "/" + today()), a.access, null).andExpect(status().isNoContent());
+        profile(a).andExpect(jsonPath("$.data.profile.currentWeightKg").value(75.0));
+        call(delete(LOGS + "/" + today()), a.access, null).andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.code").value("NOT_FOUND"));
+        // Xóa log cuối cùng: profile giữ cân nặng hiện có.
+        call(delete(LOGS + "/" + today().minusDays(2)), a.access, null).andExpect(status().isNoContent());
+        profile(a).andExpect(jsonPath("$.data.profile.currentWeightKg").value(75.0));
     }
 
-    // W04 — B không xem/xóa được bản ghi của A; không có endpoint nhận userId.
     @Test
-    void otherUsersLogsAreInvisible() throws Exception {
+    void usersOnlySeeTheirOwnLogsAndOldPostIsGone() throws Exception {
         Account a = newAccount();
         Account b = newAccount();
-        String id = JsonPath.read(save(a, today(), "65", null).andReturn().getResponse().getContentAsString(), "$.data.id");
-
-        list(b, null, null).andExpect(jsonPath("$.data.items.length()").value(0));
-        mvc.perform(delete("/api/v1/weight-logs/" + id).header(HttpHeaders.AUTHORIZATION, "Bearer " + b.access))
-            .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("NOT_FOUND"));
-        // userId lạ trong body bị bỏ qua: vẫn ghi cho B.
-        mvc.perform(post("/api/v1/weight-logs").header(HttpHeaders.AUTHORIZATION, "Bearer " + b.access)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"userId\":\"%s\",\"logDate\":\"%s\",\"weightKg\":80}".formatted(a.id, today())))
-            .andExpect(status().isCreated());
-        list(a, null, null).andExpect(jsonPath("$.data.items.length()").value(1))
-            .andExpect(jsonPath("$.data.items[0].weightKg").value(65.0));
-        mvc.perform(get("/api/v1/weight-logs")).andExpect(status().isUnauthorized());
+        weight(a, today(), "{\"weightKg\":70}").andExpect(status().isCreated());
+        call(get(LOGS), b.access, null).andExpect(jsonPath("$.data.totalElements").value(0));
+        call(delete(LOGS + "/" + today()), b.access, null).andExpect(status().isNotFound());
+        call(post(LOGS), a.access, "{\"logDate\":\"%s\",\"weightKg\":65}".formatted(today()))
+            .andExpect(status().is4xxClientError());
+        assertThat(count(a)).isEqualTo(1);
     }
 
-    @Test
-    void deleteRemovesOwnLog() throws Exception {
-        Account a = newAccount();
-        String id = JsonPath.read(save(a, today(), "65", null).andReturn().getResponse().getContentAsString(), "$.data.id");
-        deleteLog(a, id).andExpect(status().isNoContent());
-        deleteLog(a, id).andExpect(status().isNotFound());
-        deleteLog(a, "not-a-uuid").andExpect(status().isBadRequest());
-        list(a, null, null).andExpect(jsonPath("$.data.items.length()").value(0));
-    }
+    // ---------- helpers ----------
 
-    // W02/W03 theo BR-H02: ghi/xóa cân nặng không đổi hồ sơ hay mục tiêu; dashboard thấy bản ghi mới nhất.
-    @Test
-    void logsDoNotChangeProfileAndDashboardShowsLatest() throws Exception {
-        Account a = newAccount();
-        LocalDate today = today();
-        mvc.perform(put("/api/v1/health-profile/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + a.access)
-                .contentType(MediaType.APPLICATION_JSON).content("""
-                    {"sex":"MALE","dateOfBirth":"%s","heightCm":170,"weightKg":65,
-                     "activityLevel":"MODERATE","goal":"GAIN_MUSCLE"}
-                    """.formatted(today.minusYears(22))))
-            .andExpect(status().isOk());
-        dashboard(a).andExpect(jsonPath("$.data.health.latestWeightLog").doesNotExist());
-
-        String latestId = JsonPath.read(save(a, today, "63", null).andReturn().getResponse().getContentAsString(),
-            "$.data.id");
-        // Sửa một ngày cũ sau đó: "mới nhất" vẫn theo ngày đo, không theo thời điểm ghi.
-        save(a, today.minusDays(3), "64", null).andExpect(status().isCreated());
-        dashboard(a).andExpect(jsonPath("$.data.health.weightKg").value(65.0))
-            .andExpect(jsonPath("$.data.health.latestWeightLog.logDate").value(today.toString()))
-            .andExpect(jsonPath("$.data.health.latestWeightLog.weightKg").value(63.0));
-        mvc.perform(get("/api/v1/health-profile/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + a.access))
-            .andExpect(jsonPath("$.data.profile.weightKg").value(65.0))
-            .andExpect(jsonPath("$.data.targets.targetKcal").value(2791.6));
-
-        deleteLog(a, latestId).andExpect(status().isNoContent());
-        dashboard(a).andExpect(jsonPath("$.data.health.latestWeightLog.weightKg").value(64.0))
-            .andExpect(jsonPath("$.data.health.weightKg").value(65.0));
-    }
-
-    private record Account(String email, UUID id, String access) {
-    }
-
-    private static LocalDate today() {
-        return LocalDate.now(USER_ZONE);
+    private record Account(UUID id, String access) {
     }
 
     private Account newAccount() throws Exception {
@@ -211,32 +213,46 @@ class WeightLogIntegrationTests {
         String body = mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"%s\",\"password\":\"%s\"}".formatted(email, PASSWORD)))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        return new Account(email, UUID.fromString(JsonPath.read(body, "$.data.user.id")), JsonPath.read(body, "$.data.accessToken"));
+        return new Account(UUID.fromString(JsonPath.read(body, "$.data.user.id")),
+            JsonPath.read(body, "$.data.accessToken"));
     }
 
-    private ResultActions save(Account a, LocalDate date, String weight, String note) throws Exception {
-        String noteJson = note == null ? "" : ",\"note\":\"%s\"".formatted(note);
-        return mvc.perform(post("/api/v1/weight-logs").header(HttpHeaders.AUTHORIZATION, "Bearer " + a.access)
-            .contentType(MediaType.APPLICATION_JSON)
-            .content("{\"logDate\":\"%s\",\"weightKg\":%s%s}".formatted(date, weight, noteJson)));
+    /** Ví dụ API_specs: MALE 28 tuổi, 172.5 cm, 70.2 kg, MODERATE, GAIN_MUSCLE; log hôm nay 70.2. */
+    private Account newAccountWithProfile() throws Exception {
+        Account a = newAccount();
+        call(post("/api/v1/health/profile"), a.access, """
+            {"dateOfBirth":"%s","gender":"MALE","calculationSex":"MALE","heightCm":172.5,"currentWeightKg":70.2,
+             "activityLevel":"MODERATE","fitnessGoal":"GAIN_MUSCLE","trainingExperience":"INTERMEDIATE"}
+            """.formatted(today().minusYears(28))).andExpect(status().isCreated());
+        return a;
     }
 
-    private ResultActions list(Account a, String from, String to) throws Exception {
-        var request = get("/api/v1/weight-logs").header(HttpHeaders.AUTHORIZATION, "Bearer " + a.access);
-        if (from != null) {
-            request.param("from", from);
-        }
-        if (to != null) {
-            request.param("to", to);
+    private ResultActions weight(Account a, LocalDate date, String json) throws Exception {
+        return call(put(LOGS + "/" + date), a.access, json);
+    }
+
+    private ResultActions trend(Account a, Integer days) throws Exception {
+        return call(get(LOGS + "/trend" + (days == null ? "" : "?days=" + days)), a.access, null);
+    }
+
+    private ResultActions profile(Account a) throws Exception {
+        return call(get("/api/v1/health/profile"), a.access, null).andExpect(status().isOk());
+    }
+
+    private Timestamp updatedAt(Account a, LocalDate date) {
+        return jdbc.queryForObject("select updated_at from weight_logs where user_id = ? and logged_date = ?",
+            Timestamp.class, a.id, date);
+    }
+
+    private int count(Account a) {
+        return jdbc.queryForObject("select count(*) from weight_logs where user_id = ?", Integer.class, a.id);
+    }
+
+    private ResultActions call(MockHttpServletRequestBuilder request, String access, String json) throws Exception {
+        request.header(HttpHeaders.AUTHORIZATION, "Bearer " + access);
+        if (json != null) {
+            request.contentType(MediaType.APPLICATION_JSON).content(json);
         }
         return mvc.perform(request);
-    }
-
-    private ResultActions deleteLog(Account a, String id) throws Exception {
-        return mvc.perform(delete("/api/v1/weight-logs/" + id).header(HttpHeaders.AUTHORIZATION, "Bearer " + a.access));
-    }
-
-    private ResultActions dashboard(Account a) throws Exception {
-        return mvc.perform(get("/api/v1/dashboard").header(HttpHeaders.AUTHORIZATION, "Bearer " + a.access));
     }
 }

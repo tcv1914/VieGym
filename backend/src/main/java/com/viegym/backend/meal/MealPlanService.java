@@ -202,12 +202,12 @@ public class MealPlanService {
         Nutrients eatenRemaining = null;
         Instant calculatedAt = null;
         if (target != null) {
-            MealNutrition t = new MealNutrition(target.getTargetKcal(), target.getProteinG(), target.getCarbsG(),
+            MealNutrition t = new MealNutrition(target.getCaloriesKcal(), target.getProteinG(), target.getCarbsG(),
                 target.getFatG());
             targets = t.rounded();
             remaining = total.remainingOf(t).rounded();
             eatenRemaining = eatenTotal.remainingOf(t).rounded();
-            calculatedAt = target.getCalculatedAt();
+            calculatedAt = target.getEffectiveFrom();
         }
         return new MealPlanView(date, entries.size(), meals, mealTotals, total.rounded(), targets, remaining,
             calculatedAt, eatenTotal.rounded(), eatenRemaining);

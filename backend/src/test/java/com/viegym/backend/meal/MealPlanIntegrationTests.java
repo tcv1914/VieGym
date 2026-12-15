@@ -1,6 +1,7 @@
 package com.viegym.backend.meal;
 
 import com.viegym.backend.TestAccounts;
+import com.viegym.backend.TestHealth;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
@@ -169,11 +170,14 @@ class MealPlanIntegrationTests {
     }
 
     private void putProfile(String token, String weightKg) throws Exception {
-        String profile = """
-            {"sex":"MALE","dateOfBirth":"%s","heightCm":170,"weightKg":%s,
-             "activityLevel":"MODERATE","goal":"MAINTAIN"}
-            """.formatted(today().minusYears(22), weightKg);
-        call(put("/api/v1/health-profile/me"), token, profile).andExpect(status().isOk());
+        call(post(TestHealth.PROFILE), token, TestHealth.create(today().minusYears(22), weightKg, "MAINTAIN_WEIGHT"))
+            .andExpect(status().isCreated());
+    }
+
+    /** Target chỉ đổi qua PUT health profile (ghi cân nặng không đổi target). */
+    private void changeGoal(String token, String fitnessGoal) throws Exception {
+        call(put(TestHealth.PROFILE), token, TestHealth.update(today().minusYears(22), fitnessGoal))
+            .andExpect(status().isOk());
     }
 
     // M01, A1, BR-N06 — fixture thêm/sửa/xóa khớp số cố định; thực đơn còn lại sau khi xóa.
@@ -414,7 +418,7 @@ class MealPlanIntegrationTests {
             .andExpect(jsonPath("$.data.remaining.kcal").value(target - 4000.0));
         assertThat(target - 4000.0).isNegative();
 
-        putProfile(token, "80");
+        changeGoal(token, "GAIN_WEIGHT");
         String after = body(getPlan(token, yesterday));
         assertThat(((Number) JsonPath.read(after, "$.data.targets.kcal")).doubleValue()).isGreaterThan(target);
         assertThat(((Number) JsonPath.read(after, "$.data.totals.kcal")).doubleValue()).isEqualTo(200.0);

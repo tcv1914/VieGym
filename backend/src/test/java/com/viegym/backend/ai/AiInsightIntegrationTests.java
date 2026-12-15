@@ -1,8 +1,10 @@
 package com.viegym.backend.ai;
 
 import com.viegym.backend.TestAccounts;
+import com.viegym.backend.TestHealth;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -171,11 +173,8 @@ class AiInsightIntegrationTests {
 
     private String userWithProfile() throws Exception {
         String token = newUser();
-        String profile = """
-            {"sex":"MALE","dateOfBirth":"%s","heightCm":170,"weightKg":65,
-             "activityLevel":"MODERATE","goal":"MAINTAIN"}
-            """.formatted(today().minusYears(25));
-        call(put("/api/v1/health-profile/me"), token, profile).andExpect(status().isOk());
+        call(post(TestHealth.PROFILE), token, TestHealth.create(today().minusYears(25), "65", "MAINTAIN_WEIGHT"))
+            .andExpect(status().isCreated());
         return token;
     }
 
@@ -258,7 +257,7 @@ class AiInsightIntegrationTests {
     }
 
     private void addWeight(String token, LocalDate date, String kg) throws Exception {
-        call(post("/api/v1/weight-logs"), token, Map.of("logDate", date.toString(), "weightKg", kg))
+        call(put("/api/v1/weight-logs/" + date), token, Map.of("weightKg", kg))
             .andExpect(status().is2xxSuccessful());
     }
 
@@ -296,6 +295,8 @@ class AiInsightIntegrationTests {
     @Test
     void healthWithoutDataDoesNotCallAi() throws Exception {
         String token = userWithProfile();
+        // POST /health/profile tạo sẵn weight log hôm nay (đợt 4A); xóa để đúng là "chưa có dữ liệu".
+        call(delete("/api/v1/weight-logs/" + today()), token, null).andExpect(status().isNoContent());
         call(get(HEALTH), token, null).andExpect(status().isOk())
             .andExpect(jsonPath("$.data.domain").value("HEALTH"))
             .andExpect(jsonPath("$.data.hasActivePlan").value(false))

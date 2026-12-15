@@ -1,7 +1,8 @@
 package com.viegym.backend.health.entity;
 
-public enum Goal {
+public enum FitnessGoal {
     LOSE_WEIGHT,
-    MAINTAIN,
+    MAINTAIN_WEIGHT,
+    GAIN_WEIGHT,
     GAIN_MUSCLE
 }

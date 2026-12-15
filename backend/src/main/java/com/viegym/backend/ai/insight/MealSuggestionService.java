@@ -185,7 +185,7 @@ public class MealSuggestionService {
             shares.put(t, share(t, fourMeals));
         }
         BigDecimal shareSum = shares.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
-        MealNutrition daily = new MealNutrition(target.getTargetKcal(), target.getProteinG(), target.getCarbsG(),
+        MealNutrition daily = new MealNutrition(target.getCaloriesKcal(), target.getProteinG(), target.getCarbsG(),
             target.getFatG());
         MealNutrition goal = scale(daily, shareSum);
 

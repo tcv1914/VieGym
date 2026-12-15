@@ -1,212 +1,183 @@
 import '../../../core/format/date_format.dart';
 import '../../health/data/health_models.dart';
-import '../../nutrition/meal/data/meal_models.dart';
-import '../../workout/calendar/data/calendar_models.dart';
-import '../../workout/schedule/data/schedule_models.dart';
 
-double? _numOrNull(Object? v) => v == null ? null : (v as num).toDouble();
+/// Mã `missingData` (docs/52 D6).
+abstract final class MissingData {
+  static const healthProfile = 'HEALTH_PROFILE';
+  static const mealPlan = 'MEAL_PLAN';
+  static const workoutSchedule = 'WORKOUT_SCHEDULE';
+}
 
-Goal? _goal(Object? api) => api == null
-    ? null
-    : Goal.values.firstWhere(
-        (g) => g.api == api,
-        orElse: () => throw FormatException('Mục tiêu không hỗ trợ: $api'),
+/// Bộ chất dinh dưỡng trong khối `nutrition` (target/consumed/remaining). Tên trường như
+/// `nutritionTarget` của §3: `caloriesKcal`, `proteinG`, `carbsG`, `fatG` (nhận thêm `kcal`).
+class DashboardMacros {
+  const DashboardMacros({
+    required this.caloriesKcal,
+    required this.proteinG,
+    required this.carbsG,
+    required this.fatG,
+  });
+
+  static DashboardMacros? tryFromJson(Object? json) {
+    if (json is! Map<String, dynamic> || json.isEmpty) return null;
+    return DashboardMacros(
+      caloriesKcal: numOrNull(json['caloriesKcal'] ?? json['kcal']) ?? 0,
+      proteinG: numOrNull(json['proteinG']) ?? 0,
+      carbsG: numOrNull(json['carbsG']) ?? 0,
+      fatG: numOrNull(json['fatG']) ?? 0,
+    );
+  }
+
+  final double caloriesKcal;
+  final double proteinG;
+  final double carbsG;
+  final double fatG;
+}
+
+class DashboardNutrition {
+  const DashboardNutrition({
+    this.target,
+    this.consumed,
+    this.remaining,
+    this.hasMealPlan = false,
+  });
+
+  factory DashboardNutrition.fromJson(Map<String, dynamic>? json) =>
+      DashboardNutrition(
+        target: DashboardMacros.tryFromJson(json?['target']),
+        consumed: DashboardMacros.tryFromJson(json?['consumed']),
+        remaining: DashboardMacros.tryFromJson(json?['remaining']),
+        hasMealPlan: json?['hasMealPlan'] as bool? ?? false,
       );
 
-/// GET /dashboard (docs/05 §11, docs/25). Mọi khối luôn có; thiếu dữ liệu → null/0/rỗng.
+  final DashboardMacros? target;
+  final DashboardMacros? consumed;
+  final DashboardMacros? remaining;
+  final bool hasMealPlan;
+}
+
+/// Một buổi tập trong `workout.today` / `workout.next`. Backend chưa chốt trường, nên đọc
+/// mềm: tên = `title`/`name`/`programName`.
+class DashboardWorkoutItem {
+  const DashboardWorkoutItem({
+    required this.title,
+    this.date,
+    this.startTime,
+    this.status,
+  });
+
+  factory DashboardWorkoutItem.fromJson(Map<String, dynamic> json) {
+    final date = (json['scheduledDate'] ?? json['date']) as String?;
+    return DashboardWorkoutItem(
+      title:
+          (json['title'] ?? json['name'] ?? json['programName'] ?? 'Buổi tập')
+              as String,
+      date: date == null ? null : parseIsoDate(date.substring(0, 10)),
+      startTime: json['startTime'] as String?,
+      status: json['status'] as String?,
+    );
+  }
+
+  final String title;
+  final DateTime? date;
+  final String? startTime;
+  final String? status;
+}
+
+class DashboardCompletion {
+  const DashboardCompletion({
+    this.scheduledEligible = 0,
+    this.completedEligible = 0,
+    this.rate,
+  });
+
+  factory DashboardCompletion.fromJson(Map<String, dynamic>? json) =>
+      DashboardCompletion(
+        scheduledEligible: (json?['scheduledEligible'] as num?)?.toInt() ?? 0,
+        completedEligible: (json?['completedEligible'] as num?)?.toInt() ?? 0,
+        rate: numOrNull(json?['rate']),
+      );
+
+  final int scheduledEligible;
+  final int completedEligible;
+
+  /// null khi mẫu số = 0: hiển thị "—", không đổi thành 0%.
+  final double? rate;
+}
+
+class DashboardWorkout {
+  const DashboardWorkout({
+    this.today = const [],
+    this.next,
+    this.completion = const DashboardCompletion(),
+  });
+
+  factory DashboardWorkout.fromJson(Map<String, dynamic>? json) {
+    final next = json?['next'];
+    return DashboardWorkout(
+      today: [
+        for (final e in (json?['today'] as List? ?? const []))
+          DashboardWorkoutItem.fromJson(e as Map<String, dynamic>),
+      ],
+      next: next is Map<String, dynamic>
+          ? DashboardWorkoutItem.fromJson(next)
+          : null,
+      completion: DashboardCompletion.fromJson(
+        json?['completion'] as Map<String, dynamic>?,
+      ),
+    );
+  }
+
+  final List<DashboardWorkoutItem> today;
+  final DashboardWorkoutItem? next;
+  final DashboardCompletion completion;
+}
+
+class DashboardBody {
+  const DashboardBody({this.currentWeightKg, this.bmi, this.trend});
+
+  factory DashboardBody.fromJson(Map<String, dynamic>? json) => DashboardBody(
+    currentWeightKg: numOrNull(json?['currentWeightKg']),
+    bmi: numOrNull(json?['bmi']),
+    trend: json?['trend'] as String?,
+  );
+
+  final double? currentWeightKg;
+  final double? bmi;
+
+  /// UP | DOWN | FLAT hoặc null.
+  final String? trend;
+}
+
+/// `GET /dashboard` (API_specs.md dòng 927–968). Mọi giá trị là kết quả của backend.
 class Dashboard {
   const Dashboard({
     required this.date,
-    required this.timezone,
-    required this.health,
     required this.nutrition,
-    required this.training,
-    required this.generatedAt,
+    required this.workout,
+    required this.body,
+    required this.missingData,
   });
 
   factory Dashboard.fromJson(Map<String, dynamic> json) => Dashboard(
     date: parseIsoDate(json['date'] as String),
-    timezone: json['timezone'] as String,
-    health: DashboardHealth.fromJson(json['health'] as Map<String, dynamic>),
     nutrition: DashboardNutrition.fromJson(
-      json['nutrition'] as Map<String, dynamic>,
+      json['nutrition'] as Map<String, dynamic>?,
     ),
-    training: DashboardTraining.fromJson(
-      json['training'] as Map<String, dynamic>,
+    workout: DashboardWorkout.fromJson(
+      json['workout'] as Map<String, dynamic>?,
     ),
-    generatedAt: DateTime.parse(json['generatedAt'] as String).toLocal(),
+    body: DashboardBody.fromJson(json['body'] as Map<String, dynamic>?),
+    missingData: [
+      for (final m in (json['missingData'] as List? ?? const [])) m as String,
+    ],
   );
 
   final DateTime date;
-  final String timezone;
-  final DashboardHealth health;
   final DashboardNutrition nutrition;
-  final DashboardTraining training;
-  final DateTime generatedAt;
-}
+  final DashboardWorkout workout;
+  final DashboardBody body;
+  final List<String> missingData;
 
-class DashboardHealth {
-  const DashboardHealth({
-    required this.hasProfile,
-    this.weightKg,
-    this.heightCm,
-    this.bmi,
-    this.goal,
-    this.latestWeightDate,
-    this.latestWeightKg,
-  });
-
-  factory DashboardHealth.fromJson(Map<String, dynamic> json) {
-    final latest = json['latestWeightLog'] as Map<String, dynamic>?;
-    return DashboardHealth(
-      hasProfile: json['hasProfile'] as bool,
-      weightKg: _numOrNull(json['weightKg']),
-      heightCm: _numOrNull(json['heightCm']),
-      bmi: _numOrNull(json['bmi']),
-      goal: _goal(json['goal']),
-      latestWeightDate: latest == null
-          ? null
-          : parseIsoDate(latest['logDate'] as String),
-      latestWeightKg: latest == null ? null : _numOrNull(latest['weightKg']),
-    );
-  }
-
-  final bool hasProfile;
-  final double? weightKg;
-  final double? heightCm;
-  final double? bmi;
-  final Goal? goal;
-
-  /// Lần cân có ngày đo mới nhất (ngày 13); có thể khác [weightKg] của hồ sơ (BR-H02).
-  final DateTime? latestWeightDate;
-  final double? latestWeightKg;
-}
-
-/// [targets]/[remaining] null khi chưa có mục tiêu; [remaining] âm = vượt.
-class DashboardNutrition {
-  const DashboardNutrition({
-    required this.entryCount,
-    required this.totals,
-    this.targets,
-    this.remaining,
-    this.targetsCalculatedAt,
-    this.eatenTotals = Nutrients.zero,
-    this.eatenRemaining,
-  });
-
-  factory DashboardNutrition.fromJson(Map<String, dynamic> json) =>
-      DashboardNutrition(
-        entryCount: json['entryCount'] as int,
-        totals: Nutrients.fromJson(json['totals'] as Map<String, dynamic>),
-        targets: Nutrients.fromJsonOrNull(json['targets']),
-        remaining: Nutrients.fromJsonOrNull(json['remaining']),
-        targetsCalculatedAt: json['targetsCalculatedAt'] == null
-            ? null
-            : DateTime.parse(json['targetsCalculatedAt'] as String).toLocal(),
-        eatenTotals:
-            Nutrients.fromJsonOrNull(json['eatenTotals']) ?? Nutrients.zero,
-        eatenRemaining: Nutrients.fromJsonOrNull(json['eatenRemaining']),
-      );
-
-  final int entryCount;
-
-  /// Tổng theo kế hoạch (cả món chưa ăn).
-  final Nutrients totals;
-
-  /// Tổng các món đã tích "đã ăn" và mục tiêu trừ đã ăn (null khi chưa có mục tiêu).
-  final Nutrients eatenTotals;
-  final Nutrients? eatenRemaining;
-  final Nutrients? targets;
-  final Nutrients? remaining;
-  final DateTime? targetsCalculatedAt;
-}
-
-class DashboardSchedule {
-  const DashboardSchedule({
-    required this.scheduleId,
-    required this.date,
-    required this.name,
-    required this.programName,
-    required this.status,
-    this.startTime,
-    this.workoutLogId,
-  });
-
-  factory DashboardSchedule.fromJson(Map<String, dynamic> json) =>
-      DashboardSchedule(
-        scheduleId: json['scheduleId'] as String,
-        date: parseIsoDate(json['scheduledDate'] as String),
-        startTime: json['startTime'] as String?,
-        name: json['name'] as String,
-        programName: json['programName'] as String,
-        status: ScheduleStatus.parse(json['status'] as String),
-        workoutLogId: json['workoutLogId'] as String?,
-      );
-
-  final String scheduleId;
-  final DateTime date;
-
-  /// "HH:mm" hoặc null.
-  final String? startTime;
-  final String name;
-  final String programName;
-  final ScheduleStatus status;
-  final String? workoutLogId;
-}
-
-/// [scheduled] = số lịch không hủy trong tuần (mẫu số); [completed] ⊂ scheduled.
-class WeekStats {
-  const WeekStats({
-    required this.from,
-    required this.to,
-    required this.scheduled,
-    required this.completed,
-    required this.cancelled,
-  });
-
-  factory WeekStats.fromJson(Map<String, dynamic> json) => WeekStats(
-    from: parseIsoDate(json['from'] as String),
-    to: parseIsoDate(json['to'] as String),
-    scheduled: json['scheduled'] as int,
-    completed: json['completed'] as int,
-    cancelled: json['cancelled'] as int,
-  );
-
-  final DateTime from;
-  final DateTime to;
-  final int scheduled;
-  final int completed;
-  final int cancelled;
-
-  /// null khi tuần không có lịch (không chia cho 0).
-  double? get progress => scheduled == 0 ? null : completed / scheduled;
-}
-
-/// [next] theo hôm nay thực (30 ngày tới), không theo ngày đang xem.
-class DashboardTraining {
-  const DashboardTraining({
-    required this.today,
-    required this.week,
-    this.next,
-    this.streak,
-  });
-
-  factory DashboardTraining.fromJson(Map<String, dynamic> json) =>
-      DashboardTraining(
-        today: (json['today'] as List)
-            .map((e) => DashboardSchedule.fromJson(e as Map<String, dynamic>))
-            .toList(),
-        week: WeekStats.fromJson(json['week'] as Map<String, dynamic>),
-        next: json['next'] == null
-            ? null
-            : DashboardSchedule.fromJson(json['next'] as Map<String, dynamic>),
-        streak: Streak.tryFromJson(json['streak']),
-      );
-
-  final List<DashboardSchedule> today;
-  final WeekStats week;
-  final DashboardSchedule? next;
-
-  /// null khi backend cũ chưa trả `streak`.
-  final Streak? streak;
+  bool missing(String code) => missingData.contains(code);
 }

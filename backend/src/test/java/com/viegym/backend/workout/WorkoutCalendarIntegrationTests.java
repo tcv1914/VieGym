@@ -21,7 +21,7 @@ class WorkoutCalendarIntegrationTests extends WorkoutTestSupport {
     private static final String LOGS = "/api/v1/workout-logs";
     private static final String SCHEDULES = "/api/v1/workout-schedules";
     private static final String CALENDAR = "/api/v1/workout-calendar";
-    private static final String DASHBOARD = "/api/v1/dashboard";
+    private static final String PROGRESS = "/api/v1/progress/summary";
 
     private String freeLog(String token, LocalDate date) throws Exception {
         Map<String, Object> body = new HashMap<>();
@@ -183,11 +183,9 @@ class WorkoutCalendarIntegrationTests extends WorkoutTestSupport {
             .andExpect(jsonPath("$.data.streak.longest").value(0))
             .andExpect(jsonPath("$.data.streak.lastWorkoutDate").doesNotExist())
             .andExpect(jsonPath("$.data.streak.activeToday").value(false));
-        getJson(token, DASHBOARD)
-            .andExpect(jsonPath("$.data.training.streak.current").value(0))
-            .andExpect(jsonPath("$.data.training.streak.longest").value(0))
-            .andExpect(jsonPath("$.data.training.streak.lastWorkoutDate").doesNotExist())
-            .andExpect(jsonPath("$.data.training.streak.activeToday").value(false));
+        getJson(token, PROGRESS)
+            .andExpect(jsonPath("$.data.streak.currentDays").value(0))
+            .andExpect(jsonPath("$.data.streak.longestDays").value(0));
     }
 
     @Test
@@ -258,19 +256,15 @@ class WorkoutCalendarIntegrationTests extends WorkoutTestSupport {
     }
 
     @Test
-    void dashboardStreakMatchesCalendarAndIgnoresDashboardDate() throws Exception {
+    void progressStreakMatchesCalendar() throws Exception {
         String token = newUser();
         freeLog(token, today());
         freeLog(token, today().minusDays(1));
         freeLog(token, today().minusDays(2));
-        getJson(token, DASHBOARD)
-            .andExpect(jsonPath("$.data.training.streak.current").value(3))
-            .andExpect(jsonPath("$.data.training.streak.longest").value(3))
-            .andExpect(jsonPath("$.data.training.streak.lastWorkoutDate").value(today().toString()))
-            .andExpect(jsonPath("$.data.training.streak.activeToday").value(true));
-        // Xem dashboard của một ngày khác: chuỗi vẫn tính theo hôm nay thực.
-        getJson(token, DASHBOARD + "?date=" + today().minusDays(40))
-            .andExpect(jsonPath("$.data.training.streak.current").value(3))
-            .andExpect(jsonPath("$.data.training.streak.activeToday").value(true));
+        getJson(token, PROGRESS)
+            .andExpect(jsonPath("$.data.streak.currentDays").value(3))
+            .andExpect(jsonPath("$.data.streak.longestDays").value(3))
+            .andExpect(jsonPath("$.data.last7Days[6].workouts").value(1))
+            .andExpect(jsonPath("$.data.weekTotals.workouts").value(3));
     }
 }

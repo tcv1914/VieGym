@@ -1,6 +1,7 @@
 package com.viegym.backend.ai;
 
 import com.viegym.backend.TestAccounts;
+import com.viegym.backend.TestHealth;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -210,11 +211,8 @@ class AiCoachIntegrationTests {
     }
 
     private void putProfile(String token) throws Exception {
-        String profile = """
-            {"sex":"MALE","dateOfBirth":"%s","heightCm":170,"weightKg":65,
-             "activityLevel":"MODERATE","goal":"GAIN_MUSCLE"}
-            """.formatted(today().minusYears(22));
-        call(put("/api/v1/health-profile/me"), token, profile).andExpect(status().isOk());
+        call(post(TestHealth.PROFILE), token, TestHealth.create(today().minusYears(22), "65", "GAIN_MUSCLE"))
+            .andExpect(status().isCreated());
     }
 
     private void addEntry(String token, String foodId, double servings) throws Exception {

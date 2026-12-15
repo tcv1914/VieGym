@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_client.dart';
 import '../../../../core/ui/gym_ui.dart';
-import '../../../health/presentation/health_profile_form_page.dart';
+import '../../../onboarding/presentation/onboarding_flow.dart';
 import '../../../workout/workout_widgets.dart';
 import '../../presentation/coach_text.dart';
 import '../data/insight_models.dart';
@@ -81,7 +81,7 @@ class _CoachCardState extends ConsumerState<CoachCard> {
 
   Future<void> _fillProfile() async {
     await Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => const HealthProfileFormPage()));
+        .push(MaterialPageRoute(builder: (ctx) => OnboardingFlow(onFinished: () => Navigator.of(ctx).pop())));
     if (mounted) widget.onProfileFilled();
   }
 

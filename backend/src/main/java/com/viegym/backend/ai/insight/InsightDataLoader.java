@@ -162,9 +162,9 @@ public class InsightDataLoader {
         LocalDate today = today(user);
         HealthProfile profile = profileRepository.findByUserId(userId).orElseThrow(InsightErrors::profileRequired);
         NutritionTarget target = targetRepository.findByUserId(userId).orElse(null);
-        ProfileCtx ctx = new ProfileCtx(profile.getSex().name(), HealthCalculator.ageOn(profile.getDateOfBirth(),
-            today), profile.getHeightCm(), profile.getWeightKg(), profile.getActivityLevel().name(),
-            profile.getGoal().name());
+        ProfileCtx ctx = new ProfileCtx(profile.getCalculationSex().name(),
+            HealthCalculator.ageOn(profile.getDateOfBirth(), today), profile.getHeightCm(), profile.getCurrentWeightKg(),
+            profile.getActivityLevel().name(), profile.getFitnessGoal().name());
         return new Basics(user, today, ctx, target);
     }
 
@@ -299,8 +299,8 @@ public class InsightDataLoader {
 
         LocalDate weightFrom = today.minusDays(WEIGHT_WINDOW_DAYS - 1);
         List<WeightPointCtx> points = jdbc.query("""
-            SELECT log_date, weight_kg FROM weight_logs WHERE user_id = ? AND log_date BETWEEN ? AND ?
-            ORDER BY log_date
+            SELECT logged_date, weight_kg FROM weight_logs WHERE user_id = ? AND logged_date BETWEEN ? AND ?
+            ORDER BY logged_date
             """, (rs, n) -> new WeightPointCtx(rs.getObject(1, LocalDate.class), rs.getBigDecimal(2)), userId,
             weightFrom, today);
         BigDecimal latest = points.isEmpty() ? null : points.get(points.size() - 1).kg();
@@ -345,7 +345,7 @@ public class InsightDataLoader {
     }
 
     static TargetsCtx targets(NutritionTarget t) {
-        return t == null ? null : new TargetsCtx(t.getTargetKcal(), t.getProteinG(), t.getCarbsG(), t.getFatG());
+        return t == null ? null : new TargetsCtx(t.getCaloriesKcal(), t.getProteinG(), t.getCarbsG(), t.getFatG());
     }
 
     private static TargetsCtx nutrients(MealDtos.Nutrients n) {

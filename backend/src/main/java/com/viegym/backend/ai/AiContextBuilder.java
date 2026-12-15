@@ -3,9 +3,7 @@ package com.viegym.backend.ai;
 import com.viegym.backend.auth.entity.User;
 import com.viegym.backend.health.HealthCalculator;
 import com.viegym.backend.health.entity.HealthProfile;
-import com.viegym.backend.health.entity.NutritionTarget;
 import com.viegym.backend.health.repository.HealthProfileRepository;
-import com.viegym.backend.health.repository.NutritionTargetRepository;
 import com.viegym.backend.meal.MealPlanService;
 import com.viegym.backend.meal.dto.MealDtos;
 import com.viegym.backend.meal.dto.MealDtos.MealPlanView;
@@ -32,17 +30,14 @@ public class AiContextBuilder {
     static final int UPCOMING_DAYS = 7;
 
     private final HealthProfileRepository profileRepository;
-    private final NutritionTargetRepository targetRepository;
     private final MealPlanService mealPlanService;
     private final WorkoutLogService logService;
     private final WorkoutScheduleService scheduleService;
     private final Clock clock;
 
-    public AiContextBuilder(HealthProfileRepository profileRepository, NutritionTargetRepository targetRepository,
-                            MealPlanService mealPlanService, WorkoutLogService logService,
-                            WorkoutScheduleService scheduleService, Clock clock) {
+    public AiContextBuilder(HealthProfileRepository profileRepository, MealPlanService mealPlanService,
+                            WorkoutLogService logService, WorkoutScheduleService scheduleService, Clock clock) {
         this.profileRepository = profileRepository;
-        this.targetRepository = targetRepository;
         this.mealPlanService = mealPlanService;
         this.logService = logService;
         this.scheduleService = scheduleService;
@@ -56,12 +51,11 @@ public class AiContextBuilder {
         String weekday = today.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.forLanguageTag("vi"));
 
         HealthProfile profile = profileRepository.findByUserId(user.getId()).orElse(null);
-        NutritionTarget target = targetRepository.findByUserId(user.getId()).orElse(null);
         AiContext.Profile profileCtx = profile == null ? AiContext.Profile.MISSING
-            : new AiContext.Profile("READY", profile.getSex().name(),
+            : new AiContext.Profile("READY", profile.getCalculationSex().name(),
                 HealthCalculator.ageOn(profile.getDateOfBirth(), today), profile.getHeightCm(),
-                profile.getWeightKg(), profile.getActivityLevel().name(), profile.getGoal().name(),
-                target == null ? null : target.getBmi());
+                profile.getCurrentWeightKg(), profile.getActivityLevel().name(), profile.getFitnessGoal().name(),
+                profile.getBmi());
 
         MealPlanView plan = mealPlanService.get(user.getId(), today);
         AiContext.Targets targets = plan.targets() == null ? null

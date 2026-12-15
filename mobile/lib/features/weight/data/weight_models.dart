@@ -1,38 +1,85 @@
 import '../../../core/format/date_format.dart';
+import '../../health/data/health_models.dart';
 
-/// Một lần cân (docs/05 §4). [logDate] là ngày lịch (UTC 0h, xem `dateOnly`).
+/// Một lần cân (API_specs §3). [logDate] là ngày lịch (UTC 0h, xem `dateOnly`); khóa tự nhiên
+/// theo (user, ngày) nên không có id riêng.
 class WeightLog {
-  const WeightLog({
-    required this.id,
-    required this.logDate,
-    required this.weightKg,
-    this.note,
-  });
+  const WeightLog({required this.logDate, required this.weightKg, this.note});
 
+  /// Nhận `loggedDate` (bản ghi) hoặc `date` (điểm trong trend).
   factory WeightLog.fromJson(Map<String, dynamic> json) => WeightLog(
-        id: json['id'] as String,
-        logDate: parseIsoDate(json['logDate'] as String),
-        weightKg: (json['weightKg'] as num).toDouble(),
-        note: json['note'] as String?,
-      );
+    logDate: parseIsoDate((json['loggedDate'] ?? json['date']) as String),
+    weightKg: (json['weightKg'] as num).toDouble(),
+    note: json['note'] as String?,
+  );
 
-  final String id;
   final DateTime logDate;
   final double weightKg;
   final String? note;
 }
 
-/// Chênh lệch giữa bản ghi đầu và cuối của danh sách (đã sắp theo ngày). Chỉ so hai mốc có dữ
-/// liệu, không nội suy ngày thiếu; null khi chưa đủ hai bản ghi.
-class WeightChange {
-  const WeightChange(this.first, this.last);
+/// `GET /weight-logs/trend`. [sufficientData]=false (dưới 2 điểm) → không có [changeKg]/[direction].
+class WeightTrend {
+  const WeightTrend({
+    required this.days,
+    required this.from,
+    required this.to,
+    required this.sufficientData,
+    required this.points,
+    this.startWeightKg,
+    this.currentWeightKg,
+    this.changeKg,
+    this.direction,
+  });
 
-  final WeightLog first;
-  final WeightLog last;
+  factory WeightTrend.fromJson(Map<String, dynamic> json) => WeightTrend(
+    days: json['days'] as int,
+    from: parseIsoDate(json['from'] as String),
+    to: parseIsoDate(json['to'] as String),
+    startWeightKg: numOrNull(json['startWeightKg']),
+    currentWeightKg: numOrNull(json['currentWeightKg']),
+    changeKg: numOrNull(json['changeKg']),
+    direction: json['direction'] as String?,
+    sufficientData: json['sufficientData'] as bool? ?? false,
+    points: [
+      for (final p in (json['points'] as List? ?? const []))
+        WeightLog.fromJson(p as Map<String, dynamic>),
+    ],
+  );
 
-  /// Làm tròn 0,1 kg như dữ liệu gốc để tránh 69.8 - 70 = -0.20000000000000284.
-  double get deltaKg => ((last.weightKg - first.weightKg) * 10).round() / 10;
+  final int days;
+  final DateTime from;
+  final DateTime to;
+  final double? startWeightKg;
+  final double? currentWeightKg;
+  final double? changeKg;
 
-  static WeightChange? of(List<WeightLog> logs) =>
-      logs.length < 2 ? null : WeightChange(logs.first, logs.last);
+  /// UP | DOWN | FLAT (hoặc null khi chưa đủ dữ liệu).
+  final String? direction;
+  final bool sufficientData;
+  final List<WeightLog> points;
+}
+
+/// Kết quả `PUT /weight-logs/{date}`.
+class WeightUpdateResult {
+  const WeightUpdateResult({
+    required this.weightLog,
+    required this.metricsUpdated,
+    this.metrics,
+  });
+
+  factory WeightUpdateResult.fromJson(Map<String, dynamic> json) {
+    final metrics = json['metrics'];
+    return WeightUpdateResult(
+      weightLog: WeightLog.fromJson(json['weightLog'] as Map<String, dynamic>),
+      metricsUpdated: json['metricsUpdated'] as bool? ?? false,
+      metrics: metrics is Map<String, dynamic>
+          ? HealthMetrics.fromJson(metrics)
+          : null,
+    );
+  }
+
+  final WeightLog weightLog;
+  final bool metricsUpdated;
+  final HealthMetrics? metrics;
 }

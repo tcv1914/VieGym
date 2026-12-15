@@ -28,7 +28,7 @@ public class User {
     @Column(name = "password_hash")
     private String passwordHash;
 
-    @Column(name = "full_name", nullable = false, length = 100)
+    @Column(name = "full_name", nullable = false, length = 120)
     private String fullName;
 
     @Enumerated(EnumType.STRING)
@@ -52,7 +52,7 @@ public class User {
     @Column(name = "last_login_at")
     private Instant lastLoginAt;
 
-    @Column(nullable = false, length = 50)
+    @Column(nullable = false, length = 64)
     private String timezone;
 
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -109,6 +109,15 @@ public class User {
 
     public void recordLogin(Instant now) {
         this.lastLoginAt = now;
+    }
+
+    /**
+     * Bản sao của user_profiles.display_name/timezone (docs/52 §5): code xác thực và "hôm nay theo timezone"
+     * đọc ở đây; chỉ UserProfileService ghi, cùng giao dịch với user_profiles.
+     */
+    public void mirrorProfile(String displayName, String timezone) {
+        this.fullName = displayName;
+        this.timezone = timezone;
     }
 
     /**

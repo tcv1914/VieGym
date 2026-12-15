@@ -4,7 +4,7 @@ import '../../../core/format/date_format.dart';
 import '../../auth/data/auth_repository.dart';
 import 'dashboard_models.dart';
 
-/// GET /api/v1/dashboard (docs/05 §11). Không gửi userId: server lấy từ token.
+/// GET /api/v1/dashboard (API_specs.md). Không gửi userId: server lấy từ token.
 class DashboardApi {
   DashboardApi(this._auth);
 

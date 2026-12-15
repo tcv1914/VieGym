@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -61,12 +62,11 @@ class ApiContractIntegrationTests {
     @Test
     void noContentHasEmptyBody() throws Exception {
         String token = login(newEmail());
-        String body = mvc.perform(post("/api/v1/weight-logs").header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"logDate\":\"%s\",\"weightKg\":65}".formatted(LocalDate.now())))
-            .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
-        String id = JsonPath.read(body, "$.data.id");
-        MvcResult result = mvc.perform(delete("/api/v1/weight-logs/" + id)
+        String date = LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh")).minusDays(1).toString();
+        mvc.perform(put("/api/v1/weight-logs/" + date).header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"weightKg\":65}"))
+            .andExpect(status().isCreated());
+        MvcResult result = mvc.perform(delete("/api/v1/weight-logs/" + date)
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
             .andExpect(status().isNoContent()).andReturn();
         assertThat(result.getResponse().getContentAsString()).isEmpty();
@@ -175,7 +175,7 @@ class ApiContractIntegrationTests {
     @Test
     void notFoundErrorDetailsGoIntoData() throws Exception {
         String token = login(newEmail());
-        mvc.perform(delete("/api/v1/weight-logs/" + UUID.randomUUID())
+        mvc.perform(delete("/api/v1/weight-logs/2001-01-01")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
             .andExpect(status().isNotFound())
             .andExpect(jsonPath("$.success").value(false))

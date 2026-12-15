@@ -7,6 +7,7 @@ class AuthUser {
     required this.hasHealthProfile,
     this.authProvider = 'LOCAL',
     this.status = 'ACTIVE',
+    this.equipmentCompleted = true,
   });
 
   /// Đọc cả dạng v2 (`displayName`, `onboarding{}`) lẫn dạng cũ (`fullName`, `hasHealthProfile`).
@@ -22,8 +23,26 @@ class AuthUser {
           : json['hasHealthProfile'] as bool? ?? false,
       authProvider: json['authProvider'] as String? ?? 'LOCAL',
       status: json['status'] as String? ?? 'ACTIVE',
+      equipmentCompleted: onboarding is Map
+          ? onboarding['equipmentCompleted'] as bool? ?? false
+          : true,
     );
   }
+
+  AuthUser copyWith({
+    String? fullName,
+    bool? hasHealthProfile,
+    bool? equipmentCompleted,
+  }) => AuthUser(
+    id: id,
+    email: email,
+    fullName: fullName ?? this.fullName,
+    role: role,
+    hasHealthProfile: hasHealthProfile ?? this.hasHealthProfile,
+    authProvider: authProvider,
+    status: status,
+    equipmentCompleted: equipmentCompleted ?? this.equipmentCompleted,
+  );
 
   final String id;
   final String email;
@@ -32,6 +51,9 @@ class AuthUser {
   final bool hasHealthProfile;
   final String authProvider;
   final String status;
+
+  /// `onboarding.equipmentCompleted`; dạng cũ không có thì coi như đã xong.
+  final bool equipmentCompleted;
 }
 
 /// `AuthSession` của API_specs.md §2 (audience MOBILE_USER).
