@@ -32,8 +32,9 @@
 
 | Gói | Trạng thái |
 |---|---|
-| 4A | xong (chưa commit) |
-| 4B | xong (chưa commit). Giả định contract: `dashboard.nutrition.target/consumed/remaining` có `caloriesKcal/proteinG/carbsG/fatG` (nhận thêm `kcal`); `workout.today[]`/`next` có `title|name|programName`, `startTime`, `scheduledDate|date`; `GET /weight-logs` trả `content` (hoặc mảng trần) mỗi phần tử `{loggedDate, weightKg, note}`, `trend.points[].date`; `PUT /health/profile` trả cùng shape POST; `GET /health/profile` trả `{profile}` hoặc profile phẳng; `GET /health/metrics` phẳng; `PUT /users/me` chỉ gửi `displayName`; `onboarding.equipmentCompleted` thiếu → mặc định `false` (có `onboarding{}`) |
+| 4A | xong — commit 50f931c; DB dev V32 |
+| 4B | xong — commit 50f931c. Giả định contract: `dashboard.nutrition.target/consumed/remaining` có `caloriesKcal/proteinG/carbsG/fatG` (nhận thêm `kcal`); `workout.today[]`/`next` có `title|name|programName`, `startTime`, `scheduledDate|date`; `GET /weight-logs` trả `content` (hoặc mảng trần) mỗi phần tử `{loggedDate, weightKg, note}`, `trend.points[].date`; `PUT /health/profile` trả cùng shape POST; `GET /health/profile` trả `{profile}` hoặc profile phẳng; `GET /health/metrics` phẳng; `PUT /users/me` chỉ gửi `displayName`; `onboarding.equipmentCompleted` thiếu → mặc định `false` (có `onboarding{}`) |
+| Test tay | 2026-12-15: 16 bước (onboarding 11 bước + lưu nháp, chọn thiết bị, Dashboard, Trang cá nhân, cân nặng + biểu đồ, sửa hồ sơ, INCOMPLETE dưới 18 tuổi, đăng nhập lại, tài khoản cũ) — **đạt** (máy CPH2565, backend dev, DB V32) |
 
 ## 5. Ghi chú 4A (contract cuối cho phần spec để ngỏ)
 
