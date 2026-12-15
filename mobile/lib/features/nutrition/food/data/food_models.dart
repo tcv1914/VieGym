@@ -6,6 +6,8 @@
 /// là `{code,name}`) trong thời gian chuyển tiếp.
 library;
 
+import '../../../../core/ui/catalog_media.dart';
+
 /// `GET /food-categories`: `{code, name}`.
 class FoodCategory {
   const FoodCategory({required this.code, required this.name});
@@ -142,6 +144,7 @@ class FoodSummary {
 
 class FoodDetail {
   const FoodDetail({
+    this.media = const [],
     required this.summary,
     this.nameEn,
     this.dataSource,
@@ -150,6 +153,7 @@ class FoodDetail {
   });
 
   factory FoodDetail.fromJson(Map<String, dynamic> json) => FoodDetail(
+    media: CatalogAsset.parse(json['media']),
     summary: FoodSummary.fromJson(json),
     nameEn: json['nameEn'] as String?,
     dataSource: json['dataSource'] as String? ?? json['source'] as String?,
@@ -157,6 +161,7 @@ class FoodDetail {
     sourceUrl: json['sourceUrl'] as String?,
   );
 
+  final List<CatalogAsset> media;
   final FoodSummary summary;
   final String? nameEn;
   final String? dataSource;

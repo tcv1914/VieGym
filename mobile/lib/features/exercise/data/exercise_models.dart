@@ -5,6 +5,8 @@
 /// chưa chuyển xong.
 library;
 
+import '../../../core/ui/catalog_media.dart';
+
 /// Điều kiện tìm hiện tại. So sánh theo giá trị để biết truy vấn có thực sự đổi.
 class ExerciseQuery {
   const ExerciseQuery({
@@ -261,6 +263,7 @@ class ExercisePage {
 
 class ExerciseDetail {
   const ExerciseDetail({
+    this.media = const [],
     required this.summary,
     this.description,
     this.steps = const [],
@@ -273,6 +276,7 @@ class ExerciseDetail {
   factory ExerciseDetail.fromJson(Map<String, dynamic> json) {
     final description = (json['description'] as String?)?.trim();
     return ExerciseDetail(
+      media: CatalogAsset.parse(json['media']),
       summary: ExerciseSummary.fromJson(json),
       description: description == null || description.isEmpty
           ? null
@@ -285,6 +289,7 @@ class ExerciseDetail {
     );
   }
 
+  final List<CatalogAsset> media;
   final ExerciseSummary summary;
   final String? description;
   final List<String> steps;
@@ -311,6 +316,7 @@ class ExerciseDetail {
     commonMistakes: commonMistakes,
     safetyNotes: safetyNotes,
     muscleGroups: muscleGroups,
+    media: media,
     contentSource: contentSource,
   );
 }

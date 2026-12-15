@@ -9,6 +9,8 @@ import '../../../core/ui/gym_ui.dart';
 import '../application/exercise_list_controller.dart';
 import '../data/catalog_models.dart';
 import '../data/exercise_models.dart';
+import 'exercise_media.dart';
+import 'muscle_body_map.dart';
 
 /// Trái tim yêu thích của một bài; trạng thái dùng chung mọi màn trong phiên.
 class ExerciseFavoriteButton extends ConsumerWidget {
@@ -128,6 +130,21 @@ class ExerciseCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (e.thumbnailUrl?.isNotEmpty == true) ...[
+            ExerciseThumbnail(url: e.thumbnailUrl, size: 56),
+            const SizedBox(width: AppSpacing.md),
+          ] else if (e.primaryMuscleGroups.isNotEmpty) ...[
+            SizedBox.square(
+              dimension: 56,
+              child: FittedBox(
+                child: SizedBox(
+                  width: 300,
+                  child: MuscleBodyMap.fromMuscles(e.primaryMuscleGroups),
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
+          ],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

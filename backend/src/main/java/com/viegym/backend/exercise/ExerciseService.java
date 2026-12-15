@@ -66,11 +66,14 @@ public class ExerciseService {
     private final ExerciseEquipmentLinkRepository equipmentLinks;
     private final UserEquipmentPreferenceRepository userEquipment;
     private final FavoriteExerciseRepository favorites;
+    private final com.viegym.backend.media.CatalogMedia media;
 
     public ExerciseService(ExerciseRepository repository, MediaUrlResolver mediaUrls,
                            CatalogMuscleGroupRepository muscleCatalog, CatalogEquipmentRepository equipmentCatalog,
                            ExerciseMuscleLinkRepository muscleLinks, ExerciseEquipmentLinkRepository equipmentLinks,
-                           UserEquipmentPreferenceRepository userEquipment, FavoriteExerciseRepository favorites) {
+                           UserEquipmentPreferenceRepository userEquipment, FavoriteExerciseRepository favorites,
+                           com.viegym.backend.media.CatalogMedia media) {
+        this.media = media;
         this.repository = repository;
         this.mediaUrls = mediaUrls;
         this.muscleCatalog = muscleCatalog;
@@ -122,10 +125,12 @@ public class ExerciseService {
             }).toList();
         List<EquipmentRef> equipmentRefs = equipmentRefs(equipmentLinks.findByIdExerciseId(id), equipment);
         boolean favorite = userId != null && !favorites.findFavoriteIds(userId, List.of(id)).isEmpty();
+        var files = media.page("EXERCISE", List.of(id), false).getOrDefault(id, List.of());
         return new ExerciseDetail(e.getId(), e.getName(), e.getNameVi(), e.getSlug(), e.getDifficulty(),
             e.getMovementPattern(), e.getDescription(), e.getInstructionSteps(), e.getCommonMistakeSteps(),
-            e.getSafetyNotes(), muscleGroups, equipmentRefs, favorite, List.of(), e.getMuscleGroup(),
-            e.getEquipment(), mediaUrls.resolve(e.getThumbnailUrl()), e.getInstructions(), e.getCommonMistakes(),
+            e.getSafetyNotes(), muscleGroups, equipmentRefs, favorite, List.copyOf(files), e.getMuscleGroup(),
+            e.getEquipment(), com.viegym.backend.media.CatalogMedia.image(files, mediaUrls.resolve(e.getThumbnailUrl())),
+            e.getInstructions(), e.getCommonMistakes(),
             e.getMediaType(), mediaUrls.resolve(e.getMediaUrl()), e.getContentSource(), e.getMediaLicense());
     }
 
@@ -203,7 +208,9 @@ public class ExerciseService {
             .collect(Collectors.groupingBy(ExerciseEquipmentLink::getExerciseId));
         Set<UUID> favorite = userId == null ? Set.of() : new HashSet<>(favorites.findFavoriteIds(userId, ids));
         List<ExerciseSummary> out = new ArrayList<>(exercises.size());
+        var byOwner = media.page("EXERCISE", ids, false);
         for (Exercise e : exercises) {
+            var files = byOwner.getOrDefault(e.getId(), List.of());
             List<MuscleRef> primary = muscleByExercise.getOrDefault(e.getId(), List.of()).stream()
                 .filter(l -> muscles.containsKey(l.getMuscleGroupId()))
                 .map(l -> muscles.get(l.getMuscleGroupId()))
@@ -212,8 +219,8 @@ public class ExerciseService {
             out.add(new ExerciseSummary(e.getId(), e.getName(), e.getNameVi(), e.getSlug(), e.getDifficulty(),
                 e.getMovementPattern(), primary,
                 equipmentRefs(equipmentByExercise.getOrDefault(e.getId(), List.of()), equipment),
-                favorite.contains(e.getId()), List.of(), e.getMuscleGroup(), e.getEquipment(),
-                mediaUrls.resolve(e.getThumbnailUrl())));
+                favorite.contains(e.getId()), List.copyOf(files), e.getMuscleGroup(), e.getEquipment(),
+                com.viegym.backend.media.CatalogMedia.image(files, mediaUrls.resolve(e.getThumbnailUrl()))));
         }
         return out;
     }

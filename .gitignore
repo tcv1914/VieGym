@@ -37,6 +37,7 @@ Thumbs.db
 # Khóa ký JWT và secret local
 secrets/
 *.pem
+.viegym-media/
 
 # Dataset bài tập tải về (không commit)
 exercises-dataset-main/

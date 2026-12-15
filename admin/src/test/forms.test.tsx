@@ -41,7 +41,7 @@ describe('ExerciseForm — payload admin API v2', () => {
     expect(path).toBe('/api/v1/admin/exercises');
     expect(body.name).toBe('Bench Press');
     expect(body.difficulty).toBe('BEGINNER');
-    expect(body.visibility).toBe('PUBLIC');
+    expect(body.visibility).toBe('HIDDEN');
     expect(body.muscleGroups).toEqual([
       { muscleGroupId: 'mg-chest', role: 'PRIMARY' },
       { muscleGroupId: 'mg-tri', role: 'SECONDARY' },
@@ -149,7 +149,7 @@ describe('FoodForm — payload admin API v2', () => {
       carbsGPerServing: 50,
       fatGPerServing: 12,
       estimated: false,
-      visibility: 'PUBLIC',
+      visibility: 'HIDDEN',
     });
     expect(body).not.toHaveProperty('servingDescription');
   });

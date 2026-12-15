@@ -49,13 +49,16 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/v1/exercises", "/api/v1/exercises/{id}",
                     "/api/v1/muscle-groups", "/api/v1/equipment").permitAll()
                 // Ảnh/GIF bài tập: Image.network không gửi Bearer; chỉ chứa media công khai.
+                .requestMatchers("/media/exercises/**").denyAll()
                 .requestMatchers(HttpMethod.GET, "/media/**").permitAll()
+                .requestMatchers(HttpMethod.PUT, "/media/upload/{id}").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/media/{id}/access-url").authenticated()
                 .requestMatchers(HttpMethod.POST, PUBLIC_AUTH_ENDPOINTS).permitAll()
                 // Admin web auth tự kiểm credential (mật khẩu, cookie refresh + CSRF khi đăng xuất).
                 .requestMatchers(HttpMethod.POST, AdminCookieTokenResolver.PUBLIC_ADMIN_AUTH.toArray(String[]::new)).permitAll()
                 .requestMatchers("/error").permitAll()
                 // Admin API: role ADMIN trong DB VÀ phiên kênh ADMIN_WEB; token MOBILE_USER bị 403.
-                .requestMatchers("/api/v1/admin/**").access(AuthorizationManagers.allOf(
+                .requestMatchers("/api/v1/admin/**", "/api/v1/media/**").access(AuthorizationManagers.allOf(
                     AuthorityAuthorizationManager.hasRole("ADMIN"),
                     AuthorityAuthorizationManager.hasAuthority(SessionAudience.ADMIN_WEB.authority())))
                 // Mọi endpoint còn lại (kể cả chưa khai báo) chỉ nhận phiên MOBILE_USER.
