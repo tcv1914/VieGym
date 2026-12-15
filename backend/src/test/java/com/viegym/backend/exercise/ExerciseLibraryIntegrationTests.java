@@ -55,10 +55,10 @@ class ExerciseLibraryIntegrationTests {
     @BeforeEach
     void setUp() throws Exception {
         jdbc.update("""
-            insert into exercises (id, code, name, name_search, muscle_group, equipment, difficulty,
-                                   instructions, common_mistakes, is_active)
-            values (?, 'test-inactive', 'Đẩy ngực ẩn (kiểm thử)', 'day nguc an (kiem thu)', 'CHEST', 'DUMBBELL',
-                    'BEGINNER', 'Bước', 'Lỗi', false)
+            insert into exercises (id, code, slug, name, search_name, muscle_group, equipment, difficulty,
+                                   description, instruction_steps, common_mistakes, is_active, visibility)
+            values (?, 'test-inactive', 'test-inactive', 'Đẩy ngực ẩn (kiểm thử)', 'day nguc an (kiem thu)', 'CHEST',
+                    'DUMBBELL', 'BEGINNER', '', '["Bước"]', '["Lỗi"]', false, 'HIDDEN')
             on conflict (code) do nothing
             """, INACTIVE_ID);
         jdbc.update("update exercises set is_active = false where code like 'ds-%'");
@@ -92,7 +92,8 @@ class ExerciseLibraryIntegrationTests {
 
         list(Map.of()).andExpect(jsonPath("$.size").value(20))
             .andExpect(jsonPath("$.items.length()").value(20))
-            .andExpect(jsonPath("$.items[0].thumbnailUrl").exists())
+            // Media Gym Visual đã bỏ (docs/49 D2).
+            .andExpect(jsonPath("$.items[0].thumbnailUrl").doesNotExist())
             .andExpect(jsonPath("$.items[0].instructions").doesNotExist());
     }
 
@@ -148,17 +149,16 @@ class ExerciseLibraryIntegrationTests {
         list(Map.of("size", 100)).andExpect(status().isOk());
     }
 
-    // EX08 — media là key tương đối, API ghép thành URL theo host của request; file tải được không cần token.
+    // EX08 — media Gym Visual đã bỏ (docs/49 D2): detail không còn trả media.
     @Test
     void detailHasInstructionsAndReachableMedia() throws Exception {
         String body = detail(PUSH_UP_ID).andExpect(status().isOk())
             .andExpect(jsonPath("$.name").value("Hít đất (Push-up)"))
             .andExpect(jsonPath("$.muscleGroup").value("CHEST"))
             .andExpect(jsonPath("$.equipment").value("NONE"))
-            .andExpect(jsonPath("$.mediaType").value("GIF"))
-            .andExpect(jsonPath("$.mediaUrl").value("http://localhost/media/exercises/0662-I4hDWkc.gif"))
-            .andExpect(jsonPath("$.thumbnailUrl").value("http://localhost/media/exercises/0662-I4hDWkc.jpg"))
-            .andExpect(jsonPath("$.mediaLicense").value(org.hamcrest.Matchers.containsString("Gym visual")))
+            .andExpect(jsonPath("$.mediaType").doesNotExist())
+            .andExpect(jsonPath("$.mediaUrl").doesNotExist())
+            .andExpect(jsonPath("$.thumbnailUrl").doesNotExist())
             .andReturn().getResponse().getContentAsString();
         String instructions = JsonPath.read(body, "$.instructions");
         assertThat(instructions.split("\n")).hasSize(4);
@@ -220,37 +220,35 @@ class ExerciseLibraryIntegrationTests {
             .containsExactlyInAnyOrder("Hít đất (Push-up)", "Hít đất tay hẹp (Close-grip Push-up)");
     }
 
-    // EX16 — seed giữ ID/code ổn định, name_search khớp hàm chuẩn hóa của backend.
+    // EX16 — seed giữ ID/code ổn định, search_name khớp hàm chuẩn hóa của backend.
     @Test
     void seedIsConsistent() {
         List<Map<String, Object>> rows = jdbc.queryForList(
-            "select code, name, name_search from exercises where code not like 'test-%'");
+            "select code, name, search_name from exercises where code not like 'test-%'");
         assertThat(rows).hasSize(SEEDED_ACTIVE + DATASET_SEEDED);
         assertThat(rows).allSatisfy(row ->
-            assertThat(row.get("name_search")).as((String) row.get("code"))
+            assertThat(row.get("search_name")).as((String) row.get("code"))
                 .isEqualTo(SearchText.normalize((String) row.get("name"))));
         assertThat(jdbc.queryForObject("select id::text from exercises where code = 'push-up'", String.class))
             .isEqualTo(PUSH_UP_ID);
-        assertThat(jdbc.queryForObject("select count(*) from exercises where media_url is not null", Integer.class))
-            .isEqualTo(29 + DATASET_SEEDED);
+        assertThat(jdbc.queryForObject("select count(*) from exercises where media_url is not null or thumbnail_url is not null", Integer.class))
+            .isZero();
     }
 
     // V16 — bài dataset: id = uuid5(NAMESPACE_URL, 'viegym:exercise:' + code), đủ nội dung, media có trong classpath.
     @Test
     void datasetSeedIsComplete() throws Exception {
-        List<Map<String, Object>> rows = jdbc.queryForList("select id::text as id, code, instructions, "
-            + "common_mistakes, thumbnail_url, media_url from exercises where code like 'ds-%'");
+        List<Map<String, Object>> rows = jdbc.queryForList("select id::text as id, code, instruction_steps::text as instructions, "
+            + "jsonb_array_length(common_mistakes) as mistakes, thumbnail_url, media_url from exercises where code like 'ds-%'");
         assertThat(rows).hasSize(DATASET_SEEDED);
         for (Map<String, Object> row : rows) {
             String code = (String) row.get("code");
             assertThat(row.get("id")).as(code).isEqualTo(uuid5Url("viegym:exercise:" + code).toString());
-            assertThat((String) row.get("instructions")).as(code).isNotBlank();
-            assertThat(((String) row.get("common_mistakes")).split("\n")).as(code).hasSizeBetween(2, 3);
-            // JPG nằm trong git; GIF không (DB chỉ lưu path, file chép bằng tools/exercise-import/copy_media.py).
-            String thumb = (String) row.get("thumbnail_url");
-            assertThat(getClass().getResource("/static/media/" + thumb)).as(code + " " + thumb).isNotNull();
-            assertThat((String) row.get("media_url")).as(code)
-                .isEqualTo(thumb.substring(0, thumb.length() - 4) + ".gif");
+            assertThat((String) row.get("instructions")).as(code).isNotEqualTo("[]");
+            assertThat((Integer) row.get("mistakes")).as(code).isBetween(2, 3);
+            // Media Gym Visual đã bỏ (docs/49 D2).
+            assertThat(row.get("thumbnail_url")).as(code).isNull();
+            assertThat(row.get("media_url")).as(code).isNull();
         }
 
         restoreDatasetExercises();

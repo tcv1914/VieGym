@@ -181,7 +181,7 @@ public class InsightDataLoader {
         WorkoutProgram program = programRepository.findByUserIdAndActiveTrue(userId).orElse(null);
         ProgramCtx programCtx = program == null ? null : new ProgramCtx(program.getName(), program.getDescription(),
             program.currentDays().stream().map(d -> new ProgramDayCtx(d.getName(), d.getExercises().stream()
-                .map(e -> new ProgramExerciseCtx(e.getExercise().getName(), e.getExercise().getMuscleGroup().name(),
+                .map(e -> new ProgramExerciseCtx(e.getExercise().getName(), e.getExercise().getMuscleGroup() == null ? "" : e.getExercise().getMuscleGroup().name(),
                     e.getTargetSets(), e.getTargetReps(), e.getRestSeconds()))
                 .toList())).toList());
 
@@ -234,7 +234,7 @@ public class InsightDataLoader {
             JOIN workout_log_exercises e ON e.workout_log_id = l.id
             JOIN exercises x ON x.id = e.exercise_id
             JOIN workout_set_logs s ON s.log_exercise_id = e.id
-            WHERE l.user_id = ? AND l.workout_date BETWEEN ? AND ?
+            WHERE l.user_id = ? AND l.workout_date BETWEEN ? AND ? AND x.muscle_group IS NOT NULL
             GROUP BY x.muscle_group ORDER BY sets DESC
             """, rs -> {
             byMuscle.put(rs.getString(1), rs.getInt(2));

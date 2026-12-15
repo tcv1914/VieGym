@@ -1,0 +1,251 @@
+{
+ "count": 6,
+ "dataset": "exercises",
+ "items": [
+  {
+   "commonMistakes": [
+    "Lỗi một."
+   ],
+   "description": null,
+   "difficulty": "INTERMEDIATE",
+   "equipment": [
+    {
+     "code": "BARBELL",
+     "required": true
+    },
+    {
+     "code": "BENCH",
+     "required": true
+    }
+   ],
+   "goldenCandidate": true,
+   "importKey": "FREE_EXERCISE_DB:Barbell_Bench_Press_FX",
+   "instructionSteps": [
+    "Bước một.",
+    "Bước hai."
+   ],
+   "media": [],
+   "movementPattern": "HORIZONTAL_PUSH",
+   "muscleGroups": [
+    {
+     "code": "CHEST",
+     "role": "PRIMARY"
+    },
+    {
+     "code": "TRICEPS",
+     "role": "SECONDARY"
+    },
+    {
+     "code": "FRONT_DELTS",
+     "role": "SECONDARY"
+    }
+   ],
+   "nameEn": "Barbell Bench Press FX",
+   "nameVi": "Đẩy ngực tạ đòn FX",
+   "safetyNotes": [
+    "Có người hỗ trợ khi tập nặng."
+   ],
+   "searchName": "barbell bench press fx day nguc ta don fx",
+   "slug": "barbell-bench-press-fx",
+   "source": "FREE_EXERCISE_DB",
+   "sourceExternalId": "Barbell_Bench_Press_FX",
+   "sourceVersion": "fixture-1",
+   "verified": false,
+   "visibility": "PUBLIC"
+  },
+  {
+   "commonMistakes": [
+    "Lỗi một."
+   ],
+   "description": null,
+   "difficulty": "BEGINNER",
+   "equipment": [
+    {
+     "code": "BODYWEIGHT",
+     "required": true
+    }
+   ],
+   "importKey": "FREE_EXERCISE_DB:Hidden_Stretch_FX",
+   "instructionSteps": [
+    "Bước một.",
+    "Bước hai."
+   ],
+   "media": [],
+   "movementPattern": "MOBILITY",
+   "muscleGroups": [
+    {
+     "code": "HAMSTRINGS",
+     "role": "PRIMARY"
+    }
+   ],
+   "nameEn": "Zqx Hidden Stretch",
+   "nameVi": null,
+   "safetyNotes": [],
+   "searchName": "zqx hidden stretch",
+   "slug": "zqx-hidden-stretch",
+   "source": "FREE_EXERCISE_DB",
+   "sourceExternalId": "Hidden_Stretch_FX",
+   "sourceVersion": "fixture-1",
+   "verified": false,
+   "visibility": "HIDDEN"
+  },
+  {
+   "commonMistakes": [
+    "Lỗi một."
+   ],
+   "description": null,
+   "difficulty": "BEGINNER",
+   "equipment": [
+    {
+     "code": "BODYWEIGHT",
+     "required": true
+    }
+   ],
+   "importKey": "HASANEYLDRM:0662",
+   "instructionSteps": [
+    "Bước một.",
+    "Bước hai."
+   ],
+   "legacyCode": "push-up",
+   "media": [],
+   "movementPattern": "HORIZONTAL_PUSH",
+   "muscleGroups": [
+    {
+     "code": "CHEST",
+     "role": "PRIMARY"
+    },
+    {
+     "code": "TRICEPS",
+     "role": "SECONDARY"
+    }
+   ],
+   "nameEn": "Push-up",
+   "nameVi": "Hít đất",
+   "safetyNotes": [],
+   "searchName": "Push-up Hít đất",
+   "slug": "push-up",
+   "source": "HASANEYLDRM",
+   "sourceExternalId": "0662",
+   "sourceVersion": "fixture-1",
+   "verified": false,
+   "visibility": "PUBLIC"
+  },
+  {
+   "commonMistakes": [
+    "Lỗi một."
+   ],
+   "description": null,
+   "difficulty": "BEGINNER",
+   "equipment": [
+    {
+     "code": "DUMBBELL",
+     "required": true
+    },
+    {
+     "code": "ADJUSTABLE_BENCH",
+     "required": true
+    }
+   ],
+   "importKey": "HASANEYLDRM:0900",
+   "instructionSteps": [
+    "Bước một.",
+    "Bước hai."
+   ],
+   "media": [],
+   "movementPattern": "HORIZONTAL_PUSH",
+   "muscleGroups": [
+    {
+     "code": "CHEST",
+     "role": "PRIMARY"
+    },
+    {
+     "code": "FRONT_DELTS",
+     "role": "SECONDARY"
+    }
+   ],
+   "nameEn": "Incline Dumbbell Press FX",
+   "nameVi": "Đẩy ngực dốc lên tạ đơn FX",
+   "safetyNotes": [],
+   "searchName": "incline dumbbell press fx",
+   "slug": "incline-dumbbell-press-fx",
+   "source": "HASANEYLDRM",
+   "sourceExternalId": "0900",
+   "sourceVersion": "fixture-1",
+   "verified": false,
+   "visibility": "PUBLIC"
+  },
+  {
+   "commonMistakes": [
+    "Lỗi một."
+   ],
+   "description": null,
+   "difficulty": "BEGINNER",
+   "equipment": [
+    {
+     "code": "BODYWEIGHT",
+     "required": true
+    }
+   ],
+   "importKey": "HASANEYLDRM:0901",
+   "instructionSteps": [
+    "Bước một.",
+    "Bước hai."
+   ],
+   "media": [],
+   "movementPattern": null,
+   "muscleGroups": [
+    {
+     "code": "ABS",
+     "role": "PRIMARY"
+    }
+   ],
+   "nameVi": null,
+   "safetyNotes": [],
+   "searchName": "",
+   "slug": "missing-name-fx",
+   "source": "HASANEYLDRM",
+   "sourceExternalId": "0901",
+   "sourceVersion": "fixture-1",
+   "verified": false,
+   "visibility": "PUBLIC"
+  },
+  {
+   "commonMistakes": [
+    "Lỗi một."
+   ],
+   "description": null,
+   "difficulty": "BEGINNER",
+   "equipment": [
+    {
+     "code": "BODYWEIGHT",
+     "required": true
+    }
+   ],
+   "importKey": "HASANEYLDRM:0902",
+   "instructionSteps": [],
+   "media": [],
+   "movementPattern": "HINGE",
+   "muscleGroups": [
+    {
+     "code": "GLUTES",
+     "role": "PRIMARY"
+    },
+    {
+     "code": "HAMSTRINGS",
+     "role": "SECONDARY"
+    }
+   ],
+   "nameEn": "Glute Bridge FX",
+   "nameVi": "Cầu mông FX",
+   "safetyNotes": [],
+   "searchName": "glute bridge cau mong nang hong tren san de siet co mong va dui sau nang hong tren san de siet co mong va dui sau nang hong tren san de siet co mong va dui sau nang hong tren san de siet co mong va dui sau",
+   "slug": "glute-bridge-fx",
+   "source": "HASANEYLDRM",
+   "sourceExternalId": "0902",
+   "sourceVersion": "fixture-1",
+   "verified": false,
+   "visibility": "PUBLIC"
+  }
+ ],
+ "version": "v1"
+}

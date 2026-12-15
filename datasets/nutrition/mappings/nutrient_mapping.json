@@ -1,0 +1,47 @@
+{
+  "_notes": "Chỉ 4 macro được xuất. Một component được nhận khi 'key' nằm trong keys VÀ nameEn (bỏ khoảng trắng thừa, chữ thường) nằm trong names VÀ đơn vị đúng; component sai nhãn (vd key chat-bot-duong nhưng nameEn 'Lipid') bị bỏ qua. kcal thiếu thì lấy total_energy của món.",
+  "macro_sanity_tolerance": 0.15,
+  "macros": {
+    "calories": {
+      "fallback_field": "total_energy",
+      "keys": [
+        "nang-luong"
+      ],
+      "names": [
+        "energy"
+      ],
+      "unit": "kcal"
+    },
+    "carbs": {
+      "keys": [
+        "chat-bot-duong",
+        "carbohydrate"
+      ],
+      "names": [
+        "carbohydrate",
+        "glucid"
+      ],
+      "unit": "g"
+    },
+    "fat": {
+      "keys": [
+        "chat-beo",
+        "lipid"
+      ],
+      "names": [
+        "fat",
+        "lipid"
+      ],
+      "unit": "g"
+    },
+    "protein": {
+      "keys": [
+        "chat-dam"
+      ],
+      "names": [
+        "protein"
+      ],
+      "unit": "g"
+    }
+  }
+}

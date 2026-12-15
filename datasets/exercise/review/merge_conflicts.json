@@ -1,0 +1,398 @@
+[
+  {
+    "fedb": "FREE_EXERCISE_DB:Band_Assisted_Pull-Up",
+    "fedbEquipment": [
+      "PULL_UP_BAR"
+    ],
+    "fedbPrimary": [
+      "LATS"
+    ],
+    "hasanEquipment": [
+      "RESISTANCE_BAND"
+    ],
+    "hasanPrimary": [
+      "LATS"
+    ],
+    "hasaneyldrm": "HASANEYLDRM:0970",
+    "nameEn": "Band Assisted Pull-Up",
+    "reason": "tên trùng nhưng thiết bị hoặc cơ chính khác: không merge"
+  },
+  {
+    "fedb": "FREE_EXERCISE_DB:Barbell_Deadlift",
+    "fedbEquipment": [
+      "BARBELL"
+    ],
+    "fedbPrimary": [
+      "LOWER_BACK"
+    ],
+    "hasanEquipment": [
+      "BARBELL"
+    ],
+    "hasanPrimary": [
+      "GLUTES"
+    ],
+    "hasaneyldrm": "HASANEYLDRM:0032",
+    "nameEn": "Barbell Deadlift",
+    "reason": "tên trùng nhưng thiết bị hoặc cơ chính khác: không merge"
+  },
+  {
+    "fedb": "FREE_EXERCISE_DB:Barbell_Full_Squat",
+    "fedbEquipment": [
+      "BARBELL"
+    ],
+    "fedbPrimary": [
+      "QUADRICEPS"
+    ],
+    "hasanEquipment": [
+      "BARBELL"
+    ],
+    "hasanPrimary": [
+      "GLUTES"
+    ],
+    "hasaneyldrm": "HASANEYLDRM:0043",
+    "nameEn": "Barbell Full Squat",
+    "reason": "tên trùng nhưng thiết bị hoặc cơ chính khác: không merge"
+  },
+  {
+    "fedb": "FREE_EXERCISE_DB:Barbell_Hack_Squat",
+    "fedbEquipment": [
+      "BARBELL"
+    ],
+    "fedbPrimary": [
+      "QUADRICEPS"
+    ],
+    "hasanEquipment": [
+      "BARBELL"
+    ],
+    "hasanPrimary": [
+      "GLUTES"
+    ],
+    "hasaneyldrm": "HASANEYLDRM:0046",
+    "nameEn": "Barbell Hack Squat",
+    "reason": "tên trùng nhưng thiết bị hoặc cơ chính khác: không merge"
+  },
+  {
+    "fedb": "FREE_EXERCISE_DB:Barbell_Lunge",
+    "fedbEquipment": [
+      "BARBELL"
+    ],
+    "fedbPrimary": [
+      "QUADRICEPS"
+    ],
+    "hasanEquipment": [
+      "BARBELL"
+    ],
+    "hasanPrimary": [
+      "GLUTES"
+    ],
+    "hasaneyldrm": "HASANEYLDRM:0054",
+    "nameEn": "Barbell Lunge",
+    "reason": "tên trùng nhưng thiết bị hoặc cơ chính khác: không merge"
+  },
+  {
+    "fedb": "FREE_EXERCISE_DB:Cable_Hip_Adduction",
+    "fedbEquipment": [
+      "CABLE_MACHINE"
+    ],
+    "fedbPrimary": [
+      "QUADRICEPS"
+    ],
+    "hasanEquipment": [
+      "CABLE_MACHINE"
+    ],
+    "hasanPrimary": [
+      "ADDUCTORS"
+    ],
+    "hasaneyldrm": "HASANEYLDRM:0168",
+    "nameEn": "Cable Hip Adduction",
+    "reason": "tên trùng nhưng thiết bị hoặc cơ chính khác: không merge"
+  },
+  {
+    "fedb": "FREE_EXERCISE_DB:Dumbbell_Clean",
+    "fedbEquipment": [
+      "DUMBBELL"
+    ],
+    "fedbPrimary": [
+      "HAMSTRINGS"
+    ],
+    "hasanEquipment": [
+      "DUMBBELL"
+    ],
+    "hasanPrimary": [
+      "GLUTES"
+    ],
+    "hasaneyldrm": "HASANEYLDRM:0295",
+    "nameEn": "Dumbbell Clean",
+    "reason": "tên trùng nhưng thiết bị hoặc cơ chính khác: không merge"
+  },
+  {
+    "fedb": "FREE_EXERCISE_DB:Dumbbell_Rear_Lunge",
+    "fedbEquipment": [
+      "DUMBBELL"
+    ],
+    "fedbPrimary": [
+      "QUADRICEPS"
+    ],
+    "hasanEquipment": [
+      "DUMBBELL"
+    ],
+    "hasanPrimary": [
+      "GLUTES"
+    ],
+    "hasaneyldrm": "HASANEYLDRM:0381",
+    "nameEn": "Dumbbell Rear Lunge",
+    "reason": "tên trùng nhưng thiết bị hoặc cơ chính khác: không merge"
+  },
+  {
+    "fedb": "FREE_EXERCISE_DB:Dumbbell_Squat",
+    "fedbEquipment": [
+      "DUMBBELL"
+    ],
+    "fedbPrimary": [
+      "QUADRICEPS"
+    ],
+    "hasanEquipment": [
+      "DUMBBELL"
+    ],
+    "hasanPrimary": [
+      "GLUTES"
+    ],
+    "hasaneyldrm": "HASANEYLDRM:0413",
+    "nameEn": "Dumbbell Squat",
+    "reason": "tên trùng nhưng thiết bị hoặc cơ chính khác: không merge"
+  },
+  {
+    "fedb": "FREE_EXERCISE_DB:Frankenstein_Squat",
+    "fedbEquipment": [
+      "BARBELL"
+    ],
+    "fedbPrimary": [
+      "QUADRICEPS"
+    ],
+    "hasanEquipment": [
+      "BARBELL"
+    ],
+    "hasanPrimary": [
+      "GLUTES"
+    ],
+    "hasaneyldrm": "HASANEYLDRM:3194",
+    "nameEn": "Frankenstein Squat",
+    "reason": "tên trùng nhưng thiết bị hoặc cơ chính khác: không merge"
+  },
+  {
+    "fedb": "FREE_EXERCISE_DB:Glute_Ham_Raise",
+    "fedbEquipment": [
+      "MACHINE"
+    ],
+    "fedbPrimary": [
+      "HAMSTRINGS"
+    ],
+    "hasanEquipment": [
+      "BODYWEIGHT"
+    ],
+    "hasanPrimary": [
+      "HAMSTRINGS"
+    ],
+    "hasaneyldrm": "HASANEYLDRM:3193",
+    "nameEn": "Glute Ham Raise",
+    "reason": "tên trùng nhưng thiết bị hoặc cơ chính khác: không merge"
+  },
+  {
+    "fedb": "FREE_EXERCISE_DB:Inchworm",
+    "fedbEquipment": [
+      "BODYWEIGHT"
+    ],
+    "fedbPrimary": [
+      "HAMSTRINGS"
+    ],
+    "hasanEquipment": [
+      "BODYWEIGHT"
+    ],
+    "hasanPrimary": [
+      "ABS"
+    ],
+    "hasaneyldrm": "HASANEYLDRM:1471",
+    "nameEn": "Inchworm",
+    "reason": "tên trùng nhưng thiết bị hoặc cơ chính khác: không merge"
+  },
+  {
+    "fedb": "FREE_EXERCISE_DB:Kettlebell_Pistol_Squat",
+    "fedbEquipment": [
+      "KETTLEBELL"
+    ],
+    "fedbPrimary": [
+      "QUADRICEPS"
+    ],
+    "hasanEquipment": [
+      "KETTLEBELL"
+    ],
+    "hasanPrimary": [
+      "GLUTES"
+    ],
+    "hasaneyldrm": "HASANEYLDRM:0544",
+    "nameEn": "Kettlebell Pistol Squat",
+    "reason": "tên trùng nhưng thiết bị hoặc cơ chính khác: không merge"
+  },
+  {
+    "fedb": "FREE_EXERCISE_DB:Kettlebell_Turkish_Get-Up_Squat_style",
+    "fedbEquipment": [
+      "KETTLEBELL"
+    ],
+    "fedbPrimary": [
+      "FRONT_DELTS"
+    ],
+    "hasanEquipment": [
+      "KETTLEBELL"
+    ],
+    "hasanPrimary": [
+      "GLUTES"
+    ],
+    "hasaneyldrm": "HASANEYLDRM:0551",
+    "nameEn": "Kettlebell Turkish Get-Up (Squat style)",
+    "reason": "tên trùng nhưng thiết bị hoặc cơ chính khác: không merge"
+  },
+  {
+    "fedb": "FREE_EXERCISE_DB:Lower_Back_Curl",
+    "fedbEquipment": [
+      "BODYWEIGHT"
+    ],
+    "fedbPrimary": [
+      "ABS"
+    ],
+    "hasanEquipment": [
+      "BODYWEIGHT"
+    ],
+    "hasanPrimary": [
+      "LOWER_BACK"
+    ],
+    "hasaneyldrm": "HASANEYLDRM:1352",
+    "nameEn": "Lower Back Curl",
+    "reason": "tên trùng nhưng thiết bị hoặc cơ chính khác: không merge"
+  },
+  {
+    "fedb": "FREE_EXERCISE_DB:Monster_Walk",
+    "fedbEquipment": [
+      "RESISTANCE_BAND"
+    ],
+    "fedbPrimary": [
+      "ABDUCTORS"
+    ],
+    "hasanEquipment": [
+      "BODYWEIGHT"
+    ],
+    "hasanPrimary": [
+      "GLUTES"
+    ],
+    "hasaneyldrm": "HASANEYLDRM:0628",
+    "nameEn": "Monster Walk",
+    "reason": "tên trùng nhưng thiết bị hoặc cơ chính khác: không merge"
+  },
+  {
+    "fedb": "FREE_EXERCISE_DB:One_Arm_Chin-Up",
+    "fedbEquipment": [
+      "PULL_UP_BAR"
+    ],
+    "fedbPrimary": [
+      "UPPER_BACK"
+    ],
+    "hasanEquipment": [
+      "PULL_UP_BAR"
+    ],
+    "hasanPrimary": [
+      "LATS"
+    ],
+    "hasaneyldrm": "HASANEYLDRM:0638",
+    "nameEn": "One Arm Chin-Up",
+    "reason": "tên trùng nhưng thiết bị hoặc cơ chính khác: không merge"
+  },
+  {
+    "fedb": "FREE_EXERCISE_DB:Pelvic_Tilt_Into_Bridge",
+    "fedbEquipment": [
+      "BODYWEIGHT"
+    ],
+    "fedbPrimary": [
+      "LOWER_BACK"
+    ],
+    "hasanEquipment": [
+      "BODYWEIGHT"
+    ],
+    "hasanPrimary": [
+      "GLUTES"
+    ],
+    "hasaneyldrm": "HASANEYLDRM:1422",
+    "nameEn": "Pelvic Tilt Into Bridge",
+    "reason": "tên trùng nhưng thiết bị hoặc cơ chính khác: không merge"
+  },
+  {
+    "fedb": "FREE_EXERCISE_DB:Push_Up_to_Side_Plank",
+    "fedbEquipment": [
+      "BODYWEIGHT"
+    ],
+    "fedbPrimary": [
+      "CHEST"
+    ],
+    "hasanEquipment": [
+      "BODYWEIGHT"
+    ],
+    "hasanPrimary": [
+      "ABS"
+    ],
+    "hasaneyldrm": "HASANEYLDRM:0664",
+    "nameEn": "Push Up to Side Plank",
+    "reason": "tên trùng nhưng thiết bị hoặc cơ chính khác: không merge"
+  },
+  {
+    "fedb": "FREE_EXERCISE_DB:Snatch_Pull",
+    "fedbEquipment": [
+      "BARBELL"
+    ],
+    "fedbPrimary": [
+      "HAMSTRINGS"
+    ],
+    "hasanEquipment": [
+      "BARBELL"
+    ],
+    "hasanPrimary": [
+      "QUADRICEPS"
+    ],
+    "hasaneyldrm": "HASANEYLDRM:0776",
+    "nameEn": "Snatch Pull",
+    "reason": "tên trùng nhưng thiết bị hoặc cơ chính khác: không merge"
+  },
+  {
+    "fedb": "FREE_EXERCISE_DB:Split_Squats",
+    "fedbEquipment": [
+      "BODYWEIGHT"
+    ],
+    "fedbPrimary": [
+      "HAMSTRINGS"
+    ],
+    "hasanEquipment": [
+      "BODYWEIGHT"
+    ],
+    "hasanPrimary": [
+      "QUADRICEPS"
+    ],
+    "hasaneyldrm": "HASANEYLDRM:2368",
+    "nameEn": "Split Squats",
+    "reason": "tên trùng nhưng thiết bị hoặc cơ chính khác: không merge"
+  },
+  {
+    "fedb": "FREE_EXERCISE_DB:Standing_Lateral_Stretch",
+    "fedbEquipment": [
+      "BODYWEIGHT"
+    ],
+    "fedbPrimary": [
+      "ABS"
+    ],
+    "hasanEquipment": [
+      "BODYWEIGHT"
+    ],
+    "hasanPrimary": [
+      "LATS"
+    ],
+    "hasaneyldrm": "HASANEYLDRM:0794",
+    "nameEn": "Standing Lateral Stretch",
+    "reason": "tên trùng nhưng thiết bị hoặc cơ chính khác: không merge"
+  }
+]

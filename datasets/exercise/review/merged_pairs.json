@@ -1,0 +1,437 @@
+[
+  {
+    "base": "HASANEYLDRM:0001",
+    "merged": "FREE_EXERCISE_DB:3_4_Sit-Up",
+    "nameEn": "3/4 Sit-Up"
+  },
+  {
+    "base": "HASANEYLDRM:0003",
+    "merged": "FREE_EXERCISE_DB:Air_Bike",
+    "nameEn": "Air Bike"
+  },
+  {
+    "base": "HASANEYLDRM:0006",
+    "merged": "FREE_EXERCISE_DB:Alternate_Heel_Touchers",
+    "nameEn": "Alternate Heel Touchers"
+  },
+  {
+    "base": "HASANEYLDRM:1368",
+    "merged": "FREE_EXERCISE_DB:Ankle_Circles",
+    "nameEn": "Ankle Circles"
+  },
+  {
+    "base": "HASANEYLDRM:0031",
+    "merged": "FREE_EXERCISE_DB:Barbell_Curl",
+    "nameEn": "Barbell Curl"
+  },
+  {
+    "base": "HASANEYLDRM:1409",
+    "merged": "FREE_EXERCISE_DB:Barbell_Glute_Bridge",
+    "nameEn": "Barbell Glute Bridge"
+  },
+  {
+    "base": "HASANEYLDRM:0045",
+    "merged": "FREE_EXERCISE_DB:Barbell_Guillotine_Bench_Press",
+    "nameEn": "Barbell Guillotine Bench Press"
+  },
+  {
+    "base": "HASANEYLDRM:0076",
+    "merged": "FREE_EXERCISE_DB:Barbell_Rear_Delt_Row",
+    "nameEn": "Barbell Rear Delt Row"
+  },
+  {
+    "base": "HASANEYLDRM:0088",
+    "merged": "FREE_EXERCISE_DB:Barbell_Seated_Calf_Raise",
+    "nameEn": "Barbell Seated Calf Raise"
+  },
+  {
+    "base": "HASANEYLDRM:0095",
+    "merged": "FREE_EXERCISE_DB:Barbell_Shrug",
+    "nameEn": "Barbell Shrug"
+  },
+  {
+    "base": "HASANEYLDRM:0098",
+    "merged": "FREE_EXERCISE_DB:Barbell_Side_Split_Squat",
+    "nameEn": "Barbell Side Split Squat"
+  },
+  {
+    "base": "HASANEYLDRM:0137",
+    "merged": "FREE_EXERCISE_DB:Body-Up",
+    "nameEn": "Body-Up"
+  },
+  {
+    "base": "HASANEYLDRM:0138",
+    "merged": "FREE_EXERCISE_DB:Bottoms_Up",
+    "nameEn": "Bottoms-Up"
+  },
+  {
+    "base": "HASANEYLDRM:0870",
+    "merged": "FREE_EXERCISE_DB:Butt-Ups",
+    "nameEn": "Butt-Ups"
+  },
+  {
+    "base": "HASANEYLDRM:0172",
+    "merged": "FREE_EXERCISE_DB:Cable_Incline_Pushdown",
+    "nameEn": "Cable Incline Pushdown"
+  },
+  {
+    "base": "HASANEYLDRM:0173",
+    "merged": "FREE_EXERCISE_DB:Cable_Incline_Triceps_Extension",
+    "nameEn": "Cable Incline Triceps Extension"
+  },
+  {
+    "base": "HASANEYLDRM:0174",
+    "merged": "FREE_EXERCISE_DB:Cable_Judo_Flip",
+    "nameEn": "Cable Judo Flip"
+  },
+  {
+    "base": "HASANEYLDRM:0195",
+    "merged": "FREE_EXERCISE_DB:Cable_Preacher_Curl",
+    "nameEn": "Cable Preacher Curl"
+  },
+  {
+    "base": "HASANEYLDRM:0873",
+    "merged": "FREE_EXERCISE_DB:Cable_Reverse_Crunch",
+    "nameEn": "Cable Reverse Crunch"
+  },
+  {
+    "base": "HASANEYLDRM:0212",
+    "merged": "FREE_EXERCISE_DB:Cable_Seated_Crunch",
+    "nameEn": "Cable Seated Crunch"
+  },
+  {
+    "base": "HASANEYLDRM:0219",
+    "merged": "FREE_EXERCISE_DB:Cable_Shoulder_Press",
+    "nameEn": "Cable Shoulder Press"
+  },
+  {
+    "base": "HASANEYLDRM:0247",
+    "merged": "FREE_EXERCISE_DB:Cable_Wrist_Curl",
+    "nameEn": "Cable Wrist Curl"
+  },
+  {
+    "base": "HASANEYLDRM:1326",
+    "merged": "FREE_EXERCISE_DB:Chin-Up",
+    "nameEn": "Chin-Up"
+  },
+  {
+    "base": "HASANEYLDRM:0258",
+    "merged": "FREE_EXERCISE_DB:Clock_Push-Up",
+    "nameEn": "Clock Push-Up"
+  },
+  {
+    "base": "HASANEYLDRM:0260",
+    "merged": "FREE_EXERCISE_DB:Cocoons",
+    "nameEn": "Cocoons"
+  },
+  {
+    "base": "HASANEYLDRM:0262",
+    "merged": "FREE_EXERCISE_DB:Cross-Body_Crunch",
+    "nameEn": "Cross Body Crunch"
+  },
+  {
+    "base": "HASANEYLDRM:0267",
+    "merged": "FREE_EXERCISE_DB:Crunch_-_Hands_Overhead",
+    "nameEn": "Crunch (Hands Overhead)"
+  },
+  {
+    "base": "HASANEYLDRM:0276",
+    "merged": "FREE_EXERCISE_DB:Dead_Bug",
+    "nameEn": "Dead Bug"
+  },
+  {
+    "base": "HASANEYLDRM:0277",
+    "merged": "FREE_EXERCISE_DB:Decline_Crunch",
+    "nameEn": "Decline Crunch"
+  },
+  {
+    "base": "HASANEYLDRM:0279",
+    "merged": "FREE_EXERCISE_DB:Decline_Push-Up",
+    "nameEn": "Decline Push-Up"
+  },
+  {
+    "base": "HASANEYLDRM:0289",
+    "merged": "FREE_EXERCISE_DB:Dumbbell_Bench_Press",
+    "nameEn": "Dumbbell Bench Press"
+  },
+  {
+    "base": "HASANEYLDRM:0327",
+    "merged": "FREE_EXERCISE_DB:Dumbbell_Incline_Row",
+    "nameEn": "Dumbbell Incline Row"
+  },
+  {
+    "base": "HASANEYLDRM:0345",
+    "merged": "FREE_EXERCISE_DB:Dumbbell_Lying_One-Arm_Rear_Lateral_Raise",
+    "nameEn": "Dumbbell Lying One Arm Rear Lateral Raise"
+  },
+  {
+    "base": "HASANEYLDRM:0347",
+    "merged": "FREE_EXERCISE_DB:Dumbbell_Lying_Pronation",
+    "nameEn": "Dumbbell Lying Pronation"
+  },
+  {
+    "base": "HASANEYLDRM:0348",
+    "merged": "FREE_EXERCISE_DB:Dumbbell_Lying_Rear_Lateral_Raise",
+    "nameEn": "Dumbbell Lying Rear Lateral Raise"
+  },
+  {
+    "base": "HASANEYLDRM:0349",
+    "merged": "FREE_EXERCISE_DB:Dumbbell_Lying_Supination",
+    "nameEn": "Dumbbell Lying Supination"
+  },
+  {
+    "base": "HASANEYLDRM:0361",
+    "merged": "FREE_EXERCISE_DB:Dumbbell_One-Arm_Shoulder_Press",
+    "nameEn": "Dumbbell One Arm Shoulder Press"
+  },
+  {
+    "base": "HASANEYLDRM:0363",
+    "merged": "FREE_EXERCISE_DB:Dumbbell_One-Arm_Upright_Row",
+    "nameEn": "Dumbbell One Arm Upright Row"
+  },
+  {
+    "base": "HASANEYLDRM:0374",
+    "merged": "FREE_EXERCISE_DB:Dumbbell_Prone_Incline_Curl",
+    "nameEn": "Dumbbell Prone Incline Curl"
+  },
+  {
+    "base": "HASANEYLDRM:0376",
+    "merged": "FREE_EXERCISE_DB:Dumbbell_Raise",
+    "nameEn": "Dumbbell Raise"
+  },
+  {
+    "base": "HASANEYLDRM:0400",
+    "merged": "FREE_EXERCISE_DB:Dumbbell_Seated_One-Leg_Calf_Raise",
+    "nameEn": "Dumbbell Seated One Leg Calf Raise"
+  },
+  {
+    "base": "HASANEYLDRM:0406",
+    "merged": "FREE_EXERCISE_DB:Dumbbell_Shrug",
+    "nameEn": "Dumbbell Shrug"
+  },
+  {
+    "base": "HASANEYLDRM:0407",
+    "merged": "FREE_EXERCISE_DB:Dumbbell_Side_Bend",
+    "nameEn": "Dumbbell Side Bend"
+  },
+  {
+    "base": "HASANEYLDRM:0443",
+    "merged": "FREE_EXERCISE_DB:Elbow_to_Knee",
+    "nameEn": "Elbow-To-Knee"
+  },
+  {
+    "base": "HASANEYLDRM:0455",
+    "merged": "FREE_EXERCISE_DB:Finger_Curls",
+    "nameEn": "Finger Curls"
+  },
+  {
+    "base": "HASANEYLDRM:0459",
+    "merged": "FREE_EXERCISE_DB:Flutter_Kicks",
+    "nameEn": "Flutter Kicks"
+  },
+  {
+    "base": "HASANEYLDRM:1511",
+    "merged": "FREE_EXERCISE_DB:Hamstring_Stretch",
+    "nameEn": "Hamstring Stretch"
+  },
+  {
+    "base": "HASANEYLDRM:0472",
+    "merged": "FREE_EXERCISE_DB:Hanging_Leg_Raise",
+    "nameEn": "Hanging Leg Raise"
+  },
+  {
+    "base": "HASANEYLDRM:0473",
+    "merged": "FREE_EXERCISE_DB:Hanging_Pike",
+    "nameEn": "Hanging Pike"
+  },
+  {
+    "base": "HASANEYLDRM:0493",
+    "merged": "FREE_EXERCISE_DB:Incline_Push-Up",
+    "nameEn": "Incline Push-Up"
+  },
+  {
+    "base": "HASANEYLDRM:0499",
+    "merged": "FREE_EXERCISE_DB:Inverted_Row",
+    "nameEn": "Inverted Row"
+  },
+  {
+    "base": "HASANEYLDRM:0500",
+    "merged": "FREE_EXERCISE_DB:Isometric_Wipers",
+    "nameEn": "Isometric Wipers"
+  },
+  {
+    "base": "HASANEYLDRM:0507",
+    "merged": "FREE_EXERCISE_DB:Jackknife_Sit-Up",
+    "nameEn": "Jackknife Sit-Up"
+  },
+  {
+    "base": "HASANEYLDRM:0508",
+    "merged": "FREE_EXERCISE_DB:Janda_Sit-Up",
+    "nameEn": "Janda Sit-Up"
+  },
+  {
+    "base": "HASANEYLDRM:0523",
+    "merged": "FREE_EXERCISE_DB:Kettlebell_Arnold_Press",
+    "nameEn": "Kettlebell Arnold Press"
+  },
+  {
+    "base": "HASANEYLDRM:0532",
+    "merged": "FREE_EXERCISE_DB:Kettlebell_Figure_8",
+    "nameEn": "Kettlebell Figure 8"
+  },
+  {
+    "base": "HASANEYLDRM:0535",
+    "merged": "FREE_EXERCISE_DB:Kettlebell_Hang_Clean",
+    "nameEn": "Kettlebell Hang Clean"
+  },
+  {
+    "base": "HASANEYLDRM:0546",
+    "merged": "FREE_EXERCISE_DB:Kettlebell_Seated_Press",
+    "nameEn": "Kettlebell Seated Press"
+  },
+  {
+    "base": "HASANEYLDRM:0547",
+    "merged": "FREE_EXERCISE_DB:Kettlebell_Seesaw_Press",
+    "nameEn": "Kettlebell Seesaw Press"
+  },
+  {
+    "base": "HASANEYLDRM:0548",
+    "merged": "FREE_EXERCISE_DB:Kettlebell_Sumo_High_Pull",
+    "nameEn": "Kettlebell Sumo High Pull"
+  },
+  {
+    "base": "HASANEYLDRM:0550",
+    "merged": "FREE_EXERCISE_DB:Kettlebell_Thruster",
+    "nameEn": "Kettlebell Thruster"
+  },
+  {
+    "base": "HASANEYLDRM:0554",
+    "merged": "FREE_EXERCISE_DB:Kettlebell_Windmill",
+    "nameEn": "Kettlebell Windmill"
+  },
+  {
+    "base": "HASANEYLDRM:0558",
+    "merged": "FREE_EXERCISE_DB:Kipping_Muscle_Up",
+    "nameEn": "Kipping Muscle Up"
+  },
+  {
+    "base": "HASANEYLDRM:1420",
+    "merged": "FREE_EXERCISE_DB:Kneeling_Jump_Squat",
+    "nameEn": "Kneeling Jump Squat"
+  },
+  {
+    "base": "HASANEYLDRM:1576",
+    "merged": "FREE_EXERCISE_DB:Leg-Up_Hamstring_Stretch",
+    "nameEn": "Leg Up Hamstring Stretch"
+  },
+  {
+    "base": "HASANEYLDRM:1302",
+    "merged": "FREE_EXERCISE_DB:Medicine_Ball_Chest_Pass",
+    "nameEn": "Medicine Ball Chest Pass"
+  },
+  {
+    "base": "HASANEYLDRM:0631",
+    "merged": "FREE_EXERCISE_DB:Muscle_Up",
+    "nameEn": "Muscle Up"
+  },
+  {
+    "base": "HASANEYLDRM:1355",
+    "merged": "FREE_EXERCISE_DB:One_Arm_Against_Wall",
+    "nameEn": "One Arm Against Wall"
+  },
+  {
+    "base": "HASANEYLDRM:1306",
+    "merged": "FREE_EXERCISE_DB:Plyo_Push-up",
+    "nameEn": "Plyo Push Up"
+  },
+  {
+    "base": "HASANEYLDRM:0648",
+    "merged": "FREE_EXERCISE_DB:Power_Clean",
+    "nameEn": "Power Clean"
+  },
+  {
+    "base": "HASANEYLDRM:0872",
+    "merged": "FREE_EXERCISE_DB:Reverse_Crunch",
+    "nameEn": "Reverse Crunch"
+  },
+  {
+    "base": "HASANEYLDRM:0677",
+    "merged": "FREE_EXERCISE_DB:Ring_Dips",
+    "nameEn": "Ring Dips"
+  },
+  {
+    "base": "HASANEYLDRM:0687",
+    "merged": "FREE_EXERCISE_DB:Russian_Twist",
+    "nameEn": "Russian Twist"
+  },
+  {
+    "base": "HASANEYLDRM:0688",
+    "merged": "FREE_EXERCISE_DB:Scapular_Pull-Up",
+    "nameEn": "Scapular Pull-Up"
+  },
+  {
+    "base": "HASANEYLDRM:1358",
+    "merged": "FREE_EXERCISE_DB:Side-Lying_Floor_Stretch",
+    "nameEn": "Side Lying Floor Stretch"
+  },
+  {
+    "base": "HASANEYLDRM:0725",
+    "merged": "FREE_EXERCISE_DB:Single-Arm_Push-Up",
+    "nameEn": "Single Arm Push-Up"
+  },
+  {
+    "base": "HASANEYLDRM:0768",
+    "merged": "FREE_EXERCISE_DB:Smith_Single-Leg_Split_Squat",
+    "nameEn": "Smith Single Leg Split Squat"
+  },
+  {
+    "base": "HASANEYLDRM:0777",
+    "merged": "FREE_EXERCISE_DB:Spell_Caster",
+    "nameEn": "Spell Caster"
+  },
+  {
+    "base": "HASANEYLDRM:0786",
+    "merged": "FREE_EXERCISE_DB:Squat_Jerk",
+    "nameEn": "Squat Jerk"
+  },
+  {
+    "base": "HASANEYLDRM:1364",
+    "merged": "FREE_EXERCISE_DB:Standing_Pelvic_Tilt",
+    "nameEn": "Standing Pelvic Tilt"
+  },
+  {
+    "base": "HASANEYLDRM:0817",
+    "merged": "FREE_EXERCISE_DB:Triceps_Stretch",
+    "nameEn": "Triceps Stretch"
+  },
+  {
+    "base": "HASANEYLDRM:0871",
+    "merged": "FREE_EXERCISE_DB:Tuck_Crunch",
+    "nameEn": "Tuck Crunch"
+  },
+  {
+    "base": "HASANEYLDRM:1365",
+    "merged": "FREE_EXERCISE_DB:Upper_Back_Stretch",
+    "nameEn": "Upper Back Stretch"
+  },
+  {
+    "base": "HASANEYLDRM:0830",
+    "merged": "FREE_EXERCISE_DB:Weighted_Bench_Dip",
+    "nameEn": "Weighted Bench Dip"
+  },
+  {
+    "base": "HASANEYLDRM:1367",
+    "merged": "FREE_EXERCISE_DB:Wide-Grip_Rear_Pull-Up",
+    "nameEn": "Wide Grip Rear Pull-Up"
+  },
+  {
+    "base": "HASANEYLDRM:0858",
+    "merged": "FREE_EXERCISE_DB:Wind_Sprints",
+    "nameEn": "Wind Sprints"
+  },
+  {
+    "base": "HASANEYLDRM:1428",
+    "merged": "FREE_EXERCISE_DB:Wrist_Circles",
+    "nameEn": "Wrist Circles"
+  }
+]

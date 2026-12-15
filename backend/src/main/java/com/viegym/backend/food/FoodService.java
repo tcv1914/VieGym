@@ -29,7 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class FoodService {
     static final int MAX_PAGE_SIZE = 100;
     static final int MAX_KEYWORD_LENGTH = 100;
-    // name_search không duy nhất; thêm id để thứ tự ổn định giữa các trang.
+    // search_name không duy nhất; thêm id để thứ tự ổn định giữa các trang.
     private static final Sort ORDER = Sort.by("nameSearch", "id");
 
     private final FoodRepository foodRepository;

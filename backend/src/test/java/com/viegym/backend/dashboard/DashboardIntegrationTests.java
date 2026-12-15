@@ -72,9 +72,9 @@ class DashboardIntegrationTests {
     private String fixtureFood(String name, String kcal, String protein, String carbs, String fat) {
         String code = "TEST-" + UUID.randomUUID().toString().substring(0, 8);
         String id = jdbc.queryForObject("""
-            insert into foods (code, name, name_search, category_id, serving_description, kcal_per_serving,
-                               protein_per_serving, carbs_per_serving, fat_per_serving, data_quality, source)
-            values (?, ?, ?, (select id from food_categories order by sort_order limit 1), '1 phần test',
+            insert into foods (code, slug, name, search_name, category_id, category, serving_amount, serving_description,
+                               calories_per_serving, protein_g_per_serving, carbs_g_per_serving, fat_g_per_serving, data_quality, source)
+            values (?, 'test-' || gen_random_uuid(), ?, ?, (select id from food_categories order by sort_order limit 1), 'Test', 1, '1 phần test',
                     ?::numeric, ?::numeric, ?::numeric, ?::numeric, 'SOURCED', 'Fixture test ngày 11')
             returning id::text
             """, String.class, code, name, name.toLowerCase(), kcal, protein, carbs, fat);

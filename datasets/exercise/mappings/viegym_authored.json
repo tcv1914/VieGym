@@ -1,0 +1,54 @@
+{
+  "bird-dog": {
+    "commonMistakes": [
+      "Xoay hoặc nghiêng hông khi duỗi chân.",
+      "Ưỡn lưng, nâng chân quá cao.",
+      "Làm quá nhanh."
+    ],
+    "difficulty": "BEGINNER",
+    "instructionSteps": [
+      "Quỳ bốn điểm, tay ngay dưới vai, gối ngay dưới hông.",
+      "Siết bụng, giữ lưng phẳng.",
+      "Duỗi tay phải ra trước và chân trái ra sau tới khi song song mặt sàn.",
+      "Dừng một nhịp rồi thu về; đổi bên và luân phiên đủ số lần."
+    ],
+    "legacyCode": "bird-dog",
+    "nameEn": "Bird Dog",
+    "nameVi": "Bird Dog"
+  },
+  "bodyweight-squat": {
+    "commonMistakes": [
+      "Gối chụm vào trong.",
+      "Nhấc gót khỏi sàn.",
+      "Cúi gập người quá nhiều về phía trước."
+    ],
+    "difficulty": "BEGINNER",
+    "instructionSteps": [
+      "Đứng hai chân rộng bằng vai, mũi chân hơi mở ra ngoài.",
+      "Giữ ngực mở, đẩy hông ra sau và gập gối như ngồi xuống ghế.",
+      "Hạ người tới khi đùi gần song song mặt sàn hoặc thấp nhất có thể mà lưng vẫn thẳng.",
+      "Đạp gót để đứng lên.",
+      "Lặp lại đủ số lần."
+    ],
+    "legacyCode": "bodyweight-squat",
+    "nameEn": "Bodyweight Squat",
+    "nameVi": "Squat không tạ (Bodyweight Squat)"
+  },
+  "plank": {
+    "commonMistakes": [
+      "Võng hông.",
+      "Chổng mông quá cao.",
+      "Nín thở."
+    ],
+    "difficulty": "BEGINNER",
+    "instructionSteps": [
+      "Chống hai cẳng tay xuống sàn, khuỷu tay ngay dưới vai.",
+      "Duỗi hai chân ra sau, chống bằng mũi chân.",
+      "Siết bụng và mông, giữ thân thẳng một đường từ đầu tới gót.",
+      "Giữ tư thế trong thời gian đã định, thở đều."
+    ],
+    "legacyCode": "plank",
+    "nameEn": "Plank",
+    "nameVi": "Plank"
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "_notes": "Quy tắc suy ra movementPattern, áp theo thứ tự, khớp đầu tiên thắng. Mỗi rule: pattern (regex trên tên EN chữ thường), tùy chọn primary (danh sách mã cơ chính), mechanic. 'fallback_by_mechanic' dùng khi không rule nào khớp. Không chắc thì null (có báo cáo).",
+  "rules": [
+    {
+      "pattern": "stretch|mobility|\\bcircles?\\b|\\bpose\\b|foam roll|\\bsmr\\b|\\bswing(s)? (arm|leg)",
+      "pattern_out": "MOBILITY"
+    },
+    {
+      "pattern": "farmer|\\bcarry\\b|suitcase|yoke|\\bwalk with\\b",
+      "pattern_out": "CARRY"
+    },
+    {
+      "pattern": "pallof|\\bplank\\b|dead bug|bird dog|anti[- ]rotation",
+      "pattern_out": "ANTI_ROTATION"
+    },
+    {
+      "pattern": "twist|wood ?chop|\\bchop\\b|windmill|rotation|\\brotary\\b|landmine rotation",
+      "pattern_out": "ROTATION"
+    },
+    {
+      "pattern": "leg curl|leg extension|calf|donkey|hip abduction|hip adduction|abductor|adductor|glute kickback|tibialis|hip flexion|\\bkick ?back\\b.*(leg|glute)",
+      "pattern_out": "ISOLATION_LOWER"
+    },
+    {
+      "pattern": "lunge|split squat|step[- ]?up|bulgarian|\\bcossack\\b|\\bpistol\\b",
+      "pattern_out": "LUNGE"
+    },
+    {
+      "pattern": "squat|leg press|hack squat|wall sit|thruster|\\bsissy\\b",
+      "pattern_out": "SQUAT"
+    },
+    {
+      "pattern": "deadlift|good morning|hip thrust|glute bridge|\\bbridge\\b|romanian|kettlebell swing|hyperextension|back extension|pull[- ]?through|hip extension|\\bclean\\b|snatch|\\bjerk\\b|reverse hyper|\\bswing\\b",
+      "pattern_out": "HINGE"
+    },
+    {
+      "pattern": "pull[- ]?ups?\\b|chin[- ]?ups?\\b|pulldown|pull down|\\bchins\\b|muscle[- ]?up|lat pull|rope climb|\\bpullover\\b",
+      "pattern_out": "VERTICAL_PULL"
+    },
+    {
+      "pattern": "\\brows?\\b|face pull|inverted row|seal row|reverse fly|reverse flye|rear delt",
+      "pattern_out": "HORIZONTAL_PULL"
+    },
+    {
+      "pattern": "crunch|sit[- ]?up|leg raise|knee raise|v[- ]up|bicycle|flutter|hip raise|\\bjackknife|tuck up|toe touch|ab wheel|rollout|roll out|\\babs?\\b",
+      "pattern_out": "CORE_FLEXION"
+    },
+    {
+      "pattern": "curl|extension|lateral raise|front raise|side raise|\\braise\\b|kick ?back|push ?down|skull|wrist|\\bshrugs?\\b|pullover",
+      "pattern_out": "ISOLATION_UPPER"
+    },
+    {
+      "pattern": "overhead press|shoulder press|military press|arnold|push press|handstand|pike push|\\bdips?\\b|overhead",
+      "pattern_out": "VERTICAL_PUSH"
+    },
+    {
+      "pattern": "\\bfly\\b|\\bflyes?\\b|crossover|pec deck|\\bsvend\\b",
+      "pattern_out": "ISOLATION_UPPER"
+    },
+    {
+      "pattern": "bench press|push[- ]?ups?|chest press|floor press|\\bpress\\b|\\bpush\\b",
+      "pattern_out": "HORIZONTAL_PUSH"
+    }
+  ],
+  "primary_fallback": {
+    "compound": {
+      "CHEST": "HORIZONTAL_PUSH",
+      "LATS": "VERTICAL_PULL",
+      "UPPER_BACK": "HORIZONTAL_PULL",
+      "FRONT_DELTS": "VERTICAL_PUSH",
+      "QUADRICEPS": "SQUAT",
+      "GLUTES": "HINGE",
+      "HAMSTRINGS": "HINGE",
+      "LOWER_BACK": "HINGE"
+    },
+    "isolation": {
+      "BICEPS": "ISOLATION_UPPER",
+      "TRICEPS": "ISOLATION_UPPER",
+      "FOREARMS": "ISOLATION_UPPER",
+      "SIDE_DELTS": "ISOLATION_UPPER",
+      "REAR_DELTS": "ISOLATION_UPPER",
+      "FRONT_DELTS": "ISOLATION_UPPER",
+      "CHEST": "ISOLATION_UPPER",
+      "TRAPS": "ISOLATION_UPPER",
+      "LATS": "ISOLATION_UPPER",
+      "CALVES": "ISOLATION_LOWER",
+      "ADDUCTORS": "ISOLATION_LOWER",
+      "ABDUCTORS": "ISOLATION_LOWER",
+      "QUADRICEPS": "ISOLATION_LOWER",
+      "HAMSTRINGS": "ISOLATION_LOWER",
+      "GLUTES": "ISOLATION_LOWER",
+      "ABS": "CORE_FLEXION"
+    },
+    "any": {
+      "CARDIO": "CARDIO",
+      "ABS": "CORE_FLEXION",
+      "OBLIQUES": "ROTATION"
+    }
+  },
+  "difficulty": {
+    "level_map": {
+      "beginner": "BEGINNER",
+      "intermediate": "INTERMEDIATE",
+      "expert": "ADVANCED"
+    },
+    "heuristic_advanced": "muscle[- ]?up|pistol|one[- ]arm (pull|chin)|one arm (pull|chin)|snatch|\\bjerk\\b|planche|front lever|human flag|dragon flag|handstand push|\\bclean\\b|iron cross|\\bflag\\b",
+    "heuristic_beginner_equipment": [
+      "MACHINE",
+      "CABLE_MACHINE",
+      "RESISTANCE_BAND",
+      "LEG_PRESS",
+      "EXERCISE_BIKE",
+      "TREADMILL",
+      "FOAM_ROLLER"
+    ],
+    "heuristic_beginner_pattern": [
+      "MOBILITY",
+      "CARDIO",
+      "ISOLATION_UPPER",
+      "ISOLATION_LOWER",
+      "CORE_FLEXION"
+    ],
+    "default": "INTERMEDIATE",
+    "note": "hasaneyldrm không có trường level: dùng heuristic này cho bài không khớp FEDB; bài khớp FEDB lấy level của FEDB."
+  }
+}

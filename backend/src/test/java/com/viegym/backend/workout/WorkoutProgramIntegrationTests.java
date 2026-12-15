@@ -157,9 +157,10 @@ class WorkoutProgramIntegrationTests extends WorkoutTestSupport {
         String token = newUser();
         UUID inactive = UUID.randomUUID();
         jdbc.update("""
-            insert into exercises (id, code, name, name_search, muscle_group, equipment, difficulty,
-                                   instructions, common_mistakes, is_active)
-            values (?, ?, ?, 'bai an', 'CHEST', 'NONE', 'BEGINNER', 'Bước', 'Lỗi', false)
+            insert into exercises (id, code, slug, name, search_name, muscle_group, equipment, difficulty,
+                                   description, instruction_steps, common_mistakes, is_active)
+            values (?, ?, 'test-' || gen_random_uuid(), ?, 'bai an', 'CHEST', 'NONE', 'BEGINNER',
+                    '', '["Bước"]', '["Lỗi"]', false)
             """, inactive, "test-inactive-" + inactive, "Bài ẩn " + inactive);
         Map<String, Object> request = Map.of("name", "X", "days", List.of(
             day("A", exercise(PUSH_UP, 3, 10, 60), exercise(inactive.toString(), 3, 10, 60)),
@@ -180,9 +181,10 @@ class WorkoutProgramIntegrationTests extends WorkoutTestSupport {
         UUID template = UUID.randomUUID();
         UUID day = UUID.randomUUID();
         jdbc.update("""
-            insert into exercises (id, code, name, name_search, muscle_group, equipment, difficulty,
-                                   instructions, common_mistakes, is_active)
-            values (?, ?, ?, 'an trong mau', 'CHEST', 'NONE', 'BEGINNER', 'Bước', 'Lỗi', false)
+            insert into exercises (id, code, slug, name, search_name, muscle_group, equipment, difficulty,
+                                   description, instruction_steps, common_mistakes, is_active)
+            values (?, ?, 'test-' || gen_random_uuid(), ?, 'an trong mau', 'CHEST', 'NONE', 'BEGINNER',
+                    '', '["Bước"]', '["Lỗi"]', false)
             """, hidden, "test-tpl-hidden-" + hidden, "Ẩn trong mẫu " + hidden);
         jdbc.update("insert into workout_programs (id, name, is_template) values (?, 'Mẫu kiểm thử', true)",
             template);

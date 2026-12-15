@@ -1,0 +1,84 @@
+{
+  "_notes": {
+    "format": "Mỗi nguồn có 'map' (giá trị raw -> mã canonical), '__ignore__' (giá trị raw không có mã canonical: bỏ khỏi quan hệ cơ; bản ghi không còn PRIMARY thì bị loại), 'generic_shoulder_values' (raw chỉ ghi chung 'vai': mặc định FRONT_DELTS, tinh chỉnh theo 'shoulder_refinements' khi là cơ chính). Giá trị raw không có trong map/__ignore__ làm build thất bại.",
+    "shoulders": "Free Exercise DB chỉ ghi 'shoulders' -> FRONT_DELTS tạm thời; tên bài có 'lateral raise/upright row' -> SIDE_DELTS, 'rear/reverse fly/face pull' -> REAR_DELTS (khi là cơ chính).",
+    "cardio_category": "FEDB category 'cardio' -> CARDIO là PRIMARY duy nhất; các cơ gốc thành SECONDARY.",
+    "ignored": "neck, hip flexors, ankles, feet, hands, wrists, groin, shins, sternocleidomastoid, serratus anterior, ankle stabilizers: không có mã canonical (spec chốt 20 mã)."
+  },
+  "cardio_categories": {"FREE_EXERCISE_DB": ["cardio"]},
+  "shoulder_refinements": [
+    {"pattern": "lateral raise|side raise|upright row|side lateral|lateral delt", "code": "SIDE_DELTS"},
+    {"pattern": "rear delt|reverse fly|reverse flye|face pull|rear lateral|bent[- ]over (lateral )?raise|reverse pec deck|rear raise", "code": "REAR_DELTS"}
+  ],
+  "FREE_EXERCISE_DB": {
+    "generic_shoulder_values": ["shoulders"],
+    "map": {
+      "abdominals": "ABS",
+      "abductors": "ABDUCTORS",
+      "adductors": "ADDUCTORS",
+      "biceps": "BICEPS",
+      "calves": "CALVES",
+      "chest": "CHEST",
+      "forearms": "FOREARMS",
+      "glutes": "GLUTES",
+      "hamstrings": "HAMSTRINGS",
+      "lats": "LATS",
+      "lower back": "LOWER_BACK",
+      "middle back": "UPPER_BACK",
+      "quadriceps": "QUADRICEPS",
+      "shoulders": "FRONT_DELTS",
+      "traps": "TRAPS",
+      "triceps": "TRICEPS"
+    },
+    "__ignore__": ["neck"]
+  },
+  "HASANEYLDRM": {
+    "generic_shoulder_values": ["delts", "shoulders", "deltoids"],
+    "map": {
+      "abs": "ABS",
+      "abdominals": "ABS",
+      "core": "ABS",
+      "lower abs": "ABS",
+      "abductors": "ABDUCTORS",
+      "adductors": "ADDUCTORS",
+      "inner thighs": "ADDUCTORS",
+      "back": "UPPER_BACK",
+      "upper back": "UPPER_BACK",
+      "rhomboids": "UPPER_BACK",
+      "biceps": "BICEPS",
+      "brachialis": "BICEPS",
+      "calves": "CALVES",
+      "soleus": "CALVES",
+      "cardiovascular system": "CARDIO",
+      "chest": "CHEST",
+      "pectorals": "CHEST",
+      "upper chest": "CHEST",
+      "delts": "FRONT_DELTS",
+      "deltoids": "FRONT_DELTS",
+      "shoulders": "FRONT_DELTS",
+      "rear deltoids": "REAR_DELTS",
+      "rotator cuff": "REAR_DELTS",
+      "forearms": "FOREARMS",
+      "grip muscles": "FOREARMS",
+      "wrist flexors": "FOREARMS",
+      "wrist extensors": "FOREARMS",
+      "glutes": "GLUTES",
+      "hamstrings": "HAMSTRINGS",
+      "lats": "LATS",
+      "latissimus dorsi": "LATS",
+      "levator scapulae": "TRAPS",
+      "lower back": "LOWER_BACK",
+      "spine": "LOWER_BACK",
+      "obliques": "OBLIQUES",
+      "quads": "QUADRICEPS",
+      "quadriceps": "QUADRICEPS",
+      "traps": "TRAPS",
+      "trapezius": "TRAPS",
+      "triceps": "TRICEPS"
+    },
+    "__ignore__": [
+      "ankle stabilizers", "ankles", "feet", "groin", "hands", "hip flexors",
+      "serratus anterior", "shins", "sternocleidomastoid", "wrists"
+    ]
+  }
+}

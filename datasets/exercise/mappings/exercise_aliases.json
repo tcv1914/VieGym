@@ -1,0 +1,10 @@
+{
+  "_notes": "Bí danh tên bài (nguồn khác nhau gọi cùng bài). Khóa: tên chuẩn hóa không dấu của bản ghi; giá trị: danh sách bí danh thêm vào searchName. Chưa dùng để gộp bản ghi (E5 chỉ gộp khi tên + thiết bị + cơ chính trùng khớp).",
+  "aliases": {
+    "barbell bench press": ["bench press", "dap nguc tay don"],
+    "barbell deadlift": ["deadlift", "keo tay don"],
+    "barbell full squat": ["squat", "back squat"],
+    "pull-up": ["pullup", "xa don keo"],
+    "dumbbell biceps curl": ["bicep curl"]
+  }
+}

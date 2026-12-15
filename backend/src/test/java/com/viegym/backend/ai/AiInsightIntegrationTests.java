@@ -522,7 +522,7 @@ class AiInsightIntegrationTests {
         boolean scaled = false;
         for (JsonNode meal : root.get("meals")) {
             for (JsonNode item : meal.get("items")) {
-                BigDecimal perServing = jdbc.queryForObject("select kcal_per_serving from foods where id = ?::uuid",
+                BigDecimal perServing = jdbc.queryForObject("select calories_per_serving from foods where id = ?::uuid",
                     BigDecimal.class, item.get("foodId").asString());
                 BigDecimal servings = item.get("servings").decimalValue();
                 assertThat(item.get("kcal").decimalValue())
@@ -604,9 +604,9 @@ class AiInsightIntegrationTests {
     private void fixtureFood(String name) {
         String code = "TEST-" + UUID.randomUUID().toString().substring(0, 8);
         String id = jdbc.queryForObject("""
-            insert into foods (code, name, name_search, category_id, serving_description, kcal_per_serving,
-                               protein_per_serving, carbs_per_serving, fat_per_serving, data_quality, source)
-            values (?, ?, ?, (select id from food_categories where code = 'COM_CAC_LOAI'), '1 phần test',
+            insert into foods (code, slug, name, search_name, category_id, category, serving_amount, serving_description,
+                               calories_per_serving, protein_g_per_serving, carbs_g_per_serving, fat_g_per_serving, data_quality, source)
+            values (?, 'test-' || gen_random_uuid(), ?, ?, (select id from food_categories where code = 'COM_CAC_LOAI'), 'Test', 1, '1 phần test',
                     450, 25, 50, 12, 'ESTIMATED', 'Fixture test docs/45')
             returning id::text
             """, String.class, code, name, SearchText.normalize(name));

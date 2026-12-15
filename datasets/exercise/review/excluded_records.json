@@ -1,0 +1,917 @@
+[
+  {
+    "importKey": "FREE_EXERCISE_DB:Ab_Roller",
+    "nameEn": "Ab Roller",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Anterior_Tibialis-SMR",
+    "nameEn": "Anterior Tibialis-SMR",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Atlas_Stone_Trainer",
+    "nameEn": "Atlas Stone Trainer",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Atlas_Stones",
+    "nameEn": "Atlas Stones",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Axle_Deadlift",
+    "nameEn": "Axle Deadlift",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Backward_Drag",
+    "nameEn": "Backward Drag",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Balance_Board",
+    "nameEn": "Balance Board",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Battling_Ropes",
+    "nameEn": "Battling Ropes",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Bear_Crawl_Sled_Drags",
+    "nameEn": "Bear Crawl Sled Drags",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Behind_Head_Chest_Stretch",
+    "nameEn": "Behind Head Chest Stretch",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Bench_Sprint",
+    "nameEn": "Bench Sprint",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Bicycling",
+    "nameEn": "Bicycling",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Bodyweight_Mid_Row",
+    "nameEn": "Bodyweight Mid Row",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Box_Jump_Multiple_Response",
+    "nameEn": "Box Jump (Multiple Response)",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Box_Skip",
+    "nameEn": "Box Skip",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Car_Deadlift",
+    "nameEn": "Car Deadlift",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Chain_Handle_Extension",
+    "nameEn": "Chain Handle Extension",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Chain_Press",
+    "nameEn": "Chain Press",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Chair_Leg_Extended_Stretch",
+    "nameEn": "Chair Leg Extended Stretch",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Chair_Upper_Body_Stretch",
+    "nameEn": "Chair Upper Body Stretch",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Chest_And_Front_Of_Shoulder_Stretch",
+    "nameEn": "Chest And Front Of Shoulder Stretch",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Chin_To_Chest_Stretch",
+    "nameEn": "Chin To Chest Stretch",
+    "reason": "không có cơ chính canonical (raw: ['neck'])"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Circus_Bell",
+    "nameEn": "Circus Bell",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Conans_Wheel",
+    "nameEn": "Conan's Wheel",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Crucifix",
+    "nameEn": "Crucifix",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Depth_Jump_Leap",
+    "nameEn": "Depth Jump Leap",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Donkey_Calf_Raises",
+    "nameEn": "Donkey Calf Raises",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Drop_Push",
+    "nameEn": "Drop Push",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Farmers_Walk",
+    "nameEn": "Farmer's Walk",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Foot-SMR",
+    "nameEn": "Foot-SMR",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Forward_Drag_with_Press",
+    "nameEn": "Forward Drag with Press",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Front_Box_Jump",
+    "nameEn": "Front Box Jump",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Front_Cone_Hops_or_hurdle_hops",
+    "nameEn": "Front Cone Hops (or hurdle hops)",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Front_Plate_Raise",
+    "nameEn": "Front Plate Raise",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Heavy_Bag_Thrust",
+    "nameEn": "Heavy Bag Thrust",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Hurdle_Hops",
+    "nameEn": "Hurdle Hops",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Hyperextensions_Back_Extensions",
+    "nameEn": "Hyperextensions (Back Extensions)",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:IT_Band_and_Glute_Stretch",
+    "nameEn": "IT Band and Glute Stretch",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Incline_Push-Up_Depth_Jump",
+    "nameEn": "Incline Push-Up Depth Jump",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Intermediate_Groin_Stretch",
+    "nameEn": "Intermediate Groin Stretch",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Intermediate_Hip_Flexor_and_Quad_Stretch",
+    "nameEn": "Intermediate Hip Flexor and Quad Stretch",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Inverted_Row_with_Straps",
+    "nameEn": "Inverted Row with Straps",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Isometric_Neck_Exercise_-_Front_And_Back",
+    "nameEn": "Isometric Neck Exercise - Front And Back",
+    "reason": "không có cơ chính canonical (raw: ['neck'])"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Isometric_Neck_Exercise_-_Sides",
+    "nameEn": "Isometric Neck Exercise - Sides",
+    "reason": "không có cơ chính canonical (raw: ['neck'])"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Keg_Load",
+    "nameEn": "Keg Load",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Knee_Hip_Raise_On_Parallel_Bars",
+    "nameEn": "Knee/Hip Raise On Parallel Bars",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Lateral_Box_Jump",
+    "nameEn": "Lateral Box Jump",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Lateral_Cone_Hops",
+    "nameEn": "Lateral Cone Hops",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Linear_Depth_Jump",
+    "nameEn": "Linear Depth Jump",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Log_Lift",
+    "nameEn": "Log Lift",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:London_Bridges",
+    "nameEn": "London Bridges",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Lying_Bent_Leg_Groin",
+    "nameEn": "Lying Bent Leg Groin",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Lying_Face_Down_Plate_Neck_Resistance",
+    "nameEn": "Lying Face Down Plate Neck Resistance",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Lying_Face_Up_Plate_Neck_Resistance",
+    "nameEn": "Lying Face Up Plate Neck Resistance",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Lying_Hamstring",
+    "nameEn": "Lying Hamstring",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Neck-SMR",
+    "nameEn": "Neck-SMR",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:On-Your-Back_Quad_Stretch",
+    "nameEn": "On-Your-Back Quad Stretch",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:One_Handed_Hang",
+    "nameEn": "One Handed Hang",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Otis-Up",
+    "nameEn": "Otis-Up",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Overhead_Lat",
+    "nameEn": "Overhead Lat",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Peroneals_Stretch",
+    "nameEn": "Peroneals Stretch",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Plate_Pinch",
+    "nameEn": "Plate Pinch",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Plate_Twist",
+    "nameEn": "Plate Twist",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Platform_Hamstring_Slides",
+    "nameEn": "Platform Hamstring Slides",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Posterior_Tibialis_Stretch",
+    "nameEn": "Posterior Tibialis Stretch",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Power_Stairs",
+    "nameEn": "Power Stairs",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Prowler_Sprint",
+    "nameEn": "Prowler Sprint",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Quad_Stretch",
+    "nameEn": "Quad Stretch",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Quick_Leap",
+    "nameEn": "Quick Leap",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Reverse_Plate_Curls",
+    "nameEn": "Reverse Plate Curls",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Rickshaw_Carry",
+    "nameEn": "Rickshaw Carry",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Rickshaw_Deadlift",
+    "nameEn": "Rickshaw Deadlift",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Rope_Climb",
+    "nameEn": "Rope Climb",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Rope_Jumping",
+    "nameEn": "Rope Jumping",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Round_The_World_Shoulder_Stretch",
+    "nameEn": "Round The World Shoulder Stretch",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Sandbag_Load",
+    "nameEn": "Sandbag Load",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Seated_Band_Hamstring_Curl",
+    "nameEn": "Seated Band Hamstring Curl",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Seated_Hamstring_and_Calf_Stretch",
+    "nameEn": "Seated Hamstring and Calf Stretch",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Seated_Head_Harness_Neck_Resistance",
+    "nameEn": "Seated Head Harness Neck Resistance",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Side_Hop-Sprint",
+    "nameEn": "Side Hop-Sprint",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Side_Neck_Stretch",
+    "nameEn": "Side Neck Stretch",
+    "reason": "không có cơ chính canonical (raw: ['neck'])"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Side_to_Side_Box_Shuffle",
+    "nameEn": "Side to Side Box Shuffle",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Single-Cone_Sprint_Drill",
+    "nameEn": "Single-Cone Sprint Drill",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Single-Leg_High_Box_Squat",
+    "nameEn": "Single-Leg High Box Squat",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Single-Leg_Hop_Progression",
+    "nameEn": "Single-Leg Hop Progression",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Single-Leg_Lateral_Hop",
+    "nameEn": "Single-Leg Lateral Hop",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Single-Leg_Stride_Jump",
+    "nameEn": "Single-Leg Stride Jump",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Single_Leg_Push-off",
+    "nameEn": "Single Leg Push-off",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Skating",
+    "nameEn": "Skating",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Sled_Drag_-_Harness",
+    "nameEn": "Sled Drag - Harness",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Sled_Overhead_Backward_Walk",
+    "nameEn": "Sled Overhead Backward Walk",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Sled_Overhead_Triceps_Extension",
+    "nameEn": "Sled Overhead Triceps Extension",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Sled_Push",
+    "nameEn": "Sled Push",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Sled_Reverse_Flye",
+    "nameEn": "Sled Reverse Flye",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Sled_Row",
+    "nameEn": "Sled Row",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Sledgehammer_Swings",
+    "nameEn": "Sledgehammer Swings",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Standing_Biceps_Stretch",
+    "nameEn": "Standing Biceps Stretch",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Standing_Elevated_Quad_Stretch",
+    "nameEn": "Standing Elevated Quad Stretch",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Standing_Hamstring_and_Calf_Stretch",
+    "nameEn": "Standing Hamstring and Calf Stretch",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Standing_Olympic_Plate_Hand_Squeeze",
+    "nameEn": "Standing Olympic Plate Hand Squeeze",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Stride_Jump_Crossover",
+    "nameEn": "Stride Jump Crossover",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Suspended_Fallout",
+    "nameEn": "Suspended Fallout",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Suspended_Push-Up",
+    "nameEn": "Suspended Push-Up",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Suspended_Reverse_Crunch",
+    "nameEn": "Suspended Reverse Crunch",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Suspended_Row",
+    "nameEn": "Suspended Row",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Suspended_Split_Squat",
+    "nameEn": "Suspended Split Squat",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Svend_Press",
+    "nameEn": "Svend Press",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Tire_Flip",
+    "nameEn": "Tire Flip",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Trap_Bar_Deadlift",
+    "nameEn": "Trap Bar Deadlift",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Weighted_Sit-Ups_-_With_Bands",
+    "nameEn": "Weighted Sit-Ups - With Bands",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Weighted_Squat",
+    "nameEn": "Weighted Squat",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Wrist_Roller",
+    "nameEn": "Wrist Roller",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "FREE_EXERCISE_DB:Yoke_Walk",
+    "nameEn": "Yoke Walk",
+    "reason": "equipment 'other' không xác định được theo tên"
+  },
+  {
+    "importKey": "HASANEYLDRM:0010",
+    "nameEn": "Assisted Hanging Knee Raise with Throw Down",
+    "reason": "equipment 'assisted' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:0011",
+    "nameEn": "Assisted Hanging Knee Raise",
+    "reason": "equipment 'assisted' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:0012",
+    "nameEn": "Assisted Lying Leg Raise with Lateral Throw Down",
+    "reason": "equipment 'assisted' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:0013",
+    "nameEn": "Assisted Lying Leg Raise with Throw Down",
+    "reason": "equipment 'assisted' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:0016",
+    "nameEn": "Assisted Prone Hamstring",
+    "reason": "equipment 'assisted' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:0018",
+    "nameEn": "Assisted Standing Triceps Extension (With Towel)",
+    "reason": "equipment 'assisted' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:0050",
+    "nameEn": "Barbell Incline Shoulder Raise",
+    "reason": "không có cơ chính canonical (raw: ['serratus anterior'])"
+  },
+  {
+    "importKey": "HASANEYLDRM:0128",
+    "nameEn": "Battling Ropes",
+    "reason": "equipment 'rope' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:0328",
+    "nameEn": "Dumbbell Incline Shoulder Raise",
+    "reason": "không có cơ chính canonical (raw: ['serratus anterior'])"
+  },
+  {
+    "importKey": "HASANEYLDRM:0609",
+    "nameEn": "London Bridge",
+    "reason": "equipment 'rope' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:0641",
+    "nameEn": "Otis Up",
+    "reason": "equipment 'weighted' không xác định được theo tên"
+  },
+  {
+    "importKey": "HASANEYLDRM:0653",
+    "nameEn": "Push-Up (Bosu Ball)",
+    "reason": "equipment 'bosu ball' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:0680",
+    "nameEn": "Rope Climb",
+    "reason": "equipment 'rope' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:0740",
+    "nameEn": "Sled 45° Leg Wide Press",
+    "reason": "equipment 'sled machine' không xác định được theo tên"
+  },
+  {
+    "importKey": "HASANEYLDRM:0744",
+    "nameEn": "Sled Lying Squat",
+    "reason": "equipment 'sled machine' không xác định được theo tên"
+  },
+  {
+    "importKey": "HASANEYLDRM:0759",
+    "nameEn": "Smith Incline Shoulder Raises",
+    "reason": "không có cơ chính canonical (raw: ['serratus anterior'])"
+  },
+  {
+    "importKey": "HASANEYLDRM:0796",
+    "nameEn": "Standing Wheel Rollerout",
+    "reason": "equipment 'wheel roller' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:0811",
+    "nameEn": "Trap Bar Deadlift",
+    "reason": "equipment 'trap bar' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:0832",
+    "nameEn": "Weighted Crunch",
+    "reason": "equipment 'weighted' không xác định được theo tên"
+  },
+  {
+    "importKey": "HASANEYLDRM:0833",
+    "nameEn": "Weighted Donkey Calf Raise",
+    "reason": "equipment 'weighted' không xác định được theo tên"
+  },
+  {
+    "importKey": "HASANEYLDRM:0834",
+    "nameEn": "Weighted Front Raise",
+    "reason": "equipment 'weighted' không xác định được theo tên"
+  },
+  {
+    "importKey": "HASANEYLDRM:0835",
+    "nameEn": "Weighted Hyperextension (On Stability Ball)",
+    "reason": "equipment 'weighted' không xác định được theo tên"
+  },
+  {
+    "importKey": "HASANEYLDRM:0840",
+    "nameEn": "Weighted Overhead Crunch (On Stability Ball)",
+    "reason": "equipment 'weighted' không xác định được theo tên"
+  },
+  {
+    "importKey": "HASANEYLDRM:0844",
+    "nameEn": "Weighted Round Arm",
+    "reason": "equipment 'weighted' không xác định được theo tên"
+  },
+  {
+    "importKey": "HASANEYLDRM:0845",
+    "nameEn": "Weighted Russian Twist (Legs Up)",
+    "reason": "equipment 'weighted' không xác định được theo tên"
+  },
+  {
+    "importKey": "HASANEYLDRM:0846",
+    "nameEn": "Weighted Russian Twist",
+    "reason": "equipment 'weighted' không xác định được theo tên"
+  },
+  {
+    "importKey": "HASANEYLDRM:0849",
+    "nameEn": "Weighted Seated Twist (On Stability Ball)",
+    "reason": "equipment 'weighted' không xác định được theo tên"
+  },
+  {
+    "importKey": "HASANEYLDRM:0850",
+    "nameEn": "Weighted Side Bend (On Stability Ball)",
+    "reason": "equipment 'weighted' không xác định được theo tên"
+  },
+  {
+    "importKey": "HASANEYLDRM:0851",
+    "nameEn": "Weighted Sissy Squat",
+    "reason": "equipment 'weighted' không xác định được theo tên"
+  },
+  {
+    "importKey": "HASANEYLDRM:0852",
+    "nameEn": "Weighted Squat",
+    "reason": "equipment 'weighted' không xác định được theo tên"
+  },
+  {
+    "importKey": "HASANEYLDRM:0853",
+    "nameEn": "Weighted Standing Curl",
+    "reason": "equipment 'weighted' không xác định được theo tên"
+  },
+  {
+    "importKey": "HASANEYLDRM:0854",
+    "nameEn": "Weighted Standing Hand Squeeze",
+    "reason": "equipment 'weighted' không xác định được theo tên"
+  },
+  {
+    "importKey": "HASANEYLDRM:0856",
+    "nameEn": "Weighted Svend Press",
+    "reason": "equipment 'weighted' không xác định được theo tên"
+  },
+  {
+    "importKey": "HASANEYLDRM:0857",
+    "nameEn": "Wheel Rollerout",
+    "reason": "equipment 'wheel roller' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:0859",
+    "nameEn": "Wrist Rollerer",
+    "reason": "equipment 'weighted' không xác định được theo tên"
+  },
+  {
+    "importKey": "HASANEYLDRM:0866",
+    "nameEn": "Weighted Hanging Leg-Hip Raise",
+    "reason": "equipment 'weighted' không xác định được theo tên"
+  },
+  {
+    "importKey": "HASANEYLDRM:1259",
+    "nameEn": "Behind Head Chest Stretch",
+    "reason": "equipment 'assisted' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:1307",
+    "nameEn": "Push Up on Bosu Ball",
+    "reason": "equipment 'bosu ball' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:1310",
+    "nameEn": "Weighted Drop Push Up",
+    "reason": "equipment 'weighted' không xác định được theo tên"
+  },
+  {
+    "importKey": "HASANEYLDRM:1378",
+    "nameEn": "Calf Stretch with Rope",
+    "reason": "equipment 'rope' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:1388",
+    "nameEn": "Peroneals Stretch",
+    "reason": "equipment 'rope' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:1389",
+    "nameEn": "Posterior Tibialis Stretch",
+    "reason": "equipment 'rope' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:1496",
+    "nameEn": "Sledge Hammer",
+    "reason": "equipment 'hammer' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:1564",
+    "nameEn": "Intermediate Hip Flexor and Quad Stretch",
+    "reason": "equipment 'rope' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:1582",
+    "nameEn": "Reclining Big Toe Pose with Rope",
+    "reason": "equipment 'rope' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:1599",
+    "nameEn": "Standing Hamstring and Calf Stretch with Strap",
+    "reason": "equipment 'rope' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:1705",
+    "nameEn": "Squat on Bosu Ball",
+    "reason": "equipment 'bosu ball' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:1708",
+    "nameEn": "Assisted Lying Calves Stretch",
+    "reason": "equipment 'assisted' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:1709",
+    "nameEn": "Assisted Lying Glutes Stretch",
+    "reason": "equipment 'assisted' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:1710",
+    "nameEn": "Assisted Lying Gluteus and Piriformis Stretch",
+    "reason": "equipment 'assisted' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:1712",
+    "nameEn": "Assisted Side Lying Adductor Stretch",
+    "reason": "equipment 'assisted' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:1713",
+    "nameEn": "Assisted Prone Lying Quads Stretch",
+    "reason": "equipment 'assisted' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:1714",
+    "nameEn": "Assisted Prone Rectus Femoris Stretch",
+    "reason": "equipment 'assisted' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:1716",
+    "nameEn": "Assisted Seated Pectoralis Major Stretch with Stability Ball",
+    "reason": "equipment 'assisted' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:1758",
+    "nameEn": "Assisted Sit-Up",
+    "reason": "equipment 'assisted' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:2135",
+    "nameEn": "Weighted Front Plank",
+    "reason": "equipment 'weighted' không xác định được theo tên"
+  },
+  {
+    "importKey": "HASANEYLDRM:2139",
+    "nameEn": "Hands Bike",
+    "reason": "equipment 'upper body ergometer' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:2142",
+    "nameEn": "Ski Ergometer",
+    "reason": "equipment 'skierg machine' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:2204",
+    "nameEn": "Roller Body Saw",
+    "reason": "equipment 'roller' không xác định được theo tên"
+  },
+  {
+    "importKey": "HASANEYLDRM:2206",
+    "nameEn": "Roller Reverse Crunch",
+    "reason": "equipment 'roller' không xác định được theo tên"
+  },
+  {
+    "importKey": "HASANEYLDRM:2371",
+    "nameEn": "Weighted Russian Twist V. 2",
+    "reason": "equipment 'weighted' không xác định được theo tên"
+  },
+  {
+    "importKey": "HASANEYLDRM:2459",
+    "nameEn": "Tire Flip",
+    "reason": "equipment 'tire' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:2612",
+    "nameEn": "Jump Rope",
+    "reason": "equipment 'rope' bị loại (không có mã canonical)"
+  },
+  {
+    "importKey": "HASANEYLDRM:3011",
+    "nameEn": "Incline Scapula Push Up",
+    "reason": "không có cơ chính canonical (raw: ['serratus anterior'])"
+  },
+  {
+    "importKey": "HASANEYLDRM:3021",
+    "nameEn": "Scapula Push-Up",
+    "reason": "không có cơ chính canonical (raw: ['serratus anterior'])"
+  },
+  {
+    "importKey": "HASANEYLDRM:3641",
+    "nameEn": "Weighted Kneeling Step with Swing",
+    "reason": "equipment 'weighted' không xác định được theo tên"
+  },
+  {
+    "importKey": "HASANEYLDRM:3642",
+    "nameEn": "Weighted Stretch Lunge",
+    "reason": "equipment 'weighted' không xác định được theo tên"
+  },
+  {
+    "importKey": "HASANEYLDRM:3643",
+    "nameEn": "Weighted Cossack Squats (Male)",
+    "reason": "equipment 'weighted' không xác định được theo tên"
+  },
+  {
+    "importKey": "HASANEYLDRM:3644",
+    "nameEn": "Weighted Lunge with Swing",
+    "reason": "equipment 'weighted' không xác định được theo tên"
+  },
+  {
+    "importKey": "HASANEYLDRM:3670",
+    "nameEn": "Weighted Decline Sit-Up",
+    "reason": "equipment 'weighted' không xác định được theo tên"
+  }
+]

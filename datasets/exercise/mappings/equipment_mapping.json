@@ -1,0 +1,87 @@
+{
+  "_notes": {
+    "format": "Mỗi nguồn có 'map' (giá trị raw -> mã hoặc danh sách mã), 'name_rules' (giá trị raw mơ hồ -> quy tắc theo tên bài, không khớp thì dùng 'default'), '__exclude__' (giá trị raw bị loại: bản ghi không được publish). Khóa '__null__' = equipment null trong nguồn. Giá trị raw chưa nằm trong map/name_rules/__exclude__ làm build thất bại. Không bao giờ tự gom vào MACHINE.",
+    "decisions": {
+      "FREE_EXERCISE_DB.__null__": "FEDB để null cho bài không dụng cụ (giãn cơ, calisthenics) -> BODYWEIGHT.",
+      "FREE_EXERCISE_DB.other": "122 bài 'other': chỉ map khi tên nói rõ xà đơn/xà kép (muscle-up, chin, dip); còn lại (sled, tạ đá, xe, rope...) loại vì không có mã canonical.",
+      "HASANEYLDRM.weighted": "Bài có tạ phụ nhưng nguồn không nêu dụng cụ (đĩa/dây đai): chỉ map pull-up/chin-up -> PULL_UP_BAR, dip -> DIP_STATION; còn lại loại.",
+      "HASANEYLDRM.assisted": "Phần lớn là giãn cơ có người hỗ trợ/khăn: loại.",
+      "HASANEYLDRM.sled machine": "Máy sled tải đĩa: tên có 'leg press' -> LEG_PRESS; hack squat / calf press -> MACHINE (quyết định tường minh theo tên).",
+      "HASANEYLDRM.roller": "Con lăn: bài giãn cơ/foam rolling -> FOAM_ROLLER; 'roller body saw/reverse crunch' (bánh xe tập bụng) loại.",
+      "HASANEYLDRM.elliptical machine / stepmill machine": "Máy cardio -> MACHINE (quyết định tường minh, nhóm cơ CARDIO).",
+      "HASANEYLDRM.rope/hammer/tire/trap bar/bosu ball/wheel roller/upper body ergometer/skierg machine": "Không có mã canonical: loại (có thể bổ sung mã mới ở đợt sau)."
+    }
+  },
+  "FREE_EXERCISE_DB": {
+    "map": {
+      "__null__": "BODYWEIGHT",
+      "barbell": "BARBELL",
+      "dumbbell": "DUMBBELL",
+      "body only": "BODYWEIGHT",
+      "cable": "CABLE_MACHINE",
+      "machine": "MACHINE",
+      "kettlebells": "KETTLEBELL",
+      "bands": "RESISTANCE_BAND",
+      "medicine ball": "MEDICINE_BALL",
+      "exercise ball": "STABILITY_BALL",
+      "foam roll": "FOAM_ROLLER",
+      "e-z curl bar": "EZ_BAR"
+    },
+    "name_rules": {
+      "other": {
+        "rules": [
+          {"pattern": "muscle[- ]?up|\\bchins?\\b|chin[- ]?ups?|pull[- ]?ups?", "equipment": ["PULL_UP_BAR"]},
+          {"pattern": "\\bdips?\\b", "equipment": ["DIP_STATION"]}
+        ],
+        "default": "__exclude__"
+      }
+    },
+    "__exclude__": []
+  },
+  "HASANEYLDRM": {
+    "map": {
+      "body weight": "BODYWEIGHT",
+      "dumbbell": "DUMBBELL",
+      "cable": "CABLE_MACHINE",
+      "barbell": "BARBELL",
+      "olympic barbell": "BARBELL",
+      "leverage machine": "MACHINE",
+      "band": "RESISTANCE_BAND",
+      "resistance band": "RESISTANCE_BAND",
+      "smith machine": "SMITH_MACHINE",
+      "kettlebell": "KETTLEBELL",
+      "stability ball": "STABILITY_BALL",
+      "ez barbell": "EZ_BAR",
+      "medicine ball": "MEDICINE_BALL",
+      "stationary bike": "EXERCISE_BIKE",
+      "elliptical machine": "MACHINE",
+      "stepmill machine": "MACHINE"
+    },
+    "name_rules": {
+      "weighted": {
+        "rules": [
+          {"pattern": "pull[- ]?up|chin[- ]?up|muscle[- ]?up", "equipment": ["PULL_UP_BAR"]},
+          {"pattern": "\\bdips?\\b", "equipment": ["DIP_STATION"]}
+        ],
+        "default": "__exclude__"
+      },
+      "sled machine": {
+        "rules": [
+          {"pattern": "leg press", "equipment": ["LEG_PRESS"]},
+          {"pattern": "hack|calf", "equipment": ["MACHINE"]}
+        ],
+        "default": "__exclude__"
+      },
+      "roller": {
+        "rules": [
+          {"pattern": "stretch|shoulder flexor", "equipment": ["FOAM_ROLLER"]}
+        ],
+        "default": "__exclude__"
+      }
+    },
+    "__exclude__": [
+      "assisted", "rope", "hammer", "tire", "trap bar", "bosu ball",
+      "wheel roller", "upper body ergometer", "skierg machine"
+    ]
+  }
+}

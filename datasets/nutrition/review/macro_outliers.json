@@ -1,0 +1,121 @@
+[
+  {
+    "atwater": 775.5,
+    "calories": 582.9,
+    "deviation": 0.3304,
+    "importKey": "VIENDINHDUONG:HAP-211021",
+    "name": "Bún riêu cua sườn sụn"
+  },
+  {
+    "atwater": 943.1,
+    "calories": 434.9,
+    "deviation": 1.1685,
+    "importKey": "VIENDINHDUONG:HAP-211063",
+    "name": "Chim quay"
+  },
+  {
+    "atwater": 2640.2,
+    "calories": 574.7,
+    "deviation": 3.594,
+    "importKey": "VIENDINHDUONG:HAP-211084",
+    "name": "Cháo sườn"
+  },
+  {
+    "atwater": 434.2,
+    "calories": 548.5,
+    "deviation": 0.2084,
+    "importKey": "VIENDINHDUONG:HAP-213081",
+    "name": "Bún ốc"
+  },
+  {
+    "atwater": 262.2,
+    "calories": 372.1,
+    "deviation": 0.2954,
+    "importKey": "VIENDINHDUONG:HAP-221021",
+    "name": "Khoai tây chiên"
+  },
+  {
+    "atwater": 425.4,
+    "calories": 661.3,
+    "deviation": 0.3567,
+    "importKey": "VIENDINHDUONG:SFF-113013",
+    "name": "Bún riêu cua, giò, bò"
+  },
+  {
+    "atwater": 636.0,
+    "calories": 110.0,
+    "deviation": 4.7818,
+    "importKey": "VIENDINHDUONG:VPF-000047",
+    "name": "Cá Trắm kho"
+  },
+  {
+    "atwater": 164.4,
+    "calories": 466.0,
+    "deviation": 0.6472,
+    "importKey": "VIENDINHDUONG:VPF-000129",
+    "name": "Khoai tây chiên"
+  },
+  {
+    "atwater": 431.1,
+    "calories": 102.0,
+    "deviation": 3.2265,
+    "importKey": "VIENDINHDUONG:VPF-000133",
+    "name": "Nem rán / Chả giò chiên"
+  },
+  {
+    "atwater": 2655.0,
+    "calories": 846.0,
+    "deviation": 2.1383,
+    "importKey": "VIENDINHDUONG:VPF-000141",
+    "name": "Thịt lợn xá xíu"
+  },
+  {
+    "atwater": 411.1,
+    "calories": 305.0,
+    "deviation": 0.3479,
+    "importKey": "VIENDINHDUONG:VPF-000143",
+    "name": "Tôm lăn bột chiên"
+  },
+  {
+    "atwater": 456.3,
+    "calories": 175.0,
+    "deviation": 1.6074,
+    "importKey": "VIENDINHDUONG:VPF-000166",
+    "name": "Mực xào dưa"
+  },
+  {
+    "atwater": 157.7,
+    "calories": 109.0,
+    "deviation": 0.4468,
+    "importKey": "VIENDINHDUONG:VPF-000322",
+    "name": "Bánh kem xốp"
+  },
+  {
+    "atwater": 284.4,
+    "calories": 104.0,
+    "deviation": 1.7346,
+    "importKey": "VIENDINHDUONG:VPF-000337",
+    "name": "Phồng tôm chiên"
+  },
+  {
+    "atwater": 522.3,
+    "calories": 27.0,
+    "deviation": 18.3444,
+    "importKey": "VIENDINHDUONG:VPF-000341",
+    "name": "Kẹo sô cô la"
+  },
+  {
+    "atwater": 90.3,
+    "calories": 35.0,
+    "deviation": 1.58,
+    "importKey": "VIENDINHDUONG:VPF-000343",
+    "name": "Bim bim"
+  },
+  {
+    "atwater": 509.5,
+    "calories": 420.0,
+    "deviation": 0.2131,
+    "importKey": "VIENDINHDUONG:VPF-000360",
+    "name": "Xôi trắng miệng bát"
+  }
+]

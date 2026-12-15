@@ -1,0 +1,505 @@
+{
+  "HASANEYLDRM:0025": [
+    "Khi tập tạ nặng cần có người hỗ trợ hoặc dùng giá an toàn; khóa chặt chốt tạ trước khi nhả tay khỏi đòn.",
+    "Giữ bàn chân chắc trên sàn, mông và vai áp ghế, không nảy đòn khỏi ngực.",
+    "Khởi động vai và cổ tay, bắt đầu bằng mức tạ nhẹ rồi mới tăng dần."
+  ],
+  "HASANEYLDRM:0027": [
+    "Giữ lưng trung lập, gập từ hông, siết bụng; không giật người hoặc tròn lưng để kéo tạ.",
+    "Dùng mức tạ vừa sức, kéo có kiểm soát; dừng nếu đau lưng dưới."
+  ],
+  "HASANEYLDRM:0030": [
+    "Khi tập tạ nặng cần có người hỗ trợ hoặc dùng giá an toàn; khóa chặt chốt tạ trước khi nhả tay khỏi đòn.",
+    "Giữ bàn chân chắc trên sàn, mông và vai áp ghế, không nảy đòn khỏi ngực.",
+    "Khởi động vai và cổ tay, bắt đầu bằng mức tạ nhẹ rồi mới tăng dần."
+  ],
+  "HASANEYLDRM:0031": [
+    "Giữ khuỷu tay sát thân, không đung đưa người hay dùng đà để cuốn tạ.",
+    "Chọn mức tạ vừa sức để kiểm soát cả chiều lên và xuống; không khóa mạnh khuỷu tay ở cuối động tác."
+  ],
+  "HASANEYLDRM:0032": [
+    "Giữ lưng trung lập, siết bụng và kéo tạ sát cơ thể; không dùng lưng tròn để nhấc tạ.",
+    "Khởi động kỹ hông, lưng dưới và đùi sau; tăng tạ từ từ, không giật tạ khỏi sàn.",
+    "Không khóa cứng gối hay ưỡn lưng quá mức ở đỉnh động tác."
+  ],
+  "HASANEYLDRM:0042": [
+    "Giữ lưng trung lập, ngực mở, siết bụng; không cong hoặc tròn lưng khi hạ người.",
+    "Khi tập tạ nặng, dùng giá đỡ có chốt an toàn hoặc có người hỗ trợ; không khóa cứng gối ở vị trí đứng thẳng.",
+    "Gối đi cùng hướng với mũi chân, không để gối cụp vào trong."
+  ],
+  "HASANEYLDRM:0043": [
+    "Giữ lưng trung lập, ngực mở, siết bụng; không cong hoặc tròn lưng khi hạ người.",
+    "Khi tập tạ nặng, dùng giá đỡ có chốt an toàn hoặc có người hỗ trợ; không khóa cứng gối ở vị trí đứng thẳng.",
+    "Gối đi cùng hướng với mũi chân, không để gối cụp vào trong."
+  ],
+  "HASANEYLDRM:0044": [
+    "Giữ lưng trung lập và gối hơi chùng, gập từ hông thay vì cúi lưng; chỉ hạ tới khi đùi sau căng.",
+    "Dùng mức tạ nhẹ để làm chủ kỹ thuật; dừng nếu thấy đau lưng dưới."
+  ],
+  "HASANEYLDRM:0056": [
+    "Dùng tạ vừa sức và có người hỗ trợ khi tập nặng; hạ đòn có kiểm soát để tránh rơi vào mặt hoặc đầu.",
+    "Giữ khuỷu tay cố định, không để khuỷu tay mở rộng quá nhiều; dừng nếu đau khuỷu tay."
+  ],
+  "HASANEYLDRM:0060": [
+    "Dùng tạ vừa sức và có người hỗ trợ khi tập nặng; hạ đòn có kiểm soát để tránh rơi vào mặt hoặc đầu.",
+    "Giữ khuỷu tay cố định, không để khuỷu tay mở rộng quá nhiều; dừng nếu đau khuỷu tay."
+  ],
+  "HASANEYLDRM:0061": [
+    "Dùng tạ vừa sức và có người hỗ trợ khi tập nặng; hạ đòn có kiểm soát để tránh rơi vào mặt hoặc đầu.",
+    "Giữ khuỷu tay cố định, không để khuỷu tay mở rộng quá nhiều; dừng nếu đau khuỷu tay."
+  ],
+  "HASANEYLDRM:0085": [
+    "Giữ lưng trung lập, siết bụng và kéo tạ sát cơ thể; không dùng lưng tròn để nhấc tạ.",
+    "Khởi động kỹ hông, lưng dưới và đùi sau; tăng tạ từ từ, không giật tạ khỏi sàn.",
+    "Không khóa cứng gối hay ưỡn lưng quá mức ở đỉnh động tác."
+  ],
+  "HASANEYLDRM:0088": [
+    "Thực hiện chậm, đủ biên độ; không bật nảy mạnh để tránh căng gân Achilles.",
+    "Giữ thăng bằng, vịn vào điểm tựa nếu cần; không khóa cứng gối."
+  ],
+  "HASANEYLDRM:0089": [
+    "Giữ khuỷu tay sát thân, không đung đưa người hay dùng đà để cuốn tạ.",
+    "Chọn mức tạ vừa sức để kiểm soát cả chiều lên và xuống; không khóa mạnh khuỷu tay ở cuối động tác."
+  ],
+  "HASANEYLDRM:0090": [
+    "Giữ lưng trung lập và gối hơi chùng, gập từ hông thay vì cúi lưng; chỉ hạ tới khi đùi sau căng.",
+    "Dùng mức tạ nhẹ để làm chủ kỹ thuật; dừng nếu thấy đau lưng dưới."
+  ],
+  "HASANEYLDRM:0091": [
+    "Siết bụng và mông, không ưỡn lưng quá mức khi đẩy tạ qua đầu.",
+    "Khởi động vai kỹ, dùng mức tạ vừa sức; dừng nếu đau nhói ở vai."
+  ],
+  "HASANEYLDRM:0092": [
+    "Giữ khuỷu tay cố định, hạ tạ chậm và có kiểm soát; chọn mức tạ vừa sức để tránh đau khuỷu tay.",
+    "Dừng ngay nếu thấy đau nhói ở khuỷu tay hoặc vai."
+  ],
+  "HASANEYLDRM:0116": [
+    "Giữ lưng trung lập, siết bụng và kéo tạ sát cơ thể; không dùng lưng tròn để nhấc tạ.",
+    "Khởi động kỹ hông, lưng dưới và đùi sau; tăng tạ từ từ, không giật tạ khỏi sàn.",
+    "Không khóa cứng gối hay ưỡn lưng quá mức ở đỉnh động tác."
+  ],
+  "HASANEYLDRM:0122": [
+    "Khi tập tạ nặng cần có người hỗ trợ hoặc dùng giá an toàn; khóa chặt chốt tạ trước khi nhả tay khỏi đòn.",
+    "Giữ bàn chân chắc trên sàn, mông và vai áp ghế, không nảy đòn khỏi ngực.",
+    "Khởi động vai và cổ tay, bắt đầu bằng mức tạ nhẹ rồi mới tăng dần."
+  ],
+  "HASANEYLDRM:0124": [
+    "Giữ lưng trung lập, ngực mở, siết bụng; không cong hoặc tròn lưng khi hạ người.",
+    "Khi tập tạ nặng, dùng giá đỡ có chốt an toàn hoặc có người hỗ trợ; không khóa cứng gối ở vị trí đứng thẳng.",
+    "Gối đi cùng hướng với mũi chân, không để gối cụp vào trong."
+  ],
+  "HASANEYLDRM:0139": [
+    "Khởi động vai và cổ tay; nắm chắc xà, tránh đung đưa người hoặc giật mạnh.",
+    "Hạ người có kiểm soát, không thả rơi đột ngột; dừng nếu đau nhói ở vai hoặc khuỷu tay."
+  ],
+  "HASANEYLDRM:0140": [
+    "Khởi động vai và cổ tay; nắm chắc xà, tránh đung đưa người hoặc giật mạnh.",
+    "Hạ người có kiểm soát, không thả rơi đột ngột; dừng nếu đau nhói ở vai hoặc khuỷu tay."
+  ],
+  "HASANEYLDRM:0150": [
+    "Giữ thân người ổn định, kéo thanh về phía ngực trên có kiểm soát; không ngả người ra sau quá mức để lấy đà.",
+    "Chọn mức tạ vừa sức, không kéo thanh ra sau gáy nếu vai không đủ linh hoạt."
+  ],
+  "HASANEYLDRM:0162": [
+    "Giữ khuỷu tay hơi chùng, không khóa cứng khớp; kiểm soát dây cáp cả chiều kéo và chiều về.",
+    "Chọn mức tạ vừa sức, dừng nếu đau nhói ở vai."
+  ],
+  "HASANEYLDRM:0179": [
+    "Giữ khuỷu tay hơi chùng, không khóa cứng khớp; kiểm soát dây cáp cả chiều kéo và chiều về.",
+    "Chọn mức tạ vừa sức, dừng nếu đau nhói ở vai."
+  ],
+  "HASANEYLDRM:0185": [
+    "Giữ khuỷu tay hơi chùng, không khóa cứng khớp; kiểm soát dây cáp cả chiều kéo và chiều về.",
+    "Chọn mức tạ vừa sức, dừng nếu đau nhói ở vai."
+  ],
+  "HASANEYLDRM:0190": [
+    "Giữ khuỷu tay sát thân, không đung đưa người hay dùng đà để cuốn tạ.",
+    "Chọn mức tạ vừa sức để kiểm soát cả chiều lên và xuống; không khóa mạnh khuỷu tay ở cuối động tác."
+  ],
+  "HASANEYLDRM:0201": [
+    "Giữ khuỷu tay sát thân, thân người ổn định; không dùng đà từ lưng hay vai để ấn xuống.",
+    "Chọn mức tạ vừa sức, không khóa mạnh khuỷu tay ở cuối động tác."
+  ],
+  "HASANEYLDRM:0212": [
+    "Siết bụng để nâng thân, không kéo cổ bằng tay; giữ cổ thả lỏng.",
+    "Thở đều, không nín thở; dừng nếu đau lưng dưới hoặc cổ."
+  ],
+  "HASANEYLDRM:0223": [
+    "Siết bụng để nâng thân, không kéo cổ bằng tay; giữ cổ thả lỏng.",
+    "Thở đều, không nín thở; dừng nếu đau lưng dưới hoặc cổ."
+  ],
+  "HASANEYLDRM:0259": [
+    "Giữ thân thẳng từ đầu tới gót, siết bụng; không võng lưng hay chổng mông.",
+    "Khởi động cổ tay và vai; có thể tập trên đầu gối hoặc nâng tay nếu chưa đủ sức; dừng nếu đau nhói."
+  ],
+  "HASANEYLDRM:0276": [
+    "Siết bụng và giữ lưng trung lập, thở đều; không để lưng dưới võng.",
+    "Dừng nếu đau lưng dưới hoặc cổ tay."
+  ],
+  "HASANEYLDRM:0289": [
+    "Chọn tạ đơn vừa sức, đưa tạ vào vị trí an toàn; khi tập nặng nên có người hỗ trợ đưa tạ lên xuống.",
+    "Hạ tạ có kiểm soát, không để tạ rơi mạnh; không khóa cứng khuỷu tay ở đỉnh."
+  ],
+  "HASANEYLDRM:0292": [
+    "Giữ lưng trung lập, siết bụng; kéo bằng cơ lưng, không xoay hoặc giật người.",
+    "Chọn tạ vừa sức, đặt tạ xuống có kiểm soát."
+  ],
+  "HASANEYLDRM:0294": [
+    "Giữ khuỷu tay sát thân, không đung đưa người hay dùng đà để cuốn tạ.",
+    "Chọn mức tạ vừa sức để kiểm soát cả chiều lên và xuống; không khóa mạnh khuỷu tay ở cuối động tác."
+  ],
+  "HASANEYLDRM:0308": [
+    "Giữ khuỷu tay hơi chùng, hạ tạ tới mức vai còn thoải mái; không hạ quá sâu gây căng mạnh ở vai.",
+    "Dùng mức tạ nhẹ đến vừa, kiểm soát tốc độ; dừng nếu đau nhói ở vai."
+  ],
+  "HASANEYLDRM:0313": [
+    "Giữ khuỷu tay sát thân, không đung đưa người hay dùng đà để cuốn tạ.",
+    "Chọn mức tạ vừa sức để kiểm soát cả chiều lên và xuống; không khóa mạnh khuỷu tay ở cuối động tác."
+  ],
+  "HASANEYLDRM:0334": [
+    "Dùng mức tạ nhẹ đến vừa, nâng có kiểm soát, không vung người lấy đà.",
+    "Không nâng tạ cao quá ngang vai; dừng nếu đau nhói ở vai."
+  ],
+  "HASANEYLDRM:0336": [
+    "Giữ thân thẳng, bước đủ dài để gối trước không vượt quá mũi chân quá nhiều; gối đi cùng hướng với mũi chân.",
+    "Giữ thăng bằng, bắt đầu bằng mức tạ nhẹ; dừng nếu đau nhói ở gối."
+  ],
+  "HASANEYLDRM:0350": [
+    "Giữ khuỷu tay sát thân, không đung đưa người hay dùng đà để cuốn tạ.",
+    "Chọn mức tạ vừa sức để kiểm soát cả chiều lên và xuống; không khóa mạnh khuỷu tay ở cuối động tác."
+  ],
+  "HASANEYLDRM:0375": [
+    "Cầm chắc tạ bằng cả hai tay, hạ có kiểm soát qua đầu; giữ khuỷu tay hơi chùng.",
+    "Dùng mức tạ vừa sức; dừng nếu đau nhói ở vai."
+  ],
+  "HASANEYLDRM:0378": [
+    "Giữ lưng trung lập, không giật tạ; dùng mức tạ nhẹ để kiểm soát chuyển động ở vai sau.",
+    "Dừng nếu đau nhói ở vai hoặc cổ."
+  ],
+  "HASANEYLDRM:0383": [
+    "Giữ lưng trung lập, không giật tạ; dùng mức tạ nhẹ để kiểm soát chuyển động ở vai sau.",
+    "Dừng nếu đau nhói ở vai hoặc cổ."
+  ],
+  "HASANEYLDRM:0391": [
+    "Giữ khuỷu tay sát thân, không đung đưa người hay dùng đà để cuốn tạ.",
+    "Chọn mức tạ vừa sức để kiểm soát cả chiều lên và xuống; không khóa mạnh khuỷu tay ở cuối động tác."
+  ],
+  "HASANEYLDRM:0392": [
+    "Dùng mức tạ nhẹ đến vừa, nâng có kiểm soát, không vung người lấy đà.",
+    "Không nâng tạ cao quá ngang vai; dừng nếu đau nhói ở vai."
+  ],
+  "HASANEYLDRM:0396": [
+    "Dùng mức tạ nhẹ đến vừa, nâng có kiểm soát, không vung người lấy đà.",
+    "Không nâng tạ cao quá ngang vai; dừng nếu đau nhói ở vai."
+  ],
+  "HASANEYLDRM:0400": [
+    "Thực hiện chậm, đủ biên độ; không bật nảy mạnh để tránh căng gân Achilles.",
+    "Giữ thăng bằng, vịn vào điểm tựa nếu cần; không khóa cứng gối."
+  ],
+  "HASANEYLDRM:0405": [
+    "Chọn tạ đơn vừa sức, đưa tạ vào vị trí an toàn; khi tập nặng nên có người hỗ trợ đưa tạ lên xuống.",
+    "Hạ tạ có kiểm soát, không để tạ rơi mạnh; không khóa cứng khuỷu tay ở đỉnh."
+  ],
+  "HASANEYLDRM:0472": [
+    "Nắm chắc xà, siết bụng; nâng chân có kiểm soát, không đung đưa mạnh.",
+    "Dừng nếu đau vai hoặc lưng dưới; thả người xuống từ từ."
+  ],
+  "HASANEYLDRM:0475": [
+    "Nắm chắc xà, siết bụng; nâng chân có kiểm soát, không đung đưa mạnh.",
+    "Dừng nếu đau vai hoặc lưng dưới; thả người xuống từ từ."
+  ],
+  "HASANEYLDRM:0521": [
+    "Giữ lưng trung lập, siết bụng; kéo bằng cơ lưng, không xoay hoặc giật người.",
+    "Chọn tạ vừa sức, đặt tạ xuống có kiểm soát."
+  ],
+  "HASANEYLDRM:0522": [
+    "Giữ lưng trung lập, siết bụng; kéo bằng cơ lưng, không xoay hoặc giật người.",
+    "Chọn tạ vừa sức, đặt tạ xuống có kiểm soát."
+  ],
+  "HASANEYLDRM:0533": [
+    "Giữ ngực mở, lưng trung lập, siết bụng khi hạ người; gối đi cùng hướng với mũi chân.",
+    "Cầm chắc tạ sát ngực, không khóa cứng gối khi đứng lên."
+  ],
+  "HASANEYLDRM:0534": [
+    "Giữ ngực mở, lưng trung lập, siết bụng khi hạ người; gối đi cùng hướng với mũi chân.",
+    "Cầm chắc tạ sát ngực, không khóa cứng gối khi đứng lên."
+  ],
+  "HASANEYLDRM:0536": [
+    "Giữ thân thẳng, bước đủ dài để gối trước không vượt quá mũi chân quá nhiều; gối đi cùng hướng với mũi chân.",
+    "Giữ thăng bằng, bắt đầu bằng mức tạ nhẹ; dừng nếu đau nhói ở gối."
+  ],
+  "HASANEYLDRM:0541": [
+    "Giữ lưng trung lập, siết bụng; kéo bằng cơ lưng, không xoay hoặc giật người.",
+    "Chọn tạ vừa sức, đặt tạ xuống có kiểm soát."
+  ],
+  "HASANEYLDRM:0549": [
+    "Giữ lưng trung lập, đẩy hông ra sau như động tác hinge; không dùng tay nhấc tạ hay tròn lưng.",
+    "Đảm bảo khoảng trống xung quanh, cầm chắc tạ; dừng nếu đau lưng dưới."
+  ],
+  "HASANEYLDRM:0575": [
+    "Giữ khuỷu tay sát thân, không đung đưa người hay dùng đà để cuốn tạ.",
+    "Chọn mức tạ vừa sức để kiểm soát cả chiều lên và xuống; không khóa mạnh khuỷu tay ở cuối động tác."
+  ],
+  "HASANEYLDRM:0578": [
+    "Giữ lưng trung lập, siết bụng và kéo tạ sát cơ thể; không dùng lưng tròn để nhấc tạ.",
+    "Khởi động kỹ hông, lưng dưới và đùi sau; tăng tạ từ từ, không giật tạ khỏi sàn.",
+    "Không khóa cứng gối hay ưỡn lưng quá mức ở đỉnh động tác."
+  ],
+  "HASANEYLDRM:0582": [
+    "Điều chỉnh ghế và đệm theo vóc dáng trước khi tập; bắt đầu bằng mức tạ nhẹ.",
+    "Vận động có kiểm soát trong biên độ thoải mái, không khóa cứng khớp; dừng nếu đau nhói."
+  ],
+  "HASANEYLDRM:0585": [
+    "Điều chỉnh ghế và đệm theo vóc dáng trước khi tập; bắt đầu bằng mức tạ nhẹ.",
+    "Vận động có kiểm soát trong biên độ thoải mái, không khóa cứng khớp; dừng nếu đau nhói."
+  ],
+  "HASANEYLDRM:0586": [
+    "Điều chỉnh ghế và đệm theo vóc dáng trước khi tập; bắt đầu bằng mức tạ nhẹ.",
+    "Vận động có kiểm soát trong biên độ thoải mái, không khóa cứng khớp; dừng nếu đau nhói."
+  ],
+  "HASANEYLDRM:0594": [
+    "Thực hiện chậm, đủ biên độ; không bật nảy mạnh để tránh căng gân Achilles.",
+    "Giữ thăng bằng, vịn vào điểm tựa nếu cần; không khóa cứng gối."
+  ],
+  "HASANEYLDRM:0596": [
+    "Điều chỉnh ghế và đệm theo vóc dáng trước khi tập; bắt đầu bằng mức tạ nhẹ.",
+    "Vận động có kiểm soát trong biên độ thoải mái, không khóa cứng khớp; dừng nếu đau nhói."
+  ],
+  "HASANEYLDRM:0599": [
+    "Điều chỉnh ghế và đệm theo vóc dáng trước khi tập; bắt đầu bằng mức tạ nhẹ.",
+    "Vận động có kiểm soát trong biên độ thoải mái, không khóa cứng khớp; dừng nếu đau nhói."
+  ],
+  "HASANEYLDRM:0630": [
+    "Khởi động 5-10 phút trước khi tập và giảm nhịp độ dần khi kết thúc.",
+    "Đi giày phù hợp, giữ thăng bằng trên bề mặt phẳng; dừng ngay nếu chóng mặt, khó thở bất thường hoặc đau tức ngực."
+  ],
+  "HASANEYLDRM:0652": [
+    "Khởi động vai và cổ tay; nắm chắc xà, tránh đung đưa người hoặc giật mạnh.",
+    "Hạ người có kiểm soát, không thả rơi đột ngột; dừng nếu đau nhói ở vai hoặc khuỷu tay."
+  ],
+  "HASANEYLDRM:0662": [
+    "Giữ thân thẳng từ đầu tới gót, siết bụng; không võng lưng hay chổng mông.",
+    "Khởi động cổ tay và vai; có thể tập trên đầu gối hoặc nâng tay nếu chưa đủ sức; dừng nếu đau nhói."
+  ],
+  "HASANEYLDRM:0685": [
+    "Khởi động 5-10 phút trước khi tập và giảm nhịp độ dần khi kết thúc.",
+    "Đi giày phù hợp, giữ thăng bằng trên bề mặt phẳng; dừng ngay nếu chóng mặt, khó thở bất thường hoặc đau tức ngực."
+  ],
+  "HASANEYLDRM:0688": [
+    "Chuyển động nhỏ, có kiểm soát từ vai; không đung đưa người.",
+    "Dừng nếu đau nhói ở vai."
+  ],
+  "HASANEYLDRM:0730": [
+    "Thực hiện chậm trên bề mặt trơn phù hợp, có điểm tựa an toàn để tránh trượt ngã.",
+    "Dừng nếu đau nhói ở đùi sau hoặc gối."
+  ],
+  "HASANEYLDRM:0795": [
+    "Thực hiện chậm trên bề mặt trơn phù hợp, có điểm tựa an toàn để tránh trượt ngã.",
+    "Dừng nếu đau nhói ở đùi sau hoặc gối."
+  ],
+  "HASANEYLDRM:0809": [
+    "Giữ thân thẳng, bước đủ dài; gối trước đi cùng hướng với mũi chân, không khóa cứng gối.",
+    "Giữ thăng bằng, vịn vào điểm tựa nếu cần; dừng nếu đau nhói ở gối."
+  ],
+  "HASANEYLDRM:0841": [
+    "Khởi động vai và cổ tay; nắm chắc xà, tránh đung đưa người hoặc giật mạnh.",
+    "Hạ người có kiểm soát, không thả rơi đột ngột; dừng nếu đau nhói ở vai hoặc khuỷu tay."
+  ],
+  "HASANEYLDRM:0860": [
+    "Giữ khuỷu tay sát thân, thân người ổn định; không dùng đà từ lưng hay vai để ấn xuống.",
+    "Chọn mức tạ vừa sức, không khóa mạnh khuỷu tay ở cuối động tác."
+  ],
+  "HASANEYLDRM:0861": [
+    "Giữ lưng trung lập, ngồi vững, kéo bằng cơ lưng; không ngả người ra sau để lấy đà.",
+    "Chọn mức tạ vừa sức và trả cáp về có kiểm soát; dừng nếu đau lưng dưới hoặc vai."
+  ],
+  "HASANEYLDRM:0868": [
+    "Giữ khuỷu tay sát thân, không đung đưa người hay dùng đà để cuốn tạ.",
+    "Chọn mức tạ vừa sức để kiểm soát cả chiều lên và xuống; không khóa mạnh khuỷu tay ở cuối động tác."
+  ],
+  "HASANEYLDRM:0873": [
+    "Siết bụng để cuộn hông, không giật người hay dùng đà; kiểm soát khi trở về.",
+    "Dừng nếu đau lưng dưới."
+  ],
+  "HASANEYLDRM:0972": [
+    "Kiểm tra dây kháng lực không rách hay sờn trước khi dùng; cố định chắc đầu dây, tránh để dây bật vào mặt.",
+    "Kéo giãn có kiểm soát, không giật mạnh; dừng nếu đau nhói."
+  ],
+  "HASANEYLDRM:0975": [
+    "Kiểm tra dây kháng lực không rách hay sờn trước khi dùng; cố định chắc đầu dây, tránh để dây bật vào mặt.",
+    "Kéo giãn có kiểm soát, không giật mạnh; dừng nếu đau nhói."
+  ],
+  "HASANEYLDRM:0978": [
+    "Dùng mức tạ nhẹ đến vừa, nâng có kiểm soát, không vung người lấy đà.",
+    "Không nâng tạ cao quá ngang vai; dừng nếu đau nhói ở vai."
+  ],
+  "HASANEYLDRM:0987": [
+    "Kiểm tra dây kháng lực không rách hay sờn trước khi dùng; cố định chắc đầu dây, tránh để dây bật vào mặt.",
+    "Kéo giãn có kiểm soát, không giật mạnh; dừng nếu đau nhói."
+  ],
+  "HASANEYLDRM:0992": [
+    "Siết bụng để nâng thân, không kéo cổ bằng tay; giữ cổ thả lỏng.",
+    "Thở đều, không nín thở; dừng nếu đau lưng dưới hoặc cổ."
+  ],
+  "HASANEYLDRM:0993": [
+    "Giữ lưng trung lập, không giật tạ; dùng mức tạ nhẹ để kiểm soát chuyển động ở vai sau.",
+    "Dừng nếu đau nhói ở vai hoặc cổ."
+  ],
+  "HASANEYLDRM:0997": [
+    "Siết bụng và mông, không ưỡn lưng quá mức khi đẩy tạ qua đầu.",
+    "Khởi động vai kỹ, dùng mức tạ vừa sức; dừng nếu đau nhói ở vai."
+  ],
+  "HASANEYLDRM:1001": [
+    "Kiểm tra dây kháng lực không rách hay sờn trước khi dùng; cố định chắc đầu dây, tránh để dây bật vào mặt.",
+    "Kéo giãn có kiểm soát, không giật mạnh; dừng nếu đau nhói."
+  ],
+  "HASANEYLDRM:1004": [
+    "Giữ ngực mở, lưng trung lập, siết bụng khi hạ người; gối đi cùng hướng với mũi chân.",
+    "Cầm chắc tạ sát ngực, không khóa cứng gối khi đứng lên."
+  ],
+  "HASANEYLDRM:1005": [
+    "Siết bụng để nâng thân, không kéo cổ bằng tay; giữ cổ thả lỏng.",
+    "Thở đều, không nín thở; dừng nếu đau lưng dưới hoặc cổ."
+  ],
+  "HASANEYLDRM:1008": [
+    "Kiểm tra dây kháng lực không rách hay sờn trước khi dùng; cố định chắc đầu dây, tránh để dây bật vào mặt.",
+    "Kéo giãn có kiểm soát, không giật mạnh; dừng nếu đau nhói."
+  ],
+  "HASANEYLDRM:1160": [
+    "Giữ lưng trung lập khi xuống tư thế plank, tiếp đất nhẹ nhàng; tập trên bề mặt không trơn.",
+    "Khởi động kỹ, giảm nhịp độ nếu mệt; dừng ngay nếu chóng mặt, khó thở bất thường hoặc đau nhói."
+  ],
+  "HASANEYLDRM:1201": [
+    "Giữ lưng trung lập khi xuống tư thế plank, tiếp đất nhẹ nhàng; tập trên bề mặt không trơn.",
+    "Khởi động kỹ, giảm nhịp độ nếu mệt; dừng ngay nếu chóng mặt, khó thở bất thường hoặc đau nhói."
+  ],
+  "HASANEYLDRM:1253": [
+    "Thực hiện chậm, đủ biên độ; không bật nảy mạnh để tránh căng gân Achilles.",
+    "Giữ thăng bằng, vịn vào điểm tựa nếu cần; không khóa cứng gối."
+  ],
+  "HASANEYLDRM:1254": [
+    "Kiểm tra dây kháng lực không rách hay sờn trước khi dùng; cố định chắc đầu dây, tránh để dây bật vào mặt.",
+    "Kéo giãn có kiểm soát, không giật mạnh; dừng nếu đau nhói."
+  ],
+  "HASANEYLDRM:1285": [
+    "Giữ khuỷu tay hơi chùng, hạ tạ tới mức vai còn thoải mái; không hạ quá sâu gây căng mạnh ở vai.",
+    "Dùng mức tạ nhẹ đến vừa, kiểm soát tốc độ; dừng nếu đau nhói ở vai."
+  ],
+  "HASANEYLDRM:1326": [
+    "Khởi động vai và cổ tay; nắm chắc xà, tránh đung đưa người hoặc giật mạnh.",
+    "Hạ người có kiểm soát, không thả rơi đột ngột; dừng nếu đau nhói ở vai hoặc khuỷu tay."
+  ],
+  "HASANEYLDRM:1345": [
+    "Giữ lưng trung lập, siết bụng; kéo bằng cơ lưng, không xoay hoặc giật người.",
+    "Chọn tạ vừa sức, đặt tạ xuống có kiểm soát."
+  ],
+  "HASANEYLDRM:1372": [
+    "Thực hiện chậm, đủ biên độ; không bật nảy mạnh để tránh căng gân Achilles.",
+    "Giữ thăng bằng, vịn vào điểm tựa nếu cần; không khóa cứng gối."
+  ],
+  "HASANEYLDRM:1373": [
+    "Thực hiện chậm, đủ biên độ; không bật nảy mạnh để tránh căng gân Achilles.",
+    "Giữ thăng bằng, vịn vào điểm tựa nếu cần; không khóa cứng gối."
+  ],
+  "HASANEYLDRM:1375": [
+    "Thực hiện chậm, đủ biên độ; không bật nảy mạnh để tránh căng gân Achilles.",
+    "Giữ thăng bằng, vịn vào điểm tựa nếu cần; không khóa cứng gối."
+  ],
+  "HASANEYLDRM:1379": [
+    "Thực hiện chậm, đủ biên độ; không bật nảy mạnh để tránh căng gân Achilles.",
+    "Giữ thăng bằng, vịn vào điểm tựa nếu cần; không khóa cứng gối."
+  ],
+  "HASANEYLDRM:1381": [
+    "Thực hiện chậm, đủ biên độ; không bật nảy mạnh để tránh căng gân Achilles.",
+    "Giữ thăng bằng, vịn vào điểm tựa nếu cần; không khóa cứng gối."
+  ],
+  "HASANEYLDRM:1383": [
+    "Thực hiện chậm, đủ biên độ; không bật nảy mạnh để tránh căng gân Achilles.",
+    "Giữ thăng bằng, vịn vào điểm tựa nếu cần; không khóa cứng gối."
+  ],
+  "HASANEYLDRM:1429": [
+    "Khởi động vai và cổ tay; nắm chắc xà, tránh đung đưa người hoặc giật mạnh.",
+    "Hạ người có kiểm soát, không thả rơi đột ngột; dừng nếu đau nhói ở vai hoặc khuỷu tay."
+  ],
+  "HASANEYLDRM:1452": [
+    "Siết bụng để nâng thân, không kéo cổ bằng tay; giữ cổ thả lỏng.",
+    "Thở đều, không nín thở; dừng nếu đau lưng dưới hoặc cổ."
+  ],
+  "HASANEYLDRM:1489": [
+    "Chỉ tập khi gối khỏe; vịn vào điểm tựa để giữ thăng bằng và hạ người chậm, kiểm soát.",
+    "Dừng ngay nếu thấy đau nhói ở gối."
+  ],
+  "HASANEYLDRM:1624": [
+    "Chọn tạ đơn vừa sức, đưa tạ vào vị trí an toàn; khi tập nặng nên có người hỗ trợ đưa tạ lên xuống.",
+    "Hạ tạ có kiểm soát, không để tạ rơi mạnh; không khóa cứng khuỷu tay ở đỉnh."
+  ],
+  "HASANEYLDRM:1641": [
+    "Giữ khuỷu tay sát thân, không đung đưa người hay dùng đà để cuốn tạ.",
+    "Chọn mức tạ vừa sức để kiểm soát cả chiều lên và xuống; không khóa mạnh khuỷu tay ở cuối động tác."
+  ],
+  "HASANEYLDRM:1760": [
+    "Giữ ngực mở, lưng trung lập, siết bụng khi hạ người; gối đi cùng hướng với mũi chân.",
+    "Cầm chắc tạ sát ngực, không khóa cứng gối khi đứng lên."
+  ],
+  "HASANEYLDRM:2187": [
+    "Khi tập tạ nặng cần có người hỗ trợ hoặc dùng giá an toàn; khóa chặt chốt tạ trước khi nhả tay khỏi đòn.",
+    "Giữ bàn chân chắc trên sàn, mông và vai áp ghế, không nảy đòn khỏi ngực.",
+    "Khởi động vai và cổ tay, bắt đầu bằng mức tạ nhẹ rồi mới tăng dần."
+  ],
+  "HASANEYLDRM:2188": [
+    "Giữ khuỷu tay cố định, hạ tạ chậm và có kiểm soát; chọn mức tạ vừa sức để tránh đau khuỷu tay.",
+    "Dừng ngay nếu thấy đau nhói ở khuỷu tay hoặc vai."
+  ],
+  "HASANEYLDRM:2368": [
+    "Giữ thân thẳng, bước đủ dài; gối trước đi cùng hướng với mũi chân, không khóa cứng gối.",
+    "Giữ thăng bằng, vịn vào điểm tựa nếu cần; dừng nếu đau nhói ở gối."
+  ],
+  "HASANEYLDRM:3007": [
+    "Kiểm tra dây kháng lực không rách hay sờn trước khi dùng; cố định chắc đầu dây, tránh để dây bật vào mặt.",
+    "Kéo giãn có kiểm soát, không giật mạnh; dừng nếu đau nhói."
+  ],
+  "HASANEYLDRM:3013": [
+    "Siết bụng và mông, không ưỡn lưng quá mức ở đỉnh; đạp gót để nâng hông.",
+    "Dừng nếu đau lưng dưới."
+  ],
+  "HASANEYLDRM:3193": [
+    "Cố định chân chắc chắn; dùng cơ đùi sau để nâng thân, không giật người.",
+    "Bắt đầu với biên độ nhỏ, tăng dần; dừng nếu đau nhói ở đùi sau hoặc lưng dưới."
+  ],
+  "HASANEYLDRM:3195": [
+    "Điều chỉnh ghế và đệm theo vóc dáng trước khi tập; bắt đầu bằng mức tạ nhẹ.",
+    "Vận động có kiểm soát trong biên độ thoải mái, không khóa cứng khớp; dừng nếu đau nhói."
+  ],
+  "HASANEYLDRM:3360": [
+    "Giữ lưng trung lập, siết bụng; di chuyển có kiểm soát trên bề mặt không trơn.",
+    "Khởi động cổ tay và vai; dừng nếu đau nhói."
+  ],
+  "HASANEYLDRM:3361": [
+    "Khởi động 5-10 phút trước khi tập và giảm nhịp độ dần khi kết thúc.",
+    "Đi giày phù hợp, giữ thăng bằng trên bề mặt phẳng; dừng ngay nếu chóng mặt, khó thở bất thường hoặc đau tức ngực."
+  ],
+  "HASANEYLDRM:3655": [
+    "Giữ thân thẳng, bước đủ dài để gối trước không vượt quá mũi chân quá nhiều; gối đi cùng hướng với mũi chân.",
+    "Giữ thăng bằng, bắt đầu bằng mức tạ nhẹ; dừng nếu đau nhói ở gối."
+  ],
+  "HASANEYLDRM:3656": [
+    "Khởi động 5-10 phút trước khi tập và giảm nhịp độ dần khi kết thúc.",
+    "Đi giày phù hợp, giữ thăng bằng trên bề mặt phẳng; dừng ngay nếu chóng mặt, khó thở bất thường hoặc đau tức ngực."
+  ],
+  "HASANEYLDRM:3666": [
+    "Bắt đầu với tốc độ và độ dốc thấp; bám tay vịn khi cần, không nhìn xuống chân quá lâu.",
+    "Dừng ngay nếu chóng mặt, khó thở bất thường hoặc đau tức ngực."
+  ],
+  "HASANEYLDRM:3672": [
+    "Khởi động 5-10 phút trước khi tập và giảm nhịp độ dần khi kết thúc.",
+    "Đi giày phù hợp, giữ thăng bằng trên bề mặt phẳng; dừng ngay nếu chóng mặt, khó thở bất thường hoặc đau tức ngực."
+  ],
+  "VIEGYM:bodyweight-squat": [
+    "Giữ lưng trung lập, ngực mở, siết bụng khi hạ người; gối đi cùng hướng với mũi chân, không để gối cụp vào trong.",
+    "Không khóa cứng gối khi đứng lên; dừng nếu đau nhói ở gối hoặc lưng dưới."
+  ],
+  "VIEGYM:plank": [
+    "Siết bụng và mông, giữ thân thẳng từ đầu tới gót; không để lưng dưới võng.",
+    "Thở đều, không nín thở; dừng nếu đau lưng dưới, vai hoặc cổ tay."
+  ]
+}

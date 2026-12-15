@@ -1,0 +1,9 @@
+# Profile chạy importer dataset (docs/49 §7): chạy xong tự thoát.
+# Giữ web context vì SecurityConfig cần HttpSecurity; cổng ngẫu nhiên để không đụng backend đang chạy.
+server:
+  port: 0
+viegym:
+  import:
+    dir: ../datasets/exports
+    # all hoặc danh sách: equipment,muscle_groups,exercises,foods
+    datasets: all

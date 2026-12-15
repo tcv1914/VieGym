@@ -308,10 +308,10 @@ public class MealSuggestionService {
 
     private List<FoodRow> loadFoods() {
         return jdbc.query("""
-            SELECT f.id, f.name, f.name_search, c.code, f.serving_description, f.kcal_per_serving,
-                   f.protein_per_serving, f.carbs_per_serving, f.fat_per_serving, f.image_url
+            SELECT f.id, f.name, f.search_name, c.code, f.serving_description, f.calories_per_serving,
+                   f.protein_g_per_serving, f.carbs_g_per_serving, f.fat_g_per_serving, f.image_url
             FROM foods f JOIN food_categories c ON c.id = f.category_id
-            WHERE f.is_active = TRUE AND f.data_quality <> 'DEMO' AND f.kcal_per_serving > 0
+            WHERE f.is_active = TRUE AND f.data_quality <> 'DEMO' AND f.calories_per_serving > 0
             ORDER BY f.name, f.id
             """, (rs, n) -> new FoodRow(rs.getObject(1, UUID.class), rs.getString(2), rs.getString(3),
             rs.getString(4), rs.getString(5), rs.getBigDecimal(6), rs.getBigDecimal(7), rs.getBigDecimal(8),

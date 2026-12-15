@@ -1,0 +1,147 @@
+{
+  "count": 20,
+  "dataset": "equipment",
+  "items": [
+    {
+      "code": "BODYWEIGHT",
+      "isActive": true,
+      "nameEn": "Bodyweight",
+      "nameVi": "Trọng lượng cơ thể",
+      "sortOrder": 1
+    },
+    {
+      "code": "DUMBBELL",
+      "isActive": true,
+      "nameEn": "Dumbbell",
+      "nameVi": "Tạ đơn",
+      "sortOrder": 2
+    },
+    {
+      "code": "BARBELL",
+      "isActive": true,
+      "nameEn": "Barbell",
+      "nameVi": "Tạ đòn",
+      "sortOrder": 3
+    },
+    {
+      "code": "BENCH",
+      "isActive": true,
+      "nameEn": "Flat Bench",
+      "nameVi": "Ghế phẳng",
+      "sortOrder": 4
+    },
+    {
+      "code": "CABLE_MACHINE",
+      "isActive": true,
+      "nameEn": "Cable Machine",
+      "nameVi": "Máy cáp",
+      "sortOrder": 5
+    },
+    {
+      "code": "MACHINE",
+      "isActive": true,
+      "nameEn": "Machine",
+      "nameVi": "Máy tập",
+      "sortOrder": 6
+    },
+    {
+      "code": "RESISTANCE_BAND",
+      "isActive": true,
+      "nameEn": "Resistance Band",
+      "nameVi": "Dây kháng lực",
+      "sortOrder": 7
+    },
+    {
+      "code": "KETTLEBELL",
+      "isActive": true,
+      "nameEn": "Kettlebell",
+      "nameVi": "Tạ ấm",
+      "sortOrder": 8
+    },
+    {
+      "code": "PULL_UP_BAR",
+      "isActive": true,
+      "nameEn": "Pull-up Bar",
+      "nameVi": "Xà đơn",
+      "sortOrder": 9
+    },
+    {
+      "code": "TREADMILL",
+      "isActive": true,
+      "nameEn": "Treadmill",
+      "nameVi": "Máy chạy bộ",
+      "sortOrder": 10
+    },
+    {
+      "code": "ADJUSTABLE_BENCH",
+      "isActive": true,
+      "nameEn": "Adjustable Bench",
+      "nameVi": "Ghế điều chỉnh độ dốc",
+      "sortOrder": 11
+    },
+    {
+      "code": "EZ_BAR",
+      "isActive": true,
+      "nameEn": "EZ Bar",
+      "nameVi": "Thanh EZ (tạ đòn cong)",
+      "sortOrder": 12
+    },
+    {
+      "code": "SMITH_MACHINE",
+      "isActive": true,
+      "nameEn": "Smith Machine",
+      "nameVi": "Máy Smith",
+      "sortOrder": 13
+    },
+    {
+      "code": "LEG_PRESS",
+      "isActive": true,
+      "nameEn": "Leg Press Machine",
+      "nameVi": "Máy đạp đùi",
+      "sortOrder": 14
+    },
+    {
+      "code": "DIP_STATION",
+      "isActive": true,
+      "nameEn": "Dip Station",
+      "nameVi": "Xà kép (dip)",
+      "sortOrder": 15
+    },
+    {
+      "code": "MEDICINE_BALL",
+      "isActive": true,
+      "nameEn": "Medicine Ball",
+      "nameVi": "Bóng tạ",
+      "sortOrder": 16
+    },
+    {
+      "code": "STABILITY_BALL",
+      "isActive": true,
+      "nameEn": "Stability Ball",
+      "nameVi": "Bóng thăng bằng",
+      "sortOrder": 17
+    },
+    {
+      "code": "FOAM_ROLLER",
+      "isActive": true,
+      "nameEn": "Foam Roller",
+      "nameVi": "Con lăn xốp",
+      "sortOrder": 18
+    },
+    {
+      "code": "EXERCISE_BIKE",
+      "isActive": true,
+      "nameEn": "Exercise Bike",
+      "nameVi": "Xe đạp tập",
+      "sortOrder": 19
+    },
+    {
+      "code": "ROWING_MACHINE",
+      "isActive": true,
+      "nameEn": "Rowing Machine",
+      "nameVi": "Máy chèo",
+      "sortOrder": 20
+    }
+  ],
+  "version": "v1"
+}

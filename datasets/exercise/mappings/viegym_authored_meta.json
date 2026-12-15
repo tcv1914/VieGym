@@ -1,0 +1,6 @@
+{
+  "_notes": "Cơ/thiết bị/pattern đặt tay cho bài V5 tự biên soạn (không có bản tương ứng trong hasaneyldrm). Khóa = legacyCode.",
+  "bodyweight-squat": {"primary": ["QUADRICEPS"], "secondary": ["GLUTES", "HAMSTRINGS"], "equipment": ["BODYWEIGHT"], "movementPattern": "SQUAT"},
+  "plank": {"primary": ["ABS"], "secondary": ["OBLIQUES"], "equipment": ["BODYWEIGHT"], "movementPattern": "ANTI_ROTATION"},
+  "bird-dog": {"primary": ["LOWER_BACK"], "secondary": ["ABS", "GLUTES"], "equipment": ["BODYWEIGHT"], "movementPattern": "ANTI_ROTATION"}
+}

@@ -12,57 +12,66 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Locale;
 import java.util.UUID;
 
 /**
- * Một món với dinh dưỡng của đúng một khẩu phần chuẩn (BR-N01). Chỉ đọc ở ngày 9; admin sửa ở
- * ngày 14 (docs/31). {@code servingSize} null khi nguồn không công bố khối lượng phần (docs/20 §2).
+ * Một món với dinh dưỡng của đúng một khẩu phần chuẩn (BR-N01). Cột theo database.md §7.1 (docs/49 §11);
+ * {@code code}, {@code category} (FK), {@code region}, {@code revision}, {@code imageUrl} là cột cũ giữ tạm.
+ * API hiện tại vẫn thấy {@code servingSize}/{@code servingUnit} = null khi khẩu phần không đo bằng g/ml.
  */
 @Entity
 @Table(name = "foods")
 public class Food {
+    /** Đơn vị khẩu phần mặc định khi nguồn chỉ công bố "1 phần". */
+    public static final String DEFAULT_SERVING_UNIT = "phần";
+
     @Id
     private UUID id;
 
     @Column(nullable = false, updatable = false, length = 30)
     private String code;
 
-    @Column(nullable = false, length = 150)
+    @Column(nullable = false, length = 180)
     private String name;
 
     @Column(name = "name_en", length = 200)
     private String nameEn;
 
-    @Column(name = "name_search", nullable = false, length = 150)
+    @Column(name = "search_name", nullable = false, length = 180)
     private String nameSearch;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "category_id", nullable = false)
     private FoodCategory category;
 
+    /** Tên nhóm món hiển thị (database.md §7.1), đồng bộ với {@code category.name}. */
+    @Column(name = "category", nullable = false, length = 100)
+    private String categoryName;
+
     @Enumerated(EnumType.STRING)
     @Column(length = 3)
     private FoodRegion region;
 
-    @Column(name = "serving_size", precision = 7, scale = 2)
-    private BigDecimal servingSize;
+    @Column(name = "serving_amount", nullable = false, precision = 8, scale = 2)
+    private BigDecimal servingAmount;
 
-    @Column(name = "serving_unit", length = 20)
-    private String servingUnit;
+    @Column(name = "serving_unit", nullable = false, length = 30)
+    private String servingUnitValue;
 
     @Column(name = "serving_description", nullable = false, length = 100)
     private String servingDescription;
 
-    @Column(name = "kcal_per_serving", nullable = false, precision = 7, scale = 2)
+    @Column(name = "calories_per_serving", nullable = false, precision = 8, scale = 2)
     private BigDecimal kcalPerServing;
 
-    @Column(name = "protein_per_serving", nullable = false, precision = 6, scale = 2)
+    @Column(name = "protein_g_per_serving", nullable = false, precision = 7, scale = 2)
     private BigDecimal proteinPerServing;
 
-    @Column(name = "carbs_per_serving", nullable = false, precision = 6, scale = 2)
+    @Column(name = "carbs_g_per_serving", nullable = false, precision = 7, scale = 2)
     private BigDecimal carbsPerServing;
 
-    @Column(name = "fat_per_serving", nullable = false, precision = 6, scale = 2)
+    @Column(name = "fat_g_per_serving", nullable = false, precision = 7, scale = 2)
     private BigDecimal fatPerServing;
 
     @Enumerated(EnumType.STRING)
@@ -84,6 +93,25 @@ public class Food {
     @Column(name = "is_active", nullable = false)
     private boolean active;
 
+    @Column(nullable = false, length = 200)
+    private String slug;
+
+    @Column(name = "grams_per_serving", precision = 8, scale = 2)
+    private BigDecimal gramsPerServing;
+
+    @Column(name = "is_estimated", nullable = false)
+    private boolean estimated = true;
+
+    @Column(name = "data_source", length = 255)
+    private String dataSource;
+
+    @Column(name = "source_note", columnDefinition = "text")
+    private String sourceNote;
+
+    /** PUBLIC/HIDDEN, luôn khớp {@code active}. */
+    @Column(nullable = false, length = 20)
+    private String visibility = "PUBLIC";
+
     @Column(nullable = false)
     private int revision;
 
@@ -93,10 +121,11 @@ public class Food {
     protected Food() {
     }
 
-    /** Món admin tạo; {@code code} cố định từ lúc tạo (docs/31 §3). */
+    /** Món admin tạo; {@code code} cố định từ lúc tạo (docs/31 §3), slug lấy theo code. */
     public Food(String code, FoodValues values, Instant now) {
         this.id = UUID.randomUUID();
         this.code = code;
+        this.slug = code.toLowerCase(Locale.ROOT);
         this.revision = 1;
         this.updatedAt = now;
         assign(values);
@@ -110,7 +139,7 @@ public class Food {
     }
 
     public FoodValues values() {
-        return new FoodValues(name, nameEn, category, region, servingSize, servingUnit, servingDescription,
+        return new FoodValues(name, nameEn, category, region, getServingSize(), getServingUnit(), servingDescription,
             kcalPerServing, proteinPerServing, carbsPerServing, fatPerServing, dataQuality, source, sourceUrl,
             imageUrl, reviewNote, active);
     }
@@ -118,22 +147,36 @@ public class Food {
     private void assign(FoodValues v) {
         this.name = v.name();
         this.nameEn = v.nameEn();
-        this.nameSearch = SearchText.normalize(v.name());
+        this.nameSearch = SearchText.fit(SearchText.normalize(v.name()), SearchText.MAX_LENGTH);
         this.category = v.category();
+        this.categoryName = v.category().getName();
         this.region = v.region();
-        this.servingSize = v.servingSize();
-        this.servingUnit = v.servingUnit();
+        if (v.servingSize() == null) {
+            this.servingAmount = BigDecimal.ONE;
+            this.servingUnitValue = DEFAULT_SERVING_UNIT;
+            this.gramsPerServing = null;
+        } else {
+            this.servingAmount = v.servingSize();
+            this.servingUnitValue = v.servingUnit();
+            this.gramsPerServing = "g".equals(v.servingUnit()) ? v.servingSize() : null;
+        }
         this.servingDescription = v.servingDescription();
         this.kcalPerServing = v.kcalPerServing();
         this.proteinPerServing = v.proteinPerServing();
         this.carbsPerServing = v.carbsPerServing();
         this.fatPerServing = v.fatPerServing();
         this.dataQuality = v.dataQuality();
+        this.estimated = v.dataQuality() != DataQuality.SOURCED;
         this.source = v.source();
         this.sourceUrl = v.sourceUrl();
         this.imageUrl = v.imageUrl();
         this.reviewNote = v.reviewNote();
         this.active = v.active();
+        this.visibility = v.active() ? "PUBLIC" : "HIDDEN";
+    }
+
+    private boolean measured() {
+        return "g".equals(servingUnitValue) || "ml".equals(servingUnitValue);
     }
 
     public UUID getId() {
@@ -156,16 +199,29 @@ public class Food {
         return category;
     }
 
+    public String getCategoryName() {
+        return categoryName;
+    }
+
     public FoodRegion getRegion() {
         return region;
     }
 
+    /** Khối lượng/thể tích khẩu phần (g/ml) cho API cũ; null khi khẩu phần là "1 phần" (docs/20 §2). */
     public BigDecimal getServingSize() {
-        return servingSize;
+        return measured() ? servingAmount : null;
     }
 
     public String getServingUnit() {
-        return servingUnit;
+        return measured() ? servingUnitValue : null;
+    }
+
+    public BigDecimal getServingAmount() {
+        return servingAmount;
+    }
+
+    public String getServingUnitValue() {
+        return servingUnitValue;
     }
 
     public String getServingDescription() {
@@ -214,5 +270,29 @@ public class Food {
 
     public int getRevision() {
         return revision;
+    }
+
+    public String getSlug() {
+        return slug;
+    }
+
+    public BigDecimal getGramsPerServing() {
+        return gramsPerServing;
+    }
+
+    public String getDataSource() {
+        return dataSource;
+    }
+
+    public String getSourceNote() {
+        return sourceNote;
+    }
+
+    public String getVisibility() {
+        return visibility;
+    }
+
+    public boolean isEstimated() {
+        return estimated;
     }
 }

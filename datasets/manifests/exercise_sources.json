@@ -1,0 +1,61 @@
+{
+  "datasetVersion": "v1",
+  "sources": [
+    {
+      "dataChecksum": "5bb747e3fc658f095a60dcbf6d53c96627acdcc6ffb6fffde86f7e26995d40bf",
+      "dataFile": "data/external/free-exercise-db/exercises.json",
+      "downloadedAt": "2026-11-30T22:02:22+07:00",
+      "license": "Unlicense",
+      "licenseFile": "data/external/free-exercise-db/LICENSE.md",
+      "licenseFileChecksum": "6b0382b16279f26ff69014300541967a356a666eb0b91b422f6862f6b7dad17e",
+      "mediaAllowed": false,
+      "notes": "Commit SHA chưa ghi lúc tải; cần pin lại SHA khi tải mới. Chỉ dùng text/metadata; ảnh (images) không dùng ở đợt 1.",
+      "redistributionAllowed": true,
+      "source": "FREE_EXERCISE_DB",
+      "sourceVersion": "local-snapshot-2026-11-30",
+      "url": "https://github.com/yuhonas/free-exercise-db"
+    },
+    {
+      "dataChecksum": "656634224b8977b99a6d765470ee123260d4979715eaa4e7c0b7c8bb0d79f93d",
+      "dataFile": "exercises-dataset-main/data/exercises.json",
+      "downloadedAt": "2026-10-27T09:35:38+07:00",
+      "license": "MIT (data); media: Gym Visual, KHÔNG dùng",
+      "licenseFile": "exercises-dataset-main/LICENSE",
+      "licenseFileChecksum": "99230e0c2e74c54386e31e7282fc4d939ca14942df542b706fcd9fa71c3187fa",
+      "mediaAllowed": false,
+      "notes": "Giữ attribution MIT (Hasan Emir Yildirim). Media (image/gif_url, © Gym visual) bị bỏ hoàn toàn theo NOTICE.md: mọi export có media=[].",
+      "redistributionAllowed": true,
+      "source": "HASANEYLDRM",
+      "sourceVersion": "local-snapshot-2026-10-27",
+      "url": "https://github.com/hasaneyldrm/exercises-dataset"
+    },
+    {
+      "dataChecksum": "4b9fd6560bc527f833562cdab8d5767aba3192f59a765e1947dbeec5b187e1f7",
+      "dataFile": "data/exercises-vi/out/batch_*.json",
+      "downloadedAt": "2026-11-30T00:00:00+07:00",
+      "license": "VieGym internal (bản nháp dịch máy, chưa review)",
+      "licenseFile": null,
+      "licenseFileChecksum": null,
+      "mediaAllowed": false,
+      "notes": "Bản dịch tiếng Việt nháp cho id hasaneyldrm (name_vi, steps_vi, mistakes_vi). Checksum = sha256 của chuỗi 'tênfile:sha256' các batch xếp theo tên. Chưa có safetyNotes; verified=false cho tới khi review tay.",
+      "redistributionAllowed": true,
+      "source": "VIEGYM_VI_DRAFT",
+      "sourceVersion": "local-draft-33-batches",
+      "url": "local:data/exercises-vi/out"
+    },
+    {
+      "dataChecksum": "b218b3e11c2a6dbe38a226bbb27d8594e06e3c0efdc4bcc7fa895e6b44d1541f",
+      "dataFile": "datasets/exercise/mappings/viegym_authored.json",
+      "downloadedAt": "2026-12-15T00:00:00+07:00",
+      "license": "VieGym internal (nội dung biên soạn bởi VieGym)",
+      "licenseFile": null,
+      "licenseFileChecksum": null,
+      "mediaAllowed": false,
+      "notes": "Bài V5 tự biên soạn không có bài tương ứng trong hasaneyldrm (sinh bằng extract_legacy_vi.py). Cơ/thiết bị đặt tay ở viegym_authored_meta.json.",
+      "redistributionAllowed": true,
+      "source": "VIEGYM",
+      "sourceVersion": "v5-seed-2026-12",
+      "url": "local:backend/src/main/resources/db/migration/V5__seed_exercises.sql"
+    }
+  ]
+}

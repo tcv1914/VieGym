@@ -239,9 +239,10 @@ class WorkoutScheduleIntegrationTests extends WorkoutTestSupport {
         String token = newUser();
         UUID hidden = UUID.randomUUID();
         jdbc.update("""
-            insert into exercises (id, code, name, name_search, muscle_group, equipment, difficulty,
-                                   instructions, common_mistakes, is_active)
-            values (?, ?, ?, 'sap an', 'CHEST', 'NONE', 'BEGINNER', 'Bước', 'Lỗi', true)
+            insert into exercises (id, code, slug, name, search_name, muscle_group, equipment, difficulty,
+                                   description, instruction_steps, common_mistakes, is_active)
+            values (?, ?, 'test-' || gen_random_uuid(), ?, 'sap an', 'CHEST', 'NONE', 'BEGINNER',
+                    '', '["Bước"]', '["Lỗi"]', true)
             """, hidden, "test-hidden-" + hidden, "Sắp ẩn " + hidden);
         String program = createProgram(token, Map.of("name", "Ẩn", "days", List.of(
             day("A", exercise(PUSH_UP, 3, 10, 60), exercise(hidden.toString(), 3, 10, 60)))));

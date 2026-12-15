@@ -1,0 +1,21 @@
+{
+  "datasetVersion": "v1",
+  "sources": [
+    {
+      "attribution": "Viện Dinh dưỡng — viendinhduong.vn, dùng cho mục đích học thuật",
+      "dataChecksum": "54468deeb8bbd9d11fd3d8f22e9500f8b0425b0475412ebc24660b24aa125f78",
+      "dataFile": "data/viendinhduong_mon_an.json",
+      "decision": "docs/49 D5/Q1-c (2026-12-15): dùng làm nguồn chính, ghi attribution, mục đích học thuật.",
+      "downloadedAt": "2026-11-04T13:59:43+00:00",
+      "license": "UNKNOWN (trang công khai của Viện Dinh dưỡng; chưa có giấy phép tái sử dụng)",
+      "licenseFile": null,
+      "licenseFileChecksum": null,
+      "mediaAllowed": false,
+      "notes": "Ảnh món KHÔNG dùng. Số liệu là 1 phần ăn theo nguồn, nguồn không ghi gram. TODO: kiểm chéo với USDA FDC (CC0) ở đợt sau.",
+      "redistributionAllowed": false,
+      "source": "VIENDINHDUONG",
+      "sourceVersion": "crawl-2026-11-04",
+      "url": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an"
+    }
+  ]
+}

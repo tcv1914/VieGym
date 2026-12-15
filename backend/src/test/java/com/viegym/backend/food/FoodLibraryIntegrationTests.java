@@ -15,7 +15,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -26,7 +25,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -113,14 +111,15 @@ class FoodLibraryIntegrationTests {
             }
             assertThat(row).as("món đủ chỉ số %s phải được nhập", code).isNotNull();
             assertThat(row.get("name")).isEqualTo(r.get("name_vi").asString().strip());
-            assertThat((BigDecimal) row.get("kcal_per_serving")).isEqualByComparingTo(kcal);
-            assertThat((BigDecimal) row.get("protein_per_serving")).isEqualByComparingTo(protein);
-            assertThat((BigDecimal) row.get("carbs_per_serving")).isEqualByComparingTo(carbs);
-            assertThat((BigDecimal) row.get("fat_per_serving")).isEqualByComparingTo(fat);
-            assertThat(row.get("serving_size")).isNull();
+            assertThat((BigDecimal) row.get("calories_per_serving")).isEqualByComparingTo(kcal);
+            assertThat((BigDecimal) row.get("protein_g_per_serving")).isEqualByComparingTo(protein);
+            assertThat((BigDecimal) row.get("carbs_g_per_serving")).isEqualByComparingTo(carbs);
+            assertThat((BigDecimal) row.get("fat_g_per_serving")).isEqualByComparingTo(fat);
+            assertThat(row.get("grams_per_serving")).isNull();
+            assertThat(row.get("serving_unit")).isEqualTo("phần");
             assertThat(row.get("data_quality")).isEqualTo("SOURCED");
             assertThat((String) row.get("source")).contains(code);
-            assertThat((String) row.get("image_url")).startsWith("https://viendinhduong.vn/storage/");
+            assertThat(row.get("image_url")).isNull(); // ảnh nguồn không dùng (docs/49 D5)
             compared++;
         }
         assertThat(compared).isEqualTo(IMPORTED);
@@ -129,12 +128,12 @@ class FoodLibraryIntegrationTests {
         assertThat(count("select count(*) from foods where not is_active and review_note is null")).isZero();
     }
 
-    // F02 — name_search sinh bởi script Node khớp SearchText (Java) cho mọi dòng.
+    // F02 — search_name sinh bởi script Node khớp SearchText (Java) cho mọi dòng.
     @Test
     void searchNamesMatchJavaNormalizer() {
-        List<Map<String, Object>> rows = jdbc.queryForList("select code, name, name_search from foods");
+        List<Map<String, Object>> rows = jdbc.queryForList("select code, name, search_name from foods");
         for (Map<String, Object> r : rows) {
-            assertThat(r.get("name_search")).as((String) r.get("code"))
+            assertThat(r.get("search_name")).as((String) r.get("code"))
                 .isEqualTo(SearchText.normalize((String) r.get("name")));
         }
     }
@@ -177,10 +176,10 @@ class FoodLibraryIntegrationTests {
             page++;
         }
         assertThat(ids).hasSize(expected).doesNotHaveDuplicates();
-        // Thứ tự theo collation của DB (name_search, id) — giống hệt khi ghép các trang.
+        // Thứ tự theo collation của DB (search_name, id) — giống hệt khi ghép các trang.
         List<String> dbOrder = jdbc.queryForList("select f.id::text from foods f join food_categories c "
             + "on c.id = f.category_id where f.is_active and c.code = 'BANH_DA_BUN_PHO' "
-            + "order by f.name_search, f.id", String.class);
+            + "order by f.search_name, f.id", String.class);
         assertThat(ids).isEqualTo(dbOrder);
         assertThat(names).hasSize(expected);
 
@@ -215,7 +214,7 @@ class FoodLibraryIntegrationTests {
             .andExpect(jsonPath("$.region.name").value("Toàn quốc"))
             .andExpect(jsonPath("$.dataQuality").value("SOURCED"))
             .andExpect(jsonPath("$.source").value(org.hamcrest.Matchers.containsString("VPF-000272")))
-            .andExpect(jsonPath("$.imageUrl").value(org.hamcrest.Matchers.startsWith("https://viendinhduong.vn/")))
+            .andExpect(jsonPath("$.imageUrl").doesNotExist())
             .andExpect(jsonPath("$.revision").value(1));
 
         String filters = body(getJson("/api/v1/food-filters").andExpect(status().isOk()));
@@ -249,23 +248,6 @@ class FoodLibraryIntegrationTests {
             .andExpect(jsonPath("$.fieldErrors.keyword").isNotEmpty());
     }
 
-    // F06 — chạy lại seed: không nhân đôi, revision giữ nguyên; số liệu bị đổi thì được khôi phục và tăng revision.
-    @Test
-    void reimportIsIdempotent() throws Exception {
-        String seed = new ClassPathResource("db/migration/V10__seed_foods.sql").getContentAsString(StandardCharsets.UTF_8);
-        jdbc.execute(seed);
-        assertThat(count("select count(*) from foods")).isEqualTo(IMPORTED);
-        assertThat(count("select count(*) from food_categories")).isEqualTo(19);
-        Set<Integer> revisions = new HashSet<>(jdbc.queryForList(
-            "select revision from foods where code <> 'VPF-000271'", Integer.class));
-        assertThat(revisions).containsOnly(1);
-
-        jdbc.update("update foods set kcal_per_serving = 1 where code = 'VPF-000271'");
-        jdbc.execute(seed);
-        Map<String, Object> row = jdbc.queryForMap(
-            "select kcal_per_serving, revision from foods where code = 'VPF-000271'");
-        assertThat((BigDecimal) row.get("kcal_per_serving")).isEqualByComparingTo("483");
-        assertThat((Integer) row.get("revision")).isGreaterThanOrEqualTo(2);
-        assertThat(count("select count(*) from foods")).isEqualTo(IMPORTED);
-    }
+    // F06 (chạy lại seed V10) bỏ từ V27: schema món đổi tên cột nên script V10 không chạy lại được nữa; món ăn
+    // mới đi qua importer dataset, tính idempotent kiểm ở DatasetImportIntegrationTests.rerunOfSameFilesIsNoOp.
 }

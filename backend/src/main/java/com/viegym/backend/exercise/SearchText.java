@@ -24,6 +24,18 @@ public final class SearchText {
         return SPACES.matcher(lower).replaceAll(" ").strip();
     }
 
+    /** Độ dài tối đa của cột search_name (database.md §6.1, §7.1). */
+    public static final int MAX_LENGTH = 180;
+
+    /** Chuỗi đã chuẩn hóa, cắt ở ranh giới từ cho vừa {@code maxLength}. */
+    public static String fit(String normalized, int maxLength) {
+        if (normalized.length() <= maxLength) {
+            return normalized;
+        }
+        int cut = normalized.lastIndexOf(' ', maxLength);
+        return (cut > 0 ? normalized.substring(0, cut) : normalized.substring(0, maxLength)).strip();
+    }
+
     /** Để %, _ và ký tự escape trong keyword được so khớp như chữ thường, không phải wildcard. */
     public static String escapeLike(String value) {
         StringBuilder out = new StringBuilder(value.length());
