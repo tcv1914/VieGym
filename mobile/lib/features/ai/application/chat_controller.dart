@@ -169,9 +169,9 @@ class ChatController extends Notifier<ChatState> {
       );
     } on ApiException catch (e) {
       if (!_current(generation)) return;
-      if (e.data['retryable'] == true) {
+      if (e.details['retryable'] == true) {
         // AI lỗi nhưng câu hỏi đã lưu (BR-AI05): tải lại để câu hỏi hiện với nút Thử lại.
-        final id = e.data['conversationId'] as String?;
+        final id = e.details['conversationId'] as String?;
         state = state.copyWith(
           conversationId: id,
           clearPending: true,
@@ -202,9 +202,10 @@ class ChatController extends Notifier<ChatState> {
   }
 
   static String _errorText(ApiException e) => switch (e.code) {
-    'RATE_LIMITED' => e.data['retryAfterSeconds'] is num
-        ? '${e.message} (khoảng ${e.data['retryAfterSeconds']} giây).'
-        : e.message,
+    'RATE_LIMITED' =>
+      e.details['retryAfterSeconds'] is num
+          ? '${e.message} (khoảng ${e.details['retryAfterSeconds']} giây).'
+          : e.message,
     'AI_REQUEST_IN_PROGRESS' =>
       'AI đang trả lời câu hỏi trước. Chờ vài giây rồi bấm "Thử lại".',
     'VALIDATION_ERROR' => e.fieldErrors['message'] ?? e.message,
@@ -216,11 +217,10 @@ final chatProvider = NotifierProvider.autoDispose
     .family<ChatController, ChatState, String>(ChatController.new);
 
 /// Danh sách hội thoại của user đang đăng nhập.
-final conversationsProvider = FutureProvider.autoDispose<List<AiConversation>>(
-  (ref) {
-    final auth = ref.watch(authControllerProvider).value;
-    if (auth is! Authenticated) throw const SessionExpiredException();
-    return ref.read(aiApiProvider).conversations();
-  },
-  retry: (retryCount, error) => null,
-);
+final conversationsProvider = FutureProvider.autoDispose<List<AiConversation>>((
+  ref,
+) {
+  final auth = ref.watch(authControllerProvider).value;
+  if (auth is! Authenticated) throw const SessionExpiredException();
+  return ref.read(aiApiProvider).conversations();
+}, retry: (retryCount, error) => null);

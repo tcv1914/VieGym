@@ -1,6 +1,7 @@
 package com.viegym.backend.common.security;
 
 import com.viegym.backend.common.exception.ApiError;
+import com.viegym.backend.common.web.CorrelationIdFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -46,6 +47,6 @@ public class JsonSecurityErrorHandler implements AuthenticationEntryPoint, Acces
         response.setStatus(status);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding("UTF-8");
-        objectMapper.writeValue(response.getOutputStream(), ApiError.of(code, message, request.getRequestURI()));
+        objectMapper.writeValue(response.getOutputStream(), ApiError.of(code, message, CorrelationIdFilter.current(request)));
     }
 }

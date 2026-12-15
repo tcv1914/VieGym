@@ -34,10 +34,10 @@ function mockFoods() {
     calls.push(path);
     const page = Number(new URL(path, 'http://x').searchParams.get('page'));
     return {
-      items: [],
+      content: [],
       page,
       size: 20,
-      totalItems: 940,
+      totalElements: 940,
       totalPages: 47,
       hasNext: page < 46,
     };
@@ -49,14 +49,14 @@ describe('Bộ lọc và trang lưu trên URL', () => {
   it('mở link có ?keyword&page: gọi API đúng từ khóa và trang (page URL đếm từ 1)', async () => {
     const calls = mockFoods();
     render(
-      <MemoryRouter initialEntries={['/foods?keyword=pho&active=true&page=3']}>
+      <MemoryRouter initialEntries={['/foods?keyword=pho&visibility=PUBLIC&page=3']}>
         <FoodsPage />
       </MemoryRouter>,
     );
     await waitFor(() => expect(calls.length).toBeGreaterThan(0));
     const params = new URL(calls[calls.length - 1], 'http://x').searchParams;
-    expect(params.get('keyword')).toBe('pho');
-    expect(params.get('active')).toBe('true');
+    expect(params.get('q')).toBe('pho');
+    expect(params.get('visibility')).toBe('PUBLIC');
     expect(params.get('page')).toBe('2');
     expect((screen.getByPlaceholderText(/Tìm theo tên món/) as HTMLInputElement).value).toBe('pho');
     await waitFor(() => expect(screen.getByText('41–60')).toBeTruthy());
@@ -74,10 +74,10 @@ describe('Bộ lọc và trang lưu trên URL', () => {
     await waitFor(() =>
       expect(new URL(calls[calls.length - 1], 'http://x').searchParams.get('page')).toBe('46'),
     );
-    fireEvent.change(screen.getByLabelText('Trạng thái'), { target: { value: 'false' } });
+    fireEvent.change(screen.getByLabelText('Trạng thái'), { target: { value: 'HIDDEN' } });
     await waitFor(() => {
       const p = new URL(calls[calls.length - 1], 'http://x').searchParams;
-      expect(p.get('active')).toBe('false');
+      expect(p.get('visibility')).toBe('HIDDEN');
       expect(p.get('page')).toBe('0');
     });
   });

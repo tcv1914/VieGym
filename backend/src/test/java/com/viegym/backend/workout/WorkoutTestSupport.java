@@ -76,7 +76,7 @@ abstract class WorkoutTestSupport {
         String body = mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"%s\",\"password\":\"%s\"}".formatted(email, PASSWORD)))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        return JsonPath.read(body, "$.accessToken");
+        return JsonPath.read(body, "$.data.accessToken");
     }
 
     ResultActions call(MockHttpServletRequestBuilder request, String token, Object body) throws Exception {

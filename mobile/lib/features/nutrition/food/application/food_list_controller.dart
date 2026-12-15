@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/state/favorite_overrides.dart';
 import '../../../auth/application/auth_controller.dart';
 import '../../../auth/data/auth_models.dart';
 import '../data/food_api.dart';
@@ -54,10 +55,19 @@ class FoodListState {
 
 /// Như danh sách bài tập ngày 6: mỗi lần đổi truy vấn tăng [_generation]; response cũ về
 /// muộn bị bỏ qua, không ghi đè kết quả mới. Đổi truy vấn → về trang đầu.
+///
+/// [favoritesOnly]: nguồn là `GET /favorite-foods` (chỉ dùng từ khóa).
 class FoodListController extends Notifier<FoodListState> {
+  FoodListController({this.favoritesOnly = false});
+
+  final bool favoritesOnly;
   int _generation = 0;
 
   FoodApi get _api => ref.read(foodApiProvider);
+
+  Future<FoodPage> _fetch(FoodQuery query, int page) => favoritesOnly
+      ? _api.favorites(keyword: query.keyword, page: page)
+      : _api.search(query, page: page);
 
   @override
   FoodListState build() {
@@ -83,6 +93,9 @@ class FoodListController extends Notifier<FoodListState> {
 
   void setKeyword(String keyword) => setQuery(state.query.withKeyword(keyword));
 
+  void setCategory(String? category) =>
+      setQuery(state.query.withCategory(category));
+
   void clearQuery() => setQuery(const FoodQuery());
 
   Future<void> refresh() {
@@ -99,7 +112,7 @@ class FoodListController extends Notifier<FoodListState> {
     final generation = _generation;
     state = s.copyWith(loadingMore: true);
     try {
-      final page = await _api.search(s.query, page: s.nextPage);
+      final page = await _fetch(s.query, s.nextPage);
       if (!_isCurrent(generation)) return;
       final seen = state.items.map((e) => e.id).toSet();
       state = state.copyWith(
@@ -117,7 +130,7 @@ class FoodListController extends Notifier<FoodListState> {
 
   Future<void> _loadFirst(int generation) async {
     try {
-      final page = await _api.search(state.query, page: 0);
+      final page = await _fetch(state.query, 0);
       if (!_isCurrent(generation)) return;
       state = state.copyWith(
         items: page.items,
@@ -140,10 +153,31 @@ final foodListProvider =
       FoodListController.new,
     );
 
-final foodFiltersProvider = FutureProvider.autoDispose<FoodFilters>((ref) {
+/// Tab "Yêu thích" của tra cứu món.
+final favoriteFoodListProvider =
+    NotifierProvider.autoDispose<FoodListController, FoodListState>(
+      () => FoodListController(favoritesOnly: true),
+    );
+
+class FoodFavorites extends FavoriteOverrides {
+  @override
+  Future<void> send(String id, bool favorite) =>
+      ref.read(foodApiProvider).setFavorite(id, favorite);
+
+  @override
+  void onSaved() => ref.invalidate(favoriteFoodListProvider);
+}
+
+/// Yêu thích món đã đổi trong phiên (cập nhật lạc quan, lỗi thì hoàn tác).
+final foodFavoritesProvider =
+    NotifierProvider<FoodFavorites, Map<String, bool>>(FoodFavorites.new);
+
+final foodCategoriesProvider = FutureProvider.autoDispose<List<FoodCategory>>((
+  ref,
+) {
   final auth = ref.watch(authControllerProvider).value;
   if (auth is! Authenticated) throw const SessionExpiredException();
-  return ref.read(foodApiProvider).filters();
+  return ref.read(foodApiProvider).categories();
 }, retry: (retryCount, error) => null);
 
 final foodDetailProvider = FutureProvider.autoDispose

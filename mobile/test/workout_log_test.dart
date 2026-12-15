@@ -70,24 +70,26 @@ const _exercises = [
   ),
 ];
 
-class _FakeExerciseApi implements ExerciseApi {
+class _FakeExerciseApi extends Fake implements ExerciseApi {
   @override
   Future<ExerciseDetail> detail(String id) async => ExerciseDetail.fromJson({
     'id': id,
     'name': 'Động tác $id',
-    'muscleGroup': 'CORE',
-    'equipment': 'BODYWEIGHT',
     'difficulty': 'BEGINNER',
-    'instructions': 'Nằm ngửa, co gối\nSiết bụng nâng vai',
-    'commonMistakes': '',
+    'muscleGroups': [
+      {'id': 'mg-abs', 'code': 'ABS', 'name': 'Cơ bụng', 'role': 'PRIMARY'},
+    ],
+    'equipment': [
+      {
+        'id': 'eq-bw',
+        'code': 'BODYWEIGHT',
+        'name': 'Không dụng cụ',
+        'required': true,
+      },
+    ],
+    'instructionSteps': ['Nằm ngửa, co gối', 'Siết bụng nâng vai'],
+    'commonMistakes': [],
   });
-
-  @override
-  Future<ExerciseFilters> filters() async => const ExerciseFilters(
-    muscleGroups: [FilterOption('CORE', 'Cơ bụng')],
-    equipment: [FilterOption('BODYWEIGHT', 'Không dụng cụ')],
-    difficulties: [FilterOption('BEGINNER', 'Cơ bản')],
-  );
 
   @override
   Future<ExercisePage> search(
@@ -513,7 +515,10 @@ void main() {
         expect(find.text('Nghỉ gợi ý 45 giây giữa các hiệp'), findsOneWidget);
         expect(find.text('Các bước thực hiện'), findsOneWidget);
         expect(find.text('Siết bụng nâng vai'), findsOneWidget);
-        expect(find.text('Cơ bụng'), findsOneWidget);
+        expect(
+          find.text('Cơ chính: Cơ bụng', findRichText: true),
+          findsOneWidget,
+        );
 
         // Chưa nhập tạ → không hoàn thành.
         await tester.tap(find.byKey(const Key('run-complete')));
@@ -608,7 +613,7 @@ void main() {
           'Buổi tập này đã được ghi nhận',
           statusCode: 409,
           code: 'WORKOUT_ALREADY_LOGGED',
-          data: const {'workoutLogId': 'l9'},
+          details: const {'workoutLogId': 'l9'},
         );
       await tester.pumpWidget(
         _app(

@@ -62,7 +62,7 @@ class FoodLibraryIntegrationTests {
         String body = mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"%s\",\"password\":\"%s\"}".formatted(email, PASSWORD)))
             .andReturn().getResponse().getContentAsString();
-        access = JsonPath.read(body, "$.accessToken");
+        access = JsonPath.read(body, "$.data.accessToken");
     }
 
     private ResultActions getJson(String path) throws Exception {
@@ -144,17 +144,17 @@ class FoodLibraryIntegrationTests {
         String accented = body(getJson("/api/v1/foods?keyword=phở bò&size=100").andExpect(status().isOk()));
         String plain = body(getJson("/api/v1/foods?keyword=pho bo&size=100"));
         String messy = body(getJson("/api/v1/foods?keyword=  PHỞ   Bò &size=100"));
-        List<String> ids = JsonPath.read(accented, "$.items[*].id");
+        List<String> ids = JsonPath.read(accented, "$.data.content[*].id");
         assertThat(ids).isNotEmpty();
-        assertThat(JsonPath.<List<String>>read(plain, "$.items[*].id")).isEqualTo(ids);
-        assertThat(JsonPath.<List<String>>read(messy, "$.items[*].id")).isEqualTo(ids);
-        assertThat(JsonPath.<List<String>>read(accented, "$.items[*].name"))
+        assertThat(JsonPath.<List<String>>read(plain, "$.data.content[*].id")).isEqualTo(ids);
+        assertThat(JsonPath.<List<String>>read(messy, "$.data.content[*].id")).isEqualTo(ids);
+        assertThat(JsonPath.<List<String>>read(accented, "$.data.content[*].name"))
             .allMatch(n -> SearchText.normalize(n).contains("pho bo"));
         // Ký tự LIKE trong keyword được so như chữ thường.
-        getJson("/api/v1/foods?keyword=%25").andExpect(status().isOk()).andExpect(jsonPath("$.totalItems").value(0));
-        getJson("/api/v1/foods?keyword=_").andExpect(jsonPath("$.totalItems").value(0));
+        getJson("/api/v1/foods?keyword=%25").andExpect(status().isOk()).andExpect(jsonPath("$.data.totalElements").value(0));
+        getJson("/api/v1/foods?keyword=_").andExpect(jsonPath("$.data.totalElements").value(0));
         getJson("/api/v1/foods?keyword=khongcomonnay").andExpect(status().isOk())
-            .andExpect(jsonPath("$.items").isEmpty());
+            .andExpect(jsonPath("$.data.content").isEmpty());
     }
 
     // F03 — lọc + phân trang: ghép các trang đủ, không trùng, đúng thứ tự, đúng bộ lọc.
@@ -169,10 +169,10 @@ class FoodLibraryIntegrationTests {
         while (hasNext) {
             String b = body(getJson("/api/v1/foods?category=BANH_DA_BUN_PHO&size=7&page=" + page)
                 .andExpect(status().isOk()));
-            ids.addAll(JsonPath.read(b, "$.items[*].id"));
-            names.addAll(JsonPath.<List<String>>read(b, "$.items[*].name"));
-            assertThat(JsonPath.<List<String>>read(b, "$.items[*].category.code")).containsOnly("BANH_DA_BUN_PHO");
-            hasNext = JsonPath.read(b, "$.hasNext");
+            ids.addAll(JsonPath.read(b, "$.data.content[*].id"));
+            names.addAll(JsonPath.<List<String>>read(b, "$.data.content[*].name"));
+            assertThat(JsonPath.<List<String>>read(b, "$.data.content[*].legacyCategory.code")).containsOnly("BANH_DA_BUN_PHO");
+            hasNext = JsonPath.read(b, "$.data.hasNext");
             page++;
         }
         assertThat(ids).hasSize(expected).doesNotHaveDuplicates();
@@ -184,10 +184,10 @@ class FoodLibraryIntegrationTests {
         assertThat(names).hasSize(expected);
 
         String han = body(getJson("/api/v1/foods?region=HAN&size=100"));
-        assertThat(JsonPath.<List<String>>read(han, "$.items[*].region.code")).containsOnly("HAN");
-        assertThat(JsonPath.<Integer>read(han, "$.totalItems"))
+        assertThat(JsonPath.<List<String>>read(han, "$.data.content[*].region.code")).containsOnly("HAN");
+        assertThat(JsonPath.<Integer>read(han, "$.data.totalElements"))
             .isEqualTo(count("select count(*) from foods where is_active and region = 'HAN'"));
-        getJson("/api/v1/foods?size=1").andExpect(jsonPath("$.totalItems").value(ACTIVE));
+        getJson("/api/v1/foods?size=1").andExpect(jsonPath("$.data.totalElements").value(ACTIVE));
     }
 
     // F04 — món ẩn (chờ rà) không có trong tìm kiếm, chi tiết trả 404; ID lạ 404.
@@ -195,9 +195,9 @@ class FoodLibraryIntegrationTests {
     void inactiveFoodIsHidden() throws Exception {
         UUID id = jdbc.queryForObject("select id from foods where code = ?", UUID.class, FLAGGED_CODE);
         getJson("/api/v1/foods/" + id).andExpect(status().isNotFound())
-            .andExpect(jsonPath("$.code").value("NOT_FOUND"));
+            .andExpect(jsonPath("$.code").value("FOOD_NOT_FOUND"));
         String b = body(getJson("/api/v1/foods?keyword=keo so co la&size=100"));
-        assertThat(JsonPath.<List<String>>read(b, "$.items[*].id")).doesNotContain(id.toString());
+        assertThat(JsonPath.<List<String>>read(b, "$.data.content[*].id")).doesNotContain(id.toString());
         getJson("/api/v1/foods/" + UUID.randomUUID()).andExpect(status().isNotFound());
         getJson("/api/v1/foods/khong-phai-uuid").andExpect(status().isBadRequest());
     }
@@ -207,20 +207,20 @@ class FoodLibraryIntegrationTests {
     void detailAndFilters() throws Exception {
         UUID id = jdbc.queryForObject("select id from foods where code = 'VPF-000272'", UUID.class);
         getJson("/api/v1/foods/" + id).andExpect(status().isOk())
-            .andExpect(jsonPath("$.name").value("Phở bò tái 24h"))
-            .andExpect(jsonPath("$.kcalPerServing").value(314))
-            .andExpect(jsonPath("$.servingDescription").value("1 phần ăn theo nguồn"))
-            .andExpect(jsonPath("$.servingSize").isEmpty())
-            .andExpect(jsonPath("$.region.name").value("Toàn quốc"))
-            .andExpect(jsonPath("$.dataQuality").value("SOURCED"))
-            .andExpect(jsonPath("$.source").value(org.hamcrest.Matchers.containsString("VPF-000272")))
-            .andExpect(jsonPath("$.imageUrl").doesNotExist())
-            .andExpect(jsonPath("$.revision").value(1));
+            .andExpect(jsonPath("$.data.name").value("Phở bò tái 24h"))
+            .andExpect(jsonPath("$.data.kcalPerServing").value(314))
+            .andExpect(jsonPath("$.data.servingDescription").value("1 phần ăn theo nguồn"))
+            .andExpect(jsonPath("$.data.servingSize").isEmpty())
+            .andExpect(jsonPath("$.data.region.name").value("Toàn quốc"))
+            .andExpect(jsonPath("$.data.dataQuality").value("SOURCED"))
+            .andExpect(jsonPath("$.data.source").value(org.hamcrest.Matchers.containsString("VPF-000272")))
+            .andExpect(jsonPath("$.data.imageUrl").doesNotExist())
+            .andExpect(jsonPath("$.data.revision").value(1));
 
         String filters = body(getJson("/api/v1/food-filters").andExpect(status().isOk()));
-        assertThat(JsonPath.<List<String>>read(filters, "$.categories[*].code")).hasSize(19)
+        assertThat(JsonPath.<List<String>>read(filters, "$.data.categories[*].code")).hasSize(19)
             .startsWith("COM_CAC_LOAI");
-        assertThat(JsonPath.<List<String>>read(filters, "$.regions[*].code"))
+        assertThat(JsonPath.<List<String>>read(filters, "$.data.regions[*].code"))
             .containsExactly("VPF", "HAN", "HAP", "SFF");
     }
 
@@ -236,16 +236,16 @@ class FoodLibraryIntegrationTests {
     @Test
     void invalidQueriesAreRejected() throws Exception {
         getJson("/api/v1/foods?size=0").andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.fieldErrors.size").isNotEmpty());
+            .andExpect(jsonPath("$.errors[?(@.field=='size')]").isNotEmpty());
         getJson("/api/v1/foods?size=101").andExpect(status().isBadRequest());
         getJson("/api/v1/foods?page=-1").andExpect(status().isBadRequest());
         getJson("/api/v1/foods?page=abc").andExpect(status().isBadRequest());
         getJson("/api/v1/foods?category=KHONG_CO").andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.fieldErrors.category").isNotEmpty());
+            .andExpect(jsonPath("$.errors[?(@.field=='category')]").isNotEmpty());
         getJson("/api/v1/foods?region=han").andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.fieldErrors.region").isNotEmpty());
+            .andExpect(jsonPath("$.errors[?(@.field=='region')]").isNotEmpty());
         getJson("/api/v1/foods?keyword=" + "a".repeat(101)).andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.fieldErrors.keyword").isNotEmpty());
+            .andExpect(jsonPath("$.errors[?(@.field=='keyword')]").isNotEmpty());
     }
 
     // F06 (chạy lại seed V10) bỏ từ V27: schema món đổi tên cột nên script V10 không chạy lại được nữa; món ăn

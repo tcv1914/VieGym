@@ -22,13 +22,13 @@ import jakarta.persistence.criteria.Predicate;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
@@ -37,7 +37,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Admin quản lý món (docs/31 §3). Không xóa: ẩn bằng {@code active = false}. Sửa món không đụng
+ * Admin quản lý món (docs/31 §3, API_specs Admin Food CRUD). Xóa = xóa mềm. Sửa món không đụng
  * snapshot trong meal_entries (NUT-BR05) — chỉ tăng revision để bản ghi mới biết số liệu đã đổi.
  */
 @Service
@@ -60,32 +60,38 @@ public class AdminFoodService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<AdminFoodItem> search(String keyword, String categoryCode, Boolean active, int page,
-                                              int size) {
+    public PageResponse<AdminFoodItem> search(String q, String category, String visibility,
+                                              boolean includeDeleted, int page, int size) {
         AdminSupport.checkPage(page, size);
-        String normalized = AdminSupport.normalizedKeyword(keyword);
-        FoodCategory category = categoryCode == null || categoryCode.isBlank() ? null
-            : categoryRepository.findByCode(categoryCode)
-                .orElseThrow(() -> ApiException.validation("category", "Danh mục không hợp lệ"));
+        String normalized = AdminSupport.normalizedKeyword(q);
+        if (visibility != null && !visibility.equals("PUBLIC") && !visibility.equals("HIDDEN")) {
+            throw ApiException.validation("visibility", "Trạng thái là PUBLIC hoặc HIDDEN");
+        }
+        String categoryName = category == null || category.isBlank() ? null : category.strip().toLowerCase(Locale.ROOT);
         Specification<Food> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
+            if (!includeDeleted) {
+                predicates.add(cb.isNull(root.get("deletedAt")));
+            }
             if (!normalized.isEmpty()) {
                 String pattern = "%" + SearchText.escapeLike(normalized) + "%";
                 predicates.add(cb.or(
                     cb.like(root.get("nameSearch"), pattern, SearchText.LIKE_ESCAPE),
-                    cb.like(cb.lower(root.get("code")), pattern, SearchText.LIKE_ESCAPE)));
+                    cb.like(cb.lower(root.get("code")), pattern, SearchText.LIKE_ESCAPE),
+                    cb.like(cb.lower(root.get("slug")), pattern, SearchText.LIKE_ESCAPE)));
             }
-            if (category != null) {
-                predicates.add(cb.equal(root.get("category"), category));
+            if (categoryName != null) {
+                predicates.add(cb.equal(cb.lower(root.get("categoryName")), categoryName));
             }
-            if (active != null) {
-                predicates.add(cb.equal(root.get("active"), active));
+            if (visibility != null) {
+                predicates.add(cb.equal(root.get("visibility"), visibility));
             }
             return cb.and(predicates.toArray(Predicate[]::new));
         };
         return PageResponse.of(foodRepository.findAll(spec, PageRequest.of(page, size, ORDER)), f ->
-            new AdminFoodItem(f.getId(), f.getCode(), f.getName(), category(f), f.getServingDescription(),
-                f.getKcalPerServing(), f.getDataQuality(), f.isActive(), f.getRevision()));
+            new AdminFoodItem(f.getId(), f.getCode(), f.getName(), f.getNameEn(), f.getSlug(), f.getCategoryName(),
+                f.getServingAmount(), f.getServingUnitValue(), f.getGramsPerServing(), f.getKcalPerServing(),
+                f.isEstimated(), f.getVisibility(), f.isDeleted(), f.getRevision()));
     }
 
     @Transactional(readOnly = true)
@@ -104,8 +110,13 @@ public class AdminFoodService {
     @Transactional
     public AdminFoodDetail create(UUID actorId, FoodRequest request) {
         AdminSupport.checkRevisionPresence(request.revision(), true);
-        FoodValues values = toValues(request);
-        Food food = foodRepository.saveAndFlush(new Food(AdminSupport.newCode("ADM-"), values, clock.instant()));
+        FoodValues values = toValues(request, null, null);
+        Food food;
+        try {
+            food = foodRepository.saveAndFlush(new Food(AdminSupport.newCode("ADM-"), values, clock.instant()));
+        } catch (DataIntegrityViolationException ex) {
+            throw slugTaken();
+        }
         audit.record(actorId, Action.CREATE, EntityType.FOOD, food.getId(), null, null);
         return toDetail(food);
     }
@@ -114,79 +125,107 @@ public class AdminFoodService {
     public AdminFoodDetail update(UUID actorId, UUID id, FoodRequest request) {
         AdminSupport.checkRevisionPresence(request.revision(), false);
         Food food = foodRepository.findForUpdate(id).orElseThrow(AdminFoodService::notFound);
+        if (food.isDeleted()) {
+            throw notFound();
+        }
         if (request.revision() != food.getRevision()) {
             throw AdminSupport.revisionConflict(food.getRevision());
         }
         FoodValues before = food.values();
-        FoodValues after = toValues(request);
+        FoodValues after = toValues(request, id, food.getSlug());
         List<String> changed = AdminAudit.diff(before, after);
         if (changed.isEmpty()) {
             return toDetail(food);
         }
-        Instant now = clock.instant();
-        food.update(after, now);
-        foodRepository.flush();
-        audit.record(actorId, action(changed, after.active()), EntityType.FOOD, food.getId(), null, changed);
+        food.update(after, clock.instant());
+        try {
+            foodRepository.flush();
+        } catch (DataIntegrityViolationException ex) {
+            throw slugTaken();
+        }
+        audit.record(actorId, action(changed, "PUBLIC".equals(after.visibility())), EntityType.FOOD, food.getId(),
+            null, changed);
         return toDetail(food);
     }
 
-    /** Chỉ đổi hiển thị → ACTIVATE/DEACTIVATE; có trường khác đổi → UPDATE (changedFields có "active"). */
-    static Action action(List<String> changed, boolean activeNow) {
-        if (changed.size() == 1 && changed.get(0).equals("active")) {
-            return activeNow ? Action.ACTIVATE : Action.DEACTIVATE;
+    /** Xóa mềm; gọi lại trên món đã xóa là no-op. */
+    @Transactional
+    public void delete(UUID actorId, UUID id) {
+        Food food = foodRepository.findForUpdate(id).orElseThrow(AdminFoodService::notFound);
+        if (food.isDeleted()) {
+            return;
+        }
+        food.softDelete(clock.instant());
+        foodRepository.flush();
+        audit.record(actorId, Action.DEACTIVATE, EntityType.FOOD, id, null, List.of("deleted"));
+    }
+
+    /** Chỉ đổi hiển thị → ACTIVATE/DEACTIVATE; có trường khác đổi → UPDATE (changedFields có "visibility"). */
+    static Action action(List<String> changed, boolean publicNow) {
+        if (changed.size() == 1 && changed.get(0).equals("visibility")) {
+            return publicNow ? Action.ACTIVATE : Action.DEACTIVATE;
         }
         return Action.UPDATE;
     }
 
-    private FoodValues toValues(FoodRequest r) {
-        Map<String, String> errors = new LinkedHashMap<>();
-        FoodCategory category = categoryRepository.findByCode(r.categoryCode()).orElse(null);
-        if (category == null) {
-            errors.put("categoryCode", "Danh mục không hợp lệ");
+    private FoodValues toValues(FoodRequest r, UUID currentId, String currentSlug) {
+        String slug;
+        if (r.slug() != null) {
+            boolean taken = currentId == null ? foodRepository.existsBySlug(r.slug())
+                : foodRepository.existsBySlugAndIdNot(r.slug(), currentId);
+            if (taken) {
+                throw slugTaken();
+            }
+            slug = r.slug();
+        } else if (currentSlug != null) {
+            slug = currentSlug;
+        } else {
+            slug = AdminSupport.uniqueSlug(AdminSupport.slugify(r.name()), foodRepository::existsBySlug);
         }
-        // Khớp CHECK foods_serving_check: có khối lượng thì phải có đơn vị và ngược lại.
-        if ((r.servingSize() == null) != (r.servingUnit() == null)) {
-            errors.put(r.servingSize() == null ? "servingSize" : "servingUnit",
-                "Nhập cả khối lượng và đơn vị phần, hoặc bỏ trống cả hai");
-        }
-        if (r.active() && !nutritionConsistent(r)) {
-            errors.put("kcalPerServing", "kcal lệch hơn 15% so với 4×đạm + 4×bột đường + 9×béo; "
-                + "kiểm tra lại số liệu hoặc để ẩn kèm ghi chú rà soát");
-        }
-        if (!errors.isEmpty()) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Dữ liệu không hợp lệ", errors);
-        }
-        return new FoodValues(r.name(), r.nameEn(), category, r.region(), r.servingSize(), r.servingUnit(),
-            r.servingDescription(), r.kcalPerServing(), r.proteinPerServing(), r.carbsPerServing(),
-            r.fatPerServing(), r.dataQuality(), r.source(), r.sourceUrl(), r.imageUrl(), r.reviewNote(), r.active());
+        FoodCategory category = categoryRepository.findFirstByNameIgnoreCaseOrderBySortOrder(r.category())
+            .orElseGet(() -> createCategory(r.category()));
+        return new FoodValues(r.name(), r.nameEn(), slug, category, r.servingAmount(), r.servingUnit(),
+            r.gramsPerServing(), r.caloriesPerServing(), r.proteinGPerServing(), r.carbsGPerServing(),
+            r.fatGPerServing(), r.dataSource(), r.sourceNote(), r.estimated(), r.visibility());
+    }
+
+    /** Cột cũ foods.category_id NOT NULL: tên nhóm chưa có thì thêm nhóm mới (mã ADM_xxxx). */
+    private FoodCategory createCategory(String name) {
+        short sort = categoryRepository.findFirstByOrderBySortOrderDesc()
+            .map(c -> (short) Math.min(c.getSortOrder() + 1, Short.MAX_VALUE)).orElse((short) 1);
+        return categoryRepository.saveAndFlush(new FoodCategory(AdminSupport.newCode("ADM_"), name, sort));
     }
 
     /**
-     * Cùng công thức seed (docs/20 §4): |kcal − (4P + 4C + 9F)| / kcal ≤ 15%. Thêm: kcal = 0 và
-     * không có đạm/bột/béo (nước, trà không đường) là hợp lệ.
+     * Cảnh báo không chặn: |kcal − (4P + 4C + 9F)| / kcal > 15% (công thức seed docs/20 §4); kcal = 0 mà có
+     * đạm/bột/béo cũng cảnh báo.
      */
-    static boolean nutritionConsistent(FoodRequest r) {
-        BigDecimal atwater = r.proteinPerServing().multiply(BigDecimal.valueOf(4))
-            .add(r.carbsPerServing().multiply(BigDecimal.valueOf(4)))
-            .add(r.fatPerServing().multiply(BigDecimal.valueOf(9)));
-        BigDecimal kcal = r.kcalPerServing();
+    static List<String> warnings(BigDecimal kcal, BigDecimal protein, BigDecimal carbs, BigDecimal fat) {
+        BigDecimal atwater = protein.multiply(BigDecimal.valueOf(4)).add(carbs.multiply(BigDecimal.valueOf(4)))
+            .add(fat.multiply(BigDecimal.valueOf(9)));
+        boolean inconsistent;
         if (kcal.signum() == 0) {
-            return atwater.signum() == 0;
+            inconsistent = atwater.signum() != 0;
+        } else {
+            BigDecimal deviation = kcal.subtract(atwater).abs().divide(kcal, 6, RoundingMode.HALF_UP);
+            inconsistent = deviation.compareTo(ATWATER_TOLERANCE) > 0;
         }
-        BigDecimal deviation = kcal.subtract(atwater).abs().divide(kcal, 6, RoundingMode.HALF_UP);
-        return deviation.compareTo(ATWATER_TOLERANCE) <= 0;
+        return inconsistent ? List.of("kcal lệch hơn 15% so với 4×đạm + 4×bột đường + 9×béo "
+            + "(" + atwater.stripTrailingZeros().toPlainString() + " kcal); kiểm tra lại số liệu") : List.of();
     }
 
     private static AdminFoodDetail toDetail(Food f) {
-        return new AdminFoodDetail(f.getId(), f.getCode(), f.getName(), f.getNameEn(), category(f),
-            f.getRegion() == null ? null : new Option(f.getRegion().name(), f.getRegion().label()),
-            f.getServingDescription(), f.getServingSize(), f.getServingUnit(), f.getKcalPerServing(),
-            f.getProteinPerServing(), f.getCarbsPerServing(), f.getFatPerServing(), f.getDataQuality(),
-            f.getSource(), f.getSourceUrl(), f.getImageUrl(), f.getReviewNote(), f.isActive(), f.getRevision());
+        return new AdminFoodDetail(f.getId(), f.getCode(), f.getName(), f.getNameEn(), f.getSlug(),
+            f.getCategoryName(), f.getServingAmount(), f.getServingUnitValue(), f.getGramsPerServing(),
+            f.getKcalPerServing(), f.getProteinPerServing(), f.getCarbsPerServing(), f.getFatPerServing(),
+            f.getDataSource(), f.getSourceNote(), f.isEstimated(), f.getVisibility(), f.isDeleted(),
+            f.getRevision(), warnings(f.getKcalPerServing(), f.getProteinPerServing(), f.getCarbsPerServing(),
+                f.getFatPerServing()));
     }
 
-    private static Option category(Food f) {
-        return new Option(f.getCategory().getCode(), f.getCategory().getName());
+    private static ApiException slugTaken() {
+        return new ApiException(HttpStatus.CONFLICT, "FOOD_SLUG_TAKEN", "Slug món ăn đã tồn tại",
+            Map.of("slug", "Đã có món cùng slug"));
     }
 
     private static ApiException notFound() {

@@ -23,7 +23,7 @@ import tools.jackson.databind.JsonNode;
  *   <li>Quan hệ dụng cụ/nhóm cơ khi adopt được cập nhật bằng diff (link đã đúng giữ nguyên dòng).</li>
  * </ul>
  */
-final class ExerciseDatasetWriter {
+public final class ExerciseDatasetWriter {
     private static final List<String> DIFFICULTIES = List.of("BEGINNER", "INTERMEDIATE", "ADVANCED");
     private static final List<String> VISIBILITIES = List.of("PUBLIC", "HIDDEN");
     private static final List<String> ROLES = List.of("PRIMARY", "SECONDARY");
@@ -282,7 +282,7 @@ final class ExerciseDatasetWriter {
         return new Parsed(importKey, source, externalId, sourceVersion, legacyCode, slug, equipment, muscles, values);
     }
 
-    static String legacyEquipment(List<String> codes) {
+    public static String legacyEquipment(List<String> codes) {
         String pick = codes.stream().filter(c -> !GENERIC_EQUIPMENT.contains(c)).findFirst().orElse(codes.get(0));
         return LEGACY_EQUIPMENT.getOrDefault(pick, "OTHER");
     }

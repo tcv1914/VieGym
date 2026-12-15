@@ -28,27 +28,27 @@ class WorkoutProgramIntegrationTests extends WorkoutTestSupport {
     void customProgramKeepsOrderAndValues() throws Exception {
         String token = newUser();
         String created = createProgram(token, twoDayProgram("Giáo án của tôi"));
-        String id = JsonPath.read(created, "$.id");
+        String id = JsonPath.read(created, "$.data.id");
 
         getJson(token, BASE + "/" + id).andExpect(status().isOk())
-            .andExpect(jsonPath("$.name").value("Giáo án của tôi"))
-            .andExpect(jsonPath("$.isTemplate").value(false))
-            .andExpect(jsonPath("$.isActive").value(false))
-            .andExpect(jsonPath("$.version").value(0))
-            .andExpect(jsonPath("$.days[*].name", contains("Buổi A", "Buổi B")))
-            .andExpect(jsonPath("$.days[*].dayOrder", contains(1, 2)))
-            .andExpect(jsonPath("$.days[0].exercises[*].exerciseId", contains(GOBLET_SQUAT, PUSH_UP)))
-            .andExpect(jsonPath("$.days[0].exercises[*].orderNo", contains(1, 2)))
-            .andExpect(jsonPath("$.days[0].exercises[1].exerciseName").value("Hít đất (Push-up)"))
-            .andExpect(jsonPath("$.days[0].exercises[1].exerciseActive").value(true))
-            .andExpect(jsonPath("$.days[1].exercises[0].targetSets").value(4))
-            .andExpect(jsonPath("$.days[1].exercises[0].targetReps").value(8))
-            .andExpect(jsonPath("$.days[1].exercises[0].restSeconds").value(120));
+            .andExpect(jsonPath("$.data.name").value("Giáo án của tôi"))
+            .andExpect(jsonPath("$.data.isTemplate").value(false))
+            .andExpect(jsonPath("$.data.isActive").value(false))
+            .andExpect(jsonPath("$.data.version").value(0))
+            .andExpect(jsonPath("$.data.days[*].name", contains("Buổi A", "Buổi B")))
+            .andExpect(jsonPath("$.data.days[*].dayOrder", contains(1, 2)))
+            .andExpect(jsonPath("$.data.days[0].exercises[*].exerciseId", contains(GOBLET_SQUAT, PUSH_UP)))
+            .andExpect(jsonPath("$.data.days[0].exercises[*].orderNo", contains(1, 2)))
+            .andExpect(jsonPath("$.data.days[0].exercises[1].exerciseName").value("Hít đất (Push-up)"))
+            .andExpect(jsonPath("$.data.days[0].exercises[1].exerciseActive").value(true))
+            .andExpect(jsonPath("$.data.days[1].exercises[0].targetSets").value(4))
+            .andExpect(jsonPath("$.data.days[1].exercises[0].targetReps").value(8))
+            .andExpect(jsonPath("$.data.days[1].exercises[0].restSeconds").value(120));
 
         getJson(token, BASE).andExpect(status().isOk())
-            .andExpect(jsonPath("$.items", hasSize(1)))
-            .andExpect(jsonPath("$.items[0].id").value(id))
-            .andExpect(jsonPath("$.items[0].dayCount").value(2));
+            .andExpect(jsonPath("$.data.items", hasSize(1)))
+            .andExpect(jsonPath("$.data.items[0].id").value(id))
+            .andExpect(jsonPath("$.data.items[0].dayCount").value(2));
     }
 
     // W02 — chọn mẫu = sao chép; sửa bản sao không đổi mẫu; mẫu không sửa được.
@@ -57,32 +57,32 @@ class WorkoutProgramIntegrationTests extends WorkoutTestSupport {
         String token = newUser();
         // Test khác có thể thêm mẫu kiểm thử: chỉ khẳng định hai mẫu seed có mặt.
         String templates = body(getJson(token, BASE + "?scope=templates").andExpect(status().isOk()));
-        assertThat(JsonPath.<List<String>>read(templates, "$.items[*].id"))
+        assertThat(JsonPath.<List<String>>read(templates, "$.data.items[*].id"))
             .contains(FULL_BODY_TEMPLATE, UPPER_LOWER_TEMPLATE);
-        assertThat(JsonPath.<List<Boolean>>read(templates, "$.items[*].isTemplate")).containsOnly(true);
+        assertThat(JsonPath.<List<Boolean>>read(templates, "$.data.items[*].isTemplate")).containsOnly(true);
         assertThat(JsonPath.<List<Integer>>read(templates,
-            "$.items[?(@.id == '" + FULL_BODY_TEMPLATE + "')].dayCount")).containsExactly(3);
+            "$.data.items[?(@.id == '" + FULL_BODY_TEMPLATE + "')].dayCount")).containsExactly(3);
         String templateBefore = body(getJson(token, BASE + "/" + FULL_BODY_TEMPLATE).andExpect(status().isOk()));
 
         String copy = createProgram(token, Map.of("templateId", FULL_BODY_TEMPLATE, "activate", true));
-        String copyId = JsonPath.read(copy, "$.id");
+        String copyId = JsonPath.read(copy, "$.data.id");
         assertThat(copyId).isNotEqualTo(FULL_BODY_TEMPLATE);
-        assertThat(JsonPath.<String>read(copy, "$.sourceTemplateId")).isEqualTo(FULL_BODY_TEMPLATE);
-        assertThat(JsonPath.<Boolean>read(copy, "$.isTemplate")).isFalse();
-        assertThat(JsonPath.<Boolean>read(copy, "$.isActive")).isTrue();
-        assertThat(JsonPath.<List<String>>read(copy, "$.days[*].name")).containsExactly("Buổi A", "Buổi B", "Buổi C");
+        assertThat(JsonPath.<String>read(copy, "$.data.sourceTemplateId")).isEqualTo(FULL_BODY_TEMPLATE);
+        assertThat(JsonPath.<Boolean>read(copy, "$.data.isTemplate")).isFalse();
+        assertThat(JsonPath.<Boolean>read(copy, "$.data.isActive")).isTrue();
+        assertThat(JsonPath.<List<String>>read(copy, "$.data.days[*].name")).containsExactly("Buổi A", "Buổi B", "Buổi C");
         // Bài giữ nguyên tham chiếu thư viện, nhưng dòng trong giáo án là bản mới.
-        assertThat(JsonPath.<List<String>>read(copy, "$.days[0].exercises[*].exerciseId"))
-            .isEqualTo(JsonPath.read(templateBefore, "$.days[0].exercises[*].exerciseId"));
-        assertThat(JsonPath.<List<String>>read(copy, "$.days[*].id"))
-            .doesNotContainAnyElementsOf(JsonPath.read(templateBefore, "$.days[*].id"));
+        assertThat(JsonPath.<List<String>>read(copy, "$.data.days[0].exercises[*].exerciseId"))
+            .isEqualTo(JsonPath.read(templateBefore, "$.data.days[0].exercises[*].exerciseId"));
+        assertThat(JsonPath.<List<String>>read(copy, "$.data.days[*].id"))
+            .doesNotContainAnyElementsOf(JsonPath.read(templateBefore, "$.data.days[*].id"));
 
         // Sửa bản sao: bỏ buổi C, đổi số liệu buổi A.
-        Map<String, Object> edit = Map.of("name", "Bản của tôi", "version", JsonPath.read(copy, "$.version"), "days", List.of(
-            Map.of("id", JsonPath.read(copy, "$.days[0].id"), "name", "Buổi A",
+        Map<String, Object> edit = Map.of("name", "Bản của tôi", "version", JsonPath.read(copy, "$.data.version"), "days", List.of(
+            Map.of("id", JsonPath.read(copy, "$.data.days[0].id"), "name", "Buổi A",
                 "exercises", List.of(exercise(GOBLET_SQUAT, 5, 5, 180)))));
         putJson(token, BASE + "/" + copyId, edit).andExpect(status().isOk())
-            .andExpect(jsonPath("$.days", hasSize(1)));
+            .andExpect(jsonPath("$.data.days", hasSize(1)));
 
         assertThat(body(getJson(token, BASE + "/" + FULL_BODY_TEMPLATE))).isEqualTo(templateBefore);
         putJson(token, BASE + "/" + FULL_BODY_TEMPLATE, edit).andExpect(status().isForbidden())
@@ -94,9 +94,9 @@ class WorkoutProgramIntegrationTests extends WorkoutTestSupport {
         Map<String, Object> both = new HashMap<>(twoDayProgram("X"));
         both.put("templateId", FULL_BODY_TEMPLATE);
         postJson(token, BASE, both).andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.fieldErrors.templateId").exists());
+            .andExpect(jsonPath("$.errors[?(@.field=='templateId')]").exists());
         // Mẫu không lẫn vào danh sách của user.
-        getJson(token, BASE).andExpect(jsonPath("$.items[*].id", contains(copyId)));
+        getJson(token, BASE).andExpect(jsonPath("$.data.items[*].id", contains(copyId)));
     }
 
     // W03 — mỗi lỗi trả 400 theo trường và không lưu gì.
@@ -137,18 +137,18 @@ class WorkoutProgramIntegrationTests extends WorkoutTestSupport {
         for (Case c : cases) {
             postJson(token, BASE, c.body()).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
-                .andExpect(jsonPath("$.fieldErrors['" + c.field() + "']").exists());
+                .andExpect(jsonPath("$.errors[?(@.field=='" + c.field() + "')]").exists());
         }
         List<Map<String, Object>> eightDays = new ArrayList<>();
         for (int i = 0; i < 8; i++) {
             eightDays.add(day("B" + i, exercise(PUSH_UP, 3, 10, 60)));
         }
         postJson(token, BASE, Map.of("name", "X", "days", eightDays)).andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.fieldErrors.days").exists());
+            .andExpect(jsonPath("$.errors[?(@.field=='days')]").exists());
         postJson(token, BASE, "{\"name\":").andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.code").value("MALFORMED_JSON"));
 
-        getJson(token, BASE).andExpect(jsonPath("$.items").isEmpty());
+        getJson(token, BASE).andExpect(jsonPath("$.data.items").isEmpty());
     }
 
     // W04 — bài ẩn hoặc ID lạ: 422 chỉ rõ dòng, không lưu một phần.
@@ -167,10 +167,10 @@ class WorkoutProgramIntegrationTests extends WorkoutTestSupport {
             day("B", exercise(UUID.randomUUID().toString(), 3, 10, 60))));
         postJson(token, BASE, request).andExpect(status().isUnprocessableContent())
             .andExpect(jsonPath("$.code").value("EXERCISE_INACTIVE"))
-            .andExpect(jsonPath("$.fieldErrors['days[0].exercises[1].exerciseId']").exists())
-            .andExpect(jsonPath("$.fieldErrors['days[1].exercises[0].exerciseId']").exists())
-            .andExpect(jsonPath("$.fieldErrors['days[0].exercises[0].exerciseId']").doesNotExist());
-        getJson(token, BASE).andExpect(jsonPath("$.items").isEmpty());
+            .andExpect(jsonPath("$.errors[?(@.field=='days[0].exercises[1].exerciseId')]").exists())
+            .andExpect(jsonPath("$.errors[?(@.field=='days[1].exercises[0].exerciseId')]").exists())
+            .andExpect(jsonPath("$.errors[?(@.field=='days[0].exercises[0].exerciseId')]").doesNotExist());
+        getJson(token, BASE).andExpect(jsonPath("$.data.items").isEmpty());
     }
 
     // Mẫu chứa bài đã bị ẩn: từ chối sao chép, không âm thầm bỏ bài rồi báo thành công.
@@ -198,8 +198,8 @@ class WorkoutProgramIntegrationTests extends WorkoutTestSupport {
 
         postJson(token, BASE, Map.of("templateId", template)).andExpect(status().isUnprocessableContent())
             .andExpect(jsonPath("$.code").value("EXERCISE_INACTIVE"))
-            .andExpect(jsonPath("$.fieldErrors['days[0].exercises[1].exerciseId']").exists());
-        getJson(token, BASE).andExpect(jsonPath("$.items").isEmpty());
+            .andExpect(jsonPath("$.errors[?(@.field=='days[0].exercises[1].exerciseId')]").exists());
+        getJson(token, BASE).andExpect(jsonPath("$.data.items").isEmpty());
     }
 
     // W05 — tài nguyên riêng tư: của người khác trả 404 như không tồn tại.
@@ -208,20 +208,20 @@ class WorkoutProgramIntegrationTests extends WorkoutTestSupport {
         String a = newUser();
         String b = newUser();
         String program = createProgram(a, twoDayProgram("Của A"));
-        String id = JsonPath.read(program, "$.id");
+        String id = JsonPath.read(program, "$.data.id");
         Map<String, Object> edit = new HashMap<>(twoDayProgram("B sửa"));
         edit.put("version", 0);
 
         getJson(b, BASE + "/" + id).andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("NOT_FOUND"));
         putJson(b, BASE + "/" + id, edit).andExpect(status().isNotFound());
         postJson(b, BASE + "/" + id + "/activate", null).andExpect(status().isNotFound());
-        getJson(b, BASE).andExpect(jsonPath("$.items").isEmpty());
-        getJson(a, BASE + "/" + id).andExpect(jsonPath("$.name").value("Của A"))
-            .andExpect(jsonPath("$.isActive").value(false));
+        getJson(b, BASE).andExpect(jsonPath("$.data.items").isEmpty());
+        getJson(a, BASE + "/" + id).andExpect(jsonPath("$.data.name").value("Của A"))
+            .andExpect(jsonPath("$.data.isActive").value(false));
 
         getJson(a, BASE + "/abc").andExpect(status().isBadRequest());
         getJson(a, BASE + "?scope=all").andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.fieldErrors.scope").exists());
+            .andExpect(jsonPath("$.errors[?(@.field=='scope')]").exists());
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(BASE))
             .andExpect(status().isUnauthorized());
     }
@@ -232,7 +232,7 @@ class WorkoutProgramIntegrationTests extends WorkoutTestSupport {
         String token = newUser();
         List<String> ids = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
-            ids.add(JsonPath.read(createProgram(token, twoDayProgram("P" + i)), "$.id"));
+            ids.add(JsonPath.read(createProgram(token, twoDayProgram("P" + i)), "$.data.id"));
         }
         ExecutorService pool = Executors.newFixedThreadPool(8);
         try {
@@ -254,9 +254,9 @@ class WorkoutProgramIntegrationTests extends WorkoutTestSupport {
             .isEqualTo(1);
 
         // Kích hoạt bản khác tắt bản cũ; kích hoạt lại bản đang active không lỗi.
-        postJson(token, BASE + "/" + ids.get(2) + "/activate", null).andExpect(jsonPath("$.isActive").value(true));
+        postJson(token, BASE + "/" + ids.get(2) + "/activate", null).andExpect(jsonPath("$.data.isActive").value(true));
         postJson(token, BASE + "/" + ids.get(2) + "/activate", null).andExpect(status().isOk());
-        getJson(token, BASE).andExpect(jsonPath("$.items[?(@.isActive == true)].id", contains(ids.get(2))));
+        getJson(token, BASE).andExpect(jsonPath("$.data.items[?(@.isActive == true)].id", contains(ids.get(2))));
     }
 
     // W12 — hai màn sửa cùng version: màn sau nhận 409, không ghi đè im lặng.
@@ -264,11 +264,11 @@ class WorkoutProgramIntegrationTests extends WorkoutTestSupport {
     void staleVersionIsRejected() throws Exception {
         String token = newUser();
         String program = createProgram(token, twoDayProgram("Gốc"));
-        String id = JsonPath.read(program, "$.id");
+        String id = JsonPath.read(program, "$.data.id");
         Map<String, Object> first = new HashMap<>(twoDayProgram("Màn 1"));
         first.put("version", 0);
         putJson(token, BASE + "/" + id, first).andExpect(status().isOk())
-            .andExpect(jsonPath("$.version").value(1));
+            .andExpect(jsonPath("$.data.version").value(1));
 
         Map<String, Object> second = new HashMap<>(twoDayProgram("Màn 2"));
         second.put("version", 0);
@@ -276,9 +276,9 @@ class WorkoutProgramIntegrationTests extends WorkoutTestSupport {
             .andExpect(jsonPath("$.code").value("VERSION_CONFLICT"));
         second.remove("version");
         putJson(token, BASE + "/" + id, second).andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.fieldErrors.version").exists());
-        getJson(token, BASE + "/" + id).andExpect(jsonPath("$.name").value("Màn 1"))
-            .andExpect(jsonPath("$.version").value(1));
+            .andExpect(jsonPath("$.errors[?(@.field=='version')]").exists());
+        getJson(token, BASE + "/" + id).andExpect(jsonPath("$.data.name").value("Màn 1"))
+            .andExpect(jsonPath("$.data.version").value(1));
     }
 
     // PUT giữ buổi có id, đổi thứ tự, xóa buổi không có lịch; activate:false tắt, null giữ nguyên.
@@ -290,11 +290,11 @@ class WorkoutProgramIntegrationTests extends WorkoutTestSupport {
             day("B", exercise(GOBLET_SQUAT, 3, 10, 60)),
             day("C", exercise(LAT_PULLDOWN, 3, 10, 60), exercise(DEAD_BUG, 3, 10, 30))));
         String program = createProgram(token, three);
-        String id = JsonPath.read(program, "$.id");
-        String a = JsonPath.read(program, "$.days[0].id");
-        String b = JsonPath.read(program, "$.days[1].id");
-        String c = JsonPath.read(program, "$.days[2].id");
-        int version = JsonPath.read(program, "$.version");
+        String id = JsonPath.read(program, "$.data.id");
+        String a = JsonPath.read(program, "$.data.days[0].id");
+        String b = JsonPath.read(program, "$.data.days[1].id");
+        String c = JsonPath.read(program, "$.data.days[2].id");
+        int version = JsonPath.read(program, "$.data.version");
 
         Map<String, Object> edit = Map.of("name", "Đã sửa", "version", version, "days", List.of(
             Map.of("id", c, "name", "C mới", "exercises", List.of(exercise(DEAD_BUG, 2, 12, 30),
@@ -302,22 +302,22 @@ class WorkoutProgramIntegrationTests extends WorkoutTestSupport {
             Map.of("id", a, "name", "A", "exercises", List.of(exercise(PUSH_UP, 3, 10, 60))),
             day("D", exercise(GLUTE_BRIDGE, 3, 15, 45))));
         String updated = body(putJson(token, BASE + "/" + id, edit).andExpect(status().isOk())
-            .andExpect(jsonPath("$.isActive").value(true))
-            .andExpect(jsonPath("$.days[*].name", contains("C mới", "A", "D")))
-            .andExpect(jsonPath("$.days[*].dayOrder", contains(1, 2, 3)))
-            .andExpect(jsonPath("$.days[0].id").value(c))
-            .andExpect(jsonPath("$.days[1].id").value(a))
-            .andExpect(jsonPath("$.days[0].exercises[*].exerciseId", contains(DEAD_BUG, LAT_PULLDOWN))));
+            .andExpect(jsonPath("$.data.isActive").value(true))
+            .andExpect(jsonPath("$.data.days[*].name", contains("C mới", "A", "D")))
+            .andExpect(jsonPath("$.data.days[*].dayOrder", contains(1, 2, 3)))
+            .andExpect(jsonPath("$.data.days[0].id").value(c))
+            .andExpect(jsonPath("$.data.days[1].id").value(a))
+            .andExpect(jsonPath("$.data.days[0].exercises[*].exerciseId", contains(DEAD_BUG, LAT_PULLDOWN))));
         assertThat(count("select count(*) from workout_days where id = ?::uuid", b)).isZero();
         assertThat(count("select count(*) from workout_days where program_id = ?::uuid", id)).isEqualTo(3);
 
         Map<String, Object> off = new HashMap<>(edit);
-        off.put("version", JsonPath.read(updated, "$.version"));
+        off.put("version", JsonPath.read(updated, "$.data.version"));
         off.put("activate", false);
         off.put("days", List.of(day("Một buổi", exercise(PUSH_UP, 3, 10, 60))));
         putJson(token, BASE + "/" + id, off).andExpect(status().isOk())
-            .andExpect(jsonPath("$.isActive").value(false))
-            .andExpect(jsonPath("$.days", hasSize(1)));
+            .andExpect(jsonPath("$.data.isActive").value(false))
+            .andExpect(jsonPath("$.data.days", hasSize(1)));
     }
 
     // ---- docs/46 §1: xóa giáo án ----
@@ -336,8 +336,8 @@ class WorkoutProgramIntegrationTests extends WorkoutTestSupport {
         String token = newUser();
         String program = createProgram(token, Map.of("name", "Xóa hẳn", "activate", true, "days", List.of(
             day("A", exercise(PUSH_UP, 3, 10, 60)))));
-        String id = JsonPath.read(program, "$.id");
-        String dayId = JsonPath.read(program, "$.days[0].id");
+        String id = JsonPath.read(program, "$.data.id");
+        String dayId = JsonPath.read(program, "$.data.days[0].id");
 
         deleteProgram(token, id).andExpect(status().isNoContent());
 
@@ -345,7 +345,7 @@ class WorkoutProgramIntegrationTests extends WorkoutTestSupport {
         assertThat(count("select count(*) from workout_days where id = ?::uuid", dayId)).isZero();
         getJson(token, BASE + "/" + id).andExpect(status().isNotFound());
         deleteProgram(token, id).andExpect(status().isNotFound());
-        getJson(token, BASE).andExpect(jsonPath("$.items", hasSize(0)));
+        getJson(token, BASE).andExpect(jsonPath("$.data.items", hasSize(0)));
     }
 
     @Test
@@ -354,18 +354,18 @@ class WorkoutProgramIntegrationTests extends WorkoutTestSupport {
         String program = createProgram(token, Map.of("name", "Xóa mềm", "activate", true, "days", List.of(
             day("A", exercise(GOBLET_SQUAT, 3, 10, 60), exercise(PUSH_UP, 3, 12, 60)),
             day("B", exercise(LAT_PULLDOWN, 4, 8, 90)))));
-        String id = JsonPath.read(program, "$.id");
-        String dayA = JsonPath.read(program, "$.days[0].id");
-        String dayB = JsonPath.read(program, "$.days[1].id");
+        String id = JsonPath.read(program, "$.data.id");
+        String dayA = JsonPath.read(program, "$.data.days[0].id");
+        String dayB = JsonPath.read(program, "$.data.days[1].id");
 
-        String done = JsonPath.read(createSchedule(token, dayA, today(), "08:00"), "$.id");
-        String future = JsonPath.read(createSchedule(token, dayB, today().plusDays(2), "08:00"), "$.id");
-        String past = JsonPath.read(createSchedule(token, dayA, today().plusDays(1), null), "$.id");
+        String done = JsonPath.read(createSchedule(token, dayA, today(), "08:00"), "$.data.id");
+        String future = JsonPath.read(createSchedule(token, dayB, today().plusDays(2), "08:00"), "$.data.id");
+        String past = JsonPath.read(createSchedule(token, dayA, today().plusDays(1), null), "$.data.id");
         Map<String, Object> log = new HashMap<>();
         log.put("scheduleId", done);
         log.put("exercises", List.of(Map.of("exerciseId", PUSH_UP, "sets", List.of(Map.of("reps", 10, "weightKg", 0)))));
         String logBody = body(postJson(token, "/api/v1/workout-logs", log).andExpect(status().isCreated()));
-        String logId = JsonPath.read(logBody, "$.id");
+        String logId = JsonPath.read(logBody, "$.data.id");
 
         deleteProgram(token, id).andExpect(status().isNoContent());
 
@@ -377,15 +377,15 @@ class WorkoutProgramIntegrationTests extends WorkoutTestSupport {
         assertThat(count("select count(*) from workout_logs where id = ?::uuid", logId)).isEqualTo(1);
 
         getJson(token, "/api/v1/workout-schedules/" + done).andExpect(status().isOk())
-            .andExpect(jsonPath("$.status").value("COMPLETED"));
+            .andExpect(jsonPath("$.data.status").value("COMPLETED"));
         getJson(token, "/api/v1/workout-logs/" + logId).andExpect(status().isOk());
         getJson(token, "/api/v1/workout-calendar?month=" + today().toString().substring(0, 7))
             .andExpect(status().isOk());
         getJson(token, "/api/v1/workout-logs").andExpect(status().isOk())
-            .andExpect(jsonPath("$.items[*].id", org.hamcrest.Matchers.hasItem(logId)));
+            .andExpect(jsonPath("$.data.content[*].id", org.hamcrest.Matchers.hasItem(logId)));
 
         // Giáo án đã xóa: ẩn khỏi danh sách, 404 cho mọi thao tác.
-        getJson(token, BASE).andExpect(jsonPath("$.items", hasSize(0)));
+        getJson(token, BASE).andExpect(jsonPath("$.data.items", hasSize(0)));
         getJson(token, BASE + "/" + id).andExpect(status().isNotFound());
         putJson(token, BASE + "/" + id, twoDayProgram("Sửa")).andExpect(status().isNotFound());
         postJson(token, BASE + "/" + id + "/activate", null).andExpect(status().isNotFound());
@@ -399,8 +399,8 @@ class WorkoutProgramIntegrationTests extends WorkoutTestSupport {
         String token = newUser();
         String program = createProgram(token, Map.of("name", "Đang dùng", "activate", true, "days", List.of(
             day("A", exercise(PUSH_UP, 3, 10, 60)))));
-        String id = JsonPath.read(program, "$.id");
-        createSchedule(token, JsonPath.read(program, "$.days[0].id"), today().plusDays(1), null);
+        String id = JsonPath.read(program, "$.data.id");
+        createSchedule(token, JsonPath.read(program, "$.data.days[0].id"), today().plusDays(1), null);
 
         deleteProgram(token, id).andExpect(status().isNoContent());
 
@@ -415,7 +415,7 @@ class WorkoutProgramIntegrationTests extends WorkoutTestSupport {
     void deleteRejectsTemplateAndOtherUsersProgram() throws Exception {
         String owner = newUser();
         String other = newUser();
-        String id = JsonPath.read(createProgram(owner, twoDayProgram("Của owner")), "$.id");
+        String id = JsonPath.read(createProgram(owner, twoDayProgram("Của owner")), "$.data.id");
 
         deleteProgram(other, id).andExpect(status().isNotFound());
         deleteProgram(owner, FULL_BODY_TEMPLATE).andExpect(status().isNotFound());
@@ -429,14 +429,14 @@ class WorkoutProgramIntegrationTests extends WorkoutTestSupport {
         String token = newUser();
         String first = null;
         for (int i = 0; i < WorkoutProgramService.MAX_PROGRAMS_PER_USER; i++) {
-            String id = JsonPath.read(createProgram(token, twoDayProgram("P" + i)), "$.id");
+            String id = JsonPath.read(createProgram(token, twoDayProgram("P" + i)), "$.data.id");
             if (i == 0) {
                 first = id;
             }
         }
         postJson(token, BASE, twoDayProgram("Thừa")).andExpect(status().isConflict());
         // Có lịch nên xóa mềm; hàng vẫn còn nhưng không tính vào giới hạn.
-        String dayId = JsonPath.read(body(getJson(token, BASE + "/" + first)), "$.days[0].id");
+        String dayId = JsonPath.read(body(getJson(token, BASE + "/" + first)), "$.data.days[0].id");
         createSchedule(token, dayId, today().plusDays(1), null);
         deleteProgram(token, first).andExpect(status().isNoContent());
         createProgram(token, twoDayProgram("Vừa đủ"));

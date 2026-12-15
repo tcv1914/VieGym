@@ -84,7 +84,7 @@ public class MealPlanService {
         Food food = foodRepository.findById(request.foodId())
             .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy món ăn"));
         // A4: món bị ẩn trước khi xác nhận → không thêm mới; mục đã có vẫn giữ (NUT-BR06).
-        if (!food.isActive()) {
+        if (!food.isAvailable()) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "FOOD_INACTIVE",
                 "Món này không còn sử dụng được, vui lòng chọn món khác", Map.of("foodId", food.getName()));
         }

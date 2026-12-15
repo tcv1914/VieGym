@@ -41,6 +41,9 @@ public class SecurityConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.GET, "/api/v1/system/health").permitAll()
+                // Catalog công khai (docs/50 §4); JWT tùy chọn, có gửi thì vẫn phải hợp lệ. /alternatives cần đăng nhập.
+                .requestMatchers(HttpMethod.GET, "/api/v1/exercises", "/api/v1/exercises/{id}",
+                    "/api/v1/muscle-groups", "/api/v1/equipment").permitAll()
                 // Ảnh/GIF bài tập: Image.network không gửi Bearer; chỉ chứa media công khai.
                 .requestMatchers(HttpMethod.GET, "/media/**").permitAll()
                 .requestMatchers(HttpMethod.POST, PUBLIC_AUTH_ENDPOINTS).permitAll()

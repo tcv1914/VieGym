@@ -63,10 +63,10 @@ class AuthFlowIntegrationTests {
                 {"email":"%s","password":"%s","fullName":"  Minh  ","role":"ADMIN","status":"LOCKED"}
                 """.formatted(email, PASSWORD)))
             .andExpect(status().isCreated())
-            .andExpect(jsonPath("$.email").value(email))
-            .andExpect(jsonPath("$.fullName").value("Minh"))
-            .andExpect(jsonPath("$.role").value("USER"))
-            .andExpect(jsonPath("$.passwordHash").doesNotExist());
+            .andExpect(jsonPath("$.data.email").value(email))
+            .andExpect(jsonPath("$.data.fullName").value("Minh"))
+            .andExpect(jsonPath("$.data.role").value("USER"))
+            .andExpect(jsonPath("$.data.passwordHash").doesNotExist());
 
         var row = jdbc.queryForMap("select role, status, password_hash from users where email = ?", email);
         assertThat(row.get("role")).isEqualTo("USER");
@@ -94,9 +94,9 @@ class AuthFlowIntegrationTests {
                 """))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
-            .andExpect(jsonPath("$.fieldErrors.email").exists())
-            .andExpect(jsonPath("$.fieldErrors.password").exists())
-            .andExpect(jsonPath("$.fieldErrors.fullName").exists());
+            .andExpect(jsonPath("$.errors[?(@.field=='email')]").exists())
+            .andExpect(jsonPath("$.errors[?(@.field=='password')]").exists())
+            .andExpect(jsonPath("$.errors[?(@.field=='fullName')]").exists());
     }
 
     // AUTH-05, AUTH-09
@@ -106,11 +106,11 @@ class AuthFlowIntegrationTests {
         String emailB = uniqueEmail();
         register(emailA);
         register(emailB);
-        String accessA = JsonPath.read(login(emailA.toUpperCase()), "$.accessToken");
-        String accessB = JsonPath.read(login(emailB), "$.accessToken");
+        String accessA = JsonPath.read(login(emailA.toUpperCase()), "$.data.accessToken");
+        String accessB = JsonPath.read(login(emailB), "$.data.accessToken");
 
-        me(accessA).andExpect(status().isOk()).andExpect(jsonPath("$.email").value(emailA));
-        me(accessB).andExpect(status().isOk()).andExpect(jsonPath("$.email").value(emailB));
+        me(accessA).andExpect(status().isOk()).andExpect(jsonPath("$.data.email").value(emailA));
+        me(accessB).andExpect(status().isOk()).andExpect(jsonPath("$.data.email").value(emailB));
     }
 
     @Test
@@ -120,8 +120,8 @@ class AuthFlowIntegrationTests {
         loginRequest(email, PASSWORD)
             .andExpect(status().isOk())
             .andExpect(header().string(HttpHeaders.CACHE_CONTROL, org.hamcrest.Matchers.containsString("no-store")))
-            .andExpect(jsonPath("$.tokenType").value("Bearer"))
-            .andExpect(jsonPath("$.accessTokenExpiresIn").value(900));
+            .andExpect(jsonPath("$.data.tokenType").value("Bearer"))
+            .andExpect(jsonPath("$.data.accessTokenExpiresIn").value(900));
     }
 
     // AUTH-06
@@ -132,7 +132,7 @@ class AuthFlowIntegrationTests {
         loginRequest(email, "SaiMatkhau999")
             .andExpect(status().isUnauthorized())
             .andExpect(jsonPath("$.code").value("INVALID_CREDENTIALS"))
-            .andExpect(jsonPath("$.accessToken").doesNotExist());
+            .andExpect(jsonPath("$.data.accessToken").doesNotExist());
         loginRequest(uniqueEmail(), PASSWORD)
             .andExpect(status().isUnauthorized())
             .andExpect(jsonPath("$.code").value("INVALID_CREDENTIALS"));
@@ -153,7 +153,7 @@ class AuthFlowIntegrationTests {
             loginRequest(target, PASSWORD)
                 .andExpect(status().isTooManyRequests())
                 .andExpect(jsonPath("$.code").value("RATE_LIMITED"))
-                .andExpect(jsonPath("$.accessToken").doesNotExist())
+                .andExpect(jsonPath("$.data.accessToken").doesNotExist())
                 .andExpect(header().exists(HttpHeaders.RETRY_AFTER));
         }
         // Tài khoản khác vẫn đăng nhập được; đúng mật khẩu sau 4 lần sai xóa bộ đếm.
@@ -194,8 +194,8 @@ class AuthFlowIntegrationTests {
         String email = uniqueEmail();
         register(email);
         String body = login(email);
-        UUID userId = UUID.fromString(JsonPath.read(body, "$.user.id"));
-        String access = JsonPath.read(body, "$.accessToken");
+        UUID userId = UUID.fromString(JsonPath.read(body, "$.data.user.id"));
+        String access = JsonPath.read(body, "$.data.accessToken");
         String sid = com.nimbusds.jwt.SignedJWT.parse(access).getJWTClaimsSet().getStringClaim("sid");
         Instant now = Instant.now();
 
@@ -221,7 +221,7 @@ class AuthFlowIntegrationTests {
     void userCannotCallAdminApi() throws Exception {
         String email = uniqueEmail();
         register(email);
-        String access = JsonPath.read(login(email), "$.accessToken");
+        String access = JsonPath.read(login(email), "$.data.accessToken");
         mvc.perform(get("/api/v1/admin/users").header(HttpHeaders.AUTHORIZATION, "Bearer " + access))
             .andExpect(status().isForbidden())
             .andExpect(jsonPath("$.code").value("FORBIDDEN"));
@@ -233,12 +233,12 @@ class AuthFlowIntegrationTests {
         String email = uniqueEmail();
         register(email);
         String first = login(email);
-        String oldRefresh = JsonPath.read(first, "$.refreshToken");
+        String oldRefresh = JsonPath.read(first, "$.data.refreshToken");
 
         String second = refreshRequest(oldRefresh).andExpect(status().isOk())
             .andReturn().getResponse().getContentAsString();
-        String newRefresh = JsonPath.read(second, "$.refreshToken");
-        String newAccess = JsonPath.read(second, "$.accessToken");
+        String newRefresh = JsonPath.read(second, "$.data.refreshToken");
+        String newAccess = JsonPath.read(second, "$.data.accessToken");
         assertThat(newRefresh).isNotEqualTo(oldRefresh);
         me(newAccess).andExpect(status().isOk());
 
@@ -253,7 +253,7 @@ class AuthFlowIntegrationTests {
     void concurrentRefreshWithSameTokenSucceedsOnce() throws Exception {
         String email = uniqueEmail();
         register(email);
-        String refresh = JsonPath.read(login(email), "$.refreshToken");
+        String refresh = JsonPath.read(login(email), "$.data.refreshToken");
 
         int threads = 5;
         CountDownLatch start = new CountDownLatch(1);
@@ -287,8 +287,8 @@ class AuthFlowIntegrationTests {
         register(email);
         String phone = login(email);
         String tablet = login(email);
-        String refresh = JsonPath.read(phone, "$.refreshToken");
-        String access = JsonPath.read(phone, "$.accessToken");
+        String refresh = JsonPath.read(phone, "$.data.refreshToken");
+        String access = JsonPath.read(phone, "$.data.accessToken");
 
         logoutRequest(refresh).andExpect(status().isNoContent());
         refreshRequest(refresh).andExpect(status().isUnauthorized());
@@ -297,8 +297,8 @@ class AuthFlowIntegrationTests {
         logoutRequest(refresh).andExpect(status().isNoContent());
         logoutRequest("token-khong-ton-tai").andExpect(status().isNoContent());
         // Phiên khác của cùng tài khoản vẫn dùng được.
-        me(JsonPath.read(tablet, "$.accessToken")).andExpect(status().isOk());
-        refreshRequest(JsonPath.read(tablet, "$.refreshToken")).andExpect(status().isOk());
+        me(JsonPath.read(tablet, "$.data.accessToken")).andExpect(status().isOk());
+        refreshRequest(JsonPath.read(tablet, "$.data.refreshToken")).andExpect(status().isOk());
     }
 
     // AUTH-15
@@ -309,9 +309,9 @@ class AuthFlowIntegrationTests {
         String body = login(email);
         jdbc.update("update users set status = 'LOCKED' where email = ?", email);
 
-        me(JsonPath.read(body, "$.accessToken")).andExpect(status().isForbidden())
+        me(JsonPath.read(body, "$.data.accessToken")).andExpect(status().isForbidden())
             .andExpect(jsonPath("$.code").value("ACCOUNT_LOCKED"));
-        refreshRequest(JsonPath.read(body, "$.refreshToken")).andExpect(status().isForbidden())
+        refreshRequest(JsonPath.read(body, "$.data.refreshToken")).andExpect(status().isForbidden())
             .andExpect(jsonPath("$.code").value("ACCOUNT_LOCKED"));
         loginRequest(email, PASSWORD).andExpect(status().isForbidden())
             .andExpect(jsonPath("$.code").value("ACCOUNT_LOCKED"));

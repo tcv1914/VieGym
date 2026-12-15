@@ -192,7 +192,7 @@ class _FakeMealApi implements MealApi {
   Future<MealPlan> delete(String entryId) async => _plan(today());
 }
 
-class _FakeFoodApi implements FoodApi {
+class _FakeFoodApi extends Fake implements FoodApi {
   @override
   Future<FoodPage> search(
     FoodQuery query, {
@@ -200,21 +200,21 @@ class _FakeFoodApi implements FoodApi {
     int size = FoodApi.pageSize,
   }) async => FoodPage(
     items: [
+      // Shape mới (docs/50 §4): serving + nutritionPerServing + estimated.
       FoodSummary.fromJson({
         'id': 'food-a',
-        'code': 'VPF-1',
         'name': 'Món A',
-        'category': {'code': 'C', 'name': 'Danh mục'},
-        'region': null,
-        'servingDescription': '1 phần ăn theo nguồn',
-        'servingSize': null,
-        'servingUnit': null,
-        'kcalPerServing': 200,
-        'proteinPerServing': 10,
-        'carbsPerServing': 30,
-        'fatPerServing': 4,
-        'dataQuality': 'SOURCED',
-        'imageUrl': null,
+        'category': 'Danh mục',
+        'serving': {'amount': 1, 'unit': 'phần', 'gramsPerServing': null},
+        'nutritionPerServing': {
+          'caloriesKcal': 200,
+          'proteinG': 10,
+          'carbsG': 30,
+          'fatG': 4,
+        },
+        'estimated': true,
+        'favorite': false,
+        'media': [],
       }),
     ],
     totalItems: 1,
@@ -225,8 +225,7 @@ class _FakeFoodApi implements FoodApi {
   Future<FoodDetail> detail(String id) => throw UnimplementedError();
 
   @override
-  Future<FoodFilters> filters() async =>
-      FoodFilters.fromJson({'categories': [], 'regions': []});
+  Future<List<FoodCategory>> categories() async => const [];
 }
 
 List<Override> _overrides(_FakeMealApi api, {bool signedIn = true}) => [

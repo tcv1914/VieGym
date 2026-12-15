@@ -76,25 +76,25 @@ class ExerciseLibraryIntegrationTests {
         List<String> ids = new ArrayList<>();
         for (int page = 0; page < 4; page++) {
             String body = list(Map.of("page", page, "size", 10)).andExpect(status().isOk())
-                .andExpect(jsonPath("$.page").value(page))
-                .andExpect(jsonPath("$.size").value(10))
-                .andExpect(jsonPath("$.totalItems").value(SEEDED_ACTIVE))
-                .andExpect(jsonPath("$.totalPages").value(4))
-                .andExpect(jsonPath("$.hasNext").value(page < 3))
+                .andExpect(jsonPath("$.data.page").value(page))
+                .andExpect(jsonPath("$.data.size").value(10))
+                .andExpect(jsonPath("$.data.totalElements").value(SEEDED_ACTIVE))
+                .andExpect(jsonPath("$.data.totalPages").value(4))
+                .andExpect(jsonPath("$.data.hasNext").value(page < 3))
                 .andReturn().getResponse().getContentAsString();
-            ids.addAll(JsonPath.read(body, "$.items[*].id"));
+            ids.addAll(JsonPath.read(body, "$.data.content[*].id"));
         }
         assertThat(ids).hasSize(SEEDED_ACTIVE).doesNotHaveDuplicates().doesNotContain(INACTIVE_ID.toString());
 
         list(Map.of("page", 4, "size", 10)).andExpect(status().isOk())
-            .andExpect(jsonPath("$.items").isEmpty())
-            .andExpect(jsonPath("$.hasNext").value(false));
+            .andExpect(jsonPath("$.data.content").isEmpty())
+            .andExpect(jsonPath("$.data.hasNext").value(false));
 
-        list(Map.of()).andExpect(jsonPath("$.size").value(20))
-            .andExpect(jsonPath("$.items.length()").value(20))
+        list(Map.of()).andExpect(jsonPath("$.data.size").value(20))
+            .andExpect(jsonPath("$.data.content.length()").value(20))
             // Media Gym Visual đã bỏ (docs/49 D2).
-            .andExpect(jsonPath("$.items[0].thumbnailUrl").doesNotExist())
-            .andExpect(jsonPath("$.items[0].instructions").doesNotExist());
+            .andExpect(jsonPath("$.data.content[0].thumbnailUrl").doesNotExist())
+            .andExpect(jsonPath("$.data.content[0].instructions").doesNotExist());
     }
 
     // EX02
@@ -108,16 +108,16 @@ class ExerciseLibraryIntegrationTests {
         }
         assertThat(names(Map.of("keyword", "bench press"))).hasSize(2);
         // Keyword chỉ có khoảng trắng = không tìm theo tên.
-        list(Map.of("keyword", "   ")).andExpect(jsonPath("$.totalItems").value(SEEDED_ACTIVE));
+        list(Map.of("keyword", "   ")).andExpect(jsonPath("$.data.totalElements").value(SEEDED_ACTIVE));
     }
 
     // EX03, EX04, EX05
     @Test
     void filtersCombineWithAnd() throws Exception {
-        list(Map.of("muscleGroup", "CHEST")).andExpect(jsonPath("$.totalItems").value(4))
-            .andExpect(jsonPath("$.items[*].muscleGroup", everyItemIs("CHEST")));
-        list(Map.of("equipment", "MACHINE")).andExpect(jsonPath("$.totalItems").value(2));
-        list(Map.of("difficulty", "ADVANCED")).andExpect(jsonPath("$.totalItems").value(2));
+        list(Map.of("muscleGroup", "CHEST")).andExpect(jsonPath("$.data.totalElements").value(4))
+            .andExpect(jsonPath("$.data.content[*].muscleGroup", everyItemIs("CHEST")));
+        list(Map.of("equipment", "MACHINE")).andExpect(jsonPath("$.data.totalElements").value(2));
+        list(Map.of("difficulty", "ADVANCED")).andExpect(jsonPath("$.data.totalElements").value(2));
 
         assertThat(names(Map.of("muscleGroup", "CHEST", "equipment", "DUMBBELL", "difficulty", "BEGINNER")))
             .containsExactly("Đẩy ngực với tạ đơn (Dumbbell Bench Press)");
@@ -125,11 +125,11 @@ class ExerciseLibraryIntegrationTests {
 
         // Kết hợp hợp lệ nhưng không có bài: 200 rỗng, không phải lỗi.
         list(Map.of("muscleGroup", "CHEST", "equipment", "MACHINE")).andExpect(status().isOk())
-            .andExpect(jsonPath("$.items").isEmpty())
-            .andExpect(jsonPath("$.totalItems").value(0))
-            .andExpect(jsonPath("$.totalPages").value(0));
+            .andExpect(jsonPath("$.data.content").isEmpty())
+            .andExpect(jsonPath("$.data.totalElements").value(0))
+            .andExpect(jsonPath("$.data.totalPages").value(0));
         // Tham số rỗng coi như không lọc.
-        list(Map.of("muscleGroup", "")).andExpect(jsonPath("$.totalItems").value(SEEDED_ACTIVE));
+        list(Map.of("muscleGroup", "")).andExpect(jsonPath("$.data.totalElements").value(SEEDED_ACTIVE));
     }
 
     // EX07
@@ -144,7 +144,7 @@ class ExerciseLibraryIntegrationTests {
         for (Case c : cases) {
             list(Map.of(c.param, c.value)).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
-                .andExpect(jsonPath("$.fieldErrors." + c.param).exists());
+                .andExpect(jsonPath("$.errors[?(@.field=='" + c.param + "')]").exists());
         }
         list(Map.of("size", 100)).andExpect(status().isOk());
     }
@@ -153,16 +153,16 @@ class ExerciseLibraryIntegrationTests {
     @Test
     void detailHasInstructionsAndReachableMedia() throws Exception {
         String body = detail(PUSH_UP_ID).andExpect(status().isOk())
-            .andExpect(jsonPath("$.name").value("Hít đất (Push-up)"))
-            .andExpect(jsonPath("$.muscleGroup").value("CHEST"))
-            .andExpect(jsonPath("$.equipment").value("NONE"))
-            .andExpect(jsonPath("$.mediaType").doesNotExist())
-            .andExpect(jsonPath("$.mediaUrl").doesNotExist())
-            .andExpect(jsonPath("$.thumbnailUrl").doesNotExist())
+            .andExpect(jsonPath("$.data.name").value("Hít đất (Push-up)"))
+            .andExpect(jsonPath("$.data.muscleGroup").value("CHEST"))
+            .andExpect(jsonPath("$.data.legacyEquipment").value("NONE"))
+            .andExpect(jsonPath("$.data.mediaType").doesNotExist())
+            .andExpect(jsonPath("$.data.mediaUrl").doesNotExist())
+            .andExpect(jsonPath("$.data.thumbnailUrl").doesNotExist())
             .andReturn().getResponse().getContentAsString();
-        String instructions = JsonPath.read(body, "$.instructions");
+        String instructions = JsonPath.read(body, "$.data.instructions");
         assertThat(instructions.split("\n")).hasSize(4);
-        assertThat(JsonPath.<String>read(body, "$.commonMistakes").split("\n")).hasSize(3);
+        assertThat(JsonPath.<String>read(body, "$.data.commonMistakesText").split("\n")).hasSize(3);
 
         mvc.perform(get("/media/exercises/0662-I4hDWkc.gif")).andExpect(status().isOk())
             .andExpect(content().contentType("image/gif"));
@@ -170,26 +170,28 @@ class ExerciseLibraryIntegrationTests {
 
         String plankId = jdbc.queryForObject("select id::text from exercises where code = 'plank'", String.class);
         detail(plankId).andExpect(status().isOk())
-            .andExpect(jsonPath("$.mediaUrl").doesNotExist())
-            .andExpect(jsonPath("$.mediaType").doesNotExist())
-            .andExpect(jsonPath("$.thumbnailUrl").doesNotExist());
+            .andExpect(jsonPath("$.data.mediaUrl").doesNotExist())
+            .andExpect(jsonPath("$.data.mediaType").doesNotExist())
+            .andExpect(jsonPath("$.data.thumbnailUrl").doesNotExist());
     }
 
     // EX09
     @Test
     void inactiveUnknownAndMalformedIds() throws Exception {
         detail(INACTIVE_ID.toString()).andExpect(status().isNotFound())
-            .andExpect(jsonPath("$.code").value("NOT_FOUND"));
+            .andExpect(jsonPath("$.code").value("EXERCISE_NOT_FOUND"));
         detail(UUID.randomUUID().toString()).andExpect(status().isNotFound());
         detail("abc").andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.fieldErrors.id").exists());
+            .andExpect(jsonPath("$.errors[?(@.field=='id')]").exists());
     }
 
     // EX10
     @Test
     void requiresActiveSession() throws Exception {
-        mvc.perform(get("/api/v1/exercises")).andExpect(status().isUnauthorized());
-        mvc.perform(get("/api/v1/exercises/" + PUSH_UP_ID)).andExpect(status().isUnauthorized());
+        // Catalog bài tập công khai từ đợt 2 (docs/50 §4); filters và favorite vẫn cần đăng nhập.
+        mvc.perform(get("/api/v1/exercises")).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/exercises/" + PUSH_UP_ID)).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/favorite-exercises")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/v1/exercise-filters")).andExpect(status().isUnauthorized());
 
         String email = "x" + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
@@ -201,10 +203,10 @@ class ExerciseLibraryIntegrationTests {
 
         String login = login(newEmail()).andReturn().getResponse().getContentAsString();
         mvc.perform(post("/api/v1/auth/logout").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"refreshToken\":\"%s\"}".formatted(JsonPath.<String>read(login, "$.refreshToken"))))
+                .content("{\"refreshToken\":\"%s\"}".formatted(JsonPath.<String>read(login, "$.data.refreshToken"))))
             .andExpect(status().isNoContent());
         mvc.perform(get("/api/v1/exercises")
-                .header(HttpHeaders.AUTHORIZATION, "Bearer " + JsonPath.read(login, "$.accessToken")))
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + JsonPath.read(login, "$.data.accessToken")))
             .andExpect(status().isUnauthorized());
     }
 
@@ -213,7 +215,7 @@ class ExerciseLibraryIntegrationTests {
     void specialCharactersAreLiteral() throws Exception {
         for (String keyword : List.of("%", "_", "\\", "'", "' or '1'='1", "%nguc")) {
             list(Map.of("keyword", keyword)).andExpect(status().isOk())
-                .andExpect(jsonPath("$.totalItems").value(0));
+                .andExpect(jsonPath("$.data.totalElements").value(0));
         }
         // "push-up" có dấu gạch: vẫn khớp đúng chữ.
         assertThat(names(Map.of("keyword", "push-up")))
@@ -253,7 +255,7 @@ class ExerciseLibraryIntegrationTests {
 
         restoreDatasetExercises();
         assertThat(names(Map.of("keyword", "barbell seated calf raise"))).hasSize(2);
-        list(Map.of()).andExpect(jsonPath("$.totalItems").value(SEEDED_ACTIVE + DATASET_SEEDED));
+        list(Map.of()).andExpect(jsonPath("$.data.totalElements").value(SEEDED_ACTIVE + DATASET_SEEDED));
     }
 
     private static UUID uuid5Url(String name) throws Exception {
@@ -273,11 +275,11 @@ class ExerciseLibraryIntegrationTests {
     void filtersEndpointListsCodesAndLabels() throws Exception {
         mvc.perform(get("/api/v1/exercise-filters").header(HttpHeaders.AUTHORIZATION, "Bearer " + access))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.muscleGroups.length()").value(9))
-            .andExpect(jsonPath("$.muscleGroups[0].code").value("CHEST"))
-            .andExpect(jsonPath("$.muscleGroups[0].name").value("Ngực"))
-            .andExpect(jsonPath("$.equipment.length()").value(7))
-            .andExpect(jsonPath("$.difficulties[*].code").value(
+            .andExpect(jsonPath("$.data.muscleGroups.length()").value(9))
+            .andExpect(jsonPath("$.data.muscleGroups[0].code").value("CHEST"))
+            .andExpect(jsonPath("$.data.muscleGroups[0].name").value("Ngực"))
+            .andExpect(jsonPath("$.data.equipment.length()").value(7))
+            .andExpect(jsonPath("$.data.difficulties[*].code").value(
                 org.hamcrest.Matchers.contains("BEGINNER", "INTERMEDIATE", "ADVANCED")));
     }
 
@@ -287,7 +289,7 @@ class ExerciseLibraryIntegrationTests {
 
     private Set<String> names(Map<String, Object> params) throws Exception {
         String body = list(params).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        return new HashSet<>(JsonPath.<List<String>>read(body, "$.items[*].name"));
+        return new HashSet<>(JsonPath.<List<String>>read(body, "$.data.content[*].name"));
     }
 
     private ResultActions list(Map<String, ?> params) throws Exception {
@@ -310,7 +312,7 @@ class ExerciseLibraryIntegrationTests {
 
     private String newAccess(String email) throws Exception {
         String body = login(email).andReturn().getResponse().getContentAsString();
-        return JsonPath.read(body, "$.accessToken");
+        return JsonPath.read(body, "$.data.accessToken");
     }
 
     /** Đăng ký rồi đăng nhập tài khoản mới. */

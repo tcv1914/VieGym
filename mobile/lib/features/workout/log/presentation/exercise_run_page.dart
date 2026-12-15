@@ -146,7 +146,6 @@ class _ExerciseRunPageState extends ConsumerState<ExerciseRunPage> {
   @override
   Widget build(BuildContext context) {
     final detail = ref.watch(exerciseDetailProvider(_e.exerciseId));
-    final filters = ref.watch(exerciseFiltersProvider).value;
     final scheme = Theme.of(context).colorScheme;
     final data = detail.value;
 
@@ -175,7 +174,7 @@ class _ExerciseRunPageState extends ConsumerState<ExerciseRunPage> {
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
           children: [
             if (data != null)
-              ExerciseOverviewCard(detail: data, filters: filters)
+              ExerciseOverviewCard(detail: data)
             else
               GymCard(
                 padding: const EdgeInsets.all(14),

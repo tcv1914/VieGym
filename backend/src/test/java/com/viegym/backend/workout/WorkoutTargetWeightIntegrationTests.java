@@ -42,21 +42,21 @@ class WorkoutTargetWeightIntegrationTests extends WorkoutTestSupport {
         String token = newUser();
         String program = createProgram(token, Map.of("name", "Có tạ", "days", List.of(
             day("A", weighted(GOBLET_SQUAT, 3, 10, 90, 20.5), exercise(PUSH_UP, 3, 12, 60)))));
-        String id = JsonPath.read(program, "$.id");
+        String id = JsonPath.read(program, "$.data.id");
         getJson(token, BASE + "/" + id).andExpect(status().isOk())
-            .andExpect(jsonPath("$.days[0].exercises[0].targetWeightKg").value(20.5))
-            .andExpect(jsonPath("$.days[0].exercises[0].lastWeightKg").doesNotExist())
-            .andExpect(jsonPath("$.days[0].exercises[1].targetWeightKg").doesNotExist());
+            .andExpect(jsonPath("$.data.days[0].exercises[0].targetWeightKg").value(20.5))
+            .andExpect(jsonPath("$.data.days[0].exercises[0].lastWeightKg").doesNotExist())
+            .andExpect(jsonPath("$.data.days[0].exercises[1].targetWeightKg").doesNotExist());
 
-        Map<String, Object> edit = Map.of("name", "Có tạ", "version", JsonPath.read(program, "$.version"),
-            "days", List.of(Map.of("id", JsonPath.read(program, "$.days[0].id"), "name", "A", "exercises", List.of(
+        Map<String, Object> edit = Map.of("name", "Có tạ", "version", JsonPath.read(program, "$.data.version"),
+            "days", List.of(Map.of("id", JsonPath.read(program, "$.data.days[0].id"), "name", "A", "exercises", List.of(
                 exercise(GOBLET_SQUAT, 3, 10, 90), weighted(PUSH_UP, 3, 12, 60, 0)))));
         putJson(token, BASE + "/" + id, edit).andExpect(status().isOk())
-            .andExpect(jsonPath("$.days[0].exercises[0].targetWeightKg").doesNotExist())
-            .andExpect(jsonPath("$.days[0].exercises[1].targetWeightKg").value(0.0));
+            .andExpect(jsonPath("$.data.days[0].exercises[0].targetWeightKg").doesNotExist())
+            .andExpect(jsonPath("$.data.days[0].exercises[1].targetWeightKg").value(0.0));
 
         String copy = createProgram(token, Map.of("templateId", FULL_BODY_TEMPLATE));
-        List<Object> weights = JsonPath.read(copy, "$.days[*].exercises[*].targetWeightKg");
+        List<Object> weights = JsonPath.read(copy, "$.data.days[*].exercises[*].targetWeightKg");
         assertThat(weights).isNotEmpty().containsOnlyNulls();
     }
 
@@ -67,7 +67,7 @@ class WorkoutTargetWeightIntegrationTests extends WorkoutTestSupport {
             postJson(token, BASE, Map.of("name", "Sai", "days", List.of(
                     day("A", weighted(PUSH_UP, 3, 10, 60, bad)))))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.fieldErrors['days[0].exercises[0].targetWeightKg']").exists());
+                .andExpect(jsonPath("$.errors[?(@.field=='days[0].exercises[0].targetWeightKg')]").exists());
         }
         postJson(token, BASE, Map.of("name", "Biên", "days", List.of(
                 day("A", weighted(PUSH_UP, 3, 10, 60, 999.99)))))
@@ -80,14 +80,14 @@ class WorkoutTargetWeightIntegrationTests extends WorkoutTestSupport {
         String other = newUser();
         String program = createProgram(token, Map.of("name", "Lịch tạ", "days", List.of(
             day("A", weighted(GOBLET_SQUAT, 3, 10, 90, 22.5), exercise(PUSH_UP, 3, 12, 60)))));
-        String dayId = JsonPath.read(program, "$.days[0].id");
-        String scheduleId = JsonPath.read(createSchedule(token, dayId, today(), null), "$.id");
+        String dayId = JsonPath.read(program, "$.data.days[0].id");
+        String scheduleId = JsonPath.read(createSchedule(token, dayId, today(), null), "$.data.id");
 
         // Chưa ghi lần nào.
         getJson(token, SCHEDULES + "/" + scheduleId).andExpect(status().isOk())
-            .andExpect(jsonPath("$.exercises[0].targetWeightKg").value(22.5))
-            .andExpect(jsonPath("$.exercises[0].lastWeightKg").doesNotExist())
-            .andExpect(jsonPath("$.exercises[1].lastWeightKg").doesNotExist());
+            .andExpect(jsonPath("$.data.exercises[0].targetWeightKg").value(22.5))
+            .andExpect(jsonPath("$.data.exercises[0].lastWeightKg").doesNotExist())
+            .andExpect(jsonPath("$.data.exercises[1].lastWeightKg").doesNotExist());
 
         // Gần nhất theo ngày tập: log hôm qua (max 25), dù log 3 ngày trước tạo sau có tạ nặng hơn.
         freeLog(token, today().minusDays(5), GOBLET_SQUAT, set(10, 40));
@@ -97,20 +97,20 @@ class WorkoutTargetWeightIntegrationTests extends WorkoutTestSupport {
         freeLog(other, today(), GOBLET_SQUAT, set(5, 100));
 
         getJson(token, SCHEDULES + "/" + scheduleId).andExpect(status().isOk())
-            .andExpect(jsonPath("$.exercises[0].exerciseId").value(GOBLET_SQUAT))
-            .andExpect(jsonPath("$.exercises[0].targetWeightKg").value(22.5))
-            .andExpect(jsonPath("$.exercises[0].lastWeightKg").value(25.0))
-            .andExpect(jsonPath("$.exercises[1].lastWeightKg").doesNotExist());
+            .andExpect(jsonPath("$.data.exercises[0].exerciseId").value(GOBLET_SQUAT))
+            .andExpect(jsonPath("$.data.exercises[0].targetWeightKg").value(22.5))
+            .andExpect(jsonPath("$.data.exercises[0].lastWeightKg").value(25.0))
+            .andExpect(jsonPath("$.data.exercises[1].lastWeightKg").doesNotExist());
 
         // Cùng ngày: log tạo sau là lần gần nhất; chống đẩy 0 kg vẫn là một mức tạ.
         freeLog(token, today().minusDays(1), GOBLET_SQUAT, set(10, 30));
         freeLog(token, today().minusDays(2), PUSH_UP, set(12, 0));
         getJson(token, SCHEDULES + "/" + scheduleId).andExpect(status().isOk())
-            .andExpect(jsonPath("$.exercises[0].lastWeightKg").value(30.0))
-            .andExpect(jsonPath("$.exercises[1].lastWeightKg").value(0.0));
+            .andExpect(jsonPath("$.data.exercises[0].lastWeightKg").value(30.0))
+            .andExpect(jsonPath("$.data.exercises[1].lastWeightKg").value(0.0));
 
         // Chi tiết giáo án không tính tạ lần trước.
-        getJson(token, BASE + "/" + JsonPath.read(program, "$.id")).andExpect(status().isOk())
-            .andExpect(jsonPath("$.days[0].exercises[0].lastWeightKg").doesNotExist());
+        getJson(token, BASE + "/" + JsonPath.read(program, "$.data.id")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.days[0].exercises[0].lastWeightKg").doesNotExist());
     }
 }

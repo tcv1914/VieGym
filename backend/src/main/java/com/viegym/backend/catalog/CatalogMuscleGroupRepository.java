@@ -9,4 +9,6 @@ public interface CatalogMuscleGroupRepository extends JpaRepository<CatalogMuscl
     Optional<CatalogMuscleGroup> findByCode(String code);
 
     List<CatalogMuscleGroup> findAllByOrderBySortOrderAsc();
+
+    List<CatalogMuscleGroup> findByActiveTrueOrderBySortOrderAsc();
 }

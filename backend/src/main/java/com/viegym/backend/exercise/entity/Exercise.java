@@ -93,6 +93,9 @@ public class Exercise {
     @Column(nullable = false, length = 20)
     private String visibility = "PUBLIC";
 
+    @Column(name = "deleted_at", insertable = false)
+    private Instant deletedAt;
+
     @Column(nullable = false)
     private int revision;
 
@@ -102,11 +105,10 @@ public class Exercise {
     protected Exercise() {
     }
 
-    /** Bài admin tạo; {@code code} cố định từ lúc tạo (docs/31 §3), slug lấy theo code. */
+    /** Bài admin tạo; {@code code} cố định từ lúc tạo (docs/31 §3), slug do admin đặt hoặc sinh từ tên. */
     public Exercise(String code, ExerciseValues values, Instant now) {
         this.id = UUID.randomUUID();
         this.code = code;
-        this.slug = code;
         this.revision = 1;
         this.updatedAt = now;
         assign(values);
@@ -119,40 +121,38 @@ public class Exercise {
         this.updatedAt = now;
     }
 
+    /** Xóa mềm: ẩn khỏi người dùng nhưng giữ dòng để lịch sử/giáo án còn khóa ngoại (docs/50 §4). */
+    public void softDelete(Instant now) {
+        this.deletedAt = now;
+        this.visibility = "HIDDEN";
+        this.active = false;
+        this.revision++;
+        this.updatedAt = now;
+    }
+
     public ExerciseValues values() {
-        return new ExerciseValues(name, muscleGroup, equipment, difficulty, getInstructions(), getCommonMistakes(),
-            thumbnailUrl, mediaType, mediaUrl, contentSource, mediaLicense, active);
+        return new ExerciseValues(name, nameVi, slug, difficulty, description, List.copyOf(instructionSteps),
+            List.copyOf(commonMistakes), List.copyOf(safetyNotes), movementPattern, visibility, muscleGroup,
+            equipment);
     }
 
     private void assign(ExerciseValues v) {
         this.name = v.name();
-        String searchable = nameVi == null ? v.name() : v.name() + " " + nameVi;
+        this.nameVi = v.nameVi();
+        String searchable = v.nameVi() == null ? v.name() : v.name() + " " + v.nameVi();
         this.nameSearch = SearchText.fit(SearchText.normalize(searchable), SearchText.MAX_LENGTH);
-        this.muscleGroup = v.muscleGroup();
-        this.equipment = v.equipment();
+        this.slug = v.slug();
         this.difficulty = v.difficulty();
-        this.instructionSteps = lines(v.instructions());
-        this.commonMistakes = lines(v.commonMistakes());
-        this.thumbnailUrl = v.thumbnailUrl();
-        this.mediaType = v.mediaType();
-        this.mediaUrl = v.mediaUrl();
-        this.contentSource = v.contentSource();
-        this.mediaLicense = v.mediaLicense();
-        this.active = v.active();
-        this.visibility = v.active() ? "PUBLIC" : "HIDDEN";
-    }
-
-    /** Văn bản "mỗi dòng một ý" của API cũ ↔ mảng JSON trong DB. */
-    private static List<String> lines(String text) {
-        List<String> out = new ArrayList<>();
-        if (text != null) {
-            for (String line : text.split("\\R")) {
-                if (!line.isBlank()) {
-                    out.add(line.strip());
-                }
-            }
-        }
-        return out;
+        this.description = v.description();
+        this.instructionSteps = new ArrayList<>(v.instructionSteps());
+        this.commonMistakes = new ArrayList<>(v.commonMistakes());
+        this.safetyNotes = new ArrayList<>(v.safetyNotes());
+        this.movementPattern = v.movementPattern();
+        this.visibility = v.visibility();
+        this.active = "PUBLIC".equals(v.visibility());
+        // Cột enum cũ (deprecated) suy từ quan hệ, để code cũ còn đọc đúng.
+        this.muscleGroup = v.legacyMuscleGroup();
+        this.equipment = v.legacyEquipment();
     }
 
     public UUID getId() {
@@ -192,6 +192,10 @@ public class Exercise {
         return List.copyOf(instructionSteps);
     }
 
+    public List<String> getCommonMistakeSteps() {
+        return List.copyOf(commonMistakes);
+    }
+
     public List<String> getSafetyNotes() {
         return List.copyOf(safetyNotes);
     }
@@ -210,6 +214,10 @@ public class Exercise {
 
     public boolean isActive() {
         return active;
+    }
+
+    public boolean isDeleted() {
+        return deletedAt != null;
     }
 
     public String getContentSource() {
@@ -246,5 +254,10 @@ public class Exercise {
 
     public String getVisibility() {
         return visibility;
+    }
+
+    /** Bài còn dùng được ở mọi nơi người dùng thấy: bật, PUBLIC và chưa xóa mềm (docs/50 §4). */
+    public boolean isAvailable() {
+        return active && "PUBLIC".equals(visibility) && deletedAt == null;
     }
 }

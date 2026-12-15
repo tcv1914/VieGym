@@ -194,7 +194,7 @@ public class WorkoutProgramService {
         for (int i = 0; i < days.size(); i++) {
             List<WorkoutExercise> exercises = days.get(i).getExercises();
             for (int j = 0; j < exercises.size(); j++) {
-                if (!exercises.get(j).getExercise().isActive()) {
+                if (!exercises.get(j).getExercise().isAvailable()) {
                     inactive.put(exercisePath(i, j), "Bài tập trong mẫu đã ngừng sử dụng");
                 }
             }
@@ -328,7 +328,7 @@ public class WorkoutProgramService {
             List<ExerciseRequest> exercises = request.days().get(i).exercises();
             for (int j = 0; j < exercises.size(); j++) {
                 Exercise exercise = found.get(exercises.get(j).exerciseId());
-                if (exercise == null || !exercise.isActive()) {
+                if (exercise == null || !exercise.isAvailable()) {
                     unusable.put(exercisePath(i, j), "Bài tập không tồn tại hoặc đã ngừng sử dụng");
                 }
             }

@@ -74,7 +74,7 @@ public class AiContextBuilder {
         AiContext.MealPlan mealPlan = new AiContext.MealPlan(plan.entryCount(), entries, nutrients(plan.totals()),
             plan.remaining() == null ? null : nutrients(plan.remaining()));
 
-        List<AiContext.Workout> workouts = logService.list(user.getId(), null, today, 0, RECENT_WORKOUTS).items()
+        List<AiContext.Workout> workouts = logService.list(user.getId(), null, today, 0, RECENT_WORKOUTS).content()
             .stream()
             .map(l -> new AiContext.Workout(l.workoutDate(), l.workoutName(), l.programName(), l.exerciseCount(),
                 l.setCount(), l.totalReps(), l.totalVolumeKg()))

@@ -1,19 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api, describeError } from '../api/client';
-import { DATA_QUALITY_LABELS, type AdminFoodDetail, type AdminFoodItem, type FoodOptions } from '../api/types';
+import { type AdminFoodDetail, type AdminFoodItem, type FoodOptions } from '../api/types';
 import { Alert, Modal, Pagination, StatusBadge, formatNumber } from '../components/common';
 import { IconBowl, IconEdit, IconPlus, IconSearch } from '../components/icons';
 import { useListParams } from '../components/useListParams';
 import { useDebounced, usePagedList } from '../components/usePagedList';
 import { FoodForm } from './FoodForm';
 
-const FILTER_KEYS = ['keyword', 'category', 'active'] as const;
+const FILTER_KEYS = ['keyword', 'category', 'visibility'] as const;
 
 export function FoodsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { values, page, update, setPage, reset: resetFilters, hasFilters } = useListParams(FILTER_KEYS);
-  const { keyword, category, active } = values;
+  const { keyword, category, visibility } = values;
   const [options, setOptions] = useState<FoodOptions | null>(null);
   const [optionsError, setOptionsError] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null | undefined>(undefined); // undefined = đóng, null = thêm mới
@@ -22,11 +22,11 @@ export function FoodsPage() {
 
   const query = useMemo(() => {
     const q = new URLSearchParams();
-    if (debouncedKeyword.trim()) q.set('keyword', debouncedKeyword.trim());
+    if (debouncedKeyword.trim()) q.set('q', debouncedKeyword.trim());
     if (category) q.set('category', category);
-    if (active) q.set('active', active);
+    if (visibility) q.set('visibility', visibility);
     return q;
-  }, [debouncedKeyword, category, active]);
+  }, [debouncedKeyword, category, visibility]);
 
   const { data, loading, error, reload } = usePagedList<AdminFoodItem>('/api/v1/admin/foods', query, page);
 
@@ -45,7 +45,8 @@ export function FoodsPage() {
 
   const saved = (food: AdminFoodDetail, created: boolean) => {
     setEditing(undefined);
-    setNotice(`${created ? 'Đã thêm' : 'Đã lưu'} món “${food.name}”.`);
+    const warn = food.warnings?.length ? ` Cảnh báo: ${food.warnings.join('; ')}` : '';
+    setNotice(`${created ? 'Đã thêm' : 'Đã lưu'} món “${food.name}”.${warn}`);
     void reload();
   };
 
@@ -67,7 +68,7 @@ export function FoodsPage() {
           </div>
         </div>
         <div className="page-header-actions">
-          {data && <span className="count-pill">{data.totalItems.toLocaleString('vi-VN')} món</span>}
+          {data && <span className="count-pill">{data.totalElements.toLocaleString('vi-VN')} món</span>}
           <button
             type="button"
             className="primary"
@@ -101,15 +102,15 @@ export function FoodsPage() {
           <select value={category} onChange={(e) => update({ category: e.target.value })} aria-label="Danh mục">
             <option value="">Mọi danh mục</option>
             {options?.categories.map((c) => (
-              <option key={c.code} value={c.code}>
+              <option key={c.code} value={c.name}>
                 {c.name}
               </option>
             ))}
           </select>
-          <select value={active} onChange={(e) => update({ active: e.target.value })} aria-label="Trạng thái">
+          <select value={visibility} onChange={(e) => update({ visibility: e.target.value })} aria-label="Trạng thái">
             <option value="">Mọi trạng thái</option>
-            <option value="true">Đang hiển thị</option>
-            <option value="false">Đã ẩn</option>
+            <option value="PUBLIC">Đang hiển thị</option>
+            <option value="HIDDEN">Đã ẩn</option>
           </select>
           {hasFilters && (
             <button type="button" className="btn-ghost" onClick={resetFilters}>
@@ -129,32 +130,35 @@ export function FoodsPage() {
               <th>Danh mục</th>
               <th>Khẩu phần chuẩn</th>
               <th className="num">Năng lượng (kcal)</th>
-              <th>Mức tin cậy</th>
+              <th>Nguồn số liệu</th>
               <th>Trạng thái</th>
               <th className="action-col">Thao tác</th>
             </tr>
           </thead>
           <tbody>
-            {data?.items.map((f) => (
+            {data?.content.map((f) => (
               <tr key={f.id}>
                 <td>
                   <div className="cell-title">{f.name}</div>
                   <div className="code-sub">{f.code}</div>
                 </td>
                 <td>
-                  <span className="tag tag-category">{f.category.name}</span>
-                </td>
-                <td>{f.servingDescription}</td>
-                <td className="num">
-                  <span className="kcal-pill">{formatNumber(f.kcalPerServing)}</span>
+                  <span className="tag tag-category">{f.category}</span>
                 </td>
                 <td>
-                  <span className={`tag tag-quality-${f.dataQuality.toLowerCase()}`}>
-                    {DATA_QUALITY_LABELS[f.dataQuality]}
+                  {formatNumber(f.servingAmount)} {f.servingUnit}
+                  {f.gramsPerServing !== null && f.servingUnit !== 'g' ? ` (~${formatNumber(f.gramsPerServing)} g)` : ''}
+                </td>
+                <td className="num">
+                  <span className="kcal-pill">{formatNumber(f.caloriesPerServing)}</span>
+                </td>
+                <td>
+                  <span className={`tag tag-quality-${f.estimated ? 'estimated' : 'sourced'}`}>
+                    {f.estimated ? 'Ước tính' : 'Có nguồn'}
                   </span>
                 </td>
                 <td>
-                  <StatusBadge active={f.active} />
+                  <StatusBadge active={f.visibility === 'PUBLIC' && !f.deleted} off={f.deleted ? 'Đã xóa' : 'Đã ẩn'} offDanger={f.deleted} />
                 </td>
                 <td className="action-col">
                   <button
@@ -179,7 +183,7 @@ export function FoodsPage() {
                 </td>
               </tr>
             )}
-            {data && data.items.length === 0 && (
+            {data && data.content.length === 0 && (
               <tr>
                 <td colSpan={7} className="empty-cell">
                   Không có món ăn nào phù hợp với bộ lọc hiện tại.

@@ -3,7 +3,9 @@ package com.viegym.backend.admin;
 import com.viegym.backend.common.exception.ApiException;
 import com.viegym.backend.exercise.SearchText;
 import java.security.SecureRandom;
+import java.text.Normalizer;
 import java.util.HexFormat;
+import java.util.Locale;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 
@@ -59,5 +61,33 @@ final class AdminSupport {
         byte[] bytes = new byte[5];
         RANDOM.nextBytes(bytes);
         return prefix + HexFormat.of().formatHex(bytes);
+    }
+
+    /** "Cơm tấm sườn" → "com-tam-suon"; rỗng nếu không còn ký tự chữ/số. */
+    static String slugify(String text) {
+        String ascii = Normalizer.normalize(text.replace('đ', 'd').replace('Đ', 'D'), Normalizer.Form.NFD)
+            .replaceAll("\\p{M}+", "");
+        String slug = ascii.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("^-+|-+$", "");
+        return slug.length() > 180 ? slug.substring(0, 180).replaceAll("-+$", "") : slug;
+    }
+
+    /** Slug sinh tự động: thêm hậu tố -2, -3… cho tới khi chưa ai dùng. */
+    static String uniqueSlug(String base, java.util.function.Predicate<String> taken) {
+        String root = base.isEmpty() ? "item-" + HexFormat.of().formatHex(randomBytes(3)) : base;
+        String slug = root;
+        for (int n = 2; taken.test(slug); n++) {
+            slug = root + "-" + n;
+        }
+        return slug;
+    }
+
+    private static byte[] randomBytes(int n) {
+        byte[] bytes = new byte[n];
+        RANDOM.nextBytes(bytes);
+        return bytes;
+    }
+
+    static ApiException validation(Map<String, String> errors) {
+        return new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Dữ liệu không hợp lệ", errors);
     }
 }

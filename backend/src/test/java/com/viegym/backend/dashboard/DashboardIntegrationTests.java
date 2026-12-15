@@ -90,7 +90,7 @@ class DashboardIntegrationTests {
         String body = mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"%s\",\"password\":\"%s\"}".formatted(email, PASSWORD)))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        return JsonPath.read(body, "$.accessToken");
+        return JsonPath.read(body, "$.data.accessToken");
     }
 
     private ResultActions call(MockHttpServletRequestBuilder request, String token, Object body) throws Exception {
@@ -111,7 +111,7 @@ class DashboardIntegrationTests {
     }
 
     private String userId(String token) throws Exception {
-        return JsonPath.read(body(call(get("/api/v1/users/me"), token, null).andExpect(status().isOk())), "$.id");
+        return JsonPath.read(body(call(get("/api/v1/users/me"), token, null).andExpect(status().isOk())), "$.data.id");
     }
 
     private void addEntry(String token, LocalDate date, String mealType, String foodId, double servings)
@@ -136,14 +136,14 @@ class DashboardIntegrationTests {
                 Map.of("exerciseId", GOBLET_SQUAT, "targetSets", 3, "targetReps", 10, "restSeconds", 90),
                 Map.of("exerciseId", PUSH_UP, "targetSets", 3, "targetReps", 12, "restSeconds", 60)))));
         String created = body(call(post("/api/v1/workout-programs"), token, program).andExpect(status().isCreated()));
-        return JsonPath.read(created, "$.days[0].id");
+        return JsonPath.read(created, "$.data.days[0].id");
     }
 
     /** Tạo lịch hôm nay qua API rồi dời sang {@code date} (API không cho tạo lịch quá khứ). */
     private String schedule(String token, String dayId, LocalDate date, String status) throws Exception {
         String created = body(call(post("/api/v1/workout-schedules"), token,
             Map.of("workoutDayId", dayId, "scheduledDate", today().toString())).andExpect(status().isCreated()));
-        String id = JsonPath.read(created, "$.id");
+        String id = JsonPath.read(created, "$.data.id");
         jdbc.update("update workout_schedules set scheduled_date = ?, status = ? where id = ?::uuid", date, status, id);
         return id;
     }
@@ -163,7 +163,7 @@ class DashboardIntegrationTests {
         log.put("startedAt", start.toString());
         log.put("endedAt", start.plus(45, ChronoUnit.MINUTES).toString());
         return JsonPath.read(body(call(post("/api/v1/workout-logs"), token, log).andExpect(status().isCreated())),
-            "$.id");
+            "$.data.id");
     }
 
     // ---------- tests ----------
@@ -174,24 +174,24 @@ class DashboardIntegrationTests {
         String token = newUser();
         LocalDate monday = today().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         dashboard(token, null).andExpect(status().isOk())
-            .andExpect(jsonPath("$.date").value(today().toString()))
-            .andExpect(jsonPath("$.timezone").value("Asia/Ho_Chi_Minh"))
-            .andExpect(jsonPath("$.generatedAt").isNotEmpty())
-            .andExpect(jsonPath("$.health.hasProfile").value(false))
-            .andExpect(jsonPath("$.health.weightKg").doesNotExist())
-            .andExpect(jsonPath("$.health.bmi").doesNotExist())
-            .andExpect(jsonPath("$.health.latestWeightLog").doesNotExist())
-            .andExpect(jsonPath("$.nutrition.entryCount").value(0))
-            .andExpect(jsonPath("$.nutrition.totals.kcal").value(0.0))
-            .andExpect(jsonPath("$.nutrition.targets").doesNotExist())
-            .andExpect(jsonPath("$.nutrition.remaining").doesNotExist())
-            .andExpect(jsonPath("$.training.today", hasSize(0)))
-            .andExpect(jsonPath("$.training.next").doesNotExist())
-            .andExpect(jsonPath("$.training.week.from").value(monday.toString()))
-            .andExpect(jsonPath("$.training.week.to").value(monday.plusDays(6).toString()))
-            .andExpect(jsonPath("$.training.week.scheduled").value(0))
-            .andExpect(jsonPath("$.training.week.completed").value(0))
-            .andExpect(jsonPath("$.training.week.cancelled").value(0));
+            .andExpect(jsonPath("$.data.date").value(today().toString()))
+            .andExpect(jsonPath("$.data.timezone").value("Asia/Ho_Chi_Minh"))
+            .andExpect(jsonPath("$.data.generatedAt").isNotEmpty())
+            .andExpect(jsonPath("$.data.health.hasProfile").value(false))
+            .andExpect(jsonPath("$.data.health.weightKg").doesNotExist())
+            .andExpect(jsonPath("$.data.health.bmi").doesNotExist())
+            .andExpect(jsonPath("$.data.health.latestWeightLog").doesNotExist())
+            .andExpect(jsonPath("$.data.nutrition.entryCount").value(0))
+            .andExpect(jsonPath("$.data.nutrition.totals.kcal").value(0.0))
+            .andExpect(jsonPath("$.data.nutrition.targets").doesNotExist())
+            .andExpect(jsonPath("$.data.nutrition.remaining").doesNotExist())
+            .andExpect(jsonPath("$.data.training.today", hasSize(0)))
+            .andExpect(jsonPath("$.data.training.next").doesNotExist())
+            .andExpect(jsonPath("$.data.training.week.from").value(monday.toString()))
+            .andExpect(jsonPath("$.data.training.week.to").value(monday.plusDays(6).toString()))
+            .andExpect(jsonPath("$.data.training.week.scheduled").value(0))
+            .andExpect(jsonPath("$.data.training.week.completed").value(0))
+            .andExpect(jsonPath("$.data.training.week.cancelled").value(0));
         // GET không tạo dữ liệu.
         assertThat(jdbc.queryForObject("select count(*) from meal_plans where user_id = ?::uuid", Integer.class,
             userId(token))).isZero();
@@ -208,30 +208,30 @@ class DashboardIntegrationTests {
         addEntry(token, today(), "DINNER", b, 2);
 
         String mealPlan = body(call(get("/api/v1/meal-plans?date=" + today()), token, null));
-        String target = JsonPath.read(mealPlan, "$.targets.kcal").toString();
-        String remaining = JsonPath.read(mealPlan, "$.remaining.kcal").toString();
+        String target = JsonPath.read(mealPlan, "$.data.targets.kcal").toString();
+        String remaining = JsonPath.read(mealPlan, "$.data.remaining.kcal").toString();
 
         dashboard(token, today()).andExpect(status().isOk())
-            .andExpect(jsonPath("$.nutrition.entryCount").value(2))
-            .andExpect(jsonPath("$.nutrition.totals.kcal").value(500.0))
-            .andExpect(jsonPath("$.nutrition.totals.proteinG").value(25.0))
-            .andExpect(jsonPath("$.nutrition.totals.carbsG").value(75.0))
-            .andExpect(jsonPath("$.nutrition.totals.fatG").value(10.0))
-            .andExpect(jsonPath("$.nutrition.targets.kcal").value(Double.parseDouble(target)))
-            .andExpect(jsonPath("$.nutrition.remaining.kcal").value(Double.parseDouble(remaining)))
-            .andExpect(jsonPath("$.nutrition.eatenTotals.kcal").value(0.0))
-            .andExpect(jsonPath("$.nutrition.eatenRemaining.kcal").value(Double.parseDouble(target)))
-            .andExpect(jsonPath("$.nutrition.targetsCalculatedAt").isNotEmpty())
-            .andExpect(jsonPath("$.health.hasProfile").value(true))
-            .andExpect(jsonPath("$.health.weightKg").value(65.0))
-            .andExpect(jsonPath("$.health.heightCm").value(170.0))
-            .andExpect(jsonPath("$.health.bmi").value(22.49))
-            .andExpect(jsonPath("$.health.goal").value("GAIN_MUSCLE"));
+            .andExpect(jsonPath("$.data.nutrition.entryCount").value(2))
+            .andExpect(jsonPath("$.data.nutrition.totals.kcal").value(500.0))
+            .andExpect(jsonPath("$.data.nutrition.totals.proteinG").value(25.0))
+            .andExpect(jsonPath("$.data.nutrition.totals.carbsG").value(75.0))
+            .andExpect(jsonPath("$.data.nutrition.totals.fatG").value(10.0))
+            .andExpect(jsonPath("$.data.nutrition.targets.kcal").value(Double.parseDouble(target)))
+            .andExpect(jsonPath("$.data.nutrition.remaining.kcal").value(Double.parseDouble(remaining)))
+            .andExpect(jsonPath("$.data.nutrition.eatenTotals.kcal").value(0.0))
+            .andExpect(jsonPath("$.data.nutrition.eatenRemaining.kcal").value(Double.parseDouble(target)))
+            .andExpect(jsonPath("$.data.nutrition.targetsCalculatedAt").isNotEmpty())
+            .andExpect(jsonPath("$.data.health.hasProfile").value(true))
+            .andExpect(jsonPath("$.data.health.weightKg").value(65.0))
+            .andExpect(jsonPath("$.data.health.heightCm").value(170.0))
+            .andExpect(jsonPath("$.data.health.bmi").value(22.49))
+            .andExpect(jsonPath("$.data.health.goal").value("GAIN_MUSCLE"));
 
         // Ngày khác không lẫn số của hôm nay.
         dashboard(token, today().minusDays(1))
-            .andExpect(jsonPath("$.nutrition.entryCount").value(0))
-            .andExpect(jsonPath("$.nutrition.totals.kcal").value(0.0));
+            .andExpect(jsonPath("$.data.nutrition.entryCount").value(0))
+            .andExpect(jsonPath("$.data.nutrition.totals.kcal").value(0.0));
     }
 
     // D03 — tuần có 3 lịch (2 COMPLETED, 1 SCHEDULED) + 1 CANCELLED → 2/3, không 2/4.
@@ -246,14 +246,14 @@ class DashboardIntegrationTests {
         schedule(token, day, monday.plusDays(4), "CANCELLED");
 
         dashboard(token, monday.plusDays(4)).andExpect(status().isOk())
-            .andExpect(jsonPath("$.training.week.from").value("2026-11-02"))
-            .andExpect(jsonPath("$.training.week.to").value("2026-11-08"))
-            .andExpect(jsonPath("$.training.week.scheduled").value(3))
-            .andExpect(jsonPath("$.training.week.completed").value(2))
-            .andExpect(jsonPath("$.training.week.cancelled").value(1))
-            .andExpect(jsonPath("$.training.today", hasSize(2)))
-            .andExpect(jsonPath("$.training.today[0].name").value("Buổi A"))
-            .andExpect(jsonPath("$.training.today[0].programName").value("Dashboard"));
+            .andExpect(jsonPath("$.data.training.week.from").value("2026-11-02"))
+            .andExpect(jsonPath("$.data.training.week.to").value("2026-11-08"))
+            .andExpect(jsonPath("$.data.training.week.scheduled").value(3))
+            .andExpect(jsonPath("$.data.training.week.completed").value(2))
+            .andExpect(jsonPath("$.data.training.week.cancelled").value(1))
+            .andExpect(jsonPath("$.data.training.today", hasSize(2)))
+            .andExpect(jsonPath("$.data.training.today[0].name").value("Buổi A"))
+            .andExpect(jsonPath("$.data.training.today[0].programName").value("Dashboard"));
     }
 
     // D06 — thêm món / hoàn thành buổi → lần đọc sau phản ánh ngay; workoutLogId để mở kết quả; next đổi.
@@ -265,22 +265,22 @@ class DashboardIntegrationTests {
         String scheduleId = schedule(token, day, today(), "SCHEDULED");
 
         dashboard(token, null)
-            .andExpect(jsonPath("$.training.today[0].scheduleId").value(scheduleId))
-            .andExpect(jsonPath("$.training.today[0].status").value("SCHEDULED"))
-            .andExpect(jsonPath("$.training.today[0].workoutLogId").doesNotExist())
-            .andExpect(jsonPath("$.training.next.scheduleId").value(scheduleId))
-            .andExpect(jsonPath("$.training.week.completed").value(0));
+            .andExpect(jsonPath("$.data.training.today[0].scheduleId").value(scheduleId))
+            .andExpect(jsonPath("$.data.training.today[0].status").value("SCHEDULED"))
+            .andExpect(jsonPath("$.data.training.today[0].workoutLogId").doesNotExist())
+            .andExpect(jsonPath("$.data.training.next.scheduleId").value(scheduleId))
+            .andExpect(jsonPath("$.data.training.week.completed").value(0));
 
         addEntry(token, today(), "LUNCH", food, 1);
         String logId = logWorkout(token, scheduleId);
 
         dashboard(token, null)
-            .andExpect(jsonPath("$.nutrition.totals.kcal").value(200.0))
-            .andExpect(jsonPath("$.training.today[0].status").value("COMPLETED"))
-            .andExpect(jsonPath("$.training.today[0].workoutLogId").value(logId))
-            .andExpect(jsonPath("$.training.next").doesNotExist())
-            .andExpect(jsonPath("$.training.week.scheduled").value(1))
-            .andExpect(jsonPath("$.training.week.completed").value(1));
+            .andExpect(jsonPath("$.data.nutrition.totals.kcal").value(200.0))
+            .andExpect(jsonPath("$.data.training.today[0].status").value("COMPLETED"))
+            .andExpect(jsonPath("$.data.training.today[0].workoutLogId").value(logId))
+            .andExpect(jsonPath("$.data.training.next").doesNotExist())
+            .andExpect(jsonPath("$.data.training.week.scheduled").value(1))
+            .andExpect(jsonPath("$.data.training.week.completed").value(1));
     }
 
     // next theo hôm nay thực, không theo ngày đang xem; lịch xa hơn 30 ngày không tính.
@@ -293,11 +293,11 @@ class DashboardIntegrationTests {
         schedule(token, day, today().plusDays(2), "CANCELLED");
 
         dashboard(token, today().minusDays(10))
-            .andExpect(jsonPath("$.training.next.scheduleId").value(soon))
-            .andExpect(jsonPath("$.training.next.scheduledDate").value(today().plusDays(5).toString()));
+            .andExpect(jsonPath("$.data.training.next.scheduleId").value(soon))
+            .andExpect(jsonPath("$.data.training.next.scheduledDate").value(today().plusDays(5).toString()));
 
         jdbc.update("update workout_schedules set scheduled_date = ? where id = ?::uuid", today().plusDays(30), soon);
-        dashboard(token, null).andExpect(jsonPath("$.training.next").doesNotExist());
+        dashboard(token, null).andExpect(jsonPath("$.data.training.next").doesNotExist());
     }
 
     // D07 — A/B: B không thấy dữ liệu A; không có tham số userId.
@@ -310,12 +310,12 @@ class DashboardIntegrationTests {
         schedule(a, workoutDay(a), today(), "SCHEDULED");
 
         dashboard(b, null).andExpect(status().isOk())
-            .andExpect(jsonPath("$.health.hasProfile").value(false))
-            .andExpect(jsonPath("$.nutrition.entryCount").value(0))
-            .andExpect(jsonPath("$.training.today", hasSize(0)))
-            .andExpect(jsonPath("$.training.next").doesNotExist());
+            .andExpect(jsonPath("$.data.health.hasProfile").value(false))
+            .andExpect(jsonPath("$.data.nutrition.entryCount").value(0))
+            .andExpect(jsonPath("$.data.training.today", hasSize(0)))
+            .andExpect(jsonPath("$.data.training.next").doesNotExist());
         call(get(DASHBOARD + "?userId=" + userId(a)), b, null)
-            .andExpect(jsonPath("$.nutrition.entryCount").value(0));
+            .andExpect(jsonPath("$.data.nutrition.entryCount").value(0));
         mvc.perform(get(DASHBOARD)).andExpect(status().isUnauthorized());
     }
 
@@ -329,20 +329,20 @@ class DashboardIntegrationTests {
         schedule(token, day, sunday.plusDays(1), "SCHEDULED");
 
         dashboard(token, sunday)
-            .andExpect(jsonPath("$.training.week.from").value("2026-11-02"))
-            .andExpect(jsonPath("$.training.week.scheduled").value(1))
-            .andExpect(jsonPath("$.training.week.completed").value(1));
+            .andExpect(jsonPath("$.data.training.week.from").value("2026-11-02"))
+            .andExpect(jsonPath("$.data.training.week.scheduled").value(1))
+            .andExpect(jsonPath("$.data.training.week.completed").value(1));
         dashboard(token, sunday.plusDays(1))
-            .andExpect(jsonPath("$.training.week.from").value("2026-11-09"))
-            .andExpect(jsonPath("$.training.week.scheduled").value(1))
-            .andExpect(jsonPath("$.training.week.completed").value(0));
+            .andExpect(jsonPath("$.data.training.week.from").value("2026-11-09"))
+            .andExpect(jsonPath("$.data.training.week.scheduled").value(1))
+            .andExpect(jsonPath("$.data.training.week.completed").value(0));
 
         // UTC+14 và UTC−11 luôn khác ngày: mặc định phải theo múi giờ của user, không theo máy chủ.
         for (String zone : List.of("Pacific/Kiritimati", "Pacific/Pago_Pago")) {
             jdbc.update("update users set timezone = ? where id = ?::uuid", zone, userId(token));
             dashboard(token, null)
-                .andExpect(jsonPath("$.timezone").value(zone))
-                .andExpect(jsonPath("$.date").value(LocalDate.now(ZoneId.of(zone)).toString()));
+                .andExpect(jsonPath("$.data.timezone").value(zone))
+                .andExpect(jsonPath("$.data.date").value(LocalDate.now(ZoneId.of(zone)).toString()));
         }
     }
 
@@ -360,12 +360,12 @@ class DashboardIntegrationTests {
         logWorkout(token, schedule(token, day, today(), "SCHEDULED"));
 
         dashboard(token, null)
-            .andExpect(jsonPath("$.nutrition.entryCount").value(3))
-            .andExpect(jsonPath("$.nutrition.totals.kcal").value(500.0))
-            .andExpect(jsonPath("$.nutrition.totals.proteinG").value(25.0))
-            .andExpect(jsonPath("$.training.today", hasSize(2)))
-            .andExpect(jsonPath("$.training.week.scheduled").value(2))
-            .andExpect(jsonPath("$.training.week.completed").value(2));
+            .andExpect(jsonPath("$.data.nutrition.entryCount").value(3))
+            .andExpect(jsonPath("$.data.nutrition.totals.kcal").value(500.0))
+            .andExpect(jsonPath("$.data.nutrition.totals.proteinG").value(25.0))
+            .andExpect(jsonPath("$.data.training.today", hasSize(2)))
+            .andExpect(jsonPath("$.data.training.week.scheduled").value(2))
+            .andExpect(jsonPath("$.data.training.week.completed").value(2));
     }
 
     @Test

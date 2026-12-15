@@ -294,7 +294,7 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
   Future<void> _handleApiError(ApiException e) async {
     if (e.code == 'WORKOUT_ALREADY_LOGGED') {
       _refreshLists();
-      final logId = e.data['workoutLogId'] as String?;
+      final logId = e.details['workoutLogId'] as String?;
       // Tập tự do: cùng clientRequestId = chính lần gửi trước đã lưu → coi là xong, mở log.
       if (_draft.isNewFree && logId != null) {
         await _saved(logId, message: 'Buổi tập đã được lưu trước đó');

@@ -225,12 +225,12 @@ class PasswordResetIntegrationTests {
         String ip = newIp();
         Account a = newAccount();
         reset(a.email, "12ab56", NEW_PASSWORD, ip).andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.fieldErrors.code").exists());
+            .andExpect(jsonPath("$.errors[?(@.field=='code')]").exists());
         reset(a.email, "123456", "matkhau", ip).andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.fieldErrors.newPassword").exists());
+            .andExpect(jsonPath("$.errors[?(@.field=='newPassword')]").exists());
         reset(a.email, "123456", "ê".repeat(37) + "1", ip).andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.fieldErrors.newPassword").exists());
-        forgot("", ip).andExpect(status().isBadRequest()).andExpect(jsonPath("$.fieldErrors.email").exists());
+            .andExpect(jsonPath("$.errors[?(@.field=='newPassword')]").exists());
+        forgot("", ip).andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors[?(@.field=='email')]").exists());
         verify(mailer, never()).send(anyString(), anyString(), any());
     }
 
@@ -255,8 +255,8 @@ class PasswordResetIntegrationTests {
                 .content("{\"email\":\"%s\",\"password\":\"%s\",\"fullName\":\"Test\"}".formatted(email, PASSWORD)))
             .andExpect(status().isCreated());
         String body = login(email, PASSWORD).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        return new Account(email, UUID.fromString(JsonPath.read(body, "$.user.id")),
-            JsonPath.read(body, "$.accessToken"), JsonPath.read(body, "$.refreshToken"));
+        return new Account(email, UUID.fromString(JsonPath.read(body, "$.data.user.id")),
+            JsonPath.read(body, "$.data.accessToken"), JsonPath.read(body, "$.data.refreshToken"));
     }
 
     private ResultActions login(String email, String password) throws Exception {

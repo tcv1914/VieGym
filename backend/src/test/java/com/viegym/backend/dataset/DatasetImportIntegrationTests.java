@@ -247,11 +247,11 @@ class DatasetImportIntegrationTests {
         mvc.perform(get("/api/v1/exercises").queryParam("keyword", "zqx hidden")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + access))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.totalItems").value(0));
+            .andExpect(jsonPath("$.data.totalElements").value(0));
         mvc.perform(get("/api/v1/exercises").queryParam("keyword", "hit dat")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + access))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.items[*].id").value(org.hamcrest.Matchers.hasItem(PUSH_UP.toString())));
+            .andExpect(jsonPath("$.data.content[*].id").value(org.hamcrest.Matchers.hasItem(PUSH_UP.toString())));
     }
 
     private Map<String, Object> bySlug(String slug) {
@@ -284,6 +284,6 @@ class DatasetImportIntegrationTests {
         String body = mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"%s\",\"password\":\"Matkhau123\"}".formatted(email)))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        return JsonPath.read(body, "$.accessToken");
+        return JsonPath.read(body, "$.data.accessToken");
     }
 }

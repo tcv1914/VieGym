@@ -64,15 +64,15 @@ class UserDayBoundaryIntegrationTests {
         String token = newUser();
         String workoutDay = workoutDay(token);
 
-        mealPlan(token).andExpect(status().isOk()).andExpect(jsonPath("$.date").value(day.toString()));
-        dashboard(token).andExpect(jsonPath("$.date").value(day.toString()));
-        weight(token, next).andExpect(status().isBadRequest()).andExpect(jsonPath("$.fieldErrors.logDate").exists());
+        mealPlan(token).andExpect(status().isOk()).andExpect(jsonPath("$.data.date").value(day.toString()));
+        dashboard(token).andExpect(jsonPath("$.data.date").value(day.toString()));
+        weight(token, next).andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors[?(@.field=='logDate')]").exists());
         weight(token, day).andExpect(status().isCreated());
         schedule(token, workoutDay, day).andExpect(status().isCreated());
 
         clock.set(midnight);
-        mealPlan(token).andExpect(jsonPath("$.date").value(next.toString()));
-        dashboard(token).andExpect(jsonPath("$.date").value(next.toString()));
+        mealPlan(token).andExpect(jsonPath("$.data.date").value(next.toString()));
+        dashboard(token).andExpect(jsonPath("$.data.date").value(next.toString()));
         weight(token, next).andExpect(status().isCreated());
         // Ngày `day` đã qua theo giờ VN dù UTC vẫn đang là `day`.
         schedule(token, workoutDay, day).andExpect(status().isBadRequest());
@@ -87,19 +87,19 @@ class UserDayBoundaryIntegrationTests {
         String body = mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"%s\",\"password\":\"Matkhau123\"}".formatted(email)))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        return JsonPath.read(body, "$.accessToken");
+        return JsonPath.read(body, "$.data.accessToken");
     }
 
     private String workoutDay(String token) throws Exception {
         String templates = mvc.perform(get("/api/v1/workout-programs").param("scope", "templates")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        String templateId = JsonPath.read(templates, "$.items[0].id");
+        String templateId = JsonPath.read(templates, "$.data.items[0].id");
         String program = mvc.perform(post("/api/v1/workout-programs").header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"templateId\":\"%s\",\"activate\":true}".formatted(templateId)))
             .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
-        return JsonPath.read(program, "$.days[0].id");
+        return JsonPath.read(program, "$.data.days[0].id");
     }
 
     private ResultActions mealPlan(String token) throws Exception {

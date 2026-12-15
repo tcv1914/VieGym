@@ -22,6 +22,9 @@ public class CatalogMuscleGroup {
     @Column(name = "name_en", nullable = false, length = 100)
     private String nameEn;
 
+    @Column(name = "is_active", nullable = false)
+    private boolean active;
+
     @Column(nullable = false, length = 12)
     private String region;
 
@@ -49,6 +52,10 @@ public class CatalogMuscleGroup {
 
     public String getRegion() {
         return region;
+    }
+
+    public boolean isActive() {
+        return active;
     }
 
     public short getSortOrder() {

@@ -42,36 +42,35 @@ ProgramDetail _program({
   List<ProgramDay>? days,
   bool template = false,
   double? weightKg,
-}) =>
-    ProgramDetail(
-      id: 'p1',
-      name: 'Giáo án A',
-      isTemplate: template,
-      isActive: false,
-      version: version,
-      days:
-          days ??
-          [
-            ProgramDay(
-              id: 'd1',
-              dayOrder: 1,
-              name: 'Buổi A',
-              exercises: [
-                ProgramExercise(
-                  id: 'we1',
-                  orderNo: 1,
-                  exerciseId: 'e1',
-                  exerciseName: 'Bài e1',
-                  exerciseActive: true,
-                  targetSets: 3,
-                  targetReps: 10,
-                  restSeconds: 90,
-                  targetWeightKg: weightKg,
-                ),
-              ],
+}) => ProgramDetail(
+  id: 'p1',
+  name: 'Giáo án A',
+  isTemplate: template,
+  isActive: false,
+  version: version,
+  days:
+      days ??
+      [
+        ProgramDay(
+          id: 'd1',
+          dayOrder: 1,
+          name: 'Buổi A',
+          exercises: [
+            ProgramExercise(
+              id: 'we1',
+              orderNo: 1,
+              exerciseId: 'e1',
+              exerciseName: 'Bài e1',
+              exerciseActive: true,
+              targetSets: 3,
+              targetReps: 10,
+              restSeconds: 90,
+              targetWeightKg: weightKg,
             ),
           ],
-    );
+        ),
+      ],
+);
 
 class _FakeProgramApi implements ProgramApi {
   _FakeProgramApi({this.template = false, this.weightKg});
@@ -118,7 +117,7 @@ class _FakeProgramApi implements ProgramApi {
   }
 }
 
-class _FakeExerciseApi implements ExerciseApi {
+class _FakeExerciseApi extends Fake implements ExerciseApi {
   @override
   Future<ExercisePage> search(
     ExerciseQuery query, {
@@ -130,14 +129,12 @@ class _FakeExerciseApi implements ExerciseApi {
         id: 'e1',
         name: 'Bài e1',
         muscleGroup: 'CHEST',
-        equipment: 'DUMBBELL',
         difficulty: 'BEGINNER',
       ),
       ExerciseSummary(
         id: 'e2',
         name: 'Bài e2',
         muscleGroup: 'BACK',
-        equipment: 'DUMBBELL',
         difficulty: 'BEGINNER',
       ),
     ],
@@ -148,9 +145,6 @@ class _FakeExerciseApi implements ExerciseApi {
 
   @override
   Future<ExerciseDetail> detail(String id) => throw UnimplementedError();
-
-  @override
-  Future<ExerciseFilters> filters() => throw UnimplementedError();
 }
 
 ScheduleItem _schedule(
@@ -224,7 +218,10 @@ void main() {
   group('Ngày lịch', () {
     test('Tuần bắt đầu thứ Hai; Chủ nhật thuộc tuần trước đó', () {
       expect(weekStart(DateTime(2026, 11, 2)), DateTime.utc(2026, 11, 2));
-      expect(weekStart(DateTime(2026, 11, 8, 23, 59)), DateTime.utc(2026, 11, 2));
+      expect(
+        weekStart(DateTime(2026, 11, 8, 23, 59)),
+        DateTime.utc(2026, 11, 2),
+      );
       expect(weekStart(DateTime(2026, 11, 9)), DateTime.utc(2026, 11, 9));
       // Tuần vắt qua năm.
       expect(weekStart(DateTime(2027, 1, 1)), DateTime.utc(2026, 12, 28));
@@ -239,30 +236,36 @@ void main() {
       expect(() => parseIsoDate('2026-3-9'), throwsFormatException);
     });
 
-    test('Nhóm lịch theo ngày, giữ thứ tự server; quá ngày chỉ là hiển thị', () {
-      final monday = DateTime.utc(2026, 11, 2);
-      final sunday = addDays(monday, 6);
-      final list = ScheduleList(
-        from: monday,
-        to: sunday,
-        items: [
-          _schedule('a', monday, time: '07:00'),
-          _schedule('b', monday, time: '18:00'),
-          _schedule('c', sunday),
-        ],
-      );
-      expect(list.on(monday).map((s) => s.id), ['a', 'b']);
-      expect(list.on(sunday).map((s) => s.id), ['c']);
-      expect(list.on(addDays(monday, 1)), isEmpty);
+    test(
+      'Nhóm lịch theo ngày, giữ thứ tự server; quá ngày chỉ là hiển thị',
+      () {
+        final monday = DateTime.utc(2026, 11, 2);
+        final sunday = addDays(monday, 6);
+        final list = ScheduleList(
+          from: monday,
+          to: sunday,
+          items: [
+            _schedule('a', monday, time: '07:00'),
+            _schedule('b', monday, time: '18:00'),
+            _schedule('c', sunday),
+          ],
+        );
+        expect(list.on(monday).map((s) => s.id), ['a', 'b']);
+        expect(list.on(sunday).map((s) => s.id), ['c']);
+        expect(list.on(addDays(monday, 1)), isEmpty);
 
-      final tuesday = addDays(monday, 1);
-      expect(list.items[0].isOverdue(tuesday), isTrue);
-      expect(
-        _schedule('x', monday, status: ScheduleStatus.cancelled)
-            .isOverdue(tuesday),
-        isFalse,
-      );
-    });
+        final tuesday = addDays(monday, 1);
+        expect(list.items[0].isOverdue(tuesday), isTrue);
+        expect(
+          _schedule(
+            'x',
+            monday,
+            status: ScheduleStatus.cancelled,
+          ).isOverdue(tuesday),
+          isFalse,
+        );
+      },
+    );
   });
 
   group('Bản nháp giáo án', () {
@@ -284,43 +287,55 @@ void main() {
       final errors = draft.validate();
       expect(errors['name'], 'Vui lòng nhập tên giáo án');
       expect(errors['days[0].name'], 'Vui lòng nhập tên buổi');
-      expect(errors['days[0].exercises[1].exerciseId'], 'Bài tập đã có trong buổi này');
+      expect(
+        errors['days[0].exercises[1].exerciseId'],
+        'Bài tập đã có trong buổi này',
+      );
       expect(errors['days[0].exercises[0].targetSets'], 'Số hiệp từ 1 đến 10');
       expect(errors['days[0].exercises[0].targetReps'], 'Số lần từ 1 đến 100');
-      expect(errors['days[0].exercises[0].restSeconds'], 'Thời gian nghỉ từ 0 đến 600 giây');
-      expect(errors['days[1].exercises'], 'Mỗi buổi có từ 1 đến 15 bài');
-      expect(errors['days[2].exercises[0].exerciseId'], contains('ngừng sử dụng'));
-    });
-
-    test('Body PUT giữ id buổi, version; thứ tự theo mảng, không gửi dayOrder', () {
-      final draft = ProgramDraft.fromDetail(
-        _program(
-          version: 4,
-          days: [
-            const ProgramDay(id: 'd1', dayOrder: 1, name: 'A', exercises: []),
-            const ProgramDay(id: 'd2', dayOrder: 2, name: 'B', exercises: []),
-          ],
-        ),
+      expect(
+        errors['days[0].exercises[0].restSeconds'],
+        'Thời gian nghỉ từ 0 đến 600 giây',
       );
-      draft.days[0].exercises.add(ex('e1')..sets = '4');
-      draft.days[1].exercises.add(ex('e2'));
-      draft.addDay().exercises.add(ex('e1'));
-      ProgramDraft.move(draft.days, 1, -1);
-
-      expect(draft.validate(), isEmpty);
-      final json = draft.toJson();
-      expect(json['version'], 4);
-      final days = json['days'] as List;
-      expect(days.map((d) => d['id']), ['d2', 'd1', null]);
-      expect(days.first.containsKey('dayOrder'), isFalse);
-      expect(days[1]['exercises'][0], {
-        'exerciseId': 'e1',
-        'targetSets': 4,
-        'targetReps': 10,
-        'restSeconds': 60,
-      });
-      expect(ProgramDraft().toJson().containsKey('version'), isFalse);
+      expect(errors['days[1].exercises'], 'Mỗi buổi có từ 1 đến 15 bài');
+      expect(
+        errors['days[2].exercises[0].exerciseId'],
+        contains('ngừng sử dụng'),
+      );
     });
+
+    test(
+      'Body PUT giữ id buổi, version; thứ tự theo mảng, không gửi dayOrder',
+      () {
+        final draft = ProgramDraft.fromDetail(
+          _program(
+            version: 4,
+            days: [
+              const ProgramDay(id: 'd1', dayOrder: 1, name: 'A', exercises: []),
+              const ProgramDay(id: 'd2', dayOrder: 2, name: 'B', exercises: []),
+            ],
+          ),
+        );
+        draft.days[0].exercises.add(ex('e1')..sets = '4');
+        draft.days[1].exercises.add(ex('e2'));
+        draft.addDay().exercises.add(ex('e1'));
+        ProgramDraft.move(draft.days, 1, -1);
+
+        expect(draft.validate(), isEmpty);
+        final json = draft.toJson();
+        expect(json['version'], 4);
+        final days = json['days'] as List;
+        expect(days.map((d) => d['id']), ['d2', 'd1', null]);
+        expect(days.first.containsKey('dayOrder'), isFalse);
+        expect(days[1]['exercises'][0], {
+          'exerciseId': 'e1',
+          'targetSets': 4,
+          'targetReps': 10,
+          'restSeconds': 60,
+        });
+        expect(ProgramDraft().toJson().containsKey('version'), isFalse);
+      },
+    );
 
     test('Tạ (kg) tùy chọn: trống thì bỏ khóa, nhận dấu phẩy, sai báo đúng đường dẫn', () {
       final draft = ProgramDraft.fromDetail(_program(weightKg: 22.5));
@@ -331,14 +346,22 @@ void main() {
       e.weight = '';
       expect(draft.validate(), isEmpty);
       expect(
-        (draft.toJson()['days'][0]['exercises'][0] as Map).containsKey('targetWeightKg'),
+        (draft.toJson()['days'][0]['exercises'][0] as Map).containsKey(
+          'targetWeightKg',
+        ),
         isFalse,
       );
-      expect(ProgramDraft.fromDetail(_program()).days[0].exercises[0].weight, '');
+      expect(
+        ProgramDraft.fromDetail(_program()).days[0].exercises[0].weight,
+        '',
+      );
 
       for (final bad in ['1000', '2,555', '-1', 'abc']) {
         e.weight = bad;
-        expect(draft.validate()['days[0].exercises[0].targetWeightKg'], '0–999,99, tối đa 2 số lẻ');
+        expect(
+          draft.validate()['days[0].exercises[0].targetWeightKg'],
+          '0–999,99, tối đa 2 số lẻ',
+        );
       }
       e.weight = '0';
       expect(draft.validate(), isEmpty);
@@ -347,12 +370,20 @@ void main() {
 
     test('Dòng kế hoạch có tạ khi giáo án đặt mức tạ', () {
       expect(planText(3, 10, 90), '3 hiệp × 10 lần · nghỉ 90 giây');
-      expect(planText(3, 10, 90, weightKg: 20), '3 hiệp × 10 lần · 20 kg · nghỉ 90 giây');
-      expect(planText(3, 10, 90, weightKg: 0), '3 hiệp × 10 lần · 0 kg · nghỉ 90 giây');
+      expect(
+        planText(3, 10, 90, weightKg: 20),
+        '3 hiệp × 10 lần · 20 kg · nghỉ 90 giây',
+      );
+      expect(
+        planText(3, 10, 90, weightKg: 0),
+        '3 hiệp × 10 lần · 0 kg · nghỉ 90 giây',
+      );
     });
 
     test('Đổi thứ tự: số liệu đi theo dòng (key ổn định)', () {
-      final day = DraftDay(exercises: [ex('e1')..reps = '5', ex('e2')..reps = '8']);
+      final day = DraftDay(
+        exercises: [ex('e1')..reps = '5', ex('e2')..reps = '8'],
+      );
       final keys = day.exercises.map((e) => e.key).toList();
       ProgramDraft.move(day.exercises, 0, 1);
       expect(day.exercises.map((e) => e.exerciseId), ['e2', 'e1']);
@@ -392,7 +423,9 @@ void main() {
           builder: (context) => Scaffold(
             body: TextButton(
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const ProgramDetailPage(id: 'p1')),
+                MaterialPageRoute(
+                  builder: (_) => const ProgramDetailPage(id: 'p1'),
+                ),
               ),
               child: const Text('mở chi tiết'),
             ),
@@ -439,7 +472,10 @@ void main() {
       await tester.pumpWidget(app(_FakeProgramApi(weightKg: 20)));
       await tester.tap(find.text('mở chi tiết'));
       await tester.pumpAndSettle();
-      expect(find.text('3 hiệp × 10 lần · 20 kg · nghỉ 90 giây'), findsOneWidget);
+      expect(
+        find.text('3 hiệp × 10 lần · 20 kg · nghỉ 90 giây'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('Giáo án mẫu không có nút xóa', (tester) async {
@@ -476,7 +512,9 @@ void main() {
       ),
     );
 
-    testWidgets('Chọn bài từ thư viện, chặn số sai, lưu đúng body', (tester) async {
+    testWidgets('Chọn bài từ thư viện, chặn số sai, lưu đúng body', (
+      tester,
+    ) async {
       final api = _FakeProgramApi();
       await tester.pumpWidget(app(api));
       await tester.tap(find.text('mở form'));
@@ -511,12 +549,19 @@ void main() {
       expect(body['name'], 'Của tôi');
       expect(body.containsKey('version'), isFalse);
       expect(body['days'][0]['exercises'], [
-        {'exerciseId': 'e2', 'targetSets': 4, 'targetReps': 10, 'restSeconds': 60},
+        {
+          'exerciseId': 'e2',
+          'targetSets': 4,
+          'targetReps': 10,
+          'restSeconds': 60,
+        },
       ]);
       expect(find.text('mở form'), findsOneWidget); // đã đóng form
     });
 
-    testWidgets('Ô "Tạ (kg)" tùy chọn: sai thì chặn, đúng thì gửi trong body', (tester) async {
+    testWidgets('Ô "Tạ (kg)" tùy chọn: sai thì chặn, đúng thì gửi trong body', (
+      tester,
+    ) async {
       final api = _FakeProgramApi();
       await tester.pumpWidget(app(api));
       await tester.tap(find.text('mở form'));
@@ -527,7 +572,9 @@ void main() {
       await tester.tap(find.byKey(const Key('pick-e1')));
       await tester.pumpAndSettle();
 
-      final weight = find.byKey(const Key('days[0].exercises[0].targetWeightKg'));
+      final weight = find.byKey(
+        const Key('days[0].exercises[0].targetWeightKg'),
+      );
       expect(weight, findsOneWidget);
       await tester.enterText(weight, '1000');
       await tester.tap(find.byKey(const Key('program-save')));
@@ -538,10 +585,15 @@ void main() {
       await tester.enterText(weight, '22,5');
       await tester.tap(find.byKey(const Key('program-save')));
       await tester.pumpAndSettle();
-      expect(api.created.single['days'][0]['exercises'][0]['targetWeightKg'], 22.5);
+      expect(
+        api.created.single['days'][0]['exercises'][0]['targetWeightKg'],
+        22.5,
+      );
     });
 
-    testWidgets('Lỗi trường từ server hiện đúng dòng, giữ bản nháp', (tester) async {
+    testWidgets('Lỗi trường từ server hiện đúng dòng, giữ bản nháp', (
+      tester,
+    ) async {
       final api = _FakeProgramApi()
         ..updateError = ApiException(
           'Có bài tập không còn sử dụng được, vui lòng thay bài khác',
@@ -560,12 +612,17 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(api.updated.single['version'], 0);
-      expect(find.text('Bài tập không tồn tại hoặc đã ngừng sử dụng'), findsWidgets);
+      expect(
+        find.text('Bài tập không tồn tại hoặc đã ngừng sử dụng'),
+        findsWidgets,
+      );
       expect(find.text('Buổi mới'), findsOneWidget);
       expect(find.text('Sửa giáo án'), findsOneWidget);
     });
 
-    testWidgets('409 VERSION_CONFLICT: hỏi tải bản mới, không tự ghi đè', (tester) async {
+    testWidgets('409 VERSION_CONFLICT: hỏi tải bản mới, không tự ghi đè', (
+      tester,
+    ) async {
       final api = _FakeProgramApi()
         ..updateError = ApiException(
           'Giáo án đã được sửa ở nơi khác. Hãy tải lại bản mới rồi sửa tiếp.',
@@ -611,7 +668,9 @@ void main() {
       child: MaterialApp(home: home),
     );
 
-    testWidgets('Tải đúng tuần, nhóm theo ngày, chuyển tuần trước/sau', (tester) async {
+    testWidgets('Tải đúng tuần, nhóm theo ngày, chuyển tuần trước/sau', (
+      tester,
+    ) async {
       final now = today();
       final monday = weekStart(now);
       final api = _FakeScheduleApi([
@@ -621,7 +680,9 @@ void main() {
       await tester.pumpWidget(app(api, const ScheduleWeekPage()));
       await tester.pumpAndSettle();
 
-      expect(api.ranges, ['${isoDate(monday)}..${isoDate(addDays(monday, 6))}']);
+      expect(api.ranges, [
+        '${isoDate(monday)}..${isoDate(addDays(monday, 6))}',
+      ]);
       final todaySection = find.byKey(Key('day-${isoDate(now)}'));
       // Ngày cuối tuần nằm ngoài màn hình test, ListView chưa dựng → cuộn tới trước.
       await tester.scrollUntilVisible(todaySection, 200);
@@ -646,7 +707,9 @@ void main() {
       expect(find.byKey(const Key('week-empty')), findsOneWidget);
     });
 
-    testWidgets('Hủy lịch có xác nhận; sau hủy không còn nút sửa', (tester) async {
+    testWidgets('Hủy lịch có xác nhận; sau hủy không còn nút sửa', (
+      tester,
+    ) async {
       final api = _FakeScheduleApi([_schedule('s1', addDays(today(), 1))]);
       await tester.pumpWidget(app(api, const ScheduleDetailPage(id: 's1')));
       await tester.pumpAndSettle();

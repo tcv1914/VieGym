@@ -51,18 +51,18 @@ class WeightLogIntegrationTests {
         LocalDate today = today();
         save(a, today, "69.8", null).andExpect(status().isCreated());
         save(a, today.minusDays(6), "70", null).andExpect(status().isCreated())
-            .andExpect(jsonPath("$.weightKg").value(70.0));
+            .andExpect(jsonPath("$.data.weightKg").value(70.0));
         save(a, today.minusDays(4), "69.5", "Sau khi ngủ dậy").andExpect(status().isCreated())
-            .andExpect(jsonPath("$.note").value("Sau khi ngủ dậy"));
+            .andExpect(jsonPath("$.data.note").value("Sau khi ngủ dậy"));
 
         list(a, null, null).andExpect(status().isOk())
-            .andExpect(jsonPath("$.items.length()").value(3))
-            .andExpect(jsonPath("$.items[0].logDate").value(today.minusDays(6).toString()))
-            .andExpect(jsonPath("$.items[0].weightKg").value(70.0))
-            .andExpect(jsonPath("$.items[1].weightKg").value(69.5))
-            .andExpect(jsonPath("$.items[2].logDate").value(today.toString()))
-            .andExpect(jsonPath("$.items[2].weightKg").value(69.8))
-            .andExpect(jsonPath("$.items[0].userId").doesNotExist());
+            .andExpect(jsonPath("$.data.items.length()").value(3))
+            .andExpect(jsonPath("$.data.items[0].logDate").value(today.minusDays(6).toString()))
+            .andExpect(jsonPath("$.data.items[0].weightKg").value(70.0))
+            .andExpect(jsonPath("$.data.items[1].weightKg").value(69.5))
+            .andExpect(jsonPath("$.data.items[2].logDate").value(today.toString()))
+            .andExpect(jsonPath("$.data.items[2].weightKg").value(69.8))
+            .andExpect(jsonPath("$.data.items[0].userId").doesNotExist());
     }
 
     // BR-WL01 — cùng ngày thì ghi đè (200, cùng id), kể cả ghi chú.
@@ -71,11 +71,11 @@ class WeightLogIntegrationTests {
         Account a = newAccount();
         LocalDate day = today().minusDays(2);
         String id = JsonPath.read(save(a, day, "65", "cũ").andExpect(status().isCreated())
-            .andReturn().getResponse().getContentAsString(), "$.id");
+            .andReturn().getResponse().getContentAsString(), "$.data.id");
         save(a, day, "64.6", null).andExpect(status().isOk())
-            .andExpect(jsonPath("$.id").value(id))
-            .andExpect(jsonPath("$.weightKg").value(64.6))
-            .andExpect(jsonPath("$.note").doesNotExist());
+            .andExpect(jsonPath("$.data.id").value(id))
+            .andExpect(jsonPath("$.data.weightKg").value(64.6))
+            .andExpect(jsonPath("$.data.note").doesNotExist());
         assertThat(jdbc.queryForObject("select count(*) from weight_logs where user_id = ?", Integer.class, a.id))
             .isEqualTo(1);
     }
@@ -107,16 +107,16 @@ class WeightLogIntegrationTests {
         Account a = newAccount();
         LocalDate today = today();
         save(a, today.plusDays(1), "65", null).andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.fieldErrors.logDate").exists());
+            .andExpect(jsonPath("$.errors[?(@.field=='logDate')]").exists());
         for (String weight : List.of("29.9", "300.1", "64.65", "0")) {
             save(a, today, weight, null).andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.fieldErrors.weightKg").exists());
+                .andExpect(jsonPath("$.errors[?(@.field=='weightKg')]").exists());
         }
         save(a, today, "65", "x".repeat(501)).andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.fieldErrors.note").exists());
+            .andExpect(jsonPath("$.errors[?(@.field=='note')]").exists());
         mvc.perform(post("/api/v1/weight-logs").header(HttpHeaders.AUTHORIZATION, "Bearer " + a.access)
                 .contentType(MediaType.APPLICATION_JSON).content("{\"weightKg\":65}"))
-            .andExpect(status().isBadRequest()).andExpect(jsonPath("$.fieldErrors.logDate").exists());
+            .andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors[?(@.field=='logDate')]").exists());
         save(a, today, "30", null).andExpect(status().isCreated());
         save(a, today.minusDays(1), "300", null).andExpect(status().isCreated());
     }
@@ -128,10 +128,10 @@ class WeightLogIntegrationTests {
         save(a, today.minusDays(89), "70", null).andExpect(status().isCreated());
         save(a, today.minusDays(90), "71", null).andExpect(status().isCreated());
 
-        list(a, null, null).andExpect(jsonPath("$.items.length()").value(1))
-            .andExpect(jsonPath("$.items[0].weightKg").value(70.0));
+        list(a, null, null).andExpect(jsonPath("$.data.items.length()").value(1))
+            .andExpect(jsonPath("$.data.items[0].weightKg").value(70.0));
         list(a, today.minusDays(365).toString(), today.toString()).andExpect(status().isOk())
-            .andExpect(jsonPath("$.items.length()").value(2));
+            .andExpect(jsonPath("$.data.items.length()").value(2));
         list(a, today.minusDays(366).toString(), today.toString()).andExpect(status().isBadRequest());
         list(a, today.toString(), today.minusDays(1).toString()).andExpect(status().isBadRequest());
         list(a, "2026-13-01", null).andExpect(status().isBadRequest());
@@ -142,9 +142,9 @@ class WeightLogIntegrationTests {
     void otherUsersLogsAreInvisible() throws Exception {
         Account a = newAccount();
         Account b = newAccount();
-        String id = JsonPath.read(save(a, today(), "65", null).andReturn().getResponse().getContentAsString(), "$.id");
+        String id = JsonPath.read(save(a, today(), "65", null).andReturn().getResponse().getContentAsString(), "$.data.id");
 
-        list(b, null, null).andExpect(jsonPath("$.items.length()").value(0));
+        list(b, null, null).andExpect(jsonPath("$.data.items.length()").value(0));
         mvc.perform(delete("/api/v1/weight-logs/" + id).header(HttpHeaders.AUTHORIZATION, "Bearer " + b.access))
             .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("NOT_FOUND"));
         // userId lạ trong body bị bỏ qua: vẫn ghi cho B.
@@ -152,19 +152,19 @@ class WeightLogIntegrationTests {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"userId\":\"%s\",\"logDate\":\"%s\",\"weightKg\":80}".formatted(a.id, today())))
             .andExpect(status().isCreated());
-        list(a, null, null).andExpect(jsonPath("$.items.length()").value(1))
-            .andExpect(jsonPath("$.items[0].weightKg").value(65.0));
+        list(a, null, null).andExpect(jsonPath("$.data.items.length()").value(1))
+            .andExpect(jsonPath("$.data.items[0].weightKg").value(65.0));
         mvc.perform(get("/api/v1/weight-logs")).andExpect(status().isUnauthorized());
     }
 
     @Test
     void deleteRemovesOwnLog() throws Exception {
         Account a = newAccount();
-        String id = JsonPath.read(save(a, today(), "65", null).andReturn().getResponse().getContentAsString(), "$.id");
+        String id = JsonPath.read(save(a, today(), "65", null).andReturn().getResponse().getContentAsString(), "$.data.id");
         deleteLog(a, id).andExpect(status().isNoContent());
         deleteLog(a, id).andExpect(status().isNotFound());
         deleteLog(a, "not-a-uuid").andExpect(status().isBadRequest());
-        list(a, null, null).andExpect(jsonPath("$.items.length()").value(0));
+        list(a, null, null).andExpect(jsonPath("$.data.items.length()").value(0));
     }
 
     // W02/W03 theo BR-H02: ghi/xóa cân nặng không đổi hồ sơ hay mục tiêu; dashboard thấy bản ghi mới nhất.
@@ -178,22 +178,22 @@ class WeightLogIntegrationTests {
                      "activityLevel":"MODERATE","goal":"GAIN_MUSCLE"}
                     """.formatted(today.minusYears(22))))
             .andExpect(status().isOk());
-        dashboard(a).andExpect(jsonPath("$.health.latestWeightLog").doesNotExist());
+        dashboard(a).andExpect(jsonPath("$.data.health.latestWeightLog").doesNotExist());
 
         String latestId = JsonPath.read(save(a, today, "63", null).andReturn().getResponse().getContentAsString(),
-            "$.id");
+            "$.data.id");
         // Sửa một ngày cũ sau đó: "mới nhất" vẫn theo ngày đo, không theo thời điểm ghi.
         save(a, today.minusDays(3), "64", null).andExpect(status().isCreated());
-        dashboard(a).andExpect(jsonPath("$.health.weightKg").value(65.0))
-            .andExpect(jsonPath("$.health.latestWeightLog.logDate").value(today.toString()))
-            .andExpect(jsonPath("$.health.latestWeightLog.weightKg").value(63.0));
+        dashboard(a).andExpect(jsonPath("$.data.health.weightKg").value(65.0))
+            .andExpect(jsonPath("$.data.health.latestWeightLog.logDate").value(today.toString()))
+            .andExpect(jsonPath("$.data.health.latestWeightLog.weightKg").value(63.0));
         mvc.perform(get("/api/v1/health-profile/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + a.access))
-            .andExpect(jsonPath("$.profile.weightKg").value(65.0))
-            .andExpect(jsonPath("$.targets.targetKcal").value(2791.6));
+            .andExpect(jsonPath("$.data.profile.weightKg").value(65.0))
+            .andExpect(jsonPath("$.data.targets.targetKcal").value(2791.6));
 
         deleteLog(a, latestId).andExpect(status().isNoContent());
-        dashboard(a).andExpect(jsonPath("$.health.latestWeightLog.weightKg").value(64.0))
-            .andExpect(jsonPath("$.health.weightKg").value(65.0));
+        dashboard(a).andExpect(jsonPath("$.data.health.latestWeightLog.weightKg").value(64.0))
+            .andExpect(jsonPath("$.data.health.weightKg").value(65.0));
     }
 
     private record Account(String email, UUID id, String access) {
@@ -211,7 +211,7 @@ class WeightLogIntegrationTests {
         String body = mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"%s\",\"password\":\"%s\"}".formatted(email, PASSWORD)))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        return new Account(email, UUID.fromString(JsonPath.read(body, "$.user.id")), JsonPath.read(body, "$.accessToken"));
+        return new Account(email, UUID.fromString(JsonPath.read(body, "$.data.user.id")), JsonPath.read(body, "$.data.accessToken"));
     }
 
     private ResultActions save(Account a, LocalDate date, String weight, String note) throws Exception {

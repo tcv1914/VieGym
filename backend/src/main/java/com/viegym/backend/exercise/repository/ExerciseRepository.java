@@ -17,8 +17,16 @@ public interface ExerciseRepository extends JpaRepository<Exercise, UUID>, JpaSp
     @Query("select e from Exercise e where e.id = :id")
     Optional<Exercise> findForUpdate(UUID id);
 
-    /** Trùng với UNIQUE lower(name) của V4; kiểm tra trước để trả lỗi theo trường. */
-    boolean existsByNameIgnoreCase(String name);
+    /** Admin kiểm tra trùng tên ở ứng dụng (V25 bỏ UNIQUE tên); bài đã xóa mềm không tính. */
+    @Query("select count(e) > 0 from Exercise e where lower(e.name) = lower(:name) and e.deletedAt is null")
+    boolean existsLiveByName(String name);
 
-    boolean existsByNameIgnoreCaseAndIdNot(String name, UUID id);
+    @Query("select count(e) > 0 from Exercise e where lower(e.name) = lower(:name) and e.deletedAt is null "
+        + "and e.id <> :id")
+    boolean existsLiveByNameAndIdNot(String name, UUID id);
+
+    /** UNIQUE slug tính cả bài đã xóa mềm. */
+    boolean existsBySlug(String slug);
+
+    boolean existsBySlugAndIdNot(String slug, UUID id);
 }

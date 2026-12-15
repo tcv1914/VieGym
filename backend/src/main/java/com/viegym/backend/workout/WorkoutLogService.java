@@ -278,7 +278,7 @@ public class WorkoutLogService {
             if (exercise == null) {
                 throw ApiException.validation(exercisePath(i), "Không tìm thấy bài tập");
             }
-            if (!exercise.isActive() && !allowInactive.contains(exercise.getId())) {
+            if (!exercise.isAvailable() && !allowInactive.contains(exercise.getId())) {
                 inactive.put(exercisePath(i), exercise.getName());
             }
         }

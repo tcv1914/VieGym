@@ -14,9 +14,11 @@ class WeightApi {
 
   Future<List<WeightLog>> list(DateTime from, DateTime to) async {
     final body = await _auth.authorizedRequest(
-        'GET', '$_path?from=${isoDate(from)}&to=${isoDate(to)}');
+      'GET',
+      '$_path?from=${isoDate(from)}&to=${isoDate(to)}',
+    );
     return [
-      for (final item in body!['items'] as List)
+      for (final item in (body!['content'] ?? body['items']) as List)
         WeightLog.fromJson(item as Map<String, dynamic>),
     ];
   }
@@ -25,16 +27,22 @@ class WeightApi {
     required DateTime logDate,
     required double weightKg,
     String? note,
-  }) async =>
-      WeightLog.fromJson((await _auth.authorizedRequest('POST', _path, body: {
+  }) async => WeightLog.fromJson(
+    (await _auth.authorizedRequest(
+      'POST',
+      _path,
+      body: {
         'logDate': isoDate(logDate),
         'weightKg': weightKg,
         if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
-      }))!);
+      },
+    ))!,
+  );
 
   Future<void> delete(String id) =>
       _auth.authorizedRequest('DELETE', '$_path/$id');
 }
 
-final weightApiProvider =
-    Provider<WeightApi>((ref) => WeightApi(ref.watch(authRepositoryProvider)));
+final weightApiProvider = Provider<WeightApi>(
+  (ref) => WeightApi(ref.watch(authRepositoryProvider)),
+);

@@ -6,7 +6,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.util.UUID;
 
-/** Danh mục giữ nguyên từ nguồn (docs/20 §3). Chỉ đọc; dữ liệu vào bằng seed V10. */
+/** Danh mục giữ nguyên từ nguồn (docs/20 §3). Dữ liệu vào bằng seed V10, importer, hoặc admin gõ tên nhóm mới. */
 @Entity
 @Table(name = "food_categories")
 public class FoodCategory {
@@ -23,6 +23,14 @@ public class FoodCategory {
     private short sortOrder;
 
     protected FoodCategory() {
+    }
+
+    /** Nhóm món admin tự thêm khi gõ tên chưa có (API_specs Admin Food: category là tên nhóm). */
+    public FoodCategory(String code, String name, short sortOrder) {
+        this.id = UUID.randomUUID();
+        this.code = code;
+        this.name = name;
+        this.sortOrder = sortOrder;
     }
 
     public UUID getId() {

@@ -7,6 +7,7 @@ import '../../ai/insight/application/insight_providers.dart';
 import '../../ai/insight/presentation/health_coach_card.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../auth/presentation/logout_button.dart';
+import '../../exercise/presentation/equipment_selection_page.dart';
 import '../../weight/presentation/weight_page.dart';
 import '../application/health_profile_controller.dart';
 import '../data/health_models.dart';
@@ -236,6 +237,22 @@ class HealthSummaryPage extends ConsumerWidget {
                   _Row('Vận động', p.activityLevel.label),
                   _Row('Mục tiêu', p.goal.label),
                 ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            GymCard(
+              padding: EdgeInsets.zero,
+              child: ListTile(
+                key: const Key('settings-equipment'),
+                leading: const Icon(Icons.handyman_outlined),
+                title: const Text('Thiết bị tập luyện'),
+                subtitle: const Text('Lọc bài tập theo dụng cụ bạn có'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<bool>(
+                    builder: (_) => const EquipmentSelectionPage(),
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 16),

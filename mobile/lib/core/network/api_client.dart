@@ -7,30 +7,50 @@ import 'package:http/http.dart' as http;
 
 import '../config/app_config.dart';
 
-/// Backend trả lỗi có mã (docs/05-api-contract.md §1.1).
+/// Backend trả lỗi có mã (API_specs.md §1.5–§1.6).
 class ApiException implements Exception {
   ApiException(
     this.message, {
     this.statusCode,
     this.code,
     this.fieldErrors = const {},
-    this.data = const {},
+    this.details = const {},
+    this.correlationId,
   });
 
-  factory ApiException.fromResponse(int statusCode, Object? body) {
+  factory ApiException.fromResponse(
+    int statusCode,
+    Object? body, {
+    String? correlationId,
+  }) {
     if (body is Map<String, dynamic>) {
-      final fields = body['fieldErrors'];
+      final errors = body['errors'];
+      final fields = <String, String>{};
+      if (errors is List) {
+        for (final e in errors) {
+          if (e is Map && e['field'] != null) {
+            fields.putIfAbsent(
+              e['field'].toString(),
+              () => (e['message'] ?? e['code'] ?? '').toString(),
+            );
+          }
+        }
+      }
+      final details = body['data'];
       return ApiException(
         body['message'] as String? ?? 'Lỗi máy chủ ($statusCode)',
         statusCode: statusCode,
         code: body['code'] as String?,
-        fieldErrors: fields is Map
-            ? fields.map((k, v) => MapEntry(k as String, v.toString()))
-            : const {},
-        data: body,
+        fieldErrors: fields,
+        details: details is Map<String, dynamic> ? details : const {},
+        correlationId: body['correlationId'] as String? ?? correlationId,
       );
     }
-    return ApiException('Backend trả mã $statusCode', statusCode: statusCode);
+    return ApiException(
+      'Backend trả mã $statusCode',
+      statusCode: statusCode,
+      correlationId: correlationId,
+    );
   }
 
   final String message;
@@ -38,8 +58,11 @@ class ApiException implements Exception {
   final String? code;
   final Map<String, String> fieldErrors;
 
-  /// Toàn bộ body lỗi, cho các trường riêng của từng API (vd. `workoutLogId`).
-  final Map<String, dynamic> data;
+  /// `data` của body lỗi, cho các trường riêng của từng API (vd. `workoutLogId`).
+  final Map<String, dynamic> details;
+
+  /// Mã truy vết (body hoặc header `X-Correlation-Id`).
+  final String? correlationId;
 
   @override
   String toString() => message;
@@ -69,15 +92,13 @@ class ApiClient {
     Object? body,
     String? accessToken,
     Duration timeout = apiTimeout,
-  }) async =>
-      await requestJson(
-            method,
-            path,
-            body: body,
-            accessToken: accessToken,
-            timeout: timeout,
-          )
-          as Map<String, dynamic>?;
+  }) async => await requestJson(
+    method,
+    path,
+    body: body,
+    accessToken: accessToken,
+    timeout: timeout,
+  ) as Map<String, dynamic>?;
 
   /// Như [request] nhưng không ép kiểu body: dùng cho endpoint trả mảng JSON trần.
   Future<Object?> requestJson(
@@ -114,9 +135,17 @@ class ApiClient {
     final text = utf8.decode(response.bodyBytes);
     final Object? json = text.isEmpty ? null : jsonDecode(text);
     if (response.statusCode >= 200 && response.statusCode < 300) {
+      // Envelope {success, message, data}: trả riêng `data`; 204/body rỗng → null.
+      if (json is Map<String, dynamic> && json['success'] is bool) {
+        return json['data'];
+      }
       return json;
     }
-    throw ApiException.fromResponse(response.statusCode, json);
+    throw ApiException.fromResponse(
+      response.statusCode,
+      json,
+      correlationId: response.headers['x-correlation-id'],
+    );
   }
 }
 

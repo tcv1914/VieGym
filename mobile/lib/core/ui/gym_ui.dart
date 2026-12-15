@@ -1,33 +1,45 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../theme/app_colors.dart';
+
 /// Bảng màu thống nhất theo phong cách thể thao – năng động cho toàn bộ ứng dụng VieGym.
+@Deprecated('Use AppColors (lib/core/theme/app_colors.dart)')
 abstract final class GymColors {
-  static const heroDark = Color(0xFF092C22);
-  static const heroMid = Color(0xFF0F5138);
-  static const heroLight = Color(0xFF157347);
-  static const vibrantGreen = Color(0xFF16A34A);
-  static const accentLime = Color(0xFFA3E635);
-  static const pageBg = Color(0xFFF3F7F4);
+  @Deprecated('Use AppColors.heroStart')
+  static const heroDark = AppColors.heroStart;
+  @Deprecated('Use AppColors.heroMid')
+  static const heroMid = AppColors.heroMid;
+  @Deprecated('Use AppColors.heroEnd')
+  static const heroLight = AppColors.heroEnd;
+  @Deprecated('Use AppColors.primary')
+  static const vibrantGreen = AppColors.primary;
+  @Deprecated('Use AppColors.primaryBorder')
+  static const accentLime = AppColors.primaryBorder;
+  @Deprecated('Use AppColors.backgroundPrimary')
+  static const pageBg = AppColors.backgroundPrimary;
 
-  static const flameOrange = Color(0xFFEA580C);
-  static const proteinBlue = Color(0xFF0284C7);
-  static const carbsAmber = Color(0xFFD97706);
-  static const fatRose = Color(0xFFE11D48);
-  static const bodyBlue = Color(0xFF2563EB);
-  static const tealAccent = Color(0xFF0D9488);
+  @Deprecated('Use AppColors.accentOrange')
+  static const flameOrange = AppColors.accentOrange;
+  @Deprecated('Use AppColors.nutritionProtein')
+  static const proteinBlue = AppColors.nutritionProtein;
+  @Deprecated('Use AppColors.nutritionCarbs')
+  static const carbsAmber = AppColors.nutritionCarbs;
+  @Deprecated('Use AppColors.nutritionFat')
+  static const fatRose = AppColors.nutritionFat;
+  @Deprecated('Use AppColors.accentBlue')
+  static const bodyBlue = AppColors.accentBlue;
+  @Deprecated('Use AppColors.accentCyan')
+  static const tealAccent = AppColors.accentCyan;
 
-  static const heroGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [heroDark, heroMid, heroLight],
-  );
+  @Deprecated('Use AppColors.heroGradient')
+  static const heroGradient = AppColors.heroGradient;
 
   static Color difficultyColor(String code) => switch (code) {
-    'BEGINNER' => vibrantGreen,
-    'INTERMEDIATE' => carbsAmber,
-    'ADVANCED' => fatRose,
-    _ => tealAccent,
+    'BEGINNER' => AppColors.success,
+    'INTERMEDIATE' => AppColors.warning,
+    'ADVANCED' => AppColors.error,
+    _ => AppColors.accentCyan,
   };
 }
 
@@ -50,7 +62,7 @@ class GymScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: isDark ? null : GymColors.pageBg,
+      backgroundColor: isDark ? null : AppColors.backgroundPrimary,
       appBar: appBar,
       body: body,
       floatingActionButton: floatingActionButton,
@@ -121,7 +133,7 @@ class GymAppBar extends StatelessWidget implements PreferredSizeWidget {
           fit: StackFit.expand,
           children: [
             const DecoratedBox(
-              decoration: BoxDecoration(gradient: GymColors.heroGradient),
+              decoration: BoxDecoration(gradient: AppColors.heroGradient),
             ),
             Positioned(
               top: -35,
@@ -131,7 +143,7 @@ class GymAppBar extends StatelessWidget implements PreferredSizeWidget {
                 height: 130,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: GymColors.accentLime.withValues(alpha: 0.10),
+                  color: AppColors.primaryBorder.withValues(alpha: 0.10),
                 ),
               ),
             ),
@@ -160,7 +172,7 @@ class GymAppBar extends StatelessWidget implements PreferredSizeWidget {
                     const Icon(
                       Icons.bolt_rounded,
                       size: 13,
-                      color: GymColors.accentLime,
+                      color: AppColors.primaryBorder,
                     ),
                     const SizedBox(width: 3),
                     Flexible(
@@ -192,12 +204,7 @@ class GymAppBar extends StatelessWidget implements PreferredSizeWidget {
                 ),
               ],
             ),
-      actions: actions == null
-          ? null
-          : [
-              ...actions!,
-              const SizedBox(width: 8),
-            ],
+      actions: actions == null ? null : [...actions!, const SizedBox(width: 8)],
       bottom: _combinedBottom,
     );
   }
@@ -205,7 +212,11 @@ class GymAppBar extends StatelessWidget implements PreferredSizeWidget {
 
 /// Một mục trong [GymSegmentBar].
 class GymSegment {
-  const GymSegment({required this.key, required this.label, required this.icon});
+  const GymSegment({
+    required this.key,
+    required this.label,
+    required this.icon,
+  });
 
   final Key key;
   final String label;
@@ -250,7 +261,7 @@ class GymSegmentBar extends StatelessWidget {
   }
 
   Widget _segment(GymSegment s, bool active, int index) {
-    final fg = active ? GymColors.heroDark : Colors.white;
+    final fg = active ? AppColors.heroStart : Colors.white;
     return Semantics(
       selected: active,
       button: true,
@@ -264,7 +275,7 @@ class GymSegmentBar extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(s.icon, size: 16, color: active ? GymColors.vibrantGreen : fg),
+              Icon(s.icon, size: 16, color: active ? AppColors.primary : fg),
               const SizedBox(width: 5),
               Flexible(
                 child: Text(
@@ -360,7 +371,7 @@ class GymSectionHeader extends StatelessWidget {
     super.key,
     required this.icon,
     required this.title,
-    this.accent = GymColors.vibrantGreen,
+    this.accent = AppColors.primary,
     this.trailing,
   });
 
@@ -386,10 +397,8 @@ class GymSectionHeader extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.2,
-            ),
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.2),
           ),
         ),
         ?trailing,
@@ -403,7 +412,7 @@ class GymPill extends StatelessWidget {
   const GymPill({
     super.key,
     required this.label,
-    this.color = GymColors.vibrantGreen,
+    this.color = AppColors.primary,
     this.icon,
   });
 
@@ -447,7 +456,7 @@ class GymStateView extends StatelessWidget {
     super.key,
     required this.icon,
     required this.message,
-    this.accent = GymColors.vibrantGreen,
+    this.accent = AppColors.primary,
     this.action,
   });
 
@@ -485,10 +494,7 @@ class GymStateView extends StatelessWidget {
                 height: 1.4,
               ),
             ),
-            if (action != null) ...[
-              const SizedBox(height: 14),
-              action!,
-            ],
+            if (action != null) ...[const SizedBox(height: 14), action!],
           ],
         ),
       ),
@@ -525,7 +531,7 @@ InputDecoration gymInputDecoration(
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: radius,
-      borderSide: const BorderSide(color: GymColors.vibrantGreen, width: 2),
+      borderSide: const BorderSide(color: AppColors.primary, width: 2),
     ),
     errorBorder: OutlineInputBorder(
       borderRadius: radius,

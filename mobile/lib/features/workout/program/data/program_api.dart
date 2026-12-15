@@ -17,7 +17,7 @@ class ProgramApi {
       'GET',
       '$_base?scope=${templates ? 'templates' : 'mine'}',
     ))!;
-    return (json['items'] as List)
+    return ((json['content'] ?? json['items']) as List)
         .map((e) => ProgramSummary.fromJson(e as Map<String, dynamic>))
         .toList();
   }

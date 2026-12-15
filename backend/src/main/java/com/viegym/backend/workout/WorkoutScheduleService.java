@@ -150,7 +150,7 @@ public class WorkoutScheduleService {
         Map<String, String> inactive = new LinkedHashMap<>();
         List<WorkoutExercise> exercises = day.getExercises();
         for (int j = 0; j < exercises.size(); j++) {
-            if (!exercises.get(j).getExercise().isActive()) {
+            if (!exercises.get(j).getExercise().isAvailable()) {
                 inactive.put("exercises[" + j + "].exerciseId", exercises.get(j).getExercise().getName());
             }
         }

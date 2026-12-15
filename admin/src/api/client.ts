@@ -5,7 +5,10 @@
 export interface ApiErrorBody {
   code?: string;
   message?: string;
-  fieldErrors?: Record<string, string>;
+  /** Chi tiết riêng của từng lỗi (vd. currentRevision, workoutLogId). */
+  data?: Record<string, unknown> | null;
+  errors?: { field?: string; code?: string; message?: string }[];
+  correlationId?: string;
   [key: string]: unknown;
 }
 
@@ -13,13 +16,21 @@ export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
   readonly fieldErrors: Record<string, string>;
+  readonly details: Record<string, unknown>;
+  readonly correlationId: string | undefined;
   readonly body: ApiErrorBody;
 
-  constructor(status: number, body: ApiErrorBody) {
+  constructor(status: number, body: ApiErrorBody, headerCorrelationId?: string | null) {
     super(body.message ?? `Lỗi ${status}`);
     this.status = status;
     this.code = body.code ?? 'UNKNOWN';
-    this.fieldErrors = body.fieldErrors ?? {};
+    const fields: Record<string, string> = {};
+    for (const e of body.errors ?? []) {
+      if (e.field && !(e.field in fields)) fields[e.field] = e.message ?? e.code ?? '';
+    }
+    this.fieldErrors = fields;
+    this.details = body.data && typeof body.data === 'object' ? body.data : {};
+    this.correlationId = body.correlationId ?? headerCorrelationId ?? undefined;
     this.body = body;
   }
 }
@@ -171,7 +182,11 @@ export class ApiClient {
     }
     if (!response.ok) {
       const errorBody = (json && typeof json === 'object' ? json : {}) as ApiErrorBody;
-      throw new ApiError(response.status, errorBody);
+      throw new ApiError(response.status, errorBody, response.headers?.get('X-Correlation-Id'));
+    }
+    // Envelope {success, message, data}: trả riêng `data`.
+    if (json && typeof json === 'object' && typeof (json as { success?: unknown }).success === 'boolean') {
+      return (json as { data: T }).data;
     }
     return json as T;
   }

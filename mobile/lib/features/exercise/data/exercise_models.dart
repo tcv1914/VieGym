@@ -1,91 +1,69 @@
-/// Mã danh mục là chuỗi từ backend (docs/05 §5); nhãn lấy từ GET /exercise-filters
-/// để app không giữ một bộ danh mục thứ hai.
-class FilterOption {
-  const FilterOption(this.code, this.name);
-
-  factory FilterOption.fromJson(Map<String, dynamic> json) =>
-      FilterOption(json['code'] as String, json['name'] as String);
-
-  final String code;
-  final String name;
-}
-
-class ExerciseFilters {
-  const ExerciseFilters({
-    required this.muscleGroups,
-    required this.equipment,
-    required this.difficulties,
-  });
-
-  factory ExerciseFilters.fromJson(Map<String, dynamic> json) {
-    List<FilterOption> options(String key) => (json[key] as List)
-        .map((e) => FilterOption.fromJson(e as Map<String, dynamic>))
-        .toList();
-    return ExerciseFilters(
-      muscleGroups: options('muscleGroups'),
-      equipment: options('equipment'),
-      difficulties: options('difficulties'),
-    );
-  }
-
-  final List<FilterOption> muscleGroups;
-  final List<FilterOption> equipment;
-  final List<FilterOption> difficulties;
-
-  static String _label(List<FilterOption> options, String code) =>
-      options.where((o) => o.code == code).firstOrNull?.name ?? code;
-
-  String muscleGroupLabel(String code) => _label(muscleGroups, code);
-  String equipmentLabel(String code) => _label(equipment, code);
-  String difficultyLabel(String code) => _label(difficulties, code);
-}
+/// Shape bài tập theo contract docs/50 §4. ID là chuỗi UUID.
+///
+/// `equipment` của item là MẢNG `{id, code, name, required}`; enum chuỗi cũ nằm ở
+/// `legacyEquipment` (deprecated). Parser vẫn nhận shape cũ để không vỡ khi backend
+/// chưa chuyển xong.
+library;
 
 /// Điều kiện tìm hiện tại. So sánh theo giá trị để biết truy vấn có thực sự đổi.
 class ExerciseQuery {
   const ExerciseQuery({
     this.keyword = '',
-    this.muscleGroup,
-    this.equipment,
+    this.muscleGroupId,
+    this.equipmentId,
     this.difficulty,
+    this.compatibleOnly = false,
   });
 
   final String keyword;
-  final String? muscleGroup;
-  final String? equipment;
+  final String? muscleGroupId;
+  final String? equipmentId;
   final String? difficulty;
 
+  /// "Phù hợp thiết bị của tôi" → `compatibleWithMyEquipment=true`.
+  final bool compatibleOnly;
+
+  /// Số điều kiện trong bộ lọc (không tính từ khóa và công tắc thiết bị).
   int get filterCount =>
-      [muscleGroup, equipment, difficulty].where((v) => v != null).length;
+      [muscleGroupId, equipmentId, difficulty].where((v) => v != null).length;
 
-  bool get isEmpty => keyword.trim().isEmpty && filterCount == 0;
+  bool get isEmpty =>
+      keyword.trim().isEmpty && filterCount == 0 && !compatibleOnly;
 
-  ExerciseQuery withKeyword(String value) => ExerciseQuery(
-    keyword: value,
-    muscleGroup: muscleGroup,
-    equipment: equipment,
-    difficulty: difficulty,
-  );
+  ExerciseQuery copyWith({String? keyword, bool? compatibleOnly}) =>
+      ExerciseQuery(
+        keyword: keyword ?? this.keyword,
+        muscleGroupId: muscleGroupId,
+        equipmentId: equipmentId,
+        difficulty: difficulty,
+        compatibleOnly: compatibleOnly ?? this.compatibleOnly,
+      );
 
+  ExerciseQuery withKeyword(String value) => copyWith(keyword: value);
+
+  /// Đặt lại cả ba bộ lọc (null = bỏ điều kiện đó).
   ExerciseQuery withFilters({
-    String? muscleGroup,
-    String? equipment,
+    String? muscleGroupId,
+    String? equipmentId,
     String? difficulty,
   }) => ExerciseQuery(
     keyword: keyword,
-    muscleGroup: muscleGroup,
-    equipment: equipment,
+    muscleGroupId: muscleGroupId,
+    equipmentId: equipmentId,
     difficulty: difficulty,
+    compatibleOnly: compatibleOnly,
   );
 
-  /// Bỏ tham số trống; backend tự chuẩn hóa keyword (trim, bỏ dấu).
+  /// Bỏ tham số trống; backend tự chuẩn hóa từ khóa (trim, bỏ dấu, tên EN + VI).
   Map<String, String> toQueryParameters({
     required int page,
     required int size,
   }) => {
-    if (keyword.trim().isNotEmpty) 'keyword': keyword.trim(),
-    'muscleGroup': ?muscleGroup,
-    'equipment': ?equipment,
+    if (keyword.trim().isNotEmpty) 'q': keyword.trim(),
+    'muscleGroupId': ?muscleGroupId,
+    'equipmentId': ?equipmentId,
     'difficulty': ?difficulty,
+    if (compatibleOnly) 'compatibleWithMyEquipment': 'true',
     'page': '$page',
     'size': '$size',
   };
@@ -94,41 +72,168 @@ class ExerciseQuery {
   bool operator ==(Object other) =>
       other is ExerciseQuery &&
       other.keyword.trim() == keyword.trim() &&
-      other.muscleGroup == muscleGroup &&
-      other.equipment == equipment &&
-      other.difficulty == difficulty;
+      other.muscleGroupId == muscleGroupId &&
+      other.equipmentId == equipmentId &&
+      other.difficulty == difficulty &&
+      other.compatibleOnly == compatibleOnly;
 
   @override
-  int get hashCode =>
-      Object.hash(keyword.trim(), muscleGroup, equipment, difficulty);
+  int get hashCode => Object.hash(
+    keyword.trim(),
+    muscleGroupId,
+    equipmentId,
+    difficulty,
+    compatibleOnly,
+  );
+}
+
+/// Nhóm cơ gắn với bài: `{id, code, name, role?}`; role `PRIMARY` / `SECONDARY`.
+class ExerciseMuscle {
+  const ExerciseMuscle({
+    required this.id,
+    required this.code,
+    required this.name,
+    this.role = 'PRIMARY',
+  });
+
+  factory ExerciseMuscle.fromJson(Map<String, dynamic> json) => ExerciseMuscle(
+    id: json['id'] as String? ?? '',
+    code: json['code'] as String,
+    name: json['name'] as String? ?? json['code'] as String,
+    role: json['role'] as String? ?? 'PRIMARY',
+  );
+
+  final String id;
+  final String code;
+  final String name;
+  final String role;
+
+  bool get isPrimary => role != 'SECONDARY';
+}
+
+/// Thiết bị của bài: `{id, code, name, required}`.
+class ExerciseEquipment {
+  const ExerciseEquipment({
+    required this.id,
+    required this.code,
+    required this.name,
+    this.required = true,
+  });
+
+  factory ExerciseEquipment.fromJson(Map<String, dynamic> json) =>
+      ExerciseEquipment(
+        id: json['id'] as String? ?? '',
+        code: json['code'] as String,
+        name: json['name'] as String? ?? json['code'] as String,
+        required: json['required'] as bool? ?? true,
+      );
+
+  final String id;
+  final String code;
+  final String name;
+  final bool required;
+}
+
+List<T> _list<T>(Object? raw, T Function(Map<String, dynamic>) parse) =>
+    raw is List
+    ? raw.whereType<Map<String, dynamic>>().map(parse).toList()
+    : <T>[];
+
+/// Mảng chuỗi (JSONB) hoặc chuỗi cũ mỗi dòng một mục.
+List<String> _textList(Object? raw) {
+  if (raw is List) {
+    return raw
+        .map((e) => e.toString().trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+  }
+  if (raw is String) {
+    return raw
+        .split('\n')
+        .map((line) => line.trim())
+        .where((line) => line.isNotEmpty)
+        .toList();
+  }
+  return const [];
 }
 
 class ExerciseSummary {
   const ExerciseSummary({
     required this.id,
     required this.name,
-    required this.muscleGroup,
-    required this.equipment,
     required this.difficulty,
+    this.nameVi,
+    this.slug,
+    this.movementPattern,
+    this.primaryMuscleGroups = const [],
+    this.equipment = const [],
+    this.favorite = false,
+    this.muscleGroup,
+    this.legacyEquipment,
     this.thumbnailUrl,
   });
 
-  factory ExerciseSummary.fromJson(Map<String, dynamic> json) =>
-      ExerciseSummary(
-        id: json['id'] as String,
-        name: json['name'] as String,
-        muscleGroup: json['muscleGroup'] as String,
-        equipment: json['equipment'] as String,
-        difficulty: json['difficulty'] as String,
-        thumbnailUrl: json['thumbnailUrl'] as String?,
-      );
+  factory ExerciseSummary.fromJson(Map<String, dynamic> json) {
+    final rawEquipment = json['equipment'];
+    var primary = _list(json['primaryMuscleGroups'], ExerciseMuscle.fromJson);
+    if (primary.isEmpty && json['muscleGroups'] is List) {
+      primary = _list(
+        json['muscleGroups'],
+        ExerciseMuscle.fromJson,
+      ).where((m) => m.isPrimary).toList();
+    }
+    return ExerciseSummary(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      nameVi: json['nameVi'] as String?,
+      slug: json['slug'] as String?,
+      difficulty: json['difficulty'] as String? ?? '',
+      movementPattern: json['movementPattern'] as String?,
+      primaryMuscleGroups: primary,
+      equipment: _list(rawEquipment, ExerciseEquipment.fromJson),
+      favorite: json['favorite'] as bool? ?? false,
+      muscleGroup: json['muscleGroup'] as String?,
+      legacyEquipment:
+          json['legacyEquipment'] as String? ??
+          (rawEquipment is String ? rawEquipment : null),
+      thumbnailUrl: json['thumbnailUrl'] as String?,
+    );
+  }
 
   final String id;
+
+  /// Tên tiếng Anh (chuẩn của bộ dữ liệu), hiển thị nổi bật.
   final String name;
-  final String muscleGroup;
-  final String equipment;
+  final String? nameVi;
+  final String? slug;
   final String difficulty;
+  final String? movementPattern;
+  final List<ExerciseMuscle> primaryMuscleGroups;
+  final List<ExerciseEquipment> equipment;
+  final bool favorite;
+
+  /// Deprecated (enum cũ), chỉ để tương thích.
+  final String? muscleGroup;
+  final String? legacyEquipment;
   final String? thumbnailUrl;
+
+  List<ExerciseEquipment> get requiredEquipment =>
+      equipment.where((e) => e.required).toList();
+
+  ExerciseSummary copyWith({bool? favorite}) => ExerciseSummary(
+    id: id,
+    name: name,
+    nameVi: nameVi,
+    slug: slug,
+    difficulty: difficulty,
+    movementPattern: movementPattern,
+    primaryMuscleGroups: primaryMuscleGroups,
+    equipment: equipment,
+    favorite: favorite ?? this.favorite,
+    muscleGroup: muscleGroup,
+    legacyEquipment: legacyEquipment,
+    thumbnailUrl: thumbnailUrl,
+  );
 }
 
 class ExercisePage {
@@ -140,12 +245,12 @@ class ExercisePage {
   });
 
   factory ExercisePage.fromJson(Map<String, dynamic> json) => ExercisePage(
-    items: (json['items'] as List)
+    items: (json['content'] as List)
         .map((e) => ExerciseSummary.fromJson(e as Map<String, dynamic>))
         .toList(),
-    page: json['page'] as int,
-    totalItems: json['totalItems'] as int,
-    hasNext: json['hasNext'] as bool,
+    page: json['page'] as int? ?? 0,
+    totalItems: json['totalElements'] as int? ?? 0,
+    hasNext: json['hasNext'] as bool? ?? false,
   );
 
   final List<ExerciseSummary> items;
@@ -157,42 +262,55 @@ class ExercisePage {
 class ExerciseDetail {
   const ExerciseDetail({
     required this.summary,
-    required this.steps,
-    required this.commonMistakes,
-    this.mediaType,
-    this.mediaUrl,
+    this.description,
+    this.steps = const [],
+    this.commonMistakes = const [],
+    this.safetyNotes = const [],
+    this.muscleGroups = const [],
     this.contentSource,
-    this.mediaLicense,
   });
 
-  factory ExerciseDetail.fromJson(Map<String, dynamic> json) => ExerciseDetail(
-    summary: ExerciseSummary.fromJson(json),
-    steps: _lines(json['instructions'] as String),
-    commonMistakes: _lines(json['commonMistakes'] as String? ?? ''),
-    mediaType: json['mediaType'] as String?,
-    mediaUrl: json['mediaUrl'] as String?,
-    contentSource: json['contentSource'] as String?,
-    mediaLicense: json['mediaLicense'] as String?,
-  );
+  factory ExerciseDetail.fromJson(Map<String, dynamic> json) {
+    final description = (json['description'] as String?)?.trim();
+    return ExerciseDetail(
+      summary: ExerciseSummary.fromJson(json),
+      description: description == null || description.isEmpty
+          ? null
+          : description,
+      steps: _textList(json['instructionSteps'] ?? json['instructions']),
+      commonMistakes: _textList(json['commonMistakes']),
+      safetyNotes: _textList(json['safetyNotes']),
+      muscleGroups: _list(json['muscleGroups'], ExerciseMuscle.fromJson),
+      contentSource: json['contentSource'] as String?,
+    );
+  }
 
   final ExerciseSummary summary;
+  final String? description;
   final List<String> steps;
   final List<String> commonMistakes;
+  final List<String> safetyNotes;
 
-  /// IMAGE / GIF / VIDEO; ngày 6 mới hiển thị IMAGE và GIF.
-  final String? mediaType;
-  final String? mediaUrl;
+  /// Mọi nhóm cơ kèm role; rỗng thì dùng [ExerciseSummary.primaryMuscleGroups].
+  final List<ExerciseMuscle> muscleGroups;
   final String? contentSource;
-  final String? mediaLicense;
 
-  bool get hasImageMedia =>
-      (mediaType == 'GIF' || mediaType == 'IMAGE') &&
-      (mediaUrl?.isNotEmpty ?? false);
+  List<ExerciseMuscle> get allMuscles =>
+      muscleGroups.isNotEmpty ? muscleGroups : summary.primaryMuscleGroups;
 
-  /// Backend lưu mỗi bước/lỗi một dòng.
-  static List<String> _lines(String text) => text
-      .split('\n')
-      .map((line) => line.trim())
-      .where((line) => line.isNotEmpty)
-      .toList();
+  List<ExerciseMuscle> get primaryMuscles =>
+      allMuscles.where((m) => m.isPrimary).toList();
+
+  List<ExerciseMuscle> get secondaryMuscles =>
+      allMuscles.where((m) => !m.isPrimary).toList();
+
+  ExerciseDetail copyWith({bool? favorite}) => ExerciseDetail(
+    summary: summary.copyWith(favorite: favorite),
+    description: description,
+    steps: steps,
+    commonMistakes: commonMistakes,
+    safetyNotes: safetyNotes,
+    muscleGroups: muscleGroups,
+    contentSource: contentSource,
+  );
 }

@@ -166,7 +166,7 @@ class AiInsightIntegrationTests {
         String body = mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"%s\",\"password\":\"%s\"}".formatted(email, PASSWORD)))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        return JsonPath.read(body, "$.accessToken");
+        return JsonPath.read(body, "$.data.accessToken");
     }
 
     private String userWithProfile() throws Exception {
@@ -220,7 +220,7 @@ class AiInsightIntegrationTests {
     }
 
     private String userId(String token) throws Exception {
-        return JsonPath.read(body(call(get("/api/v1/users/me"), token, null).andExpect(status().isOk())), "$.id");
+        return JsonPath.read(body(call(get("/api/v1/users/me"), token, null).andExpect(status().isOk())), "$.data.id");
     }
 
     // ---------- hồ sơ ----------
@@ -247,13 +247,13 @@ class AiInsightIntegrationTests {
     void trainingWithoutPlanCanSuggestAndDoesNotCallAi() throws Exception {
         String token = userWithProfile();
         call(get(TRAINING), token, null).andExpect(status().isOk())
-            .andExpect(jsonPath("$.domain").value("TRAINING"))
-            .andExpect(jsonPath("$.hasActivePlan").value(false))
-            .andExpect(jsonPath("$.evaluation").isEmpty())
-            .andExpect(jsonPath("$.evaluationError").isEmpty())
-            .andExpect(jsonPath("$.canSuggest").value(true))
-            .andExpect(jsonPath("$.refreshesLeft").value(0))
-            .andExpect(jsonPath("$.suggestionsLeft").value(3));
+            .andExpect(jsonPath("$.data.domain").value("TRAINING"))
+            .andExpect(jsonPath("$.data.hasActivePlan").value(false))
+            .andExpect(jsonPath("$.data.evaluation").isEmpty())
+            .andExpect(jsonPath("$.data.evaluationError").isEmpty())
+            .andExpect(jsonPath("$.data.canSuggest").value(true))
+            .andExpect(jsonPath("$.data.refreshesLeft").value(0))
+            .andExpect(jsonPath("$.data.suggestionsLeft").value(3));
         assertThat(ai.generateCalls).isEmpty();
     }
 
@@ -276,18 +276,18 @@ class AiInsightIntegrationTests {
         activateTemplate(token);
         addLunchEntry(token);
         call(get(TRAINING), token, null).andExpect(status().isOk())
-            .andExpect(jsonPath("$.hasActivePlan").value(true))
-            .andExpect(jsonPath("$.canSuggest").value(false))
-            .andExpect(jsonPath("$.evaluation").isEmpty())
-            .andExpect(jsonPath("$.evaluationError").isEmpty())
-            .andExpect(jsonPath("$.refreshesLeft").value(0))
-            .andExpect(jsonPath("$.reminders[?(@.type == 'NO_SCHEDULE_NEXT_WEEK')]").exists());
+            .andExpect(jsonPath("$.data.hasActivePlan").value(true))
+            .andExpect(jsonPath("$.data.canSuggest").value(false))
+            .andExpect(jsonPath("$.data.evaluation").isEmpty())
+            .andExpect(jsonPath("$.data.evaluationError").isEmpty())
+            .andExpect(jsonPath("$.data.refreshesLeft").value(0))
+            .andExpect(jsonPath("$.data.reminders[?(@.type == 'NO_SCHEDULE_NEXT_WEEK')]").exists());
         call(get(NUTRITION), token, null).andExpect(status().isOk())
-            .andExpect(jsonPath("$.hasActivePlan").value(true))
-            .andExpect(jsonPath("$.evaluation").isEmpty())
-            .andExpect(jsonPath("$.evaluationError").isEmpty())
-            .andExpect(jsonPath("$.refreshesLeft").value(0))
-            .andExpect(jsonPath("$.reminders[?(@.type == 'PROTEIN_LOW' || @.type == 'KCAL_LOW')]").exists());
+            .andExpect(jsonPath("$.data.hasActivePlan").value(true))
+            .andExpect(jsonPath("$.data.evaluation").isEmpty())
+            .andExpect(jsonPath("$.data.evaluationError").isEmpty())
+            .andExpect(jsonPath("$.data.refreshesLeft").value(0))
+            .andExpect(jsonPath("$.data.reminders[?(@.type == 'PROTEIN_LOW' || @.type == 'KCAL_LOW')]").exists());
         call(post(TRAINING + "/refresh"), token, null).andExpect(status().is4xxClientError());
         call(post(NUTRITION + "/refresh"), token, null).andExpect(status().is4xxClientError());
         assertThat(ai.generateCalls).isEmpty();
@@ -297,14 +297,14 @@ class AiInsightIntegrationTests {
     void healthWithoutDataDoesNotCallAi() throws Exception {
         String token = userWithProfile();
         call(get(HEALTH), token, null).andExpect(status().isOk())
-            .andExpect(jsonPath("$.domain").value("HEALTH"))
-            .andExpect(jsonPath("$.hasActivePlan").value(false))
-            .andExpect(jsonPath("$.evaluation").isEmpty())
-            .andExpect(jsonPath("$.evaluationError").isEmpty())
-            .andExpect(jsonPath("$.reminders.length()").value(0))
-            .andExpect(jsonPath("$.canSuggest").value(false))
-            .andExpect(jsonPath("$.suggestionsLeft").value(0))
-            .andExpect(jsonPath("$.refreshesLeft").value(2));
+            .andExpect(jsonPath("$.data.domain").value("HEALTH"))
+            .andExpect(jsonPath("$.data.hasActivePlan").value(false))
+            .andExpect(jsonPath("$.data.evaluation").isEmpty())
+            .andExpect(jsonPath("$.data.evaluationError").isEmpty())
+            .andExpect(jsonPath("$.data.reminders.length()").value(0))
+            .andExpect(jsonPath("$.data.canSuggest").value(false))
+            .andExpect(jsonPath("$.data.suggestionsLeft").value(0))
+            .andExpect(jsonPath("$.data.refreshesLeft").value(2));
         assertThat(ai.generateCalls).isEmpty();
     }
 
@@ -320,12 +320,12 @@ class AiInsightIntegrationTests {
             join meal_plans p on p.id = e.meal_plan_id where p.user_id = ?::uuid limit 1)
             """, userId(token));
         String first = body(call(get(HEALTH), token, null).andExpect(status().isOk())
-            .andExpect(jsonPath("$.domain").value("HEALTH"))
-            .andExpect(jsonPath("$.hasActivePlan").value(true))
-            .andExpect(jsonPath("$.evaluation.summary").value("Bạn tập khá đều, **giữ vững**."))
-            .andExpect(jsonPath("$.evaluation.points.length()").value(3))
-            .andExpect(jsonPath("$.evaluationError").isEmpty())
-            .andExpect(jsonPath("$.refreshesLeft").value(2)));
+            .andExpect(jsonPath("$.data.domain").value("HEALTH"))
+            .andExpect(jsonPath("$.data.hasActivePlan").value(true))
+            .andExpect(jsonPath("$.data.evaluation.summary").value("Bạn tập khá đều, **giữ vững**."))
+            .andExpect(jsonPath("$.data.evaluation.points.length()").value(3))
+            .andExpect(jsonPath("$.data.evaluationError").isEmpty())
+            .andExpect(jsonPath("$.data.refreshesLeft").value(2)));
         assertThat(ai.generateCalls).hasSize(1);
         JsonNode sent = ctx(ai.generateCalls.get(0));
         assertThat(sent.toString()).doesNotContain("@example.com");
@@ -341,8 +341,8 @@ class AiInsightIntegrationTests {
 
         String second = body(call(get(HEALTH), token, null).andExpect(status().isOk()));
         assertThat(ai.generateCalls).hasSize(1);
-        assertThat((String) JsonPath.read(second, "$.evaluation.generatedAt"))
-            .isEqualTo(JsonPath.read(first, "$.evaluation.generatedAt"));
+        assertThat((String) JsonPath.read(second, "$.data.evaluation.generatedAt"))
+            .isEqualTo(JsonPath.read(first, "$.data.evaluation.generatedAt"));
     }
 
     @Test
@@ -350,7 +350,7 @@ class AiInsightIntegrationTests {
         String token = userWithProfile();
         addWeight(token, today(), "65.0");
         call(get(HEALTH), token, null).andExpect(status().isOk())
-            .andExpect(jsonPath("$.evaluation.summary").exists());
+            .andExpect(jsonPath("$.data.evaluation.summary").exists());
         assertThat(ai.generateCalls).hasSize(1);
     }
 
@@ -358,15 +358,15 @@ class AiInsightIntegrationTests {
     void healthRefreshIsLimitedToTwicePerDay() throws Exception {
         String token = userWithProfile();
         addWeight(token, today(), "65.0");
-        call(get(HEALTH), token, null).andExpect(jsonPath("$.refreshesLeft").value(2));
+        call(get(HEALTH), token, null).andExpect(jsonPath("$.data.refreshesLeft").value(2));
         call(post(HEALTH + "/refresh"), token, null).andExpect(status().isOk())
-            .andExpect(jsonPath("$.refreshesLeft").value(1));
+            .andExpect(jsonPath("$.data.refreshesLeft").value(1));
         call(post(HEALTH + "/refresh"), token, null).andExpect(status().isOk())
-            .andExpect(jsonPath("$.refreshesLeft").value(0));
+            .andExpect(jsonPath("$.data.refreshesLeft").value(0));
         call(post(HEALTH + "/refresh"), token, null).andExpect(status().isTooManyRequests())
             .andExpect(jsonPath("$.code").value("AI_REFRESH_LIMIT"));
         assertThat(ai.generateCalls).hasSize(3);
-        call(get(HEALTH), token, null).andExpect(jsonPath("$.refreshesLeft").value(0));
+        call(get(HEALTH), token, null).andExpect(jsonPath("$.data.refreshesLeft").value(0));
         assertThat(ai.generateCalls).hasSize(3);
     }
 
@@ -378,8 +378,8 @@ class AiInsightIntegrationTests {
             throw new AiCallException(AiCallException.TIMEOUT);
         };
         call(get(HEALTH), token, null).andExpect(status().isOk())
-            .andExpect(jsonPath("$.evaluation").isEmpty())
-            .andExpect(jsonPath("$.evaluationError").value("AI_UNAVAILABLE"));
+            .andExpect(jsonPath("$.data.evaluation").isEmpty())
+            .andExpect(jsonPath("$.data.evaluationError").value("AI_UNAVAILABLE"));
         call(post(HEALTH + "/refresh"), token, null).andExpect(status().isServiceUnavailable())
             .andExpect(jsonPath("$.code").value("AI_UNAVAILABLE"));
         // Lỗi AI không tốn lượt.
@@ -402,7 +402,7 @@ class AiInsightIntegrationTests {
             """, userId, today());
         addWeight(token, today(), "65.0");
         call(get(HEALTH), token, null).andExpect(status().isOk())
-            .andExpect(jsonPath("$.evaluationError").value("AI_RATE_LIMITED"));
+            .andExpect(jsonPath("$.data.evaluationError").value("AI_RATE_LIMITED"));
         call(post(PROGRAMS), token, programRequest("GYM", UUID.randomUUID()))
             .andExpect(status().isTooManyRequests()).andExpect(jsonPath("$.code").value("AI_RATE_LIMITED"));
         // Chat cũng thấy hạn mức đã hết.
@@ -422,9 +422,9 @@ class AiInsightIntegrationTests {
             ai.generateCalls.clear();
             String result = body(call(post(PROGRAMS), token, programRequest(e.getKey(), UUID.randomUUID()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.days.length()").value(3))
-                .andExpect(jsonPath("$.days[0].exercises.length()").value(4))
-                .andExpect(jsonPath("$.days[0].exercises[0].targetReps").value(10)));
+                .andExpect(jsonPath("$.data.days.length()").value(3))
+                .andExpect(jsonPath("$.data.days[0].exercises.length()").value(4))
+                .andExpect(jsonPath("$.data.days[0].exercises[0].targetReps").value(10)));
             JsonNode sent = ctx(ai.generateCalls.get(0));
             List<JsonNode> cands = candidates(sent);
             assertThat(cands).isNotEmpty().hasSizeLessThanOrEqualTo(9 * 8);
@@ -434,7 +434,7 @@ class AiInsightIntegrationTests {
                 assertThat(c.has("id")).isFalse();
             });
             // Bài trả về là bài thật, đúng dụng cụ.
-            String exerciseId = JsonPath.read(result, "$.days[0].exercises[0].exerciseId");
+            String exerciseId = JsonPath.read(result, "$.data.days[0].exercises[0].exerciseId");
             String equipment = jdbc.queryForObject("select equipment from exercises where id = ?::uuid",
                 String.class, exerciseId);
             assertThat(e.getValue()).contains(equipment);
@@ -467,7 +467,7 @@ class AiInsightIntegrationTests {
         // Hai lần gọi đều tính hạn mức, nhưng không tính lượt gợi ý.
         assertThat(jdbc.queryForObject("select sum(ai_call_count) from ai_insights where user_id = ?::uuid",
             Integer.class, userId(token))).isEqualTo(2);
-        call(get(TRAINING), token, null).andExpect(jsonPath("$.suggestionsLeft").value(3));
+        call(get(TRAINING), token, null).andExpect(jsonPath("$.data.suggestionsLeft").value(3));
     }
 
     @Test
@@ -476,8 +476,8 @@ class AiInsightIntegrationTests {
         AtomicInteger n = new AtomicInteger();
         ai.generator = c -> reply(program(ctx(c), n.incrementAndGet() == 1 ? 80 : 12, 0));
         call(post(PROGRAMS), token, programRequest("GYM", UUID.randomUUID())).andExpect(status().isOk())
-            .andExpect(jsonPath("$.days[0].exercises[0].targetReps").value(12))
-            .andExpect(jsonPath("$.suggestionsLeft").value(2));
+            .andExpect(jsonPath("$.data.days[0].exercises[0].targetReps").value(12))
+            .andExpect(jsonPath("$.data.suggestionsLeft").value(2));
         assertThat(ai.generateCalls).hasSize(2);
         assertThat(ai.generateCalls.get(1).task()).contains("reps phải từ 1 đến 50");
     }
@@ -487,15 +487,15 @@ class AiInsightIntegrationTests {
         String token = userWithProfile();
         UUID key = UUID.randomUUID();
         String first = body(call(post(PROGRAMS), token, programRequest("GYM", key)).andExpect(status().isOk())
-            .andExpect(jsonPath("$.suggestionsLeft").value(2)));
+            .andExpect(jsonPath("$.data.suggestionsLeft").value(2)));
         String replay = body(call(post(PROGRAMS), token, programRequest("GYM", key)).andExpect(status().isOk()));
         assertThat(ai.generateCalls).hasSize(1);
-        assertThat((String) JsonPath.read(replay, "$.id")).isEqualTo(JsonPath.read(first, "$.id"));
-        assertThat((String) JsonPath.read(replay, "$.days[0].exercises[0].exerciseId"))
-            .isEqualTo(JsonPath.read(first, "$.days[0].exercises[0].exerciseId"));
+        assertThat((String) JsonPath.read(replay, "$.data.id")).isEqualTo(JsonPath.read(first, "$.data.id"));
+        assertThat((String) JsonPath.read(replay, "$.data.days[0].exercises[0].exerciseId"))
+            .isEqualTo(JsonPath.read(first, "$.data.days[0].exercises[0].exerciseId"));
         call(post(PROGRAMS), token, programRequest("GYM", UUID.randomUUID())).andExpect(status().isOk());
         call(post(PROGRAMS), token, programRequest("GYM", UUID.randomUUID())).andExpect(status().isOk())
-            .andExpect(jsonPath("$.suggestionsLeft").value(0));
+            .andExpect(jsonPath("$.data.suggestionsLeft").value(0));
         call(post(PROGRAMS), token, programRequest("GYM", UUID.randomUUID()))
             .andExpect(status().isTooManyRequests()).andExpect(jsonPath("$.code").value("AI_SUGGESTION_LIMIT"));
         assertThat(ai.generateCalls).hasSize(3);
@@ -513,10 +513,10 @@ class AiInsightIntegrationTests {
         ai.generator = c -> reply(meals(ctx(c), "0.5"));
         String result = body(call(post(MEALS), token, mealRequest(UUID.randomUUID(), null, null))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.meals.length()").value(3))
-            .andExpect(jsonPath("$.applied").value(false))
-            .andExpect(jsonPath("$.suggestionsLeft").value(2)));
-        JsonNode root = JSON.readTree(result);
+            .andExpect(jsonPath("$.data.meals.length()").value(3))
+            .andExpect(jsonPath("$.data.applied").value(false))
+            .andExpect(jsonPath("$.data.suggestionsLeft").value(2)));
+        JsonNode root = JSON.readTree(result).get("data");
         BigDecimal sum = BigDecimal.ZERO;
         BigDecimal maxReachable = BigDecimal.ZERO;
         boolean scaled = false;
@@ -548,8 +548,8 @@ class AiInsightIntegrationTests {
         fixtureFood("Tôm hùm nướng thử nghiệm");
         fixtureFood("Cơm gà thử nghiệm");
         call(post(MEALS), token, mealRequest(UUID.randomUUID(), "TÔM, mực", List.of("DINNER")))
-            .andExpect(status().isOk()).andExpect(jsonPath("$.meals.length()").value(1))
-            .andExpect(jsonPath("$.meals[0].mealType").value("DINNER"));
+            .andExpect(status().isOk()).andExpect(jsonPath("$.data.meals.length()").value(1))
+            .andExpect(jsonPath("$.data.meals[0].mealType").value("DINNER"));
         JsonNode sent = ctx(ai.generateCalls.get(0));
         assertThat(sent.get("avoid").asString()).isEqualTo("TÔM, mực");
         assertThat(candidates(sent)).isNotEmpty().noneSatisfy(c -> {
@@ -566,19 +566,19 @@ class AiInsightIntegrationTests {
         UUID key = UUID.randomUUID();
         String result = body(call(post(MEALS), token, mealRequest(key, null, List.of("LUNCH", "DINNER")))
             .andExpect(status().isOk()));
-        String id = JsonPath.read(result, "$.id");
-        int items = ((List<?>) JsonPath.read(result, "$.meals[*].items[*]")).size();
+        String id = JsonPath.read(result, "$.data.id");
+        int items = ((List<?>) JsonPath.read(result, "$.data.meals[*].items[*]")).size();
 
         call(post(MEALS + "/" + id + "/apply"), other, null).andExpect(status().isNotFound())
             .andExpect(jsonPath("$.code").value("NOT_FOUND"));
         call(post(MEALS + "/" + id + "/apply"), token, null).andExpect(status().isOk())
-            .andExpect(jsonPath("$.entryCount").value(items))
-            .andExpect(jsonPath("$.date").value(today().toString()));
+            .andExpect(jsonPath("$.data.entryCount").value(items))
+            .andExpect(jsonPath("$.data.date").value(today().toString()));
         call(post(MEALS + "/" + id + "/apply"), token, null).andExpect(status().isConflict())
             .andExpect(jsonPath("$.code").value("SUGGESTION_ALREADY_APPLIED"));
         // Gửi lặp sau khi áp dụng: trả bản đã lưu, applied = true, không gọi AI.
         call(post(MEALS), token, mealRequest(key, null, List.of("LUNCH", "DINNER"))).andExpect(status().isOk())
-            .andExpect(jsonPath("$.id").value(id)).andExpect(jsonPath("$.applied").value(true));
+            .andExpect(jsonPath("$.data.id").value(id)).andExpect(jsonPath("$.data.applied").value(true));
         assertThat(ai.generateCalls).hasSize(1);
     }
 
@@ -587,14 +587,14 @@ class AiInsightIntegrationTests {
         String token = userWithProfile();
         String result = body(call(post(MEALS), token, mealRequest(UUID.randomUUID(), null, List.of("LUNCH")))
             .andExpect(status().isOk()));
-        String id = JsonPath.read(result, "$.id");
-        List<String> foods = JsonPath.read(result, "$.meals[*].items[*].foodId");
+        String id = JsonPath.read(result, "$.data.id");
+        List<String> foods = JsonPath.read(result, "$.data.meals[*].items[*].foodId");
         String hidden = foods.get(foods.size() - 1);
         jdbc.update("update foods set is_active = false where id = ?::uuid", hidden);
         try {
             call(post(MEALS + "/" + id + "/apply"), token, null).andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.code").value("FOOD_INACTIVE"));
-            call(get("/api/v1/meal-plans?date=" + today()), token, null).andExpect(jsonPath("$.entryCount").value(0));
+            call(get("/api/v1/meal-plans?date=" + today()), token, null).andExpect(jsonPath("$.data.entryCount").value(0));
         } finally {
             jdbc.update("update foods set is_active = true where id = ?::uuid", hidden);
         }

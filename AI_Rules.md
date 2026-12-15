@@ -25,6 +25,8 @@ The goal is to ensure that AI-assisted changes:
 - Preserve the architecture already established in the project.
 - Make UI improvements without turning each screen into a different design style.
 
+**Ghi đè màu 2026-12-15:** brand = xanh lá, nền sáng (xem §7).
+
 **Strict Authority Rule:**
 `AI_RULES.md` is the primary source of truth for the VieGym Design System. If a user UI request appears to conflict with this design system, follow `AI_RULES.md` unless the user explicitly commands a design system overhaul for the requested scope.
 
@@ -280,6 +282,9 @@ Trước khi thêm màu vào bất kỳ component nào, agent phải tự trả 
 
 # 7. Canonical VieGym Color System
 
+> **GHI ĐÈ 2026-12-15 (quyết định người dùng, ưu tiên 1):** VieGym dùng **màu chủ đạo xanh lá + nền sáng**. Mọi giá trị brand red `#F2305A` và thang Dark Neutral trong mục này **không còn hiệu lực**; giữ nguyên tên token, cấu trúc 4 cấp thị giác, tỉ lệ màu, quy tắc 1 accent/viewport, button 3 cấp. Giá trị token chính thức: `docs/50-phase2-api-ui-plan.md` §2 và `mobile/lib/core/theme/app_colors.dart`.
+
+
 The canonical source of truth for Flutter colors is:
 
 ```text
@@ -490,6 +495,9 @@ chartPink:      #E66BC5  (Chỉ số phụ đặc biệt)
 ---
 
 # 8. Dark Theme Surface & Neutral System
+
+> **GHI ĐÈ 2026-12-15 (quyết định người dùng, ưu tiên 1):** VieGym dùng **màu chủ đạo xanh lá + nền sáng**. Mọi giá trị brand red `#F2305A` và thang Dark Neutral trong mục này **không còn hiệu lực**; giữ nguyên tên token, cấu trúc 4 cấp thị giác, tỉ lệ màu, quy tắc 1 accent/viewport, button 3 cấp. Giá trị token chính thức: `docs/50-phase2-api-ui-plan.md` §2 và `mobile/lib/core/theme/app_colors.dart`.
+
 
 VieGym xây dựng chiều sâu thị giác thông qua **thang sắc độ Dark Neutral phân cấp tinh tế** kết hợp viền mờ, không lạm dụng drop shadow đen đục.
 
@@ -1975,6 +1983,9 @@ Agent assumptions always have the lowest priority.
 ---
 
 # 64. Design Token Source of Truth & Flutter Implementation Rules
+
+> **GHI ĐÈ 2026-12-15 (quyết định người dùng, ưu tiên 1):** VieGym dùng **màu chủ đạo xanh lá + nền sáng**. Mọi giá trị brand red `#F2305A` và thang Dark Neutral trong mục này **không còn hiệu lực**; giữ nguyên tên token, cấu trúc 4 cấp thị giác, tỉ lệ màu, quy tắc 1 accent/viewport, button 3 cấp. Giá trị token chính thức: `docs/50-phase2-api-ui-plan.md` §2 và `mobile/lib/core/theme/app_colors.dart`.
+
 
 The canonical source of truth for Flutter colors will reside in:
 

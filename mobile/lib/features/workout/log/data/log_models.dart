@@ -210,11 +210,11 @@ class LogPage {
   });
 
   factory LogPage.fromJson(Map<String, dynamic> json) => LogPage(
-    items: (json['items'] as List)
+    items: (json['content'] as List)
         .map((e) => LogSummary.fromJson(e as Map<String, dynamic>))
         .toList(),
     page: json['page'] as int,
-    totalItems: json['totalItems'] as int,
+    totalItems: json['totalElements'] as int,
     hasNext: json['hasNext'] as bool,
   );
 

@@ -12,7 +12,6 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.Locale;
 import java.util.UUID;
 
 /**
@@ -112,6 +111,9 @@ public class Food {
     @Column(nullable = false, length = 20)
     private String visibility = "PUBLIC";
 
+    @Column(name = "deleted_at", insertable = false)
+    private Instant deletedAt;
+
     @Column(nullable = false)
     private int revision;
 
@@ -121,11 +123,10 @@ public class Food {
     protected Food() {
     }
 
-    /** Món admin tạo; {@code code} cố định từ lúc tạo (docs/31 §3), slug lấy theo code. */
+    /** Món admin tạo; {@code code} cố định từ lúc tạo (docs/31 §3), slug do admin đặt hoặc sinh từ tên. */
     public Food(String code, FoodValues values, Instant now) {
         this.id = UUID.randomUUID();
         this.code = code;
-        this.slug = code.toLowerCase(Locale.ROOT);
         this.revision = 1;
         this.updatedAt = now;
         assign(values);
@@ -138,41 +139,50 @@ public class Food {
         this.updatedAt = now;
     }
 
+    /** Xóa mềm: ẩn khỏi người dùng, giữ dòng cho snapshot/thực đơn cũ. */
+    public void softDelete(Instant now) {
+        this.deletedAt = now;
+        this.visibility = "HIDDEN";
+        this.active = false;
+        this.revision++;
+        this.updatedAt = now;
+    }
+
     public FoodValues values() {
-        return new FoodValues(name, nameEn, category, region, getServingSize(), getServingUnit(), servingDescription,
-            kcalPerServing, proteinPerServing, carbsPerServing, fatPerServing, dataQuality, source, sourceUrl,
-            imageUrl, reviewNote, active);
+        return new FoodValues(name, nameEn, slug, category, servingAmount, servingUnitValue, gramsPerServing,
+            kcalPerServing, proteinPerServing, carbsPerServing, fatPerServing, dataSource, sourceNote, estimated,
+            visibility);
     }
 
     private void assign(FoodValues v) {
         this.name = v.name();
         this.nameEn = v.nameEn();
         this.nameSearch = SearchText.fit(SearchText.normalize(v.name()), SearchText.MAX_LENGTH);
+        this.slug = v.slug();
         this.category = v.category();
         this.categoryName = v.category().getName();
-        this.region = v.region();
-        if (v.servingSize() == null) {
-            this.servingAmount = BigDecimal.ONE;
-            this.servingUnitValue = DEFAULT_SERVING_UNIT;
-            this.gramsPerServing = null;
-        } else {
-            this.servingAmount = v.servingSize();
-            this.servingUnitValue = v.servingUnit();
-            this.gramsPerServing = "g".equals(v.servingUnit()) ? v.servingSize() : null;
+        // Nhãn khẩu phần chỉ sinh lại khi lượng/đơn vị đổi, để không ghi đè nhãn dataset ("1 chén (200g)").
+        boolean servingChanged = servingDescription == null || servingAmount == null
+            || servingAmount.compareTo(v.servingAmount()) != 0 || !v.servingUnit().equals(servingUnitValue);
+        this.servingAmount = v.servingAmount();
+        this.servingUnitValue = v.servingUnit();
+        if (servingChanged) {
+            this.servingDescription = v.servingAmount().stripTrailingZeros().toPlainString() + " " + v.servingUnit();
         }
-        this.servingDescription = v.servingDescription();
+        this.gramsPerServing = v.gramsPerServing();
         this.kcalPerServing = v.kcalPerServing();
         this.proteinPerServing = v.proteinPerServing();
         this.carbsPerServing = v.carbsPerServing();
         this.fatPerServing = v.fatPerServing();
-        this.dataQuality = v.dataQuality();
-        this.estimated = v.dataQuality() != DataQuality.SOURCED;
-        this.source = v.source();
-        this.sourceUrl = v.sourceUrl();
-        this.imageUrl = v.imageUrl();
-        this.reviewNote = v.reviewNote();
-        this.active = v.active();
-        this.visibility = v.active() ? "PUBLIC" : "HIDDEN";
+        this.estimated = v.estimated();
+        // Cột cũ data_quality/source (NOT NULL) suy từ estimated/dataSource.
+        this.dataQuality = v.estimated() ? DataQuality.ESTIMATED : DataQuality.SOURCED;
+        this.dataSource = v.dataSource();
+        this.sourceNote = v.sourceNote();
+        this.source = v.dataSource() == null ? (source != null ? source : "Admin")
+            : v.dataSource().length() > 200 ? v.dataSource().substring(0, 200) : v.dataSource();
+        this.visibility = v.visibility();
+        this.active = "PUBLIC".equals(v.visibility());
     }
 
     private boolean measured() {
@@ -268,6 +278,10 @@ public class Food {
         return active;
     }
 
+    public boolean isDeleted() {
+        return deletedAt != null;
+    }
+
     public int getRevision() {
         return revision;
     }
@@ -290,6 +304,11 @@ public class Food {
 
     public String getVisibility() {
         return visibility;
+    }
+
+    /** Bài còn dùng được ở mọi nơi người dùng thấy: bật, PUBLIC và chưa xóa mềm (docs/50 §4). */
+    public boolean isAvailable() {
+        return active && "PUBLIC".equals(visibility) && deletedAt == null;
     }
 
     public boolean isEstimated() {

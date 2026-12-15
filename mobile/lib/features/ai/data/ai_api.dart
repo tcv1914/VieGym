@@ -39,7 +39,7 @@ class AiApi {
       'GET',
       '$_base/conversations?page=0&size=$size',
     ))!;
-    return (json['items'] as List)
+    return (json['content'] as List)
         .map((e) => AiConversation.fromJson(e as Map<String, dynamic>))
         .toList();
   }
@@ -54,7 +54,7 @@ class AiApi {
             '?page=$page&size=100',
       ))!;
       result.addAll(
-        (json['items'] as List).map(
+        (json['content'] as List).map(
           (e) => ChatMessage.fromJson(e as Map<String, dynamic>),
         ),
       );

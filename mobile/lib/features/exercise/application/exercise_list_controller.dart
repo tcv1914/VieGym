@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/state/favorite_overrides.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../auth/data/auth_models.dart';
+import '../data/catalog_models.dart';
 import '../data/exercise_api.dart';
 import '../data/exercise_models.dart';
 
@@ -54,9 +56,14 @@ class ExerciseListState {
   );
 }
 
-/// Danh sách theo truy vấn hiện tại. Mỗi lần đổi truy vấn tăng [_generation]; response
-/// của truy vấn cũ về muộn bị bỏ qua thay vì ghi đè kết quả mới.
+/// Danh sách theo truy vấn hiện tại, phân trang từ page 0 theo `hasNext`. Mỗi lần đổi truy
+/// vấn tăng [_generation]; response của truy vấn cũ về muộn bị bỏ qua.
+///
+/// [favoritesOnly]: nguồn là `GET /favorite-exercises` (chỉ dùng từ khóa).
 class ExerciseListController extends Notifier<ExerciseListState> {
+  ExerciseListController({this.favoritesOnly = false});
+
+  final bool favoritesOnly;
   int _generation = 0;
 
   ExerciseApi get _api => ref.read(exerciseApiProvider);
@@ -77,6 +84,10 @@ class ExerciseListController extends Notifier<ExerciseListState> {
     return const ExerciseListState();
   }
 
+  Future<ExercisePage> _fetch(ExerciseQuery query, int page) => favoritesOnly
+      ? _api.favorites(keyword: query.keyword, page: page)
+      : _api.search(query, page: page);
+
   void setQuery(ExerciseQuery query) {
     if (query == state.query && state.firstError == null) return;
     final generation = ++_generation;
@@ -86,7 +97,12 @@ class ExerciseListController extends Notifier<ExerciseListState> {
 
   void setKeyword(String keyword) => setQuery(state.query.withKeyword(keyword));
 
-  void clearQuery() => setQuery(const ExerciseQuery());
+  void setCompatibleOnly(bool value) =>
+      setQuery(state.query.copyWith(compatibleOnly: value));
+
+  /// Xóa từ khóa và bộ lọc; giữ công tắc thiết bị vì đó là lựa chọn lâu dài.
+  void clearQuery() =>
+      setQuery(ExerciseQuery(compatibleOnly: state.query.compatibleOnly));
 
   /// Kéo để làm mới: tải lại trang đầu của truy vấn hiện tại.
   Future<void> refresh() {
@@ -103,7 +119,7 @@ class ExerciseListController extends Notifier<ExerciseListState> {
     final generation = _generation;
     state = s.copyWith(loadingMore: true);
     try {
-      final page = await _api.search(s.query, page: s.nextPage);
+      final page = await _fetch(s.query, s.nextPage);
       if (!_isCurrent(generation)) return;
       // Phòng dữ liệu đổi giữa hai lần tải: không thêm bài đã có.
       final seen = state.items.map((e) => e.id).toSet();
@@ -122,7 +138,7 @@ class ExerciseListController extends Notifier<ExerciseListState> {
 
   Future<void> _loadFirst(int generation) async {
     try {
-      final page = await _api.search(state.query, page: 0);
+      final page = await _fetch(state.query, 0);
       if (!_isCurrent(generation)) return;
       state = state.copyWith(
         items: page.items,
@@ -145,22 +161,57 @@ final exerciseListProvider =
       ExerciseListController.new,
     );
 
-/// Danh mục lọc ít đổi; tải một lần mỗi phiên.
-final exerciseFiltersProvider = FutureProvider.autoDispose<ExerciseFilters>((
-  ref,
-) {
+/// Tab "Yêu thích" của thư viện.
+final favoriteExerciseListProvider =
+    NotifierProvider.autoDispose<ExerciseListController, ExerciseListState>(
+      () => ExerciseListController(favoritesOnly: true),
+    );
+
+class ExerciseFavorites extends FavoriteOverrides {
+  @override
+  Future<void> send(String id, bool favorite) =>
+      ref.read(exerciseApiProvider).setFavorite(id, favorite);
+
+  @override
+  void onSaved() => ref.invalidate(favoriteExerciseListProvider);
+}
+
+/// Yêu thích bài tập đã đổi trong phiên (cập nhật lạc quan, lỗi thì hoàn tác).
+final exerciseFavoritesProvider =
+    NotifierProvider<ExerciseFavorites, Map<String, bool>>(
+      ExerciseFavorites.new,
+    );
+
+T _requireAuth<T>(Ref ref, T Function() load) {
   final auth = ref.watch(authControllerProvider).value;
-  if (auth is! Authenticated) {
-    throw const SessionExpiredException();
-  }
-  return ref.read(exerciseApiProvider).filters();
-}, retry: (retryCount, error) => null);
+  if (auth is! Authenticated) throw const SessionExpiredException();
+  return load();
+}
+
+/// Danh mục ít đổi; tải một lần khi cần.
+final muscleGroupsProvider = FutureProvider.autoDispose<List<MuscleGroup>>(
+  (ref) =>
+      _requireAuth(ref, () => ref.read(exerciseApiProvider).muscleGroups()),
+  retry: (retryCount, error) => null,
+);
+
+final equipmentCatalogProvider = FutureProvider.autoDispose<List<Equipment>>(
+  (ref) => _requireAuth(ref, () => ref.read(exerciseApiProvider).equipment()),
+  retry: (retryCount, error) => null,
+);
 
 final exerciseDetailProvider = FutureProvider.autoDispose
-    .family<ExerciseDetail, String>((ref, id) {
-      final auth = ref.watch(authControllerProvider).value;
-      if (auth is! Authenticated) {
-        throw const SessionExpiredException();
-      }
-      return ref.read(exerciseApiProvider).detail(id);
-    }, retry: (retryCount, error) => null);
+    .family<ExerciseDetail, String>(
+      (ref, id) =>
+          _requireAuth(ref, () => ref.read(exerciseApiProvider).detail(id)),
+      retry: (retryCount, error) => null,
+    );
+
+final exerciseAlternativesProvider = FutureProvider.autoDispose
+    .family<List<ExerciseSummary>, String>(
+      (ref, id) => _requireAuth(
+        ref,
+        () => ref.read(exerciseApiProvider).alternatives(id),
+      ),
+      retry: (retryCount, error) => null,
+    );

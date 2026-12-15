@@ -2,6 +2,11 @@
 
 ## 1. Quy ước chung
 
+> **Hợp đồng response toàn cục (v2) theo `API_specs.md` §1.4–§1.8, thay thế mô tả body ở §1.1–§1.2 và các ví dụ response bên dưới (ví dụ cũ chưa bọc envelope):**
+> - Thành công: `{"success": true, "message": "OK", "data": <payload>}` (bọc tập trung bằng `ApiResponseAdvice`). 201 giữ status; 204 và body rỗng không có envelope. Phân trang: `data = {content, page, size, totalElements, totalPages, hasNext}` (đổi tên từ `items`/`totalItems`); `page` zero-based, `size` mặc định 20, tối đa 100 (vượt thì 400 `VALIDATION_ERROR`). Danh sách không phân trang vẫn là `data.items`.
+> - Lỗi: `{"success": false, "code", "message", "data": null, "errors": [{"field","code","message"}], "correlationId", "timestamp"}`. `fieldErrors` cũ thành `errors` (`code` theo constraint, ví dụ `NOT_BLANK`, `POSITIVE`; lỗi nghiệp vụ theo trường dùng `INVALID`). Trường bổ sung từng nằm top-level (`workoutLogId`, `retryAfterSeconds`…) nay nằm trong `data` của lỗi. Không còn `path`. 401/403 từ Security cùng dạng.
+> - Header `X-Correlation-Id`: client gửi (tối đa 100 ký tự, `[A-Za-z0-9._:-]`) hoặc server sinh UUID; luôn echo ở response và lặp lại trong body lỗi.
+
 | Nội dung | Quy ước |
 |---|---|
 | Base URL | `/api/v1` |
@@ -553,6 +558,22 @@ Lỗi: `400` (`from > to`, quá 366 ngày, ngày sai định dạng), `404` bài
 `days` chỉ gồm ngày có ít nhất một số đếm > 0, tăng dần. `logCount` đếm theo `workout_date` (cả log theo lịch và tự do; `freeLogCount` là số log tự do); `scheduledCount`/`completedCount`/`cancelledCount` đếm lịch theo `scheduled_date` và `status`. `streak` (BR-W16) luôn tính theo hôm nay thực, không phụ thuộc `month`; `lastWorkoutDate` null khi chưa có log. Lỗi: `400` (`month`), `401`.
 
 ---
+
+## 8b. Catalog đợt 2 (bổ sung 2026-12-15)
+
+Contract chi tiết và quyết định nằm ở `docs/50-phase2-api-ui-plan.md` §4; mục này chỉ liệt kê điểm khác với §5 và §9 phía trên (phần cũ giữ để tương thích, sẽ gỡ cuối đợt 2).
+
+| Endpoint | Auth | Ghi chú |
+|---|---|---|
+| `GET /muscle-groups`, `GET /equipment` | công khai | danh mục active theo `sort_order` |
+| `GET /exercises`, `GET /exercises/{id}` | công khai, JWT tùy chọn | `q` (alias `keyword`), `muscleGroupId`, `equipmentId`, `difficulty`, `compatibleWithMyEquipment`, `sort=name,asc\|desc`; JWT không kèm `sort` → bài hợp thiết bị xếp trước. Có gửi token thì token phải hợp lệ (sai → 401) |
+| `GET /exercises/{id}/alternatives` | JWT | `limit` mặc định 5, tối đa 20; trả mảng |
+| `GET /favorite-exercises`, `PUT/DELETE /favorite-exercises/{id}` | JWT | PUT/DELETE idempotent, 204; PUT bài ẩn → 404 `EXERCISE_NOT_FOUND` |
+| `GET/PUT /preferences`, `GET/PUT /preferences/equipment` | JWT | PUT thay toàn bộ; lỗi kiểm tra → 400 `VALIDATION_ERROR` theo từng field |
+| `GET /foods`, `GET /foods/{id}`, `GET /food-categories` | JWT | shape mới `serving`, `nutritionPerServing`, `estimated`, `favorite`; ẩn → 404 `FOOD_NOT_FOUND`; `sort=name,asc\|desc` |
+| `GET /favorite-foods`, `PUT/DELETE /favorite-foods/{id}` | JWT | như favorite exercise |
+
+Đổi key có chủ đích (deprecated, gỡ cuối đợt 2): exercise `equipment` là **mảng** (enum cũ ở `legacyEquipment`); exercise detail `commonMistakes` là **mảng** (chuỗi cũ ở `commonMistakesText`); food `category` là **chuỗi tên nhóm** (`{code,name}` cũ ở `legacyCategory`). Bài/món chỉ hiển thị khi `is_active` và `visibility = PUBLIC` và `deleted_at IS NULL`; tạo giáo án/lịch/nhật ký/thực đơn mới với bài hoặc món không còn hiển thị → 422 `EXERCISE_INACTIVE` / `FOOD_INACTIVE`.
 
 ## 9. Món ăn
 

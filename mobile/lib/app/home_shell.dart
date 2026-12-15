@@ -5,6 +5,7 @@ import '../core/ui/gym_ui.dart';
 import '../features/ai/presentation/conversation_list_page.dart';
 import '../features/dashboard/application/dashboard_providers.dart';
 import '../features/dashboard/presentation/dashboard_page.dart';
+import '../features/exercise/presentation/equipment_selection_page.dart';
 import '../features/exercise/presentation/exercise_list_page.dart';
 import '../features/health/presentation/health_home_page.dart';
 import '../features/nutrition/food/presentation/food_list_page.dart';
@@ -67,11 +68,25 @@ class HomeShell extends ConsumerWidget {
   }
 }
 
-class _TrainingSection extends ConsumerWidget {
+/// Lần đầu mở khu Tập luyện: nếu chưa chọn thiết bị thì mở màn chọn (bỏ qua được).
+class _TrainingSection extends ConsumerStatefulWidget {
   const _TrainingSection();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_TrainingSection> createState() => _TrainingSectionState();
+}
+
+class _TrainingSectionState extends ConsumerState<_TrainingSection> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) maybeShowEquipmentOnboarding(context, ref);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return _LazyStack(
       index: ref.watch(trainingTabProvider).index,
       builders: [

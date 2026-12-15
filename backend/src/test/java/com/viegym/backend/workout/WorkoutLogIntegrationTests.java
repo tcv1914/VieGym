@@ -32,8 +32,8 @@ class WorkoutLogIntegrationTests extends WorkoutTestSupport {
     /** Lịch hôm nay của buổi A (Goblet Squat, Chống đẩy) trong giáo án mới. */
     private String scheduleToday(String token) throws Exception {
         String program = createProgram(token, twoDayProgram("Ghi buổi"));
-        String dayA = JsonPath.read(program, "$.days[0].id");
-        return JsonPath.read(createSchedule(token, dayA, today(), "18:00"), "$.id");
+        String dayA = JsonPath.read(program, "$.data.days[0].id");
+        return JsonPath.read(createSchedule(token, dayA, today(), "18:00"), "$.data.id");
     }
 
     private static Map<String, Object> set(int reps, Object kg) {
@@ -82,41 +82,41 @@ class WorkoutLogIntegrationTests extends WorkoutTestSupport {
         String scheduleId = scheduleToday(token);
 
         String created = body(postJson(token, LOGS, fixture(scheduleId)).andExpect(status().isCreated())
-            .andExpect(jsonPath("$.scheduleId").value(scheduleId))
-            .andExpect(jsonPath("$.workoutDate").value(today().toString()))
-            .andExpect(jsonPath("$.workoutName").value("Buổi A"))
-            .andExpect(jsonPath("$.programName").value("Ghi buổi"))
-            .andExpect(jsonPath("$.note").value("Dữ liệu demo"))
-            .andExpect(jsonPath("$.exerciseCount").value(2))
-            .andExpect(jsonPath("$.setCount").value(4))
-            .andExpect(jsonPath("$.totalReps").value(40))
-            .andExpect(jsonPath("$.totalVolumeKg").value(380.0))
-            .andExpect(jsonPath("$.exercises[0].orderNo").value(1))
-            .andExpect(jsonPath("$.exercises[0].exerciseId").value(GOBLET_SQUAT))
-            .andExpect(jsonPath("$.exercises[0].sets[1].setNo").value(2))
-            .andExpect(jsonPath("$.exercises[0].sets[1].weightKg").value(22.5))
-            .andExpect(jsonPath("$.exercises[1].sets[0].weightKg").value(0.0)));
-        String logId = JsonPath.read(created, "$.id");
+            .andExpect(jsonPath("$.data.scheduleId").value(scheduleId))
+            .andExpect(jsonPath("$.data.workoutDate").value(today().toString()))
+            .andExpect(jsonPath("$.data.workoutName").value("Buổi A"))
+            .andExpect(jsonPath("$.data.programName").value("Ghi buổi"))
+            .andExpect(jsonPath("$.data.note").value("Dữ liệu demo"))
+            .andExpect(jsonPath("$.data.exerciseCount").value(2))
+            .andExpect(jsonPath("$.data.setCount").value(4))
+            .andExpect(jsonPath("$.data.totalReps").value(40))
+            .andExpect(jsonPath("$.data.totalVolumeKg").value(380.0))
+            .andExpect(jsonPath("$.data.exercises[0].orderNo").value(1))
+            .andExpect(jsonPath("$.data.exercises[0].exerciseId").value(GOBLET_SQUAT))
+            .andExpect(jsonPath("$.data.exercises[0].sets[1].setNo").value(2))
+            .andExpect(jsonPath("$.data.exercises[0].sets[1].weightKg").value(22.5))
+            .andExpect(jsonPath("$.data.exercises[1].sets[0].weightKg").value(0.0)));
+        String logId = JsonPath.read(created, "$.data.id");
         assertThat(scheduleStatus(scheduleId)).isEqualTo("COMPLETED");
 
         getJson(token, LOGS + "/" + logId).andExpect(status().isOk())
-            .andExpect(jsonPath("$.exercises", hasSize(2)))
-            .andExpect(jsonPath("$.exercises[1].sets[1].reps").value(10))
-            .andExpect(jsonPath("$.startedAt").isNotEmpty())
-            .andExpect(jsonPath("$.totalReps").value(40));
+            .andExpect(jsonPath("$.data.exercises", hasSize(2)))
+            .andExpect(jsonPath("$.data.exercises[1].sets[1].reps").value(10))
+            .andExpect(jsonPath("$.data.startedAt").isNotEmpty())
+            .andExpect(jsonPath("$.data.totalReps").value(40));
         getJson(token, LOGS).andExpect(status().isOk())
-            .andExpect(jsonPath("$.totalItems").value(1))
-            .andExpect(jsonPath("$.items[0].id").value(logId))
-            .andExpect(jsonPath("$.items[0].exerciseCount").value(2))
-            .andExpect(jsonPath("$.items[0].setCount").value(4))
-            .andExpect(jsonPath("$.items[0].totalReps").value(40))
-            .andExpect(jsonPath("$.items[0].totalVolumeKg").value(380.0))
-            .andExpect(jsonPath("$.items[0].exercises").doesNotExist());
+            .andExpect(jsonPath("$.data.totalElements").value(1))
+            .andExpect(jsonPath("$.data.content[0].id").value(logId))
+            .andExpect(jsonPath("$.data.content[0].exerciseCount").value(2))
+            .andExpect(jsonPath("$.data.content[0].setCount").value(4))
+            .andExpect(jsonPath("$.data.content[0].totalReps").value(40))
+            .andExpect(jsonPath("$.data.content[0].totalVolumeKg").value(380.0))
+            .andExpect(jsonPath("$.data.content[0].exercises").doesNotExist());
         getJson(token, SCHEDULES + "/" + scheduleId).andExpect(status().isOk())
-            .andExpect(jsonPath("$.status").value("COMPLETED"))
-            .andExpect(jsonPath("$.workoutLogId").value(logId));
+            .andExpect(jsonPath("$.data.status").value("COMPLETED"))
+            .andExpect(jsonPath("$.data.workoutLogId").value(logId));
         getJson(token, SCHEDULES + "?from=" + today() + "&to=" + today()).andExpect(status().isOk())
-            .andExpect(jsonPath("$.items[0].workoutLogId").value(logId));
+            .andExpect(jsonPath("$.data.items[0].workoutLogId").value(logId));
     }
 
     // L02, L03, L19 — gửi lại (cùng hoặc khác nội dung) không tạo log thứ hai, trả id log hiện có.
@@ -125,16 +125,16 @@ class WorkoutLogIntegrationTests extends WorkoutTestSupport {
         String token = newUser();
         String scheduleId = scheduleToday(token);
         String logId = JsonPath.read(body(postJson(token, LOGS, fixture(scheduleId))
-            .andExpect(status().isCreated())), "$.id");
+            .andExpect(status().isCreated())), "$.data.id");
 
         postJson(token, LOGS, fixture(scheduleId)).andExpect(status().isConflict())
             .andExpect(jsonPath("$.code").value("WORKOUT_ALREADY_LOGGED"))
-            .andExpect(jsonPath("$.workoutLogId").value(logId));
+            .andExpect(jsonPath("$.data.workoutLogId").value(logId));
         postJson(token, LOGS, log(scheduleId, ex(PUSH_UP, set(99, 0)))).andExpect(status().isConflict())
-            .andExpect(jsonPath("$.workoutLogId").value(logId));
+            .andExpect(jsonPath("$.data.workoutLogId").value(logId));
 
         assertThat(logCount(scheduleId)).isEqualTo(1);
-        getJson(token, LOGS + "/" + logId).andExpect(jsonPath("$.totalReps").value(40));
+        getJson(token, LOGS + "/" + logId).andExpect(jsonPath("$.data.totalReps").value(40));
     }
 
     // L04, L05 — hai request song song cùng lịch: đúng một 201, request còn lại 409 kèm id log đó.
@@ -210,9 +210,9 @@ class WorkoutLogIntegrationTests extends WorkoutTestSupport {
         assertThat(scheduleStatus(scheduleB)).isEqualTo("SCHEDULED");
 
         String logB = JsonPath.read(body(postJson(tokenB, LOGS, fixture(scheduleB))
-            .andExpect(status().isCreated())), "$.id");
+            .andExpect(status().isCreated())), "$.data.id");
         getJson(tokenA, LOGS + "/" + logB).andExpect(status().isNotFound());
-        getJson(tokenA, LOGS).andExpect(jsonPath("$.totalItems").value(0));
+        getJson(tokenA, LOGS).andExpect(jsonPath("$.data.totalElements").value(0));
         getJson(tokenA, SCHEDULES + "/" + scheduleB).andExpect(status().isNotFound());
         postJson(tokenA, LOGS, fixture(scheduleB)).andExpect(status().isNotFound());
         getJson(tokenB, LOGS + "/" + logB).andExpect(status().isOk());
@@ -273,7 +273,7 @@ class WorkoutLogIntegrationTests extends WorkoutTestSupport {
     private void expectField(String token, Object request, String field) throws Exception {
         postJson(token, LOGS, request).andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
-            .andExpect(jsonPath("$.fieldErrors['" + field + "']").isNotEmpty());
+            .andExpect(jsonPath("$.errors[?(@.field=='" + field + "')]").isNotEmpty());
     }
 
     // L12 — lịch đã hủy và lịch tương lai bị từ chối.
@@ -281,8 +281,8 @@ class WorkoutLogIntegrationTests extends WorkoutTestSupport {
     void cancelledAndFutureSchedulesAreRejected() throws Exception {
         String token = newUser();
         String program = createProgram(token, twoDayProgram("Từ chối"));
-        String dayA = JsonPath.read(program, "$.days[0].id");
-        String tomorrow = JsonPath.read(createSchedule(token, dayA, today().plusDays(1), null), "$.id");
+        String dayA = JsonPath.read(program, "$.data.days[0].id");
+        String tomorrow = JsonPath.read(createSchedule(token, dayA, today().plusDays(1), null), "$.data.id");
         postJson(token, LOGS, fixture(tomorrow)).andExpect(status().isConflict())
             .andExpect(jsonPath("$.code").value("INVALID_STATE"));
 
@@ -312,21 +312,21 @@ class WorkoutLogIntegrationTests extends WorkoutTestSupport {
 
         String logId = JsonPath.read(body(postJson(token, LOGS, fixture(scheduleId))
             .andExpect(status().isCreated())
-            .andExpect(jsonPath("$.workoutDate").value(past.toString()))), "$.id");
+            .andExpect(jsonPath("$.data.workoutDate").value(past.toString()))), "$.data.id");
         String other = scheduleToday(token);
         String otherId = JsonPath.read(body(postJson(token, LOGS, log(other, ex(PUSH_UP, set(10, 0))))
-            .andExpect(status().isCreated())), "$.id");
+            .andExpect(status().isCreated())), "$.data.id");
 
-        getJson(token, LOGS + "?from=" + past + "&to=" + past).andExpect(jsonPath("$.totalItems").value(1))
-            .andExpect(jsonPath("$.items[0].id").value(logId));
+        getJson(token, LOGS + "?from=" + past + "&to=" + past).andExpect(jsonPath("$.data.totalElements").value(1))
+            .andExpect(jsonPath("$.data.content[0].id").value(logId));
         getJson(token, LOGS + "?from=" + past.plusDays(1) + "&to=" + today())
-            .andExpect(jsonPath("$.totalItems").value(1))
-            .andExpect(jsonPath("$.items[0].id").value(otherId));
+            .andExpect(jsonPath("$.data.totalElements").value(1))
+            .andExpect(jsonPath("$.data.content[0].id").value(otherId));
         // Mới nhất trước; phân trang.
-        getJson(token, LOGS + "?size=1").andExpect(jsonPath("$.items[0].id").value(otherId))
-            .andExpect(jsonPath("$.hasNext").value(true));
-        getJson(token, LOGS + "?size=1&page=1").andExpect(jsonPath("$.items[0].id").value(logId))
-            .andExpect(jsonPath("$.hasNext").value(false));
+        getJson(token, LOGS + "?size=1").andExpect(jsonPath("$.data.content[0].id").value(otherId))
+            .andExpect(jsonPath("$.data.hasNext").value(true));
+        getJson(token, LOGS + "?size=1&page=1").andExpect(jsonPath("$.data.content[0].id").value(logId))
+            .andExpect(jsonPath("$.data.hasNext").value(false));
         // Validation bộ lọc.
         getJson(token, LOGS + "?from=" + today() + "&to=" + past).andExpect(status().isBadRequest());
         getJson(token, LOGS + "?from=" + today().minusDays(366) + "&to=" + today()).andExpect(status().isBadRequest());
@@ -349,20 +349,20 @@ class WorkoutLogIntegrationTests extends WorkoutTestSupport {
                 DEAD_BUG);
             postJson(token, LOGS, log(scheduleId, ex(DEAD_BUG, set(10, 0)))).andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.code").value("EXERCISE_INACTIVE"))
-                .andExpect(jsonPath("$.fieldErrors['exercises[0].exerciseId']").isNotEmpty());
+                .andExpect(jsonPath("$.errors[?(@.field=='exercises[0].exerciseId')]").isNotEmpty());
 
             // Chỉ ghi Goblet Squat (đã ẩn nhưng nằm trong buổi), bỏ chống đẩy.
             String logId = JsonPath.read(body(postJson(token, LOGS, log(scheduleId, ex(GOBLET_SQUAT, set(10, 16))))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.exerciseCount").value(1))), "$.id");
+                .andExpect(jsonPath("$.data.exerciseCount").value(1))), "$.data.id");
 
             jdbc.update("update exercises set name = 'Tên đã đổi' where id = ?::uuid", GOBLET_SQUAT);
             jdbc.update("update workout_days set name = 'Buổi đổi tên' where id = (select workout_day_id "
                 + "from workout_schedules where id = ?::uuid)", java.util.UUID.fromString(scheduleId));
             getJson(token, LOGS + "/" + logId).andExpect(status().isOk())
-                .andExpect(jsonPath("$.workoutName").value("Buổi A"))
-                .andExpect(jsonPath("$.exercises", hasSize(1)))
-                .andExpect(jsonPath("$.exercises[0].exerciseName").value(originalName));
+                .andExpect(jsonPath("$.data.workoutName").value("Buổi A"))
+                .andExpect(jsonPath("$.data.exercises", hasSize(1)))
+                .andExpect(jsonPath("$.data.exercises[0].exerciseName").value(originalName));
         } finally {
             jdbc.update("update exercises set is_active = true, name = ? where id = ?::uuid", originalName,
                 GOBLET_SQUAT);
@@ -377,8 +377,8 @@ class WorkoutLogIntegrationTests extends WorkoutTestSupport {
         String scheduleId = scheduleToday(token);
         postJson(token, LOGS, log(scheduleId, ex(DEAD_BUG, set(12, 0)), ex(GOBLET_SQUAT, set(8, 12))))
             .andExpect(status().isCreated())
-            .andExpect(jsonPath("$.exercises[0].exerciseId").value(DEAD_BUG))
-            .andExpect(jsonPath("$.exercises[1].orderNo").value(2));
+            .andExpect(jsonPath("$.data.exercises[0].exerciseId").value(DEAD_BUG))
+            .andExpect(jsonPath("$.data.exercises[1].orderNo").value(2));
     }
 
     // L21 — không có hoặc sai JWT → 401, không ghi gì.

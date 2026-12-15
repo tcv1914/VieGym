@@ -29,7 +29,7 @@ class WorkoutCalendarIntegrationTests extends WorkoutTestSupport {
         body.put("workoutName", "Tự do");
         body.put("workoutDate", date.toString());
         body.put("exercises", List.of(Map.of("exerciseId", PUSH_UP, "sets", List.of(Map.of("reps", 10, "weightKg", 0)))));
-        return JsonPath.read(body(postJson(token, LOGS, body).andExpect(status().isCreated())), "$.id");
+        return JsonPath.read(body(postJson(token, LOGS, body).andExpect(status().isCreated())), "$.data.id");
     }
 
     private String logForSchedule(String token, String scheduleId) throws Exception {
@@ -38,7 +38,7 @@ class WorkoutCalendarIntegrationTests extends WorkoutTestSupport {
         body.put("clientRequestId", UUID.randomUUID().toString());
         body.put("exercises", List.of(Map.of("exerciseId", GOBLET_SQUAT,
             "sets", List.of(Map.of("reps", 10, "weightKg", 20)))));
-        return JsonPath.read(body(postJson(token, LOGS, body).andExpect(status().isCreated())), "$.id");
+        return JsonPath.read(body(postJson(token, LOGS, body).andExpect(status().isCreated())), "$.data.id");
     }
 
     private ResultActions deleteLog(String token, String logId) throws Exception {
@@ -47,7 +47,7 @@ class WorkoutCalendarIntegrationTests extends WorkoutTestSupport {
 
     private String[] dayIds(String token) throws Exception {
         String program = createProgram(token, twoDayProgram("Lịch tháng"));
-        return new String[] {JsonPath.read(program, "$.days[0].id"), JsonPath.read(program, "$.days[1].id")};
+        return new String[] {JsonPath.read(program, "$.data.days[0].id"), JsonPath.read(program, "$.data.days[1].id")};
     }
 
     private void cancel(String token, String scheduleId, LocalDate date) throws Exception {
@@ -71,17 +71,17 @@ class WorkoutCalendarIntegrationTests extends WorkoutTestSupport {
         String token = newUser();
         YearMonth ym = YearMonth.from(today());
         calendar(token, null).andExpect(status().isOk())
-            .andExpect(jsonPath("$.month").value(ym.toString()))
-            .andExpect(jsonPath("$.from").value(ym.atDay(1).toString()))
-            .andExpect(jsonPath("$.to").value(ym.atEndOfMonth().toString()))
-            .andExpect(jsonPath("$.today").value(today().toString()))
-            .andExpect(jsonPath("$.days", hasSize(0)))
-            .andExpect(jsonPath("$.summary.workoutDays").value(0))
-            .andExpect(jsonPath("$.summary.logCount").value(0))
-            .andExpect(jsonPath("$.summary.scheduledCount").value(0))
-            .andExpect(jsonPath("$.streak.current").value(0));
-        calendar(token, "2024-02").andExpect(jsonPath("$.from").value("2024-02-01"))
-            .andExpect(jsonPath("$.to").value("2024-02-29"));
+            .andExpect(jsonPath("$.data.month").value(ym.toString()))
+            .andExpect(jsonPath("$.data.from").value(ym.atDay(1).toString()))
+            .andExpect(jsonPath("$.data.to").value(ym.atEndOfMonth().toString()))
+            .andExpect(jsonPath("$.data.today").value(today().toString()))
+            .andExpect(jsonPath("$.data.days", hasSize(0)))
+            .andExpect(jsonPath("$.data.summary.workoutDays").value(0))
+            .andExpect(jsonPath("$.data.summary.logCount").value(0))
+            .andExpect(jsonPath("$.data.summary.scheduledCount").value(0))
+            .andExpect(jsonPath("$.data.streak.current").value(0));
+        calendar(token, "2024-02").andExpect(jsonPath("$.data.from").value("2024-02-01"))
+            .andExpect(jsonPath("$.data.to").value("2024-02-29"));
     }
 
     @Test
@@ -90,7 +90,7 @@ class WorkoutCalendarIntegrationTests extends WorkoutTestSupport {
         for (String bad : new String[] {"2026-13", "2026-00", "2026-1", "1999-12", "2100-01", "abc", "2026-11-01", "202611"}) {
             calendar(token, bad).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
-                .andExpect(jsonPath("$.fieldErrors.month").isNotEmpty());
+                .andExpect(jsonPath("$.errors[?(@.field=='month')]").isNotEmpty());
         }
         calendar(token, "2000-01").andExpect(status().isOk());
         calendar(token, "2099-12").andExpect(status().isOk());
@@ -101,37 +101,37 @@ class WorkoutCalendarIntegrationTests extends WorkoutTestSupport {
         String token = newUser();
         String[] days = dayIds(token);
         LocalDate today = today();
-        String completedSchedule = JsonPath.read(createSchedule(token, days[0], today, null), "$.id");
+        String completedSchedule = JsonPath.read(createSchedule(token, days[0], today, null), "$.data.id");
         createSchedule(token, days[1], today, null); // còn chờ
-        String cancelledSchedule = JsonPath.read(createSchedule(token, days[1], today, null), "$.id");
+        String cancelledSchedule = JsonPath.read(createSchedule(token, days[1], today, null), "$.data.id");
         cancel(token, cancelledSchedule, today);
         String scheduledLog = logForSchedule(token, completedSchedule);
         freeLog(token, today);
 
         calendar(token, YearMonth.from(today).toString()).andExpect(status().isOk())
-            .andExpect(jsonPath("$.days", hasSize(1)))
-            .andExpect(jsonPath("$.days[0].date").value(today.toString()))
-            .andExpect(jsonPath("$.days[0].logCount").value(2))
-            .andExpect(jsonPath("$.days[0].freeLogCount").value(1))
-            .andExpect(jsonPath("$.days[0].scheduledCount").value(1))
-            .andExpect(jsonPath("$.days[0].completedCount").value(1))
-            .andExpect(jsonPath("$.days[0].cancelledCount").value(1))
-            .andExpect(jsonPath("$.summary.workoutDays").value(1))
-            .andExpect(jsonPath("$.summary.logCount").value(2))
-            .andExpect(jsonPath("$.summary.freeLogCount").value(1))
-            .andExpect(jsonPath("$.summary.scheduledCount").value(1))
-            .andExpect(jsonPath("$.summary.completedCount").value(1))
-            .andExpect(jsonPath("$.summary.cancelledCount").value(1));
+            .andExpect(jsonPath("$.data.days", hasSize(1)))
+            .andExpect(jsonPath("$.data.days[0].date").value(today.toString()))
+            .andExpect(jsonPath("$.data.days[0].logCount").value(2))
+            .andExpect(jsonPath("$.data.days[0].freeLogCount").value(1))
+            .andExpect(jsonPath("$.data.days[0].scheduledCount").value(1))
+            .andExpect(jsonPath("$.data.days[0].completedCount").value(1))
+            .andExpect(jsonPath("$.data.days[0].cancelledCount").value(1))
+            .andExpect(jsonPath("$.data.summary.workoutDays").value(1))
+            .andExpect(jsonPath("$.data.summary.logCount").value(2))
+            .andExpect(jsonPath("$.data.summary.freeLogCount").value(1))
+            .andExpect(jsonPath("$.data.summary.scheduledCount").value(1))
+            .andExpect(jsonPath("$.data.summary.completedCount").value(1))
+            .andExpect(jsonPath("$.data.summary.cancelledCount").value(1));
 
         // Xóa log theo lịch: log giảm, lịch COMPLETED về SCHEDULED.
         deleteLog(token, scheduledLog).andExpect(status().isNoContent());
         calendar(token, YearMonth.from(today).toString())
-            .andExpect(jsonPath("$.days[0].logCount").value(1))
-            .andExpect(jsonPath("$.days[0].freeLogCount").value(1))
-            .andExpect(jsonPath("$.days[0].scheduledCount").value(2))
-            .andExpect(jsonPath("$.days[0].completedCount").value(0))
-            .andExpect(jsonPath("$.days[0].cancelledCount").value(1))
-            .andExpect(jsonPath("$.summary.logCount").value(1));
+            .andExpect(jsonPath("$.data.days[0].logCount").value(1))
+            .andExpect(jsonPath("$.data.days[0].freeLogCount").value(1))
+            .andExpect(jsonPath("$.data.days[0].scheduledCount").value(2))
+            .andExpect(jsonPath("$.data.days[0].completedCount").value(0))
+            .andExpect(jsonPath("$.data.days[0].cancelledCount").value(1))
+            .andExpect(jsonPath("$.data.summary.logCount").value(1));
     }
 
     @Test
@@ -141,23 +141,23 @@ class WorkoutCalendarIntegrationTests extends WorkoutTestSupport {
         LocalDate d10 = LocalDate.of(2031, 3, 10);
         LocalDate d02 = LocalDate.of(2031, 3, 2);
         createSchedule(token, days[0], d10, "07:00");
-        String cancelled = JsonPath.read(createSchedule(token, days[1], d02, null), "$.id");
+        String cancelled = JsonPath.read(createSchedule(token, days[1], d02, null), "$.data.id");
         cancel(token, cancelled, d02);
         createSchedule(token, days[1], LocalDate.of(2031, 4, 1), null); // tháng khác, không lọt vào
 
         calendar(token, "2031-03").andExpect(status().isOk())
-            .andExpect(jsonPath("$.month").value("2031-03"))
-            .andExpect(jsonPath("$.to").value("2031-03-31"))
-            .andExpect(jsonPath("$.days", hasSize(2)))
-            .andExpect(jsonPath("$.days[0].date").value("2031-03-02"))
-            .andExpect(jsonPath("$.days[0].cancelledCount").value(1))
-            .andExpect(jsonPath("$.days[0].scheduledCount").value(0))
-            .andExpect(jsonPath("$.days[0].logCount").value(0))
-            .andExpect(jsonPath("$.days[1].date").value("2031-03-10"))
-            .andExpect(jsonPath("$.days[1].scheduledCount").value(1))
-            .andExpect(jsonPath("$.summary.workoutDays").value(0))
-            .andExpect(jsonPath("$.summary.scheduledCount").value(1))
-            .andExpect(jsonPath("$.summary.cancelledCount").value(1));
+            .andExpect(jsonPath("$.data.month").value("2031-03"))
+            .andExpect(jsonPath("$.data.to").value("2031-03-31"))
+            .andExpect(jsonPath("$.data.days", hasSize(2)))
+            .andExpect(jsonPath("$.data.days[0].date").value("2031-03-02"))
+            .andExpect(jsonPath("$.data.days[0].cancelledCount").value(1))
+            .andExpect(jsonPath("$.data.days[0].scheduledCount").value(0))
+            .andExpect(jsonPath("$.data.days[0].logCount").value(0))
+            .andExpect(jsonPath("$.data.days[1].date").value("2031-03-10"))
+            .andExpect(jsonPath("$.data.days[1].scheduledCount").value(1))
+            .andExpect(jsonPath("$.data.summary.workoutDays").value(0))
+            .andExpect(jsonPath("$.data.summary.scheduledCount").value(1))
+            .andExpect(jsonPath("$.data.summary.cancelledCount").value(1));
     }
 
     @Test
@@ -167,10 +167,10 @@ class WorkoutCalendarIntegrationTests extends WorkoutTestSupport {
         String[] days = dayIds(other);
         createSchedule(other, days[0], today(), null);
         freeLog(other, today());
-        calendar(token, YearMonth.from(today()).toString()).andExpect(jsonPath("$.days", hasSize(0)))
-            .andExpect(jsonPath("$.summary.logCount").value(0))
-            .andExpect(jsonPath("$.streak.longest").value(0));
-        calendar(other, YearMonth.from(today()).toString()).andExpect(jsonPath("$.days", hasSize(1)));
+        calendar(token, YearMonth.from(today()).toString()).andExpect(jsonPath("$.data.days", hasSize(0)))
+            .andExpect(jsonPath("$.data.summary.logCount").value(0))
+            .andExpect(jsonPath("$.data.streak.longest").value(0));
+        calendar(other, YearMonth.from(today()).toString()).andExpect(jsonPath("$.data.days", hasSize(1)));
     }
 
     // ---------- BR-W16 ----------
@@ -179,15 +179,15 @@ class WorkoutCalendarIntegrationTests extends WorkoutTestSupport {
     void streakWithoutLogsIsEmpty() throws Exception {
         String token = newUser();
         calendar(token, null)
-            .andExpect(jsonPath("$.streak.current").value(0))
-            .andExpect(jsonPath("$.streak.longest").value(0))
-            .andExpect(jsonPath("$.streak.lastWorkoutDate").doesNotExist())
-            .andExpect(jsonPath("$.streak.activeToday").value(false));
+            .andExpect(jsonPath("$.data.streak.current").value(0))
+            .andExpect(jsonPath("$.data.streak.longest").value(0))
+            .andExpect(jsonPath("$.data.streak.lastWorkoutDate").doesNotExist())
+            .andExpect(jsonPath("$.data.streak.activeToday").value(false));
         getJson(token, DASHBOARD)
-            .andExpect(jsonPath("$.training.streak.current").value(0))
-            .andExpect(jsonPath("$.training.streak.longest").value(0))
-            .andExpect(jsonPath("$.training.streak.lastWorkoutDate").doesNotExist())
-            .andExpect(jsonPath("$.training.streak.activeToday").value(false));
+            .andExpect(jsonPath("$.data.training.streak.current").value(0))
+            .andExpect(jsonPath("$.data.training.streak.longest").value(0))
+            .andExpect(jsonPath("$.data.training.streak.lastWorkoutDate").doesNotExist())
+            .andExpect(jsonPath("$.data.training.streak.activeToday").value(false));
     }
 
     @Test
@@ -196,10 +196,10 @@ class WorkoutCalendarIntegrationTests extends WorkoutTestSupport {
         freeLog(token, today());
         freeLog(token, today().minusDays(1));
         calendar(token, null)
-            .andExpect(jsonPath("$.streak.current").value(2))
-            .andExpect(jsonPath("$.streak.longest").value(2))
-            .andExpect(jsonPath("$.streak.lastWorkoutDate").value(today().toString()))
-            .andExpect(jsonPath("$.streak.activeToday").value(true));
+            .andExpect(jsonPath("$.data.streak.current").value(2))
+            .andExpect(jsonPath("$.data.streak.longest").value(2))
+            .andExpect(jsonPath("$.data.streak.lastWorkoutDate").value(today().toString()))
+            .andExpect(jsonPath("$.data.streak.activeToday").value(true));
     }
 
     @Test
@@ -208,10 +208,10 @@ class WorkoutCalendarIntegrationTests extends WorkoutTestSupport {
         freeLog(token, today().minusDays(1));
         freeLog(token, today().minusDays(2));
         calendar(token, null)
-            .andExpect(jsonPath("$.streak.current").value(2))
-            .andExpect(jsonPath("$.streak.longest").value(2))
-            .andExpect(jsonPath("$.streak.lastWorkoutDate").value(today().minusDays(1).toString()))
-            .andExpect(jsonPath("$.streak.activeToday").value(false));
+            .andExpect(jsonPath("$.data.streak.current").value(2))
+            .andExpect(jsonPath("$.data.streak.longest").value(2))
+            .andExpect(jsonPath("$.data.streak.lastWorkoutDate").value(today().minusDays(1).toString()))
+            .andExpect(jsonPath("$.data.streak.activeToday").value(false));
     }
 
     @Test
@@ -221,10 +221,10 @@ class WorkoutCalendarIntegrationTests extends WorkoutTestSupport {
         freeLog(token, today().minusDays(3));
         freeLog(token, today().minusDays(4));
         calendar(token, null)
-            .andExpect(jsonPath("$.streak.current").value(0))
-            .andExpect(jsonPath("$.streak.longest").value(3))
-            .andExpect(jsonPath("$.streak.lastWorkoutDate").value(today().minusDays(2).toString()))
-            .andExpect(jsonPath("$.streak.activeToday").value(false));
+            .andExpect(jsonPath("$.data.streak.current").value(0))
+            .andExpect(jsonPath("$.data.streak.longest").value(3))
+            .andExpect(jsonPath("$.data.streak.lastWorkoutDate").value(today().minusDays(2).toString()))
+            .andExpect(jsonPath("$.data.streak.activeToday").value(false));
     }
 
     @Test
@@ -238,9 +238,9 @@ class WorkoutCalendarIntegrationTests extends WorkoutTestSupport {
         freeLog(token, today());
         freeLog(token, today());
         calendar(token, null)
-            .andExpect(jsonPath("$.streak.current").value(2))
-            .andExpect(jsonPath("$.streak.longest").value(3))
-            .andExpect(jsonPath("$.streak.activeToday").value(true));
+            .andExpect(jsonPath("$.data.streak.current").value(2))
+            .andExpect(jsonPath("$.data.streak.longest").value(3))
+            .andExpect(jsonPath("$.data.streak.activeToday").value(true));
     }
 
     @Test
@@ -249,12 +249,12 @@ class WorkoutCalendarIntegrationTests extends WorkoutTestSupport {
         freeLog(token, today());
         String middle = freeLog(token, today().minusDays(1));
         freeLog(token, today().minusDays(2));
-        calendar(token, null).andExpect(jsonPath("$.streak.current").value(3));
+        calendar(token, null).andExpect(jsonPath("$.data.streak.current").value(3));
         deleteLog(token, middle).andExpect(status().isNoContent());
         calendar(token, null)
-            .andExpect(jsonPath("$.streak.current").value(1))
-            .andExpect(jsonPath("$.streak.longest").value(1))
-            .andExpect(jsonPath("$.streak.activeToday").value(true));
+            .andExpect(jsonPath("$.data.streak.current").value(1))
+            .andExpect(jsonPath("$.data.streak.longest").value(1))
+            .andExpect(jsonPath("$.data.streak.activeToday").value(true));
     }
 
     @Test
@@ -264,13 +264,13 @@ class WorkoutCalendarIntegrationTests extends WorkoutTestSupport {
         freeLog(token, today().minusDays(1));
         freeLog(token, today().minusDays(2));
         getJson(token, DASHBOARD)
-            .andExpect(jsonPath("$.training.streak.current").value(3))
-            .andExpect(jsonPath("$.training.streak.longest").value(3))
-            .andExpect(jsonPath("$.training.streak.lastWorkoutDate").value(today().toString()))
-            .andExpect(jsonPath("$.training.streak.activeToday").value(true));
+            .andExpect(jsonPath("$.data.training.streak.current").value(3))
+            .andExpect(jsonPath("$.data.training.streak.longest").value(3))
+            .andExpect(jsonPath("$.data.training.streak.lastWorkoutDate").value(today().toString()))
+            .andExpect(jsonPath("$.data.training.streak.activeToday").value(true));
         // Xem dashboard của một ngày khác: chuỗi vẫn tính theo hôm nay thực.
         getJson(token, DASHBOARD + "?date=" + today().minusDays(40))
-            .andExpect(jsonPath("$.training.streak.current").value(3))
-            .andExpect(jsonPath("$.training.streak.activeToday").value(true));
+            .andExpect(jsonPath("$.data.training.streak.current").value(3))
+            .andExpect(jsonPath("$.data.training.streak.activeToday").value(true));
     }
 }
