@@ -8,6 +8,8 @@ Xuất phát từ thực tế đó, em lựa chọn đề tài "Xây dựng ứn
 
 Mục tiêu của đề tài là xây dựng một ứng dụng Android cho phép người dùng lập hồ sơ sức khỏe và nhận mục tiêu calo, macro; tra cứu bài tập, lập lịch tập và ghi nhận buổi tập; tìm món ăn Việt Nam và lập thực đơn theo ngày; xem tổng quan trên dashboard; và trò chuyện với một trợ lý AI bằng tiếng Việt, có sử dụng dữ liệu của chính người dùng làm ngữ cảnh. Sau phiên bản MVP, ứng dụng được bổ sung tập tự do, sửa và xóa buổi tập, kỷ lục cá nhân, biểu đồ tiến bộ, lịch tháng và chuỗi ngày tập, cùng trợ lý AI có kho tri thức trích nguồn và chức năng gợi ý giáo án, thực đơn dạng bản nháp. Hệ thống có thêm trang quản trị để quản lý danh mục bài tập, món ăn và tài khoản.
 
+Sau khi hoàn thành các đợt v1.x, em quyết định xây dựng lại hệ thống theo bản đặc tả yêu cầu phần mềm mới (SRS v3.3) bằng cách phát triển dần trên mã nguồn hiện có thay vì viết lại từ đầu. Phiên bản này gọi là VieGym v2, chia thành bảy đợt: bộ dữ liệu bài tập và món ăn (đợt 1), hợp đồng API thống nhất và giao diện xanh lá (đợt 2), tài khoản và bảo mật với mã OTP, phiên quản trị bằng cookie và nhật ký kiểm toán (đợt 3), onboarding, hồ sơ sức khỏe, dashboard và cân nặng (đợt 4), giáo án, lịch tập, buổi tập trực tiếp, kỷ lục và phân tích (đợt 5), nhật ký bữa ăn, thông báo và đồng ý sử dụng dữ liệu cho AI (đợt 6), lưu trữ media bằng MinIO và kiểm thử nghiệm thu toàn bộ (đợt 7). Tại thời điểm viết đồ án, năm đợt đầu đã được xây dựng (đợt 5 đang hoàn thiện), hai đợt sau đang ở giai đoạn thiết kế và được trình bày như kế hoạch.
+
 Đề tài này sẽ được thực hiện với các nội dung chính như sau:
 
 **CHƯƠNG I: GIỚI THIỆU ĐỀ TÀI VÀ LỰA CHỌN CÔNG NGHỆ**
@@ -16,8 +18,8 @@ Chương này trình bày lý do chọn đề tài, mục tiêu, phạm vi và k
 
 **CHƯƠNG II: PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG VIEGYM**
 
-Chương này khảo sát yêu cầu, xác định tác nhân và các use case, mô tả kịch bản chi tiết cho các nhóm chức năng chính (luyện tập, sức khỏe và dinh dưỡng, trợ lý AI), sau đó thiết kế biểu đồ lớp, biểu đồ tuần tự có kèm các API REST được gọi và thiết kế cơ sở dữ liệu.
+Chương này khảo sát yêu cầu, xác định tác nhân và các use case, mô tả kịch bản chi tiết cho các nhóm chức năng chính (luyện tập, sức khỏe và dinh dưỡng, trợ lý AI), sau đó thiết kế biểu đồ lớp, biểu đồ tuần tự có kèm các API REST được gọi và thiết kế cơ sở dữ liệu, kèm phần cập nhật thiết kế cho phiên bản v2.
 
 **CHƯƠNG III: KẾT QUẢ CÀI ĐẶT ỨNG DỤNG VIEGYM**
 
-Chương này trình bày môi trường cài đặt, cách triển khai hệ thống và các giao diện đã hoàn thiện của ứng dụng di động và trang quản trị theo từng nhóm chức năng.
+Chương này trình bày môi trường cài đặt, cách triển khai hệ thống và các giao diện đã hoàn thiện của ứng dụng di động và trang quản trị theo từng nhóm chức năng, cùng kết quả của các đợt xây dựng lại v2 đã làm và tình trạng của các đợt còn lại.

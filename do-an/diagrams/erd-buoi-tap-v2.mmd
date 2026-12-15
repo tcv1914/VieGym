@@ -1,0 +1,73 @@
+erDiagram
+  users ||--o{ workout_sessions : "tập"
+  workout_schedules ||--o{ workout_sessions : "bắt đầu từ"
+  workout_sessions ||--o| workout_logs : "kết thúc thành"
+  users ||--o{ workout_logs : "sở hữu"
+  workout_logs ||--o{ workout_exercise_logs : "gồm"
+  exercises ||--o{ workout_exercise_logs : "được ghi"
+  workout_exercise_logs ||--o{ workout_set_logs : "gồm"
+  users ||--o{ personal_records : "đạt"
+  exercises ||--o{ personal_records : "của bài"
+  workout_logs ||--o{ personal_record_events : "phá kỷ lục trong"
+  workout_schedules {
+    uuid id PK
+    uuid workout_day_id FK
+    date scheduled_date
+    time scheduled_time
+    varchar status "PLANNED, COMPLETED, MISSED, CANCELLED"
+  }
+  workout_sessions {
+    uuid id PK
+    uuid user_id FK
+    uuid workout_schedule_id FK
+    varchar status "IN_PROGRESS, PAUSED, COMPLETED, DISCARDED"
+    timestamptz started_at
+    timestamptz paused_at
+    integer total_paused_seconds
+    jsonb planned_snapshot
+    varchar start_request_key
+    varchar finish_request_key
+    integer version
+  }
+  workout_logs {
+    uuid id PK
+    uuid user_id FK
+    uuid workout_session_id FK
+    uuid workout_schedule_id FK
+    varchar title_snapshot
+    timestamptz started_at
+    timestamptz completed_at
+    integer duration_seconds
+    numeric total_volume_kg
+  }
+  workout_exercise_logs {
+    uuid id PK
+    uuid workout_log_id FK
+    uuid exercise_id FK
+    smallint sort_order
+  }
+  workout_set_logs {
+    uuid id PK
+    uuid workout_exercise_log_id FK
+    smallint set_number
+    smallint reps
+    numeric weight_kg
+  }
+  personal_records {
+    uuid id PK
+    uuid user_id FK
+    uuid exercise_id FK
+    varchar record_type "MAX_WEIGHT, MAX_REPS, MAX_VOLUME"
+    numeric value
+    timestamptz achieved_at
+  }
+  personal_record_events {
+    uuid id PK
+    uuid workout_log_id FK
+    varchar record_type
+    numeric value
+    numeric previous_value
+  }
+  exercises {
+    uuid id PK
+  }

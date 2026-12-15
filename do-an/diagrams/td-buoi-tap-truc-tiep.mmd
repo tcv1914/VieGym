@@ -1,0 +1,34 @@
+%%{init: {"sequence": {"actorMargin": 8, "width": 125, "wrap": true, "messageMargin": 24, "noteMargin": 6, "boxMargin": 6, "messageFontSize": 15, "actorFontSize": 15, "noteFontSize": 14}}}%%
+sequenceDiagram
+  actor U as Người dùng
+  participant M as Màn buổi tập (Flutter)
+  participant C as WorkoutSessionController
+  participant S as WorkoutSessionService
+  participant DB as Repository / CSDL
+  U->>M: Chọn Bắt đầu tập ở lịch hôm nay
+  M->>C: POST /workout-sessions/{scheduleId}/start (Idempotency-Key)
+  C->>S: start(userId, scheduleId, key)
+  S->>DB: Khóa dòng lịch (FOR UPDATE), kiểm tra không còn buổi đang tập
+  alt Đã có buổi đang tập
+    S-->>C: 409 ACTIVE_SESSION_EXISTS (activeSessionId)
+    C-->>M: 409, mở lại buổi đang tập
+  else Hợp lệ
+    S->>DB: Lưu workout_sessions IN_PROGRESS + planned_snapshot
+    S-->>M: 201 SessionView (các bài dự kiến, lần tập trước)
+  end
+  loop Mỗi hiệp
+    U->>M: Nhập kg, reps, tick hoàn thành
+    M->>M: Lưu nháp cục bộ, chạy đồng hồ nghỉ
+  end
+  opt Tạm dừng
+    M->>C: POST /workout-sessions/{id}/pause hoặc /resume
+    C->>S: pause / resume
+    S->>DB: Cập nhật paused_at, total_paused_seconds
+  end
+  U->>M: Chọn Hoàn thành buổi tập
+  M->>C: POST /workout-sessions/{id}/finish (exercises, sets)
+  C->>S: finish(userId, id, request, key)
+  S->>DB: Kiểm tra hiệp, tính thời lượng, volume, kcal ước tính
+  S->>DB: Tạo workout_logs, đổi lịch sang COMPLETED, cập nhật personal_records
+  S-->>M: 201 chi tiết buổi tập kèm personalRecords
+  M->>U: Màn tổng kết, huy hiệu kỷ lục mới

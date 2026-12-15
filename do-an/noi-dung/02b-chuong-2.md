@@ -8,11 +8,15 @@ Lớp `User` là trung tâm: một người dùng có nhiều phiên đăng nh�
 
 ![Hình: Biểu đồ lớp nhóm tài khoản và sức khỏe](diagrams/lop-tai-khoan-suc-khoe.png)
 
+**Cập nhật ở phiên bản v2.** Hình trên vẽ theo v1. Ở v2 (đợt 3 và 4), `User` có thêm nhà cung cấp đăng nhập (`authProvider`, `providerSubject`), thời điểm xác thực email, lần đăng nhập gần nhất và trạng thái PENDING cho tài khoản chưa xác thực OTP; `RefreshToken` và `AuthSession` có thêm đối tượng sử dụng (`audience`: MOBILE_USER hoặc ADMIN_WEB), trạng thái và mã băm CSRF; lớp `OtpCode` thay `PasswordResetToken` và dùng chung cho đăng ký và đặt lại mật khẩu. Lớp `UserProfile` lưu tên hiển thị, múi giờ và ngôn ngữ. `HealthProfile` đổi thành giới tính, giới tính dùng để tính, cân nặng mục tiêu, kinh nghiệm tập, trạng thái và lý do tính chưa đủ (`calculationStatus`, `incompleteReason`); `NutritionTarget` được tạo lại theo đặc tả; `WeightLog` dùng ngày ghi `loggedDate`.
+
 ### 2.4.2. Nhóm luyện tập
 
 Thư viện `Exercise` được dùng chung. `WorkoutProgram` là giáo án, có thể là giáo án mẫu (`template`, không thuộc người dùng nào) hoặc giáo án của người dùng sao chép từ mẫu. Một giáo án gồm các buổi `WorkoutDay`, mỗi buổi gồm các bài `WorkoutExercise` với số hiệp, số lần lặp và thời gian nghỉ mục tiêu. Người dùng xếp `WorkoutSchedule` cho từng buổi theo ngày; khi tập xong, `WorkoutLog` ghi lại kết quả gồm các bài `WorkoutLogExercise` và từng hiệp `WorkoutSetLog`. Các thuộc tính có hậu tố `Snapshot` lưu lại tên buổi, tên giáo án và tên bài tại thời điểm ghi để lịch sử không đổi khi danh mục bị sửa. Từ đợt v1.1, `WorkoutLog` có thể không gắn lịch (buổi tập tự do, khi đó bắt buộc có `clientRequestId` để chống gửi lặp) và có `revision` để kiểm tra xung đột khi sửa, xóa. Từ đợt v1.4, `WorkoutProgram` có `deletedAt` để xóa mềm. Kỷ lục cá nhân không có lớp riêng mà được `WorkoutStatsService` tính lúc đọc từ `WorkoutSetLog`.
 
 ![Hình: Biểu đồ lớp nhóm luyện tập](diagrams/lop-luyen-tap.png)
+
+**Cập nhật ở phiên bản v2.** Hình trên vẽ theo v1. Ở v2 (đợt 1 và 2), thư viện bài tập có thêm `Equipment` và `MuscleGroup` nối với `Exercise` qua bảng quan hệ (một bài có nhiều nhóm cơ chính hoặc phụ và nhiều thiết bị); `Exercise` có thêm mã định danh dạng chuỗi, tên tiếng Việt, kiểu vận động và độ hiển thị. Ở đợt 5, `WorkoutSchedule` có trạng thái PLANNED, COMPLETED, MISSED, CANCELLED; lớp `WorkoutSession` biểu diễn buổi tập đang diễn ra và nối một-một với `WorkoutLog` khi kết thúc; `PersonalRecord` và `PersonalRecordEvent` lưu kỷ lục hiện tại và lịch sử phá kỷ lục. `WorkoutLog` không còn mã yêu cầu của máy khách và số hiệu chỉnh vì không còn sửa tay. ERD của phần này ở v2 xem tại mục 2.6.3.
 
 ### 2.4.3. Nhóm dinh dưỡng
 
@@ -20,11 +24,15 @@ Thư viện `Exercise` được dùng chung. `WorkoutProgram` là giáo án, có
 
 ![Hình: Biểu đồ lớp nhóm dinh dưỡng](diagrams/lop-dinh-duong.png)
 
+**Kế hoạch đợt 6.** `MealEntry` đổi số khẩu phần thành hệ số khẩu phần (`servingMultiplier`), thêm khối lượng nhập (`inputAmount`, `inputUnit`) và thứ tự bữa phụ; `MealPlan` thêm bản chụp mục tiêu dinh dưỡng của ngày; có thêm `MealTemplate` cho mẫu thực đơn. Chưa có hình lớp riêng cho các thay đổi này.
+
 ### 2.4.4. Nhóm AI và quản trị
 
 `AiConversation` là một cuộc hội thoại gồm nhiều `AiMessage` (vai trò USER hoặc ASSISTANT). `AiChatRequest` theo dõi từng lượt hỏi: trạng thái xử lý, mã lỗi, số lần thử, model và số token; mỗi yêu cầu trỏ tới đúng một câu hỏi và có thể trỏ tới một câu trả lời. `AiMessageSource` ghi các đoạn tri thức đã đưa vào lời nhắc của một câu trả lời (thứ hạng, độ tương đồng, có được trích dẫn hay không). `AuditLog` ghi lại các thao tác của quản trị viên trên món ăn, bài tập và tài khoản.
 
 ![Hình: Biểu đồ lớp nhóm AI và quản trị](diagrams/lop-ai-quan-tri.png)
+
+**Cập nhật ở phiên bản v2.** Lớp `AuditLog` ở đợt 3 được thay bằng bảng nhật ký kiểm toán mới (`audit_logs`) ghi cả sự kiện bảo mật, có vai trò người thực hiện, kết quả, tóm tắt thay đổi đã che dữ liệu nhạy cảm, mã tương quan và địa chỉ IP. Kế hoạch đợt 6 thêm `Notification`, `NotificationPreference`, `AiConsentSetting` và `AiConsentHistory`.
 
 ### 2.4.5. Nhóm lớp xử lý AI gợi ý và kho tri thức
 
@@ -84,6 +92,8 @@ Trên `ProgramDetailPage`, người dùng chọn xóa và xác nhận. `WorkoutP
 
 Nếu chưa có lịch nào trỏ vào các buổi của giáo án, dịch vụ xóa hẳn và nhờ khóa ngoại `ON DELETE CASCADE` xóa luôn buổi và bài. Nếu đã có lịch, xóa hẳn sẽ làm mất dấu vết lịch sử nên dịch vụ chọn xóa mềm: hủy các lịch `SCHEDULED`, đặt `deleted_at` và tắt `is_active`. Mọi truy vấn giáo án của người dùng đều lọc `deleted_at IS NULL`, nên giáo án đã xóa biến mất khỏi ứng dụng nhưng lịch đã tập và nhật ký vẫn hiển thị đúng tên cũ.
 
+**Cập nhật ở phiên bản v2.** Tra cứu bài tập dùng `GET /api/v1/exercises` với các tham số `q`, `muscleGroupId`, `equipmentId`, `difficulty`, `compatibleWithMyEquipment` và `sort`; `GET /api/v1/exercises/{id}/alternatives` trả bài thay thế. Giáo án có thêm `GET /api/v1/workout-programs/templates` và `POST /api/v1/workout-programs/templates/{id}/copy` để dùng mẫu, và mọi phản hồi theo phong bì thống nhất. Các biểu đồ tuần tự dưới đây vẽ theo v1.
+
 #### b. Lập lịch tập tuần
 
 API sử dụng: `POST /api/v1/workout-schedules` để xếp lịch; `GET /api/v1/workout-schedules` (tham số `from`, `to`) để hiển thị lịch tuần; `PUT /api/v1/workout-schedules/{id}` để dời hoặc hủy lịch.
@@ -94,6 +104,8 @@ Từ `ScheduleFormPage`, người dùng chọn một buổi trong giáo án củ
 
 Dịch vụ cũng không cho xếp lịch vào ngày đã qua, không cho quá 5 buổi một ngày và từ chối nếu buổi chứa bài tập đã bị ẩn. Lịch mới có trạng thái `SCHEDULED` và hiển thị trên `ScheduleWeekPage`.
 
+**Cập nhật ở phiên bản v2.** Lịch có thêm trạng thái PLANNED và MISSED như đã nêu ở mục 2.3; xếp lịch theo thứ trong tuần và hủy lịch trước hạn dùng cùng nhóm API `/workout-schedules`.
+
 #### c. Thực hiện và ghi buổi tập
 
 API sử dụng: `POST /api/v1/workout-logs` để ghi buổi tập (theo lịch hoặc tự do); `GET /api/v1/workout-logs` và `GET /api/v1/workout-logs/{id}` để xem lịch sử và chi tiết.
@@ -103,6 +115,12 @@ Sau khi tập, người dùng nhập số hiệp, số lần lặp và mức t�
 ![Hình: Biểu đồ tuần tự chức năng ghi buổi tập](diagrams/td-ghi-buoi-tap.png)
 
 Trường hợp lịch đã có kết quả ghi (người dùng bấm hai lần hoặc gửi lại sau khi mất mạng), dịch vụ không tạo bản ghi thứ hai mà trả `409 WORKOUT_ALREADY_LOGGED` kèm `workoutLogId` của bản ghi hiện có để ứng dụng mở ra. Việc chống ghi lặp còn được bảo vệ ở mức cơ sở dữ liệu bằng ràng buộc UNIQUE trên `workout_logs.schedule_id`. Lịch đã hủy hoặc chưa tới ngày tập trả `409 INVALID_STATE`.
+
+**Buổi tập trực tiếp (phiên bản v2).** API sử dụng: `POST /api/v1/workout-sessions/{scheduleId}/start`, `GET /api/v1/workout-sessions/active`, `GET /api/v1/workout-sessions/{id}`, `POST /api/v1/workout-sessions/{id}/pause`, `/resume`, `/finish` và `/discard`. Hai mục ghi tay ở trên (`POST /workout-logs` và biểu đồ tuần tự ghi buổi tập) là của v1 và đã được gỡ ở v2.
+
+`WorkoutSessionService.start` khóa dòng lịch và kiểm tra người dùng chưa có buổi đang tập, nếu có trả 409 `ACTIVE_SESSION_EXISTS` kèm mã buổi đang tập. `finish` nhận danh sách hiệp, tính thời lượng, khối lượng, năng lượng ước tính và kỷ lục rồi tạo nhật ký, chuyển lịch sang COMPLETED trong cùng giao dịch; gửi lặp cùng `Idempotency-Key` trả lại kết quả cũ. Hình dưới đây là biểu đồ tuần tự của luồng này.
+
+![Hình: Biểu đồ tuần tự chức năng buổi tập trực tiếp (v2)](diagrams/td-buoi-tap-truc-tiep.png)
 
 #### d. Theo dõi kết quả tập luyện
 
@@ -137,6 +155,8 @@ Sửa và xóa buổi tập dùng khóa lạc quan bằng cột `revision`. Khi 
 ![Hình: Biểu đồ tuần tự chức năng xóa buổi tập đã ghi](diagrams/td-xoa-buoi-tap.png)
 
 Nếu `revision` không khớp, người dùng nhận `409 VERSION_CONFLICT` kèm `currentRevision` (cùng mã với xung đột phiên bản của giáo án và trang quản trị). Xóa thành công làm lịch của buổi theo lịch quay về `SCHEDULED` để có thể ghi lại. Luồng sửa (`PUT`) tương tự: thay toàn bộ bài và hiệp, tăng `revision`, và trả lại danh sách kỷ lục mới của buổi tập. Vì kỷ lục và chuỗi ngày tập được tính lúc đọc nên không cần cập nhật bảng phụ nào.
+
+**Cập nhật ở phiên bản v2.** Kỷ lục cá nhân đọc từ bảng `personal_records` qua `/api/v1/personal-records` thay cho `GET /workout-records` (đã gỡ). `GET /api/v1/exercises/{id}/progress` và `GET /api/v1/workout-calendar` được giữ, đổi nguồn sang nhật ký mới. Màn Tiến độ và Phân tích dùng `GET /api/v1/progress/summary` (chuỗi ngày, 7 ngày gần nhất), `GET /api/v1/progress/analytics?range=WEEK|MONTH|QUARTER` và `GET /api/v1/progress/recovery`. Biểu đồ xóa buổi tập ở trên là của v1: v2 gỡ `PUT` và `DELETE` của `/workout-logs`.
 
 ### 2.5.2. Nhóm chức năng sức khỏe và dinh dưỡng
 
@@ -194,6 +214,8 @@ API sử dụng: `GET /api/v1/weight-logs` và `POST /api/v1/weight-logs`.
 
 Mỗi người dùng có tối đa một bản ghi mỗi ngày. Dịch vụ ghi bằng câu lệnh `INSERT ... ON CONFLICT (user_id, log_date) DO UPDATE` nên hai yêu cầu cùng ngày không vi phạm ràng buộc UNIQUE: ngày chưa có bản ghi trả `201 Created`, ngày đã có thì ghi đè và trả `200 OK`.
 
+**Cập nhật ở phiên bản v2.** Các đường dẫn hồ sơ và cân nặng đổi theo đặc tả: `GET, POST, PUT /api/v1/health/profile` và `GET /api/v1/health/metrics` thay `/health-profile/me`; `GET /api/v1/users/me` và `PUT /api/v1/users/me` cho tên hiển thị, múi giờ, ngôn ngữ; `GET /api/v1/weight-logs`, `PUT /api/v1/weight-logs/{loggedDate}` và `GET /api/v1/weight-logs/trend` thay `POST /weight-logs`; `GET /api/v1/dashboard` theo hình dạng mới. Kế hoạch đợt 6: đường dẫn thực đơn đổi sang `/api/v1/meal-plans/{date}/entries` (ngày nằm trên đường dẫn), thêm `/api/v1/notifications` và `/api/v1/ai/consent`.
+
 ### 2.5.3. Nhóm chức năng trợ lý AI
 
 #### a. Hỏi đáp với chatbot AI
@@ -216,11 +238,15 @@ Thẻ Huấn luyện viên AI (`TrainingCoachCard`) trên `ScheduleWeekPage` g�
 
 Nếu chưa có, dịch vụ tự đánh giá một lần: kiểm tra hạn mức AI chung 50 lượt mỗi ngày, rồi `StructuredGenerator` gọi `POST /internal/generate` qua `HttpAiClient`, tối đa hai lần (lần hai kèm lý do sai của lần một). Ở yêu cầu GET, lỗi AI không làm yêu cầu thất bại mà trả 200 kèm trường `error`. `POST /api/v1/ai/insights/training/refresh` cho đánh giá lại tối đa 2 lần mỗi ngày, hết lượt trả `429 AI_REFRESH_LIMIT`. Luồng dinh dưỡng tương tự, chỉ tự đánh giá khi xem ngày hôm nay và đã có món trong thực đơn.
 
+**Kế hoạch đợt 6.** Mỗi lượt gọi chatbot kiểm tra `GET/PUT /api/v1/ai/consent` trước khi `AiContextBuilder` đọc dữ liệu cá nhân; hai biểu đồ tuần tự ở trên được vẽ theo v1, chưa có bước kiểm tra đồng ý.
+
 ## 2.6. Thiết kế cơ sở dữ liệu
 
 ### 2.6.1. Mô tả các bảng
 
 Cơ sở dữ liệu PostgreSQL được tạo và thay đổi hoàn toàn bằng các migration Flyway `V1` đến `V20`. Có 26 bảng nghiệp vụ được mô tả dưới đây; bảng `system_probe` (V1) chỉ là bảng kỹ thuật dùng để kiểm tra kết nối và không có ý nghĩa nghiệp vụ nên không liệt kê. Các migration `V5`, `V7`, `V10` chỉ nạp dữ liệu mẫu (bài tập, giáo án mẫu, món ăn) vào các bảng đã có; sau MVP, `V16` nạp thêm 1.295 bài từ exercises-dataset (tổng thư viện 1.327 bài, hướng dẫn tiếng Việt là bản dịch máy chưa duyệt) và `V20` nạp thêm 10 giáo án mẫu (tổng 12 mẫu). Các migration thay đổi cấu trúc sau MVP gồm `V15` (nhật ký tập tự do, sửa và xóa), `V17` (kho tri thức), `V18` (đánh giá và gợi ý AI) và `V19` (xóa mềm giáo án). Kỷ lục cá nhân, biểu đồ tiến bộ, lịch tháng và chuỗi ngày tập không có bảng riêng mà được tính lúc đọc từ các bảng nhật ký và lịch tập. Khóa chính của mọi bảng là UUID sinh bởi `gen_random_uuid()`; các cột thời gian dùng `TIMESTAMPTZ`.
+
+Lưu ý về phiên bản: các bảng 1 đến 26 dưới đây mô tả cấu trúc của phiên bản v1 (đến migration V23). Phiên bản v2 sửa nhiều bảng trong số này (users, refresh_tokens, health_profiles, nutrition_targets, weight_logs, exercises, foods và toàn bộ nhóm bảng luyện tập) và thêm bảng mới; bảng password_reset_tokens bị xóa và được thay bằng otp_codes, bảng admin_audit_logs được thay bằng audit_logs. Mục 2.6.3 tổng hợp các thay đổi đó, mô tả các bảng mới và nêu phần dự kiến của đợt 6 và 7. Khóa chính của v2 vẫn là UUID.
 
 **1. Bảng users**
 
@@ -719,8 +745,123 @@ Nhóm AI và quản trị gồm hội thoại, tin nhắn, yêu cầu gọi AI, 
 
 ![Hình: Lược đồ nhóm AI và quản trị](diagrams/erd-ai-quan-tri.png)
 
+### 2.6.3. Thay đổi cơ sở dữ liệu của phiên bản v2
+
+Phiên bản v2 giữ khóa chính UUID (tài liệu thiết kế dữ liệu của đặc tả ghi BIGINT, em chủ động không đổi vì đổi khóa chính toàn bộ lược đồ tương đương viết lại), không sửa các migration đã chạy mà thêm migration mới, và nạp dữ liệu danh mục lớn bằng trình nhập thay vì Flyway. Bảng sau tổng hợp thay đổi theo từng đợt.
+
+Bảng: Tổng hợp thay đổi cơ sở dữ liệu của phiên bản v2
+| Đợt | Migration | Thay đổi chính |
+|---|---|---|
+| 1 | V24 đến V28 | Thêm `equipment`, `muscle_groups`, `exercise_muscle_groups`, `exercise_equipment`; làm lại bảng bài tập (mã định danh dạng chuỗi, bước thực hiện, lỗi thường gặp và lưu ý an toàn dạng JSONB, độ hiển thị, xóa mềm); thêm `user_preferences`, `user_equipment_preferences`, `favorite_exercises`, `favorite_foods`; làm lại bảng món ăn; thêm `dataset_import_batches` và hai bảng sổ đăng ký nhập; bỏ trường media của Gym Visual |
+| 3 | V29, V30 | `users` thêm nhà cung cấp đăng nhập, thời điểm xác thực email, trạng thái PENDING; `refresh_tokens` và `auth_sessions` thêm đối tượng sử dụng; thêm `otp_codes` và `security_rate_limit_events`; xóa `password_reset_tokens`; thêm `audit_logs` và chuyển dữ liệu từ `admin_audit_logs` |
+| 4 | V31, V32 | Thêm `user_profiles`; `health_profiles`, `nutrition_targets`, `weight_logs` đổi theo đặc tả (giới tính dùng để tính, cân nặng mục tiêu, trạng thái tính, ngày ghi); V32 viết bằng Java để tính lại chỉ số cho mọi hồ sơ cũ bằng đúng bộ tính của v2 |
+| 5 | V33 trở đi | `workout_programs` có loại và trạng thái; `workout_exercises` có số lần lặp từ-đến, thời lượng, ghi chú; `workout_schedules` có trạng thái mới; thêm `workout_sessions`, `personal_records`, `personal_record_events`; `workout_logs` gắn với buổi tập, đổi tên các bảng log bài và hiệp; dữ liệu buổi tập cũ được chuyển thành buổi tập đã hoàn thành |
+| 6 | từ V40 (dự kiến) | Thêm `notifications`, `notification_preferences`, `ai_consent_settings`, `ai_consent_histories`; `meal_plans` thêm bản chụp mục tiêu; `meal_entries` thêm khối lượng nhập; có thể thêm `meal_templates` |
+| 7 | (dự kiến) | Thêm bảng quản lý media (`media_objects`) và liên kết ảnh đại diện, ảnh bài tập |
+
+Các bảng mới quan trọng nhất đã xây dựng được mô tả dưới đây.
+
+**27. Bảng otp_codes**
+
+Bảng: Bảng otp_codes
+
+| STT | Tên cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
+|---|---|---|---|---|
+| 1 | id | UUID | PK | Mã bản ghi |
+| 2 | user_id | UUID | NULL, FK users(id) | Người nhận mã; NULL với yêu cầu mồi chống dò email chưa đăng ký |
+| 3 | destination | VARCHAR(254) | NOT NULL | Email nhận mã |
+| 4 | purpose | VARCHAR(30) | NOT NULL | Mục đích: đăng ký hoặc đặt lại mật khẩu |
+| 5 | code_hash | VARCHAR(255) | NOT NULL | Giá trị băm BCrypt của mã 6 số, không lưu mã gốc |
+| 6 | attempt_count, max_attempts | SMALLINT | NOT NULL | Số lần nhập sai và số lần tối đa |
+| 7 | expires_at | TIMESTAMPTZ | NOT NULL | Hạn của mã (10 phút) |
+| 8 | resend_available_at | TIMESTAMPTZ | NOT NULL | Thời điểm được gửi lại mã (sau 60 giây) |
+| 9 | consumed_at | TIMESTAMPTZ | NULL | Thời điểm đã dùng |
+| 10 | pending_password_hash | VARCHAR(255) | NULL | Mật khẩu đã băm gắn với đúng lần đăng ký này |
+
+**28. Bảng audit_logs**
+
+Bảng: Bảng audit_logs
+
+| STT | Tên cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
+|---|---|---|---|---|
+| 1 | id | UUID | PK | Mã bản ghi |
+| 2 | actor_id | UUID | NULL, FK users(id) | Người thực hiện |
+| 3 | actor_role | VARCHAR(20) | NULL | Vai trò người thực hiện |
+| 4 | action | VARCHAR(80) | NOT NULL | Hành động |
+| 5 | target_type, target_id | VARCHAR(80), UUID | target_type NOT NULL | Đối tượng bị tác động |
+| 6 | result | VARCHAR(20) | NOT NULL, CHECK IN (SUCCEEDED, DENIED, FAILED) | Kết quả |
+| 7 | change_summary | JSONB | NULL | Tóm tắt thay đổi đã che dữ liệu nhạy cảm |
+| 8 | correlation_id | VARCHAR(100) | NOT NULL | Mã tương quan của yêu cầu |
+| 9 | ip_address, user_agent | INET, VARCHAR(255) | NULL | Nguồn yêu cầu |
+| 10 | created_at | TIMESTAMPTZ | NOT NULL, mặc định now() | Thời điểm ghi |
+
+**29. Bảng user_profiles**
+
+Bảng: Bảng user_profiles
+
+| STT | Tên cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
+|---|---|---|---|---|
+| 1 | id | UUID | PK | Mã bản ghi |
+| 2 | user_id | UUID | NOT NULL, UNIQUE, FK users(id) | Chủ hồ sơ |
+| 3 | display_name | VARCHAR(120) | NOT NULL, CHECK khác rỗng | Tên hiển thị |
+| 4 | avatar_media_id | UUID | NULL | Ảnh đại diện, luôn rỗng cho tới khi có đợt media |
+| 5 | timezone | VARCHAR(64) | NOT NULL, mặc định Asia/Ho_Chi_Minh | Múi giờ |
+| 6 | locale | VARCHAR(10) | NOT NULL, mặc định vi-VN | Ngôn ngữ |
+
+**30. Bảng equipment và muscle_groups**
+
+Bảng: Bảng equipment và muscle_groups
+
+| STT | Tên cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
+|---|---|---|---|---|
+| 1 | id | UUID | PK | Mã bản ghi |
+| 2 | code | VARCHAR(50) | NOT NULL, UNIQUE | Mã chuẩn (ví dụ DUMBBELL, CHEST); có 20 mã thiết bị và 20 mã nhóm cơ theo kế hoạch đợt 1 |
+| 3 | name, name_en | VARCHAR(100) | NOT NULL | Tên tiếng Việt và tiếng Anh |
+| 4 | description | TEXT | NULL | Mô tả |
+| 5 | is_active | BOOLEAN | NOT NULL, mặc định TRUE | Còn sử dụng |
+| 6 | sort_order, region | SMALLINT, VARCHAR(12) | sort_order của thiết bị; region của nhóm cơ | Thứ tự hiển thị; vùng cơ thể để lọc và vẽ sơ đồ cơ |
+
+**31. Bảng workout_sessions**
+
+Bảng: Bảng workout_sessions
+
+| STT | Tên cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
+|---|---|---|---|---|
+| 1 | id | UUID | PK | Mã buổi tập |
+| 2 | user_id | UUID | NOT NULL, FK users(id) | Người tập |
+| 3 | workout_schedule_id | UUID | NOT NULL, FK workout_schedules(id) | Lịch được thực hiện |
+| 4 | status | VARCHAR(20) | NOT NULL, mặc định IN_PROGRESS | IN_PROGRESS, PAUSED, COMPLETED, DISCARDED |
+| 5 | title | VARCHAR(160) | NOT NULL | Tên buổi |
+| 6 | started_at, paused_at, finished_at, discarded_at | TIMESTAMPTZ | started_at NOT NULL | Các mốc thời gian |
+| 7 | total_paused_seconds | INTEGER | NOT NULL, mặc định 0 | Tổng thời gian tạm dừng |
+| 8 | planned_snapshot | JSONB | NOT NULL | Bản chụp các bài dự kiến lúc bắt đầu |
+| 9 | start_request_key, finish_request_key | VARCHAR(100) | NULL | Khóa chống gửi lặp |
+| 10 | version | INTEGER | NOT NULL, mặc định 0 | Số phiên bản (khóa lạc quan) |
+
+**32. Bảng personal_records và personal_record_events**
+
+Bảng: Bảng personal_records và personal_record_events
+
+| STT | Tên cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
+|---|---|---|---|---|
+| 1 | id | UUID | PK | Mã bản ghi |
+| 2 | user_id, exercise_id | UUID | NOT NULL, FK | Người dùng và bài tập; `personal_records` UNIQUE theo (user_id, exercise_id, record_type) |
+| 3 | record_type | VARCHAR(20) | NOT NULL, CHECK IN (MAX_WEIGHT, MAX_REPS, MAX_VOLUME) | Loại kỷ lục |
+| 4 | value | NUMERIC(12,2) | NOT NULL, CHECK từ 0 | Giá trị kỷ lục |
+| 5 | previous_value | NUMERIC(12,2) | NULL | Chỉ có ở `personal_record_events`: giá trị trước khi bị phá |
+| 6 | achieved_at | TIMESTAMPTZ | NOT NULL | Thời điểm đạt |
+| 7 | workout_log_id | UUID | NOT NULL, FK workout_logs(id) | Nhật ký buổi tập tạo ra kỷ lục |
+
+Hình dưới đây là lược đồ nhóm buổi tập của phiên bản v2, thay cho lược đồ nhật ký buổi tập của v1 ở mục 2.6.2.
+
+![Hình: Lược đồ nhóm buổi tập và kỷ lục của phiên bản v2](diagrams/erd-buoi-tap-v2.png)
+
+Các bảng của đợt 6 chưa được xây dựng, thiết kế đã chốt như sau. Bảng `notifications` gồm loại (nhắc lịch tập, uống nước, tiến độ, hệ thống), tiêu đề, nội dung, trạng thái (SCHEDULED, SENT, READ, CANCELLED, FAILED), thời điểm hẹn, gửi và đọc, dữ liệu điều hướng dạng JSONB, khóa chống trùng duy nhất theo người dùng và thời điểm xóa mềm. Bảng `notification_preferences` lưu cờ bật tắt từng loại nhắc, khoảng giờ yên lặng 22 giờ đến 7 giờ và múi giờ, tạo khi người dùng mở lần đầu. Bảng `ai_consent_settings` (duy nhất theo người dùng, trạng thái ENABLED hoặc DISABLED, mặc định DISABLED) và `ai_consent_histories` (ghi mỗi lần đổi trong cùng giao dịch) quản lý việc đồng ý sử dụng dữ liệu cho AI.
+
 ## 2.7. Kết luận chương
 
 Chương II đã trình bày quá trình phân tích và thiết kế hệ thống VieGym từ yêu cầu tới các mô hình kỹ thuật. Các kịch bản được xây dựng theo từng công việc trọn vẹn của người dùng, chia thành ba nhóm gắn với đề tài: luyện tập, sức khỏe và dinh dưỡng, trợ lý AI; các chức năng gợi ý của AI được đặt ngay trong công việc mà chúng hỗ trợ. Các biểu đồ lớp và biểu đồ tuần tự mô tả thống nhất các nghiệp vụ chính; mỗi biểu đồ tuần tự thể hiện luôn API REST được gọi, trong đó nhấn mạnh những điểm xử lý dễ sai: gửi lặp, đồng thời, xung đột phiên bản, xóa mà vẫn giữ lịch sử và lỗi dịch vụ AI. Các chức năng AI được thiết kế theo nguyên tắc AI chỉ đề xuất: truy xuất tri thức và kiểm tra kết quả do backend làm, dữ liệu chỉ được ghi khi người dùng xác nhận.
 
 Về dữ liệu, cơ sở dữ liệu gồm 26 bảng nghiệp vụ trên PostgreSQL (trong đó kho tri thức dùng tiện ích pgvector) với các ràng buộc khóa, kiểm tra giá trị và chỉ mục được kiểm soát bằng migration Flyway; dữ liệu lịch sử như buổi tập đã ghi và thực đơn đã lập được sao chụp để không đổi khi danh mục thay đổi. Đây là cơ sở để chương III trình bày kết quả cài đặt hệ thống.
+
+Ở v2, cơ sở dữ liệu có thêm các bảng của đợt 1 đến 5 (mục 2.6.3) và vẫn dùng khóa chính UUID. Các thay đổi của đợt 6 và 7 hiện mới ở mức thiết kế; các hình ở chương này được vẽ theo v1 trừ những hình có ghi rõ v2.
