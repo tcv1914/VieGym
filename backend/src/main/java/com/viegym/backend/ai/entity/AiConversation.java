@@ -26,6 +26,11 @@ public class AiConversation {
     @Column(nullable = false, length = 150)
     private String title;
 
+    /** docs/54 D9: chế độ người dùng yêu cầu khi tạo; consent vẫn quyết định từng lượt hỏi. */
+    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
+    @Column(name = "requested_mode", nullable = false, length = 30)
+    private com.viegym.backend.ai.AiMode requestedMode = com.viegym.backend.ai.AiMode.PERSONALIZED;
+
     @Column(name = "last_message_at", nullable = false)
     private Instant lastMessageAt;
 
@@ -44,6 +49,20 @@ public class AiConversation {
         this.lastMessageAt = now;
         this.createdAt = now;
         this.updatedAt = now;
+    }
+
+    /** POST /ai/conversations: tiêu đề do người dùng đặt (đã kiểm độ dài). */
+    public AiConversation(UUID userId, String title, com.viegym.backend.ai.AiMode requestedMode, Instant now) {
+        this.userId = userId;
+        this.title = title;
+        this.requestedMode = requestedMode;
+        this.lastMessageAt = now;
+        this.createdAt = now;
+        this.updatedAt = now;
+    }
+
+    public com.viegym.backend.ai.AiMode getRequestedMode() {
+        return requestedMode;
     }
 
     /** Một dòng, cắt theo code point để không làm vỡ ký tự ngoài BMP (emoji). */

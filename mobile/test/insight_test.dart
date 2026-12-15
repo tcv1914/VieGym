@@ -35,44 +35,31 @@ class _SignedIn extends AuthController {
 }
 
 Map<String, dynamic> _n(num k) => {
-  'kcal': k,
+  'caloriesKcal': k,
   'proteinG': 0,
   'carbsG': 0,
   'fatG': 0,
 };
 
 MealPlan _plan(DateTime date, {int entries = 0}) => MealPlan.fromJson({
-  'date': isoDate(date),
-  'entryCount': entries,
-  'meals': {
-    for (final t in MealType.values)
-      t.code: entries == 0 || t != MealType.lunch
-          ? []
-          : [
-              {
-                'id': 'e1',
-                'foodId': 'f',
-                'foodName': 'Cơm',
-                'mealType': 'LUNCH',
-                'servingDescription': '1 chén',
-                'servings': 1,
-                'kcalPerServing': 200,
-                'proteinPerServingG': 1,
-                'carbsPerServingG': 1,
-                'fatPerServingG': 1,
-                'kcal': 200,
-                'proteinG': 1,
-                'carbsG': 1,
-                'fatG': 1,
-                'dataQuality': 'SOURCED',
-              },
-            ],
-  },
-  'mealTotals': {for (final t in MealType.values) t.code: _n(0)},
-  'totals': _n(entries * 200),
-  'targets': null,
-  'remaining': null,
-  'targetsCalculatedAt': null,
+  'planDate': isoDate(date),
+  'meals': [
+    {
+      'mealType': 'LUNCH',
+      'sortOrder': 1,
+      'entries': [
+        for (var i = 0; i < entries; i++)
+          {
+            'id': 'e$i',
+            'foodId': 'f',
+            'foodName': 'Cơm',
+            'servingMultiplier': 1,
+            'nutrition': _n(200),
+          },
+      ],
+    },
+  ],
+  'consumed': _n(entries * 200),
 });
 
 class _FakeMealApi implements MealApi {

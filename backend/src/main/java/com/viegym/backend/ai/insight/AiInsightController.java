@@ -6,7 +6,7 @@ import com.viegym.backend.ai.insight.InsightDtos.MealSuggestionRequest;
 import com.viegym.backend.ai.insight.InsightDtos.ProgramSuggestion;
 import com.viegym.backend.ai.insight.InsightDtos.ProgramSuggestionRequest;
 import com.viegym.backend.common.security.AuthenticatedUser;
-import com.viegym.backend.meal.dto.MealDtos.MealPlanView;
+import com.viegym.backend.meal.dto.MealDtos.MealPlanResponse;
 import jakarta.validation.Valid;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -70,7 +70,7 @@ public class AiInsightController {
     }
 
     @PostMapping("/meal-suggestions/{id}/apply")
-    public MealPlanView apply(@AuthenticationPrincipal AuthenticatedUser currentUser, @PathVariable UUID id) {
+    public MealPlanResponse apply(@AuthenticationPrincipal AuthenticatedUser currentUser, @PathVariable UUID id) {
         return mealService.apply(currentUser.userId(), id);
     }
 }

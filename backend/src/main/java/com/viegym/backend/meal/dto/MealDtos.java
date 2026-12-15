@@ -6,6 +6,7 @@ import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -39,14 +40,66 @@ public final class MealDtos {
         BigDecimal servings) {
     }
 
-    /** Cả hai tùy chọn, ít nhất một (kiểm tra ở service). */
-    public record UpdateEntryRequest(
+    /**
+     * Body POST /meal-plans/{date}/entries (docs/54 §3). Đúng một trong hai: {@code servingMultiplier} hoặc
+     * ({@code inputAmount} + {@code inputUnit="GRAM"}); kiểm ở service (422 VALIDATION_ERROR). Không nhận
+     * kcal/macro hay userId: dinh dưỡng lấy từ món trên server (BR-N04).
+     */
+    public record EntryRequest(
+        @NotNull(message = "Vui lòng chọn bữa")
         MealType mealType,
 
-        @DecimalMin(value = "0", inclusive = false, message = "Số khẩu phần phải lớn hơn 0")
-        @DecimalMax(value = "20", message = "Số khẩu phần tối đa 20")
-        @Digits(integer = 2, fraction = 2, message = "Số khẩu phần tối đa 2 chữ số thập phân")
-        BigDecimal servings) {
+        Integer mealSortOrder,
+
+        @NotNull(message = "Vui lòng chọn món")
+        UUID foodId,
+
+        BigDecimal servingMultiplier,
+        BigDecimal inputAmount,
+        String inputUnit,
+
+        @Size(max = 200, message = "Ghi chú tối đa 200 ký tự")
+        String note) {
+    }
+
+    /** Body PUT /meal-plans/{date}/entries/{id}: trường null = giữ nguyên; note rỗng = xóa ghi chú. */
+    public record EntryUpdateRequest(
+        MealType mealType,
+        Integer mealSortOrder,
+        BigDecimal servingMultiplier,
+        BigDecimal inputAmount,
+        String inputUnit,
+
+        @Size(max = 200, message = "Ghi chú tối đa 200 ký tự")
+        String note) {
+    }
+
+    /** kcal + macro theo tên trường của API v2 (làm tròn 2 chữ số khi trả về). */
+    public record MacroTotals(BigDecimal caloriesKcal, BigDecimal proteinG, BigDecimal carbsG, BigDecimal fatG) {
+    }
+
+    /** code: CALORIES_OVER | PROTEIN_OVER | CARBS_OVER | FAT_OVER; overBy = consumed − target (docs/54 D3). */
+    public record MealWarning(String code, BigDecimal overBy, BigDecimal targetValue) {
+    }
+
+    public record EntryDetail(UUID id, UUID foodId, String foodName, BigDecimal servingMultiplier,
+                              BigDecimal inputAmount, String inputUnit, BigDecimal servingSize, String servingUnit,
+                              String servingDescription, boolean eaten, Instant eatenAt, String note,
+                              MacroTotals nutrition, boolean estimated, String imageUrl, Instant createdAt) {
+    }
+
+    /** Một bữa = mealType + sortOrder; luôn có sortOrder 1 cho cả bốn loại bữa (có thể rỗng). */
+    public record MealSection(MealType mealType, int sortOrder, MacroTotals totals, List<EntryDetail> entries) {
+    }
+
+    /**
+     * Thực đơn ngày theo contract docs/54 §3 (GET và sau mỗi thay đổi). {@code id} null khi chưa có thực đơn.
+     * {@code target}/{@code remaining} null khi user chưa có mục tiêu; {@code remaining} âm = vượt.
+     * {@code consumed} tính mọi mục (đã ăn hay chưa).
+     */
+    public record MealPlanResponse(UUID id, LocalDate planDate, String targetSource, MacroTotals target,
+                                   MacroTotals consumed, MacroTotals remaining, List<MealWarning> warnings,
+                                   int entryCount, List<MealSection> meals) {
     }
 
     /** Đánh dấu một món đã ăn / chưa ăn (docs/47 §A2). */

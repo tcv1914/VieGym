@@ -5,6 +5,8 @@ import '../../../core/format/date_format.dart';
 import '../../../core/ui/gym_ui.dart';
 import '../../workout/workout_widgets.dart';
 import '../application/chat_controller.dart';
+import '../consent/application/consent_providers.dart';
+import '../consent/presentation/consent_page.dart';
 import 'chat_page.dart';
 
 /// AI Coach (UC10): danh sách hội thoại, mới nhất trước; nút tạo hội thoại mới.
@@ -38,7 +40,11 @@ class ConversationListPage extends ConsumerWidget {
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
-      body: switch (async) {
+      body: Column(
+        children: [
+          const _ConsentBanner(),
+          Expanded(
+            child: switch (async) {
         AsyncData(:final value) when value.isEmpty => GymStateView(
           icon: Icons.auto_awesome_rounded,
           message:
@@ -122,7 +128,68 @@ class ConversationListPage extends ConsumerWidget {
           onRetry: () => ref.invalidate(conversationsProvider),
         ),
         _ => const Center(child: CircularProgressIndicator()),
-      },
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Mở tab AI Coach khi consent đang tắt: mời bật cá nhân hóa (MH30/31), một lần mỗi phiên;
+/// bỏ qua vẫn dùng được ở chế độ kiến thức chung. Thẻ nhắc luôn hiện khi consent tắt.
+class _ConsentBanner extends ConsumerStatefulWidget {
+  const _ConsentBanner();
+
+  @override
+  ConsumerState<_ConsentBanner> createState() => _ConsentBannerState();
+}
+
+class _ConsentBannerState extends ConsumerState<_ConsentBanner> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _prompt());
+  }
+
+  Future<void> _prompt() async {
+    if (!mounted || ref.read(consentPromptedProvider)) return;
+    try {
+      final consent = await ref.read(consentProvider.future);
+      if (!mounted || consent.enabled || ref.read(consentPromptedProvider)) {
+        return;
+      }
+      ref.read(consentPromptedProvider.notifier).mark();
+      await openConsentPage(context);
+    } catch (_) {
+      // Không tải được consent: không chặn việc dùng AI Coach.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final consent = ref.watch(consentProvider).value;
+    if (consent == null || consent.enabled) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: GymCard(
+        cardKey: const Key('ai-consent-invite'),
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: [
+            const Expanded(
+              child: Text(
+                'Cá nhân hóa AI đang tắt: AI Coach chỉ trả lời bằng kiến thức chung.',
+              ),
+            ),
+            TextButton(
+              key: const Key('ai-consent-enable'),
+              onPressed: () => openConsentPage(context),
+              child: const Text('Bật'),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

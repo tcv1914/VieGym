@@ -10,10 +10,11 @@ import '../data/meal_models.dart';
 /// Kết quả gửi của form: null = thành công (đóng sheet); khác null = thông báo lỗi, giữ form.
 typedef EntrySubmit = Future<String?> Function(
   MealType mealType,
-  double servings,
+  EntryAmount amount,
 );
 
-/// Form số khẩu phần + bữa, dùng cho thêm món (A1–A4) và sửa mục (A5/A6).
+/// Form số lượng (tab "Phần" hoặc "Gram") + bữa, dùng cho thêm món và sửa mục.
+/// [gramsPerServing] null → món không có khẩu phần theo gam: ẩn tab Gram (D2).
 /// Kcal hiển thị là bản xem trước; số chính thức là của server sau khi lưu.
 Future<void> showMealEntrySheet(
   BuildContext context, {
@@ -22,7 +23,8 @@ Future<void> showMealEntrySheet(
   required String servingLabel,
   required Nutrients perServing,
   required MealType mealType,
-  double servings = 1,
+  double? gramsPerServing,
+  EntryAmount initial = const EntryAmount.servings(1),
   required String submitLabel,
   required EntrySubmit onSubmit,
   Future<String?> Function()? onDelete,
@@ -36,7 +38,8 @@ Future<void> showMealEntrySheet(
     servingLabel: servingLabel,
     perServing: perServing,
     mealType: mealType,
-    servings: servings,
+    gramsPerServing: gramsPerServing,
+    initial: initial,
     submitLabel: submitLabel,
     onSubmit: onSubmit,
     onDelete: onDelete,
@@ -51,7 +54,8 @@ class MealEntrySheet extends StatefulWidget {
     required this.servingLabel,
     required this.perServing,
     required this.mealType,
-    required this.servings,
+    this.gramsPerServing,
+    this.initial = const EntryAmount.servings(1),
     required this.submitLabel,
     required this.onSubmit,
     this.onDelete,
@@ -62,7 +66,8 @@ class MealEntrySheet extends StatefulWidget {
   final String servingLabel;
   final Nutrients perServing;
   final MealType mealType;
-  final double servings;
+  final double? gramsPerServing;
+  final EntryAmount initial;
   final String submitLabel;
   final EntrySubmit onSubmit;
   final Future<String?> Function()? onDelete;
@@ -72,8 +77,16 @@ class MealEntrySheet extends StatefulWidget {
 }
 
 class _MealEntrySheetState extends State<MealEntrySheet> {
+  bool get _gramSupported => (widget.gramsPerServing ?? 0) > 0;
+
+  late bool _gramMode = _gramSupported && widget.initial.inputAmount != null;
   late final _servings = TextEditingController(
-    text: formatViCompact(widget.servings),
+    text: formatViCompact(widget.initial.servingMultiplier ?? 1),
+  );
+  late final _grams = TextEditingController(
+    text: widget.initial.inputAmount == null
+        ? (_gramSupported ? formatViCompact(widget.gramsPerServing!) : '')
+        : formatViCompact(widget.initial.inputAmount!),
   );
   late MealType _mealType = widget.mealType;
   bool _busy = false;
@@ -82,6 +95,7 @@ class _MealEntrySheetState extends State<MealEntrySheet> {
   @override
   void dispose() {
     _servings.dispose();
+    _grams.dispose();
     super.dispose();
   }
 
@@ -102,13 +116,28 @@ class _MealEntrySheetState extends State<MealEntrySheet> {
     }
   }
 
-  void _submit() {
-    final servings = parseServings(_servings.text);
-    if (servings == null) {
-      setState(() => _error = null);
-      return;
+  EntryAmount? get _amount {
+    if (_gramMode) {
+      final g = parseGrams(_grams.text);
+      return g == null ? null : EntryAmount.grams(g);
     }
-    _run(() => widget.onSubmit(_mealType, servings));
+    final s = parseServings(_servings.text);
+    return s == null ? null : EntryAmount.servings(s);
+  }
+
+  /// Hệ số khẩu phần dùng cho xem trước (gram → gram / gam mỗi khẩu phần).
+  double? get _previewMultiplier {
+    final a = _amount;
+    if (a == null) return null;
+    return a.inputAmount != null
+        ? a.inputAmount! / widget.gramsPerServing!
+        : a.servingMultiplier;
+  }
+
+  void _submit() {
+    final amount = _amount;
+    if (amount == null) return;
+    _run(() => widget.onSubmit(_mealType, amount));
   }
 
   Future<void> _delete() async {
@@ -133,6 +162,25 @@ class _MealEntrySheetState extends State<MealEntrySheet> {
     if (ok == true && mounted) _run(widget.onDelete!);
   }
 
+  Widget _modeSwitch() => SegmentedButton<bool>(
+    key: const Key('meal-amount-mode'),
+    showSelectedIcon: false,
+    segments: const [
+      ButtonSegment(
+        value: false,
+        label: Text('Phần', key: Key('meal-tab-servings')),
+      ),
+      ButtonSegment(value: true, label: Text('Gram', key: Key('meal-tab-gram'))),
+    ],
+    selected: {_gramMode},
+    onSelectionChanged: _busy
+        ? null
+        : (v) => setState(() {
+            _gramMode = v.first;
+            _error = null;
+          }),
+  );
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -145,9 +193,10 @@ class _MealEntrySheetState extends State<MealEntrySheet> {
           20 + MediaQuery.of(context).viewInsets.bottom,
         ),
         child: ListenableBuilder(
-          listenable: _servings,
+          listenable: Listenable.merge([_servings, _grams]),
           builder: (context, _) {
-            final servings = parseServings(_servings.text);
+            final amount = _amount;
+            final multiplier = _previewMultiplier;
             return Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -195,24 +244,57 @@ class _MealEntrySheetState extends State<MealEntrySheet> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                TextField(
-                  key: const Key('meal-servings'),
-                  controller: _servings,
-                  enabled: !_busy,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
+                if (_gramSupported) ...[
+                  _modeSwitch(),
+                  const SizedBox(height: 12),
+                ],
+                if (_gramMode)
+                  TextField(
+                    key: const Key('meal-grams'),
+                    controller: _grams,
+                    enabled: !_busy,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: gymInputDecoration(
+                      context,
+                      labelText: 'Khối lượng (gram)',
+                      helperText: 'Từ 0,1 đến 5000 g',
+                      prefixIcon: Icons.scale_rounded,
+                    ).copyWith(
+                      errorText: amount == null && _grams.text.isNotEmpty
+                          ? 'Nhập từ 0,1 đến 5000 g, tối đa 2 chữ số lẻ'
+                          : null,
+                    ),
+                  )
+                else
+                  TextField(
+                    key: const Key('meal-servings'),
+                    controller: _servings,
+                    enabled: !_busy,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: gymInputDecoration(
+                      context,
+                      labelText: 'Số khẩu phần',
+                      helperText: 'Ví dụ 0,5 hoặc 1,5 (tối đa 20)',
+                      prefixIcon: Icons.onetwothree_rounded,
+                    ).copyWith(
+                      errorText: amount == null && _servings.text.isNotEmpty
+                          ? 'Nhập số lớn hơn 0, tối đa 20, tối đa 2 chữ số lẻ'
+                          : null,
+                    ),
                   ),
-                  decoration: gymInputDecoration(
-                    context,
-                    labelText: 'Số khẩu phần',
-                    helperText: 'Ví dụ 0,5 hoặc 1,5 (tối đa 20)',
-                    prefixIcon: Icons.onetwothree_rounded,
-                  ).copyWith(
-                    errorText: servings == null && _servings.text.isNotEmpty
-                        ? 'Nhập số lớn hơn 0, tối đa 20, tối đa 2 chữ số lẻ'
-                        : null,
+                if (_gramMode && multiplier != null && multiplier > 20)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      'Vượt tối đa 20 khẩu phần, hãy giảm khối lượng.',
+                      key: const Key('meal-gram-too-many'),
+                      style: TextStyle(color: scheme.error, fontSize: 12.5),
+                    ),
                   ),
-                ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<MealType>(
                   key: const Key('meal-type'),
@@ -249,10 +331,10 @@ class _MealEntrySheetState extends State<MealEntrySheet> {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        servings == null
+                        multiplier == null
                             ? 'Xem trước: —'
                             : 'Xem trước: '
-                                  '${kcalText(previewKcal(servings, widget.perServing.kcal))}',
+                                  '${kcalText(previewKcal(multiplier, widget.perServing.kcal))}',
                         key: const Key('meal-preview'),
                         style: const TextStyle(
                           fontWeight: FontWeight.w800,
@@ -294,7 +376,9 @@ class _MealEntrySheetState extends State<MealEntrySheet> {
                         ),
                         textStyle: const TextStyle(fontWeight: FontWeight.w700),
                       ),
-                      onPressed: _busy || servings == null ? null : _submit,
+                      onPressed: _busy || amount == null || (multiplier ?? 0) > 20
+                          ? null
+                          : _submit,
                       icon: _busy
                           ? const SizedBox.square(
                               dimension: 18,
@@ -327,6 +411,8 @@ String mealErrorText(Object error) {
   if (error is ApiException) {
     return switch (error.code) {
       'FOOD_INACTIVE' => 'Món này không còn sử dụng được, hãy chọn món khác.',
+      'GRAM_NOT_SUPPORTED' =>
+        'Món này chưa hỗ trợ nhập theo gram. Hãy chuyển sang tab Phần.',
       'NOT_FOUND' => 'Món này không còn trong thực đơn (có thể đã bị xóa).',
       'VALIDATION_ERROR' =>
         error.fieldErrors.values.firstOrNull ?? error.message,

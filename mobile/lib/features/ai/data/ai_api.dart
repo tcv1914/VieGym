@@ -17,21 +17,33 @@ class AiApi {
 
   static const _base = '/api/v1/ai';
 
-  Future<ChatResult> chat({
+  /// `POST /ai/conversations`: khi consent tắt server tự hạ về GENERAL_KNOWLEDGE.
+  Future<AiConversation> createConversation({
+    required String title,
+    String requestedMode = modePersonalized,
+  }) async => AiConversation.fromJson(
+    (await _auth.authorizedRequest(
+      'POST',
+      '$_base/conversations',
+      body: {'title': title, 'requestedMode': requestedMode},
+    ))!,
+  );
+
+  /// `POST /ai/conversations/{id}/messages`. [clientRequestId] gửi qua header `Idempotency-Key`.
+  Future<ChatResult> sendMessage({
+    required String conversationId,
+    required String content,
     required String clientRequestId,
-    required String message,
-    String? conversationId,
   }) async => ChatResult.fromJson(
     (await _auth.authorizedRequest(
       'POST',
-      '$_base/coach/chat',
-      body: {
-        'clientRequestId': clientRequestId,
-        'conversationId': conversationId,
-        'message': message,
-      },
+      '$_base/conversations/${Uri.encodeComponent(conversationId)}/messages',
+      body: {'content': content},
+      headers: {'Idempotency-Key': clientRequestId},
       timeout: chatTimeout,
     ))!,
+    conversationId: conversationId,
+    clientRequestId: clientRequestId,
   );
 
   Future<List<AiConversation>> conversations({int size = 50}) async {

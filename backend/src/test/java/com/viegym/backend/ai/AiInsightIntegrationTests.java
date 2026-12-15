@@ -168,7 +168,14 @@ class AiInsightIntegrationTests {
         String body = mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"%s\",\"password\":\"%s\"}".formatted(email, PASSWORD)))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        return JsonPath.read(body, "$.data.accessToken");
+        String token = JsonPath.read(body, "$.data.accessToken");
+        consent(token, "ENABLED");
+        return token;
+    }
+
+    private void consent(String token, String mode) throws Exception {
+        call(put("/api/v1/ai/consent"), token, Map.of("mode", mode, "source", "SETTINGS", "consentVersion", "v1.0"))
+            .andExpect(status().isOk());
     }
 
     private String userWithProfile() throws Exception {
@@ -264,8 +271,8 @@ class AiInsightIntegrationTests {
     private String addLunchEntry(String token) throws Exception {
         String foodId = jdbc.queryForObject("select id::text from foods where is_active order by code limit 1",
             String.class);
-        call(post("/api/v1/meal-plans/entries"), token, Map.of("date", today().toString(), "mealType", "LUNCH",
-            "foodId", foodId, "servings", 1)).andExpect(status().isCreated());
+        call(post("/api/v1/meal-plans/{date}/entries", today()), token, Map.of("mealType", "LUNCH",
+            "foodId", foodId, "servingMultiplier", 1)).andExpect(status().isCreated());
         return foodId;
     }
 
@@ -407,8 +414,10 @@ class AiInsightIntegrationTests {
         call(post(PROGRAMS), token, programRequest("GYM", UUID.randomUUID()))
             .andExpect(status().isTooManyRequests()).andExpect(jsonPath("$.code").value("AI_RATE_LIMITED"));
         // Chat cũng thấy hạn mức đã hết.
-        call(post("/api/v1/ai/coach/chat"), token, Map.of("clientRequestId", UUID.randomUUID().toString(),
-            "message", "Xin chào")).andExpect(status().isTooManyRequests());
+        String chatId = JsonPath.read(body(call(post("/api/v1/ai/conversations"), token, Map.of())
+            .andExpect(status().isCreated())), "$.data.id");
+        call(post("/api/v1/ai/conversations/{id}/messages", chatId), token, Map.of("content", "Xin chào"))
+            .andExpect(status().isTooManyRequests());
         assertThat(ai.generateCalls).isEmpty();
     }
 
@@ -572,9 +581,17 @@ class AiInsightIntegrationTests {
 
         call(post(MEALS + "/" + id + "/apply"), other, null).andExpect(status().isNotFound())
             .andExpect(jsonPath("$.code").value("NOT_FOUND"));
+        consent(token, "DISABLED");
+        call(get(NUTRITION), token, null).andExpect(status().isForbidden())
+            .andExpect(jsonPath("$.code").value("AI_CONSENT_REQUIRED"));
+        call(post(MEALS + "/" + id + "/apply"), token, null).andExpect(status().isForbidden())
+            .andExpect(jsonPath("$.code").value("AI_CONSENT_REQUIRED"));
+        consent(token, "ENABLED");
         call(post(MEALS + "/" + id + "/apply"), token, null).andExpect(status().isOk())
             .andExpect(jsonPath("$.data.entryCount").value(items))
-            .andExpect(jsonPath("$.data.date").value(today().toString()));
+            .andExpect(jsonPath("$.data.consumed.caloriesKcal").isNumber())
+            .andExpect(jsonPath("$.data.meals[1].entries[0].nutrition.caloriesKcal").isNumber())
+            .andExpect(jsonPath("$.data.planDate").value(today().toString()));
         call(post(MEALS + "/" + id + "/apply"), token, null).andExpect(status().isConflict())
             .andExpect(jsonPath("$.code").value("SUGGESTION_ALREADY_APPLIED"));
         // Gửi lặp sau khi áp dụng: trả bản đã lưu, applied = true, không gọi AI.

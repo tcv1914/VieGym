@@ -121,7 +121,7 @@ class _MealSuggestionSheetState extends ConsumerState<MealSuggestionSheet> {
     final controller = ref.read(mealPlanProvider.notifier);
     try {
       final plan = await ref.read(insightApiProvider).applyMealSuggestion(r.id);
-      controller.applySuggested(plan);
+      controller.applySavedPlan(plan);
       if (!mounted) return;
       showSnack(context, 'Đã thêm gợi ý vào thực đơn');
       Navigator.of(context).pop(true);

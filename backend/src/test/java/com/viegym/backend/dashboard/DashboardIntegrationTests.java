@@ -95,7 +95,7 @@ class DashboardIntegrationTests {
             .andExpect(status().isCreated());
         String rice = fixtureFood("Cơm test", "500", "10", "100", "5");
         addEntry(token, today(), "LUNCH", rice, 1);
-        String entry = JsonPath.read(body(call(get("/api/v1/meal-plans"), token, null)), "$.data.meals.LUNCH[0].id");
+        String entry = JsonPath.read(body(call(get("/api/v1/meal-plans"), token, null)), "$.data.meals[1].entries[0].id");
         call(put("/api/v1/meal-plans/entries/" + entry + "/eaten"), token, Map.of("eaten", true))
             .andExpect(status().isOk());
         addEntry(token, today(), "DINNER", rice, 1);
@@ -110,10 +110,10 @@ class DashboardIntegrationTests {
         dashboard(token, null).andExpect(status().isOk())
             .andExpect(jsonPath("$.data.nutrition.target.caloriesKcal").value(2849.94))
             .andExpect(jsonPath("$.data.nutrition.target.proteinG").value(140.4))
-            .andExpect(jsonPath("$.data.nutrition.consumed.caloriesKcal").value(500.0))
-            .andExpect(jsonPath("$.data.nutrition.consumed.proteinG").value(10.0))
-            .andExpect(jsonPath("$.data.nutrition.remaining.caloriesKcal").value(2349.94))
-            .andExpect(jsonPath("$.data.nutrition.remaining.carbsG").value(293.96))
+            .andExpect(jsonPath("$.data.nutrition.consumed.caloriesKcal").value(1000.0))
+            .andExpect(jsonPath("$.data.nutrition.consumed.proteinG").value(20.0))
+            .andExpect(jsonPath("$.data.nutrition.remaining.caloriesKcal").value(1849.94))
+            .andExpect(jsonPath("$.data.nutrition.remaining.carbsG").value(193.96))
             .andExpect(jsonPath("$.data.nutrition.hasMealPlan").value(true))
             .andExpect(jsonPath("$.data.workout.today", hasSize(1)))
             .andExpect(jsonPath("$.data.workout.today[0].scheduleId").value(done))
@@ -229,8 +229,8 @@ class DashboardIntegrationTests {
 
     private void addEntry(String token, LocalDate date, String mealType, String foodId, double servings)
         throws Exception {
-        call(post("/api/v1/meal-plans/entries"), token,
-            Map.of("date", date.toString(), "mealType", mealType, "foodId", foodId, "servings", servings))
+        call(post("/api/v1/meal-plans/{date}/entries", date), token,
+            Map.of("mealType", mealType, "foodId", foodId, "servingMultiplier", servings))
             .andExpect(status().isCreated());
     }
 

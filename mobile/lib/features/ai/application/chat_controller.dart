@@ -29,6 +29,8 @@ class ChatState {
     this.loadError,
     this.pending,
     this.notice,
+    this.requestedMode,
+    this.mode,
   });
 
   final String? conversationId;
@@ -39,6 +41,17 @@ class ChatState {
 
   /// Thông báo lỗi AI sau khi câu hỏi đã được lưu (câu hỏi hiện trong danh sách với nút Thử lại).
   final String? notice;
+
+  /// Chế độ yêu cầu lúc tạo hội thoại (server có thể đã hạ về GENERAL_KNOWLEDGE).
+  final String? requestedMode;
+
+  /// Chế độ thực tế của câu trả lời gần nhất (theo consent tại lúc gửi).
+  final String? mode;
+
+  /// Banner khi câu trả lời chỉ dùng kiến thức chung hoặc khác chế độ lúc tạo hội thoại.
+  bool get showModeBanner =>
+      mode != null &&
+      (mode == modeGeneral || (requestedMode != null && mode != requestedMode));
 
   bool get sending => pending != null && pending!.error == null;
 
@@ -51,6 +64,9 @@ class ChatState {
     bool clearPending = false,
     String? notice,
     bool clearNotice = false,
+    String? requestedMode,
+    String? mode,
+    bool clearMode = false,
   }) => ChatState(
     conversationId: conversationId ?? this.conversationId,
     messages: messages ?? this.messages,
@@ -58,6 +74,8 @@ class ChatState {
     loadError: loadError,
     pending: clearPending ? null : (pending ?? this.pending),
     notice: clearNotice ? null : (notice ?? this.notice),
+    requestedMode: requestedMode ?? this.requestedMode,
+    mode: clearMode ? null : (mode ?? this.mode),
   );
 }
 
@@ -151,15 +169,27 @@ class ChatController extends Notifier<ChatState> {
     final generation = _generation;
     state = state.copyWith(pending: question, clearNotice: true);
     try {
-      final result = await _api.chat(
+      var conversationId = state.conversationId;
+      if (conversationId == null) {
+        // Hội thoại mới: tạo trước, nhớ id để thử lại không sinh hội thoại thứ hai.
+        final c = await _api.createConversation(title: _titleOf(question.content));
+        if (!_current(generation)) return;
+        conversationId = c.id;
+        state = state.copyWith(
+          conversationId: c.id,
+          requestedMode: c.requestedMode ?? modePersonalized,
+        );
+      }
+      final result = await _api.sendMessage(
+        conversationId: conversationId,
+        content: question.content,
         clientRequestId: question.clientRequestId,
-        message: question.content,
-        conversationId: state.conversationId,
       );
       if (!_current(generation)) return;
       final ids = {result.userMessage.id, result.assistantMessage?.id};
       state = state.copyWith(
         conversationId: result.conversationId,
+        mode: result.mode,
         messages: [
           ...state.messages.where((m) => !ids.contains(m.id)),
           result.userMessage,
@@ -200,6 +230,15 @@ class ChatController extends Notifier<ChatState> {
       );
     }
   }
+
+  /// Tiêu đề hội thoại = câu hỏi đầu, cắt ngắn.
+  static String _titleOf(String content) {
+    final line = content.split('\n').first.trim();
+    return line.length <= 60 ? line : '${line.substring(0, 60)}…';
+  }
+
+  /// Sau khi người dùng bật cá nhân hóa ở banner: bỏ banner, câu kế tiếp sẽ theo consent mới.
+  void dismissModeBanner() => state = state.copyWith(clearMode: true);
 
   static String _errorText(ApiException e) => switch (e.code) {
     'RATE_LIMITED' =>

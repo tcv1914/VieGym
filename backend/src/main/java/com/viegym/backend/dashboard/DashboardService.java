@@ -12,12 +12,10 @@ import com.viegym.backend.dashboard.DashboardDtos.Nutrition;
 import com.viegym.backend.dashboard.DashboardDtos.ScheduleRef;
 import com.viegym.backend.dashboard.DashboardDtos.Workout;
 import com.viegym.backend.health.entity.HealthProfile;
-import com.viegym.backend.health.entity.NutritionTarget;
 import com.viegym.backend.health.repository.HealthProfileRepository;
-import com.viegym.backend.health.repository.NutritionTargetRepository;
 import com.viegym.backend.meal.MealPlanService;
-import com.viegym.backend.meal.dto.MealDtos.MealPlanView;
-import com.viegym.backend.meal.dto.MealDtos.Nutrients;
+import com.viegym.backend.meal.dto.MealDtos.MealPlanResponse;
+import com.viegym.backend.meal.dto.MealDtos.MacroTotals;
 import com.viegym.backend.weight.WeightLogService;
 import com.viegym.backend.workout.WorkoutScheduleService;
 import com.viegym.backend.workout.dto.ScheduleDtos.ScheduleItem;
@@ -51,18 +49,16 @@ public class DashboardService {
 
     private final UserRepository userRepository;
     private final HealthProfileRepository profileRepository;
-    private final NutritionTargetRepository targetRepository;
     private final MealPlanService mealPlanService;
     private final WorkoutScheduleService scheduleService;
     private final WeightLogService weightLogService;
     private final Clock clock;
 
     public DashboardService(UserRepository userRepository, HealthProfileRepository profileRepository,
-                            NutritionTargetRepository targetRepository, MealPlanService mealPlanService,
+                            MealPlanService mealPlanService,
                             WorkoutScheduleService scheduleService, WeightLogService weightLogService, Clock clock) {
         this.userRepository = userRepository;
         this.profileRepository = profileRepository;
-        this.targetRepository = targetRepository;
         this.mealPlanService = mealPlanService;
         this.scheduleService = scheduleService;
         this.weightLogService = weightLogService;
@@ -100,15 +96,10 @@ public class DashboardService {
     }
 
     private Nutrition nutrition(UUID userId, LocalDate date) {
-        NutritionTarget t = targetRepository.findByUserId(userId).orElse(null);
-        Macros target = t == null ? null : new Macros(t.getCaloriesKcal(), t.getProteinG(), t.getCarbsG(), t.getFatG());
-        MealPlanView plan = mealPlanService.get(userId, date);
+        MealPlanResponse plan = mealPlanService.getPlan(userId, date);
         boolean hasMealPlan = plan.entryCount() > 0;
-        Macros consumed = hasMealPlan ? macros(plan.eatenTotals()) : null;
-        Macros remaining = target == null || consumed == null ? null : new Macros(
-            target.caloriesKcal().subtract(consumed.caloriesKcal()), target.proteinG().subtract(consumed.proteinG()),
-            target.carbsG().subtract(consumed.carbsG()), target.fatG().subtract(consumed.fatG()));
-        return new Nutrition(target, consumed, remaining, hasMealPlan);
+        return new Nutrition(macros(plan.target()), hasMealPlan ? macros(plan.consumed()) : null,
+            hasMealPlan ? macros(plan.remaining()) : null, hasMealPlan);
     }
 
     private Workout workout(UUID userId, LocalDate date, LocalDate today) {
@@ -136,8 +127,8 @@ public class DashboardService {
         return new Workout(onDate, next, new Completion(windowFrom, date, eligible, completed, rate));
     }
 
-    private static Macros macros(Nutrients n) {
-        return new Macros(n.kcal(), n.proteinG(), n.carbsG(), n.fatG());
+    private static Macros macros(MacroTotals n) {
+        return n == null ? null : new Macros(n.caloriesKcal(), n.proteinG(), n.carbsG(), n.fatG());
     }
 
     private static ScheduleRef ref(ScheduleItem s) {

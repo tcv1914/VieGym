@@ -8,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/ui/gym_ui.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../health/application/health_profile_controller.dart';
+import '../../notification/presentation/notification_bell.dart';
 import '../../onboarding/presentation/onboarding_flow.dart';
 import '../../workout/workout_widgets.dart';
 import '../application/dashboard_providers.dart';
@@ -73,6 +74,7 @@ class DashboardPage extends ConsumerWidget {
       appBar: GymAppBar(
         eyebrow: '${viWeekday(today())}, ${viDate(today())}'.toUpperCase(),
         title: 'Xin chào, ${auth.user.fullName}',
+        actions: const [GymGlassAction(child: NotificationBell())],
       ),
       body: body,
     );

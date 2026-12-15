@@ -47,7 +47,8 @@ class ProgramSuggestBanner extends ConsumerWidget {
     final data = ref.watch(trainingInsightProvider).value;
     if (data == null ||
         !data.canSuggest ||
-        data.evaluationError == 'AI_DISABLED') {
+        data.evaluationError == 'AI_DISABLED' ||
+        !data.personalizationEnabled) {
       return const SizedBox.shrink();
     }
     return Padding(

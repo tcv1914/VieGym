@@ -1,3 +1,6 @@
+import '../../ai/consent/application/consent_providers.dart';
+import '../../ai/consent/data/consent_api.dart';
+import '../../ai/consent/presentation/consent_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -170,6 +173,13 @@ class _OnboardingFlowState extends ConsumerState<OnboardingFlow> {
         ),
       );
     }
+    if (!mounted) return;
+    ref.read(consentPromptedProvider.notifier).mark();
+    await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => const ConsentPage(source: ConsentSource.onboarding),
+      ),
+    );
     if (mounted) widget.onFinished();
   }
 

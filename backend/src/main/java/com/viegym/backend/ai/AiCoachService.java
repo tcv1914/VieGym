@@ -4,7 +4,6 @@ import com.viegym.backend.ai.AiClient.AiCallException;
 import com.viegym.backend.ai.AiClient.HistoryMessage;
 import com.viegym.backend.ai.AiClient.KnowledgeItem;
 import com.viegym.backend.ai.KnowledgeRetriever.Chunk;
-import com.viegym.backend.ai.dto.AiDtos.ChatRequest;
 import com.viegym.backend.ai.dto.AiDtos.ChatResult;
 import com.viegym.backend.ai.dto.AiDtos.ConversationItem;
 import com.viegym.backend.ai.dto.AiDtos.ConversationRef;
@@ -22,7 +21,13 @@ import com.viegym.backend.ai.repository.AiMessageSourceRepository;
 import com.viegym.backend.auth.entity.User;
 import com.viegym.backend.auth.repository.UserRepository;
 import com.viegym.backend.common.exception.ApiException;
+import com.viegym.backend.ai.consent.AiConsentService;
+import com.viegym.backend.ai.dto.AiDtos.ConversationView;
+import com.viegym.backend.ai.dto.AiDtos.CreateConversationRequest;
+import com.viegym.backend.ai.dto.AiDtos.SendMessageRequest;
+import com.viegym.backend.common.web.CorrelationIdFilter;
 import com.viegym.backend.common.web.PageResponse;
+import org.slf4j.MDC;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
@@ -71,6 +76,7 @@ public class AiCoachService {
     private final AiChatRequestRepository requestRepository;
     private final AiMessageSourceRepository sourceRepository;
     private final KnowledgeRetriever knowledgeRetriever;
+    private final AiConsentService consentService;
     private final TransactionTemplate tx;
     private final Clock clock;
     private final String systemPrompt;
@@ -79,7 +85,9 @@ public class AiCoachService {
                           UserRepository userRepository, AiConversationRepository conversationRepository,
                           AiMessageRepository messageRepository, AiChatRequestRepository requestRepository,
                           AiMessageSourceRepository sourceRepository, KnowledgeRetriever knowledgeRetriever,
-                          PlatformTransactionManager transactionManager, Clock clock) {
+                          PlatformTransactionManager transactionManager, Clock clock,
+                          AiConsentService consentService) {
+        this.consentService = consentService;
         this.properties = properties;
         this.aiClient = aiClient;
         this.contextBuilder = contextBuilder;
@@ -104,40 +112,80 @@ public class AiCoachService {
 
     /** Kết quả bước 1: đã có kết quả (gửi lặp SUCCEEDED) hoặc cần gọi AI cho lần thử {@code attempt}. */
     private record Begin(ChatResult done, UUID requestId, int attempt, UUID conversationId, UUID userMessageId,
-                         Instant askedAt) {
+                         Instant askedAt, AiMode mode) {
     }
+
+    /** Nhắc thêm cho model khi consent tắt (docs/54 D9): không có và không suy đoán số liệu cá nhân. */
+    static final String GENERAL_MODE_NOTE = "\n\n[Chế độ kiến thức chung] Người dùng chưa đồng ý chia sẻ dữ liệu "
+        + "cá nhân cho AI Coach. <user_data> không có hồ sơ, cân nặng, thực đơn hay buổi tập; chỉ trả lời kiến thức "
+        + "chung, không suy đoán số liệu cá nhân, có thể gợi ý bật chia sẻ dữ liệu trong Cài đặt để được cá nhân hóa.";
 
     /** Câu trả lời đã hậu xử lý trích dẫn + các chunk đã gửi (lưu ai_message_sources cùng giao dịch). */
     private record Answer(AiClient.Reply reply, List<Chunk> sources, Set<Integer> cited) {
     }
 
-    public ChatResult chat(UUID userId, ChatRequest request) {
+    /**
+     * POST /ai/conversations (API_specs.md §6). Lưu chế độ người dùng yêu cầu; {@code mode} trả về là chế độ
+     * thực tế lúc này (consent OFF → GENERAL_KNOWLEDGE, không âm thầm dùng context cá nhân).
+     */
+    @Transactional
+    public ConversationView createConversation(UUID userId, CreateConversationRequest request) {
+        AiMode requested = request.requestedMode() == null ? AiMode.PERSONALIZED : request.requestedMode();
+        String title = request.title() == null ? "" : request.title().strip().replaceAll("\\s+", " ");
+        if (title.isEmpty()) {
+            title = "Cuộc trò chuyện mới";
+        }
+        if (title.codePointCount(0, title.length()) > 150) {
+            throw ApiException.validation("title", "Tiêu đề tối đa 150 ký tự");
+        }
+        userRepository.findById(userId).orElseThrow(AiCoachService::userNotFound);
+        AiConversation c = conversationRepository.save(new AiConversation(userId, title, requested, now()));
+        return new ConversationView(c.getId(), c.getTitle(), "ACTIVE", c.getRequestedMode(),
+            effectiveMode(userId, c.getRequestedMode()), c.getLastMessageAt(), c.getCreatedAt());
+    }
+
+    /** Chế độ thực tế: PERSONALIZED chỉ khi hội thoại yêu cầu và consent đang ENABLED (đọc DB, không cache). */
+    private AiMode effectiveMode(UUID userId, AiMode requested) {
+        return requested == AiMode.PERSONALIZED && consentService.personalizationAllowed(userId)
+            ? AiMode.PERSONALIZED : AiMode.GENERAL_KNOWLEDGE;
+    }
+
+    public ChatResult sendMessage(UUID userId, UUID conversationId, SendMessageRequest request, UUID headerKey) {
+        if (headerKey != null && request.clientRequestId() != null && !headerKey.equals(request.clientRequestId())) {
+            throw ApiException.validation("clientRequestId", "Mã yêu cầu khác với Idempotency-Key");
+        }
+        UUID clientKey = headerKey == null ? request.clientRequestId() : headerKey;
+        UUID key = clientKey == null ? UUID.randomUUID() : clientKey;
         if (!properties.enabled()) {
             throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI_DISABLED", "AI Coach đang tạm tắt");
         }
-        String message = request.message().strip();
+        String message = request.content().strip();
         if (message.isEmpty()) {
-            throw ApiException.validation("message", "Vui lòng nhập câu hỏi");
+            throw ApiException.validation("content", "Vui lòng nhập câu hỏi");
         }
         if (message.codePointCount(0, message.length()) > MAX_MESSAGE_LENGTH) {
-            throw ApiException.validation("message", "Câu hỏi tối đa 2.000 ký tự");
+            throw ApiException.validation("content", "Câu hỏi tối đa 2.000 ký tự");
         }
 
-        Begin begin = tx.execute(status -> begin(userId, request, message));
+        Begin begin = tx.execute(status -> begin(userId, conversationId, key, message));
         if (begin.done() != null) {
             return begin.done();
         }
 
         Answer answer;
         String errorCode;
+        AiMode mode = AiMode.GENERAL_KNOWLEDGE;
         try {
             User user = userRepository.findById(userId).orElseThrow(AiCoachService::userNotFound);
-            AiContext context = contextBuilder.build(user);
-            List<HistoryMessage> history = history(begin);
+            // docs/54 D9: builder đọc consent trước mọi dữ liệu cá nhân; GENERAL → context không có dữ liệu cá nhân.
+            AiContext context = contextBuilder.build(user, begin.mode());
+            mode = context.isPersonalized() ? AiMode.PERSONALIZED : AiMode.GENERAL_KNOWLEDGE;
+            List<HistoryMessage> history = mode == AiMode.PERSONALIZED ? history(begin) : List.of();
             // Mỗi lần thử truy xuất lại; KnowledgeRetriever không ném lỗi (lỗi → không có tài liệu).
             List<Chunk> chunks = knowledgeRetriever.retrieve(begin.requestId(),
                 KnowledgeRetriever.queryText(message, history));
-            AiClient.Reply reply = aiClient.chat(new AiClient.Call(begin.requestId(), systemPrompt, context,
+            String prompt = mode == AiMode.PERSONALIZED ? systemPrompt : systemPrompt + GENERAL_MODE_NOTE;
+            AiClient.Reply reply = aiClient.chat(new AiClient.Call(begin.requestId(), prompt, context,
                 history, message, knowledge(chunks)));
             KnowledgeCitations.Result cited = KnowledgeCitations.apply(reply.content(), chunks);
             answer = new Answer(new AiClient.Reply(cited.content(), reply.model(), reply.promptTokens(),
@@ -154,22 +202,23 @@ public class AiCoachService {
 
         Answer finalAnswer = answer;
         String finalError = errorCode;
-        ChatResult result = tx.execute(status -> finish(userId, begin, finalAnswer, finalError));
+        AiMode finalMode = mode;
+        ChatResult result = tx.execute(status -> finish(userId, begin, finalAnswer, finalError, finalMode));
         if (result.status() == Status.FAILED) {
             throw aiFailure(finalError == null ? AiCallException.UPSTREAM : finalError, begin);
         }
         return result;
     }
 
-    private Begin begin(UUID userId, ChatRequest request, String message) {
+    private Begin begin(UUID userId, UUID conversationId, UUID key, String message) {
         User user = userRepository.findForUpdate(userId).orElseThrow(AiCoachService::userNotFound);
         Instant now = now();
-        AiChatRequest existing = requestRepository.findByUserIdAndClientRequestId(userId, request.clientRequestId())
+        AiChatRequest existing = requestRepository.findByUserIdAndClientRequestId(userId, key)
             .orElse(null);
         if (existing != null) {
             AiMessage question = messageRepository.findById(existing.getUserMessageId()).orElseThrow();
             boolean samePayload = question.getContent().equals(message)
-                && (request.conversationId() == null || request.conversationId().equals(existing.getConversationId()));
+                && conversationId.equals(existing.getConversationId());
             if (!samePayload) {
                 throw new ApiException(HttpStatus.CONFLICT, "CLIENT_REQUEST_ID_REUSED",
                     "Mã yêu cầu đã dùng cho một câu hỏi khác");
@@ -177,16 +226,20 @@ public class AiCoachService {
             expireIfStale(existing, now);
             switch (existing.getStatus()) {
                 case SUCCEEDED -> {
-                    return new Begin(result(existing), null, 0, null, null, null);
+                    return new Begin(result(existing), null, 0, null, null, null, null);
                 }
                 case PROCESSING -> throw inProgress();
                 case FAILED -> {
                     checkMinuteLimit(userId, now);
                     checkConversationFree(existing.getConversationId(), existing.getId(), now);
                     existing.retry(now);
+                    AiConversation retried = conversationRepository.findById(existing.getConversationId()).orElseThrow();
+                    // Thử lại theo consent tại thời điểm thử lại (D9).
+                    AiMode retryMode = effectiveMode(userId, retried.getRequestedMode());
+                    existing.setMode(retryMode);
                     requestRepository.flush();
                     return new Begin(null, existing.getId(), existing.getAttemptCount(),
-                        existing.getConversationId(), existing.getUserMessageId(), question.getCreatedAt());
+                        existing.getConversationId(), existing.getUserMessageId(), question.getCreatedAt(), retryMode);
                 }
                 default -> throw new IllegalStateException();
             }
@@ -194,25 +247,22 @@ public class AiCoachService {
 
         checkMinuteLimit(userId, now);
         checkDayLimit(user, now);
-        AiConversation conversation;
-        if (request.conversationId() != null) {
-            conversation = conversationRepository.findByIdAndUserId(request.conversationId(), userId)
-                .orElseThrow(AiCoachService::conversationNotFound);
-            checkConversationFree(conversation.getId(), null, now);
-            conversation.touch(now);
-        } else {
-            conversation = conversationRepository.save(new AiConversation(userId, message, now));
-        }
+        AiConversation conversation = conversationRepository.findByIdAndUserId(conversationId, userId)
+            .orElseThrow(AiCoachService::conversationNotFound);
+        checkConversationFree(conversation.getId(), null, now);
+        conversation.touch(now);
         AiMessage question = messageRepository.save(
             new AiMessage(conversation.getId(), AiMessage.Role.USER, message, now));
         AiChatRequest created = requestRepository.save(
-            new AiChatRequest(userId, request.clientRequestId(), conversation.getId(), question.getId(), now));
+            new AiChatRequest(userId, key, conversation.getId(), question.getId(), now));
+        AiMode mode = effectiveMode(userId, conversation.getRequestedMode());
+        created.setMode(mode);
         requestRepository.flush();
         return new Begin(null, created.getId(), created.getAttemptCount(), conversation.getId(), question.getId(),
-            now);
+            now, mode);
     }
 
-    private ChatResult finish(UUID userId, Begin begin, Answer answer, String errorCode) {
+    private ChatResult finish(UUID userId, Begin begin, Answer answer, String errorCode, AiMode mode) {
         userRepository.findForUpdate(userId).orElseThrow(AiCoachService::userNotFound);
         AiChatRequest request = requestRepository.findById(begin.requestId()).orElseThrow();
         Instant now = now();
@@ -223,6 +273,8 @@ public class AiCoachService {
             }
             throw inProgress();
         }
+        // Chế độ thực tế của context đã gửi (có thể bị hạ nếu consent vừa bị thu hồi giữa bước 1 và 2).
+        request.setMode(answer != null ? mode : begin.mode());
         AiConversation conversation = conversationRepository.findById(request.getConversationId()).orElseThrow();
         if (answer != null) {
             AiClient.Reply reply = answer.reply();
@@ -274,7 +326,8 @@ public class AiCoachService {
     public PageResponse<ConversationItem> conversations(UUID userId, int page, int size) {
         checkPage(page, size, MAX_CONVERSATION_PAGE);
         return PageResponse.of(conversationRepository.findPage(userId, PageRequest.of(page, size)),
-            c -> new ConversationItem(c.getId(), c.getTitle(), c.getLastMessageAt(), c.getCreatedAt()));
+            c -> new ConversationItem(c.getId(), c.getTitle(), c.getLastMessageAt(), c.getCreatedAt(),
+                c.getRequestedMode()));
     }
 
     /** Request quá hạn được đánh dấu FAILED / AI_TIMEOUT ngay khi đọc (BR-AI07). */
@@ -351,7 +404,7 @@ public class AiCoachService {
         MessageItem answer = r.getAssistantMessageId() == null ? null
             : messageRepository.findById(r.getAssistantMessageId()).map(MessageItem::of).orElse(null);
         return new ChatResult(r.getId(), r.getClientRequestId(), r.getStatus(), new ConversationRef(c.getId(),
-            c.getTitle()), question, answer);
+            c.getTitle()), question, answer, r.getMode(), MDC.get(CorrelationIdFilter.MDC_KEY));
     }
 
     private static ApiException aiFailure(String code, Begin begin) {

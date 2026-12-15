@@ -75,27 +75,33 @@ class MealPlanController extends Notifier<MealPlanState> {
   Future<void> add({
     required MealType mealType,
     required String foodId,
-    required double servings,
+    required EntryAmount amount,
     DateTime? date,
   }) async => _apply(
     await _api.add(
       date: date ?? state.date,
       mealType: mealType,
       foodId: foodId,
-      servings: servings,
+      amount: amount,
     ),
   );
 
+  /// [entry] thuộc thực đơn đang xem (ngày nằm trên path).
   Future<void> updateEntry(
-    String entryId, {
+    MealEntry entry, {
     MealType? mealType,
-    double? servings,
+    EntryAmount? amount,
   }) async => _apply(
-    await _api.update(entryId, mealType: mealType, servings: servings),
+    await _api.update(
+      state.date,
+      entry.id,
+      mealType: mealType,
+      amount: amount,
+    ),
   );
 
-  Future<void> deleteEntry(String entryId) async =>
-      _apply(await _api.delete(entryId));
+  Future<void> deleteEntry(MealEntry entry) async =>
+      _apply(await _api.delete(state.date, entry.id));
 
   /// Tích/bỏ tích một món: đổi ngay trên UI, lỗi thì trả lại và ném cho nơi gọi báo (docs/47 §A4).
   Future<void> setEntryEaten(MealEntry entry, bool eaten) => _optimisticEaten(
@@ -146,8 +152,8 @@ class MealPlanController extends Notifier<MealPlanState> {
     }
   }
 
-  /// Thực đơn trả về sau khi áp dụng gợi ý AI (server đã ghi các món).
-  void applySuggested(MealPlan plan) => _apply(plan);
+  /// Mẫu thực đơn và gợi ý AI đều trả về nhật ký ngày sau khi ghi.
+  void applySavedPlan(MealPlan plan) => _apply(plan);
 
   /// Kết quả ghi của ngày khác (người dùng đã đổi ngày khi đang gửi) không ghi đè ngày đang xem.
   void _apply(MealPlan plan) {

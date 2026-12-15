@@ -18,6 +18,18 @@ public record AiContext(LocalDate today, String timezone, String weekday, Profil
     public record Profile(String status, String sex, Integer age, BigDecimal heightCm, BigDecimal weightKg,
                           String activityLevel, String goal, BigDecimal bmi) {
         public static final Profile MISSING = new Profile("MISSING", null, null, null, null, null, null, null);
+        /** docs/54 D9: consent tắt — không chia sẻ dữ liệu cá nhân (General Knowledge Mode). */
+        public static final Profile NOT_SHARED = new Profile("NOT_SHARED", null, null, null, null, null, null, null);
+    }
+
+    /** Context General Knowledge: không hồ sơ, mục tiêu, thực đơn, buổi tập hay lịch. */
+    public static AiContext general(LocalDate today, String timezone, String weekday) {
+        return new AiContext(today, timezone, weekday, Profile.NOT_SHARED, null, null, List.of(), List.of());
+    }
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    public boolean isPersonalized() {
+        return profile == null || !Profile.NOT_SHARED.status().equals(profile.status());
     }
 
     /** Mục tiêu hiện tại (NUT-BR09). */

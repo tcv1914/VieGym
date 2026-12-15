@@ -1,5 +1,6 @@
 package com.viegym.backend.ai;
 
+import com.viegym.backend.ai.consent.AiConsentService;
 import com.viegym.backend.auth.entity.User;
 import com.viegym.backend.health.HealthCalculator;
 import com.viegym.backend.health.entity.HealthProfile;
@@ -34,9 +35,12 @@ public class AiContextBuilder {
     private final WorkoutLogService logService;
     private final WorkoutScheduleService scheduleService;
     private final Clock clock;
+    private final AiConsentService consentService;
 
     public AiContextBuilder(HealthProfileRepository profileRepository, MealPlanService mealPlanService,
-                            WorkoutLogService logService, WorkoutScheduleService scheduleService, Clock clock) {
+                            WorkoutLogService logService, WorkoutScheduleService scheduleService, Clock clock,
+                            AiConsentService consentService) {
+        this.consentService = consentService;
         this.profileRepository = profileRepository;
         this.mealPlanService = mealPlanService;
         this.logService = logService;
@@ -44,11 +48,20 @@ public class AiContextBuilder {
         this.clock = clock;
     }
 
+    /**
+     * docs/54 D9: {@code requested} = chế độ lượt hỏi; consent được đọc lại tại đây <b>trước</b> mọi truy vấn
+     * dữ liệu cá nhân. Chỉ khi PERSONALIZED và consent ENABLED mới đọc hồ sơ/thực đơn/buổi tập; ngược lại
+     * trả context General Knowledge (chỉ ngày, múi giờ, thứ — không health/meal/workout/weight).
+     * Kiểm tra {@link AiContext#isPersonalized()} để biết chế độ thực tế.
+     */
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    public AiContext build(User user) {
+    public AiContext build(User user, AiMode requested) {
         ZoneId zone = ZoneId.of(user.getTimezone());
         LocalDate today = LocalDate.now(clock.withZone(zone));
         String weekday = today.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.forLanguageTag("vi"));
+        if (requested != AiMode.PERSONALIZED || !consentService.personalizationAllowed(user.getId())) {
+            return AiContext.general(today, user.getTimezone(), weekday);
+        }
 
         HealthProfile profile = profileRepository.findByUserId(user.getId()).orElse(null);
         AiContext.Profile profileCtx = profile == null ? AiContext.Profile.MISSING

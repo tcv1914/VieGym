@@ -1,5 +1,6 @@
 package com.viegym.backend.ai.insight;
 
+import com.viegym.backend.ai.consent.AiConsentService;
 import com.viegym.backend.auth.entity.User;
 import com.viegym.backend.auth.repository.UserRepository;
 import com.viegym.backend.health.HealthCalculator;
@@ -57,11 +58,14 @@ public class InsightDataLoader {
     private final MealPlanService mealPlanService;
     private final JdbcTemplate jdbc;
     private final Clock clock;
+    private final AiConsentService consentService;
 
     public InsightDataLoader(UserRepository userRepository, HealthProfileRepository profileRepository,
                              NutritionTargetRepository targetRepository, WorkoutProgramRepository programRepository,
                              WorkoutCalendarService calendarService, WorkoutLogService statsService,
-                             MealPlanService mealPlanService, JdbcTemplate jdbc, Clock clock) {
+                             MealPlanService mealPlanService, JdbcTemplate jdbc, Clock clock,
+                             AiConsentService consentService) {
+        this.consentService = consentService;
         this.userRepository = userRepository;
         this.profileRepository = profileRepository;
         this.targetRepository = targetRepository;
@@ -158,6 +162,8 @@ public class InsightDataLoader {
     /** Hồ sơ bắt buộc (409 PROFILE_REQUIRED). */
     @Transactional(readOnly = true)
     public Basics basics(UUID userId) {
+        // docs/54 D9: consent kiểm tra TRƯỚC mọi lần đọc dữ liệu cá nhân (mọi luồng insight/gợi ý đi qua đây).
+        consentService.requirePersonalization(userId);
         User user = userRepository.findById(userId).orElseThrow(InsightErrors::userNotFound);
         LocalDate today = today(user);
         HealthProfile profile = profileRepository.findByUserId(userId).orElseThrow(InsightErrors::profileRequired);
@@ -321,6 +327,7 @@ public class InsightDataLoader {
     /** Bài người dùng đã từng tập (ưu tiên khi lọc ứng viên, §5). */
     @Transactional(readOnly = true)
     public Set<UUID> exercisesDone(UUID userId) {
+        consentService.requirePersonalization(userId);
         return new HashSet<>(jdbc.queryForList("""
             SELECT DISTINCT e.exercise_id FROM workout_exercise_logs e
             JOIN workout_logs l ON l.id = e.workout_log_id WHERE l.user_id = ?
@@ -330,6 +337,7 @@ public class InsightDataLoader {
     /** Số buổi đã ghi trong {@code days} ngày đến hôm nay. */
     @Transactional(readOnly = true)
     public int sessionsSince(UUID userId, LocalDate from) {
+        consentService.requirePersonalization(userId);
         Integer n = jdbc.queryForObject("SELECT count(*) FROM workout_logs WHERE user_id = ? AND workout_date >= ?",
             Integer.class, userId, from);
         return n == null ? 0 : n;

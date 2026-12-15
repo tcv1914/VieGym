@@ -19,8 +19,8 @@ import java.util.UUID;
 
 /**
  * Một lần thêm món vào một bữa (NUT-BR08: cùng món thêm hai lần là hai mục). Tên, khẩu phần và
- * dinh dưỡng một khẩu phần là snapshot lúc thêm (NUT-BR05); chỉ {@code servings} và
- * {@code mealType} sửa được, đổi món = xóa rồi thêm mới.
+ * dinh dưỡng một khẩu phần là snapshot lúc thêm (NUT-BR05); chỉ số phần, bữa và
+ * ghi chú sửa được, đổi món = xóa rồi thêm mới.
  */
 @Entity
 @Table(name = "meal_entries")
@@ -43,8 +43,24 @@ public class MealEntry {
     @Column(name = "meal_type", nullable = false, length = 10)
     private MealType mealType;
 
-    @Column(nullable = false, precision = 5, scale = 2)
-    private BigDecimal servings;
+    /** Hệ số khẩu phần (> 0, ≤ 20, tối đa 3 chữ số lẻ); nhập gram thì server quy đổi (docs/54 D2). */
+    @Column(name = "serving_multiplier", nullable = false, precision = 7, scale = 3)
+    private BigDecimal servingMultiplier;
+
+    /** Giá trị người dùng nhập gốc (gram) hoặc null khi nhập theo hệ số. */
+    @Column(name = "input_amount", precision = 8, scale = 2)
+    private BigDecimal inputAmount;
+
+    @Column(name = "input_unit", length = 10)
+    private String inputUnit;
+
+    /** Thứ tự bữa trong ngày cho nhiều bữa cùng loại (nhiều snack). */
+    @org.hibernate.annotations.JdbcTypeCode(java.sql.Types.SMALLINT)
+    @Column(name = "sort_order", nullable = false)
+    private int mealSortOrder = 1;
+
+    @Column(length = 200)
+    private String note;
 
     @Column(name = "food_name_snapshot", nullable = false, updatable = false, length = 150)
     private String foodName;
@@ -87,15 +103,21 @@ public class MealEntry {
     protected MealEntry() {
     }
 
-    public MealEntry(MealPlan mealPlan, Food food, MealType mealType, BigDecimal servings, Instant now) {
+    public MealEntry(MealPlan mealPlan, Food food, MealType mealType, int mealSortOrder, BigDecimal servingMultiplier,
+                     BigDecimal inputAmount, String inputUnit, String note, Instant now) {
         this.mealPlan = mealPlan;
         this.foodId = food.getId();
         this.foodRevision = food.getRevision();
         this.mealType = mealType;
-        this.servings = servings;
+        this.mealSortOrder = mealSortOrder;
+        this.servingMultiplier = servingMultiplier;
+        this.inputAmount = inputAmount;
+        this.inputUnit = inputUnit;
+        this.note = note;
         this.foodName = food.getName();
-        this.servingSize = food.getServingSize();
-        this.servingUnit = food.getServingUnit();
+        // Món bán theo phần vẫn có thể có khối lượng được xác nhận. Lưu để sửa theo gram về sau.
+        this.servingSize = food.getGramsPerServing() != null ? food.getGramsPerServing() : food.getServingSize();
+        this.servingUnit = food.getGramsPerServing() != null ? "g" : food.getServingUnit();
         this.servingDescription = food.getServingDescription();
         this.kcalPerServing = food.getKcalPerServing();
         this.proteinPerServing = food.getProteinPerServing();
@@ -106,13 +128,22 @@ public class MealEntry {
         this.updatedAt = now;
     }
 
-    /** Chỉ đổi số phần/bữa; snapshot giữ nguyên (BR-N05). */
-    public void update(MealType mealType, BigDecimal servings, Instant now) {
+    /** Chỉ đổi bữa/thứ tự/số phần/ghi chú; snapshot giữ nguyên (BR-N05). Tham số null = giữ nguyên. */
+    public void update(MealType mealType, Integer mealSortOrder, boolean quantityChanged, BigDecimal servingMultiplier,
+                       BigDecimal inputAmount, String inputUnit, String note, Instant now) {
         if (mealType != null) {
             this.mealType = mealType;
         }
-        if (servings != null) {
-            this.servings = servings;
+        if (mealSortOrder != null) {
+            this.mealSortOrder = mealSortOrder;
+        }
+        if (quantityChanged) {
+            this.servingMultiplier = servingMultiplier;
+            this.inputAmount = inputAmount;
+            this.inputUnit = inputUnit;
+        }
+        if (note != null) {
+            this.note = note.isBlank() ? null : note;
         }
         this.updatedAt = now;
     }
@@ -150,8 +181,24 @@ public class MealEntry {
         return mealType;
     }
 
-    public BigDecimal getServings() {
-        return servings;
+    public BigDecimal getServingMultiplier() {
+        return servingMultiplier;
+    }
+
+    public BigDecimal getInputAmount() {
+        return inputAmount;
+    }
+
+    public String getInputUnit() {
+        return inputUnit;
+    }
+
+    public int getMealSortOrder() {
+        return mealSortOrder;
+    }
+
+    public String getNote() {
+        return note;
     }
 
     public String getFoodName() {

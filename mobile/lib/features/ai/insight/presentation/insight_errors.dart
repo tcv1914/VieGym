@@ -7,6 +7,7 @@ String insightCodeText(String? code) => switch (code) {
     'Bạn đã dùng hết lượt AI hôm nay. Vui lòng thử lại vào ngày mai.',
   'AI_UNAVAILABLE' => 'AI tạm thời không dùng được, vui lòng thử lại sau.',
   'AI_DISABLED' => 'Tính năng AI đang tắt.',
+  'AI_CONSENT_REQUIRED' => 'Hãy bật cá nhân hóa AI để dùng tính năng này.',
   'AI_INVALID_OUTPUT' => 'AI trả kết quả chưa hợp lệ, vui lòng thử lại.',
   'AI_REFRESH_LIMIT' => 'Bạn đã hết lượt đánh giá lại hôm nay.',
   'AI_SUGGESTION_LIMIT' => 'Bạn đã hết lượt gợi ý hôm nay.',
@@ -25,6 +26,7 @@ String insightErrorText(Object error) {
       'AI_RATE_LIMITED' ||
       'AI_UNAVAILABLE' ||
       'AI_DISABLED' ||
+      'AI_CONSENT_REQUIRED' ||
       'AI_INVALID_OUTPUT' ||
       'AI_REFRESH_LIMIT' ||
       'AI_SUGGESTION_LIMIT' ||
