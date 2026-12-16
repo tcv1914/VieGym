@@ -135,7 +135,7 @@ describe('FoodForm — payload admin API v2', () => {
     fireEvent.change(screen.getByLabelText(/Đơn vị/), { target: { value: 'g' } });
     fireEvent.change(screen.getByLabelText(/Năng lượng/), { target: { value: '420' } });
     fireEvent.change(screen.getByLabelText(/Đạm/), { target: { value: '25' } });
-    fireEvent.change(screen.getByLabelText(/Bột đường/), { target: { value: '50' } });
+    fireEvent.change(screen.getByLabelText(/Tinh bột/), { target: { value: '50' } });
     fireEvent.change(screen.getByLabelText(/Chất béo/), { target: { value: '12' } });
     fireEvent.click(screen.getByText('Thêm món ăn'));
 

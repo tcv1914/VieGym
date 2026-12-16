@@ -1,5 +1,9 @@
 package com.viegym.backend.ai.insight;
 
+import com.viegym.backend.media.CatalogMedia;
+import com.viegym.backend.health.entity.FitnessGoal;
+import com.viegym.backend.meal.MealPlanService.PlannedNutrition;
+
 import com.viegym.backend.ai.AiProperties;
 import com.viegym.backend.ai.insight.AiInsightStore.Row;
 import com.viegym.backend.ai.insight.InsightDataLoader.Basics;
@@ -54,8 +58,8 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * AI gợi ý thực đơn một ngày hoặc một bữa (docs/45 §4, §5). Món ứng viên lọc trước (bỏ món "không ăn", chia
- * bữa chính/bữa phụ, lấy ngẫu nhiên có trọng số theo độ gần kcal), AI chọn mã F1.., backend tính tổng và chỉnh
- * khẩu phần món chính khi lệch mục tiêu > 15 %. Áp dụng qua MealPlanService.add trong một giao dịch.
+ * bữa chính/bữa phụ, lấy mẫu theo năng lượng và tỷ lệ dưỡng chất), AI chọn mã món, backend tính tổng và chỉnh
+ * khẩu phần theo mục tiêu cá nhân. Áp dụng qua MealPlanService.applySuggestion trong một giao dịch.
  */
 @Service
 public class MealSuggestionService {
@@ -66,7 +70,6 @@ public class MealSuggestionService {
     static final BigDecimal MIN_SERVINGS = new BigDecimal("0.5");
     static final BigDecimal MAX_SERVINGS = new BigDecimal("3");
     static final BigDecimal STEP = new BigDecimal("0.5");
-    static final BigDecimal TOLERANCE = new BigDecimal("0.15");
 
     /** Danh mục bữa phụ (bánh, trái cây, sữa, chè, giải khát); còn lại là bữa chính (§5). */
     static final Set<String> SNACK_CATEGORIES = Set.of("CHE_CARAMEN_KEM", "CAC_MON_BANH_KEO",
@@ -97,13 +100,16 @@ public class MealSuggestionService {
     private final UserRepository userRepository;
     private final JdbcTemplate jdbc;
     private final TransactionTemplate tx;
+    private final CatalogMedia media;
     private final Clock clock;
 
     public MealSuggestionService(AiProperties properties, InsightDataLoader loader, AiInsightStore store,
                                  AiQuota quota, StructuredGenerator generator, InsightJson json,
                                  InsightService insightService, MealPlanService mealPlanService,
                                  UserRepository userRepository, JdbcTemplate jdbc,
-                                 PlatformTransactionManager transactionManager, Clock clock, AiConsentService consent) {
+                                 PlatformTransactionManager transactionManager, Clock clock, AiConsentService consent,
+                                 CatalogMedia media) {
+        this.media = media;
         this.consent = consent;
         this.properties = properties;
         this.loader = loader;
@@ -135,7 +141,8 @@ public class MealSuggestionService {
                         BigDecimal carbsG, BigDecimal fatG) {
     }
 
-    public record MealTargetCtx(String mealType, BigDecimal kcal, BigDecimal proteinG) {
+    public record MealTargetCtx(String mealType, BigDecimal kcal, BigDecimal proteinG,
+                                BigDecimal carbsG, BigDecimal fatG) {
     }
 
     public record MealContext(LocalDate today, LocalDate date, InsightDataLoader.ProfileCtx profile,
@@ -162,7 +169,7 @@ public class MealSuggestionService {
         LocalDate today = basics.today();
         MealSuggestion replay = replay(userId, request.clientRequestId(), today);
         if (replay != null) {
-            return replay;
+            return withImages(replay);
         }
         LocalDate date = request.date() == null ? today : request.date();
         if (date.isBefore(today) || date.isAfter(today.plusDays(MAX_DAYS_AHEAD))) {
@@ -190,30 +197,48 @@ public class MealSuggestionService {
         BigDecimal shareSum = shares.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
         MealNutrition daily = new MealNutrition(target.getCaloriesKcal(), target.getProteinG(), target.getCarbsG(),
             target.getFatG());
-        MealNutrition goal = scale(daily, shareSum);
+        FitnessGoal objective = FitnessGoal.valueOf(basics.profile().goal());
+        MealNutrition goal = budget(daily, mealTypes, fourMeals, mealPlanService.plannedNutrition(userId, date));
+        if (goal.kcal().signum() == 0) throw budgetError();
 
         String avoid = request.avoid() == null || request.avoid().isBlank() ? null : request.avoid().strip();
-        List<FoodRow> foods = avoidFilter(loadFoods(), avoid);
-        List<Candidate> candidates = candidates(foods, mealTypes, shares, daily.kcal(), ThreadLocalRandom.current());
+        List<FoodRow> foods = avoidFilter(loadFoods(), avoid).stream()
+            .filter(f -> allowed(portion(f, MIN_SERVINGS), goal, objective)).toList();
+        List<Candidate> candidates = candidates(foods, mealTypes, shares, goal, ThreadLocalRandom.current());
+        if (candidates.isEmpty()) throw budgetError();
         Map<String, Candidate> byCode = candidates.stream()
             .collect(Collectors.toMap(Candidate::code, c -> c, (a, b) -> a, LinkedHashMap::new));
 
         List<MealTargetCtx> mealTargets = mealTypes.stream().map(t -> new MealTargetCtx(t.name(),
-            daily.kcal().multiply(shares.get(t)).setScale(0, RoundingMode.HALF_UP),
-            daily.protein().multiply(shares.get(t)).setScale(0, RoundingMode.HALF_UP))).toList();
+            goal.kcal().multiply(shares.get(t)).divide(shareSum, 1, RoundingMode.DOWN),
+            goal.protein().multiply(shares.get(t)).divide(shareSum, 1, RoundingMode.DOWN),
+            goal.carbs().multiply(shares.get(t)).divide(shareSum, 1, RoundingMode.DOWN),
+            goal.fat().multiply(shares.get(t)).divide(shareSum, 1, RoundingMode.DOWN))).toList();
         MealContext context = new MealContext(today, date, basics.profile(), InsightDataLoader.targets(target),
             mealTargets, avoid, candidates.stream().map(c -> new CandidateCtx(c.code(), c.food().name(),
                 c.food().group().name(), c.food().serving(), c.food().kcal(), c.food().protein(), c.food().carbs(),
                 c.food().fat())).toList());
-        String task = "Gợi ý thực đơn ngày " + date + " cho các bữa: "
+        String task = "Mục tiêu cá nhân: " + goalName(objective)
+            + ". Không tự tính lại chỉ tiêu cá nhân. Gợi ý thực đơn ngày " + date + " cho các bữa: "
             + mealTypes.stream().map(MealType::name).collect(Collectors.joining(", "))
             + ". Mỗi bữa trên xuất hiện đúng 1 lần trong \"meals\" (không thêm bữa khác), 1–" + MAX_ITEMS_PER_MEAL
             + " món khác nhau mỗi bữa, \"code\" phải lấy từ candidates, \"servings\" từ 0.5 đến 3 (bước 0.5). "
-            + "Tổng gần " + goal.kcal().setScale(0, RoundingMode.HALF_UP) + " kcal và "
-            + goal.protein().setScale(0, RoundingMode.HALF_UP) + " g đạm, theo mealTargets."
+            + guidance(objective) + " Mục tiêu cho các bữa đã chọn: " + goal.kcal() + " kcal, "
+            + goal.protein() + " g đạm, " + goal.carbs() + " g tinh bột, " + goal.fat() + " g béo."
             + (avoid == null ? "" : " Người dùng không ăn: " + InsightJson.truncate(avoid, 200) + ".");
         Set<MealType> wanted = EnumSet.copyOf(mealTypes);
-        StructuredGenerator.Validator<Draft> validator = (content, errors) -> validate(content, errors, wanted, byCode);
+        StructuredGenerator.Validator<Draft> validator = (content, errors) -> {
+            Draft draft = validate(content, errors, wanted, byCode);
+            if (draft == null) return null;
+            List<Pick> fitted = fitServings(draft.picks(), goal, shares, objective);
+            if (fitted.isEmpty()) {
+                errors.add("Ngay cả 0,5 phần mỗi món vẫn vượt giới hạn. Hãy chọn ít món hơn hoặc đổi món.");
+                return null;
+            }
+            String reason = "Mục tiêu " + goalName(objective) + ". " + guidance(objective);
+            if (fitted.equals(draft.picks()) && draft.rationale() != null) reason += " " + draft.rationale();
+            return new Draft(reason, fitted);
+        };
 
         String requestJson = json.write(request);
         StructuredGenerator.Result<Draft> result;
@@ -229,7 +254,7 @@ public class MealSuggestionService {
             throw InsightErrors.failure(f.getCode());
         }
 
-        List<Pick> picks = adjustServings(result.value().picks(), goal.kcal());
+        List<Pick> picks = result.value().picks();
         MealSuggestion suggestion = build(UUID.randomUUID(), date, result.value().rationale(), mealTypes, picks, goal,
             left == InsightService.UNLIMITED ? left : left - 1);
         try {
@@ -240,11 +265,11 @@ public class MealSuggestionService {
         } catch (DuplicateKeyException e) {
             MealSuggestion stored = replay(userId, request.clientRequestId(), today);
             if (stored != null) {
-                return stored;
+                return withImages(stored);
             }
             throw e;
         }
-        return suggestion;
+        return withImages(suggestion);
     }
 
     /**
@@ -263,6 +288,9 @@ public class MealSuggestionService {
                     "Gợi ý này đã được áp dụng");
             }
             MealSuggestion s = json.read(row.resultJson(), MealSuggestion.class);
+            Basics basics = loader.basics(userId);
+            var before = mealPlanService.plannedNutrition(userId, s.date());
+            MealNutrition goal = checkCurrentGoal(s, row, basics, before);
             List<AddEntryRequest> entries = new ArrayList<>();
             for (SuggestedMeal meal : s.meals()) {
                 for (SuggestedFood item : meal.items()) {
@@ -271,9 +299,44 @@ public class MealSuggestionService {
                 }
             }
             MealPlanResponse plan = mealPlanService.applySuggestion(userId, s.date(), entries);
+            MealNutrition after = mealPlanService.plannedNutrition(userId, s.date()).total();
+            MealNutrition added = before.total().remainingOf(after);
+            if (!allowed(added, goal, FitnessGoal.valueOf(basics.profile().goal()))) throw budgetError();
             store.markApplied(row.id(), now());
             return plan;
         });
+    }
+
+    // Resolve short-lived links on every response, including idempotent retries.
+    private MealSuggestion withImages(MealSuggestion s) {
+        var images = media.foodImages(s.meals().stream().flatMap(m -> m.items().stream())
+            .map(SuggestedFood::foodId).distinct().toList());
+        var meals = s.meals().stream().map(m -> new SuggestedMeal(m.mealType(), m.items().stream()
+            .map(f -> new SuggestedFood(f.foodId(), f.foodName(), images.getOrDefault(f.foodId(), f.imageUrl()),
+                f.servings(), f.kcal(), f.protein(), f.carbs(), f.fat())).toList())).toList();
+        return new MealSuggestion(s.id(), s.date(), s.rationale(), meals, s.totals(), s.target(),
+            s.applied(), s.suggestionsLeft());
+    }
+
+    private MealNutrition checkCurrentGoal(MealSuggestion suggestion, Row row, Basics basics, PlannedNutrition planned) {
+        NutritionTarget target = basics.target();
+        if (target == null) throw InsightErrors.profileRequired();
+        MealSuggestionRequest request = json.read(row.requestJson(), MealSuggestionRequest.class);
+        boolean four = Integer.valueOf(4).equals(request.mealsPerDay())
+            || suggestion.meals().stream().anyMatch(m -> m.mealType() == MealType.SNACK);
+        MealNutrition daily = new MealNutrition(target.getCaloriesKcal(), target.getProteinG(),
+            target.getCarbsG(), target.getFatG());
+        MealNutrition goal = budget(daily, suggestion.meals().stream().map(SuggestedMeal::mealType).toList(),
+            four, planned);
+        var limit = goal.rounded();
+        Macros previous = suggestion.target();
+        if (previous == null || previous.kcal().compareTo(limit.kcal()) != 0
+                || previous.protein().compareTo(limit.proteinG()) != 0
+                || previous.carbs().compareTo(limit.carbsG()) != 0 || previous.fat().compareTo(limit.fatG()) != 0) {
+            throw new ApiException(HttpStatus.CONFLICT, "MEAL_TARGET_CHANGED",
+                "Mục tiêu hoặc phần dinh dưỡng còn lại đã thay đổi. Hãy tạo lại thực đơn.");
+        }
+        return goal;
     }
 
     private MealSuggestion replay(UUID userId, UUID clientRequestId, LocalDate today) {
@@ -284,8 +347,10 @@ public class MealSuggestionService {
         if (row.kind() != Kind.MEAL_SUGGESTION || !row.succeeded()) {
             throw InsightErrors.requestIdReused();
         }
-        return json.read(row.resultJson(), MealSuggestion.class)
-            .with(row.appliedAt() != null, insightService.suggestionsLeft(userId, Domain.NUTRITION, today));
+        MealSuggestion saved = json.read(row.resultJson(), MealSuggestion.class);
+        if (row.appliedAt() == null) checkCurrentGoal(saved, row, loader.basics(userId),
+            mealPlanService.plannedNutrition(userId, saved.date()));
+        return saved.with(row.appliedAt() != null, insightService.suggestionsLeft(userId, Domain.NUTRITION, today));
     }
 
     static List<MealType> mealTypes(List<MealType> requested, int mealsPerDay) {
@@ -379,11 +444,13 @@ public class MealSuggestionService {
     }
 
     /**
-     * Mỗi nhóm lấy ngẫu nhiên có trọng số theo độ gần kcal mục tiêu một món của bữa (Efraimidis–Spirakis).
+     * Mỗi nhóm lấy ngẫu nhiên có trọng số theo kcal và tỷ lệ dưỡng chất còn lại (Efraimidis–Spirakis).
      * Bữa chính: ~45 món chính + 10 món phụ (tráng miệng); có SNACK: thêm 15 món phụ.
      */
     static List<Candidate> candidates(List<FoodRow> foods, List<MealType> mealTypes, Map<MealType, BigDecimal> shares,
-                                      BigDecimal dailyKcal, Random random) {
+                                      MealNutrition goal, Random random) {
+        BigDecimal shareSum = shares.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal dailyKcal = goal.kcal().divide(shareSum, 6, RoundingMode.HALF_UP);
         boolean main = mealTypes.stream().anyMatch(t -> t != MealType.SNACK);
         boolean snack = mealTypes.contains(MealType.SNACK);
         double mainMeal = mealTypes.stream().filter(t -> t != MealType.SNACK)
@@ -394,9 +461,9 @@ public class MealSuggestionService {
         int snackCount = (snack ? SNACK_CANDIDATES : 0) + (main ? 10 : 0) + (snack && !main ? 15 : 0);
 
         List<FoodRow> picked = new ArrayList<>();
-        picked.addAll(sample(foods.stream().filter(f -> f.group() == Group.MAIN).toList(), mainDish, mainCount,
+        picked.addAll(sample(foods.stream().filter(f -> f.group() == Group.MAIN).toList(), goal, mainDish, mainCount,
             random));
-        picked.addAll(sample(foods.stream().filter(f -> f.group() == Group.SNACK).toList(), snackDish, snackCount,
+        picked.addAll(sample(foods.stream().filter(f -> f.group() == Group.SNACK).toList(), goal, snackDish, snackCount,
             random));
         List<Candidate> out = new ArrayList<>();
         for (FoodRow f : picked) {
@@ -405,7 +472,8 @@ public class MealSuggestionService {
         return out;
     }
 
-    private static List<FoodRow> sample(List<FoodRow> pool, double targetKcal, int count, Random random) {
+    private static List<FoodRow> sample(List<FoodRow> pool, MealNutrition goal, double targetKcal,
+                                        int count, Random random) {
         if (count <= 0 || pool.isEmpty()) {
             return List.of();
         }
@@ -413,10 +481,13 @@ public class MealSuggestionService {
         }
         List<Keyed> keyed = new ArrayList<>(pool.size());
         for (FoodRow f : pool) {
-            double distance = Math.abs(f.kcal().doubleValue() - targetKcal) / targetKcal;
-            double weight = 1.0 / (1.0 + distance * distance * 4);
+            // Compare the dish with the user's remaining macro proportions at the same energy.
+            MealNutrition proportional = scale(goal, f.kcal().divide(goal.kcal(), 10, RoundingMode.HALF_UP));
+            double mismatch = distance(portion(f, BigDecimal.ONE), proportional);
+            double energyGap = gap(f.kcal(), BigDecimal.valueOf(targetKcal));
+            double weight = 1.0 / (1.0 + energyGap * 4 + mismatch);
             double u = Math.max(1e-12, random.nextDouble());
-            keyed.add(new Keyed(f, Math.pow(u, 1.0 / weight)));
+            keyed.add(new Keyed(f, Math.log(u) / weight));
         }
         keyed.sort(Comparator.comparingDouble(Keyed::key).reversed());
         return keyed.stream().limit(count).map(Keyed::food).toList();
@@ -495,82 +566,145 @@ public class MealSuggestionService {
         return rounded.setScale(1, RoundingMode.UNNECESSARY);
     }
 
-    /**
-     * §5: tổng lệch mục tiêu > 15 % → nhân khẩu phần món chính (MAIN ở bữa chính) theo tỉ lệ, làm tròn 0,5 trong
-     * [0,5; 3]; còn lệch thì chỉnh từng bước 0,5 món làm giảm lệch nhiều nhất.
-     */
-    static List<Pick> adjustServings(List<Pick> picks, BigDecimal targetKcal) {
-        if (targetKcal.signum() <= 0 || picks.isEmpty() || withinTolerance(kcal(picks), targetKcal)) {
-            return picks;
+    private static String goalName(FitnessGoal goal) {
+        return switch (goal) {
+            case GAIN_MUSCLE -> "tăng cơ";
+            case GAIN_WEIGHT -> "tăng cân";
+            case LOSE_WEIGHT -> "giảm cân";
+            case MAINTAIN_WEIGHT -> "duy trì cân nặng";
+        };
+    }
+
+    private static String guidance(FitnessGoal objective) {
+        return switch (objective) {
+            case GAIN_WEIGHT -> "Chọn khẩu phần sát mục tiêu kcal nhất, có thể cao hơn. Nếu hai khẩu phần lệch bằng nhau, ưu tiên khẩu phần đủ kcal.";
+            case GAIN_MUSCLE -> "Ưu tiên đủ đạm và kcal, đồng thời cân đối tinh bột và chất béo.";
+            case LOSE_WEIGHT, MAINTAIN_WEIGHT -> "Chọn khẩu phần sát mục tiêu nhưng không vượt kcal, cân đối đạm, tinh bột và chất béo.";
+        };
+    }
+
+    static boolean allowed(MealNutrition actual, MealNutrition goal, FitnessGoal objective) {
+        return switch (objective) {
+            case LOSE_WEIGHT, MAINTAIN_WEIGHT -> actual.kcal().compareTo(goal.kcal()) <= 0;
+            case GAIN_WEIGHT, GAIN_MUSCLE -> true;
+        };
+    }
+
+    private static ApiException budgetError() {
+        return new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "MEAL_BUDGET_EXCEEDED",
+            "Gợi ý vượt phần dinh dưỡng còn lại. Hãy kiểm tra thực đơn trong ngày hoặc chọn ít bữa hơn.");
+    }
+
+    static MealNutrition budget(MealNutrition daily, List<MealType> requested, boolean four, PlannedNutrition planned) {
+        BigDecimal share = requested.stream().map(m -> share(m, four)).reduce(BigDecimal.ZERO, BigDecimal::add);
+        // When all remaining meals are requested, cover what earlier meals actually left.
+        boolean complete = mealTypes(null, four ? 4 : 3).stream()
+            .allMatch(m -> requested.contains(m) || planned.meals().contains(m));
+        MealNutrition cap = complete ? daily : scale(daily, share);
+        MealNutrition left = planned.total().remainingOf(daily);
+        return new MealNutrition(cap.kcal().min(left.kcal()).max(BigDecimal.ZERO),
+            cap.protein().min(left.protein()).max(BigDecimal.ZERO),
+            cap.carbs().min(left.carbs()).max(BigDecimal.ZERO),
+            cap.fat().min(left.fat()).max(BigDecimal.ZERO));
+    }
+
+    private static MealNutrition portion(FoodRow f, BigDecimal servings) {
+        return MealNutrition.of(servings, f.kcal(), f.protein(), f.carbs(), f.fat());
+    }
+
+    // Compare proportions of personal targets, not raw grams against kcal.
+    private static double gap(BigDecimal actual, BigDecimal target) {
+        if (target.signum() == 0) return actual.signum() == 0 ? 0 : 1;
+        double difference = 1 - actual.doubleValue() / target.doubleValue();
+        return difference * difference;
+    }
+
+    static double distance(MealNutrition actual, MealNutrition target) {
+        return gap(actual.kcal(), target.kcal()) + gap(actual.protein(), target.protein())
+            + gap(actual.carbs(), target.carbs()) + gap(actual.fat(), target.fat());
+    }
+
+    private static double muscleGap(BigDecimal actual, BigDecimal target) {
+        double error = gap(actual, target);
+        return actual.compareTo(target) < 0 ? 2 * error : error;
+    }
+
+    // Compare partial plans against their cumulative share, then the full personal target.
+    private static Comparator<Option> preference(FitnessGoal objective, MealNutrition target) {
+        Comparator<Option> balanced = Comparator.comparingDouble(o -> distance(o.total(), target));
+        return switch (objective) {
+            case GAIN_WEIGHT -> Comparator.<Option, BigDecimal>comparing(o ->
+                    o.total().kcal().subtract(target.kcal()).abs())
+                .thenComparing(o -> o.total().kcal().compareTo(target.kcal()) < 0)
+                .thenComparing(balanced);
+            case GAIN_MUSCLE -> Comparator.<Option>comparingDouble(o ->
+                    muscleGap(o.total().protein(), target.protein()) + muscleGap(o.total().kcal(), target.kcal()))
+                .thenComparing(balanced);
+            // Give energy the same weight as the three macro deviations combined.
+            case LOSE_WEIGHT, MAINTAIN_WEIGHT -> Comparator.comparingDouble(o ->
+                distance(o.total(), target) + 2 * gap(o.total().kcal(), target.kcal()));
+        };
+    }
+
+    private record Option(List<Pick> items, MealNutrition total) {
+        static final Option EMPTY = new Option(List.of(), MealNutrition.ZERO);
+
+        Option combine(Option other) {
+            List<Pick> merged = new ArrayList<>(items);
+            merged.addAll(other.items);
+            return new Option(merged, total.plus(other.total));
         }
-        List<Integer> mains = new ArrayList<>();
-        for (int i = 0; i < picks.size(); i++) {
-            Pick p = picks.get(i);
-            if (p.mealType() != MealType.SNACK && p.candidate().food().group() == Group.MAIN) {
-                mains.add(i);
-            }
-        }
-        if (mains.isEmpty()) {
-            for (int i = 0; i < picks.size(); i++) {
-                mains.add(i);
-            }
-        }
-        List<Pick> out = new ArrayList<>(picks);
-        BigDecimal mainKcal = BigDecimal.ZERO;
-        for (int i : mains) {
-            mainKcal = mainKcal.add(itemKcal(out.get(i)));
-        }
-        BigDecimal otherKcal = kcal(out).subtract(mainKcal);
-        if (mainKcal.signum() > 0) {
-            BigDecimal factor = targetKcal.subtract(otherKcal).divide(mainKcal, 6, RoundingMode.HALF_UP);
-            for (int i : mains) {
-                Pick p = out.get(i);
-                out.set(i, p.withServings(roundServings(p.servings().multiply(factor).max(BigDecimal.ZERO))));
-            }
-        }
-        for (int iter = 0; iter < 40 && !withinTolerance(kcal(out), targetKcal); iter++) {
-            BigDecimal best = kcal(out).subtract(targetKcal).abs();
-            int bestIndex = -1;
-            BigDecimal bestServings = null;
-            for (int i : mains) {
-                Pick p = out.get(i);
-                for (BigDecimal delta : List.of(STEP, STEP.negate())) {
-                    BigDecimal s = p.servings().add(delta);
-                    if (s.compareTo(MIN_SERVINGS) < 0 || s.compareTo(MAX_SERVINGS) > 0) {
-                        continue;
-                    }
-                    List<Pick> trial = new ArrayList<>(out);
-                    trial.set(i, p.withServings(s));
-                    BigDecimal dev = kcal(trial).subtract(targetKcal).abs();
-                    if (dev.compareTo(best) < 0) {
-                        best = dev;
-                        bestIndex = i;
-                        bestServings = s;
-                    }
+    }
+
+    // At most four foods per meal, each omitted or served in 0.5 steps up to 3.
+    private static List<Option> portions(List<Pick> picks, MealNutrition goal, FitnessGoal objective) {
+        List<Option> options = new ArrayList<>();
+        options.add(Option.EMPTY);
+        for (Pick pick : picks) {
+            int before = options.size();
+            for (BigDecimal n = MIN_SERVINGS; n.compareTo(MAX_SERVINGS) <= 0; n = n.add(STEP)) {
+                Option item = new Option(List.of(pick.withServings(n)), portion(pick.candidate().food(), n));
+                for (int i = 0; i < before; i++) {
+                    Option option = options.get(i).combine(item);
+                    if (allowed(option.total(), goal, objective)) options.add(option);
                 }
             }
-            if (bestIndex < 0) {
-                break;
+        }
+        options.remove(0);
+        return options;
+    }
+
+    private static final int SEARCH_WIDTH = 64;
+
+    // Keep alternatives across meals so a surplus in one meal can offset a shortfall in another.
+    static List<Pick> fitServings(List<Pick> picks, MealNutrition goal, Map<MealType, BigDecimal> shares,
+                                  FitnessGoal objective) {
+        BigDecimal sum = shares.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal covered = BigDecimal.ZERO;
+        List<Option> plans = List.of(Option.EMPTY);
+        for (var meal : shares.entrySet()) {
+            List<Pick> selected = picks.stream().filter(p -> p.mealType() == meal.getKey()).toList();
+            List<Option> choices = portions(selected, goal, objective);
+            MealNutrition mealGoal = scale(goal, meal.getValue().divide(sum, 10, RoundingMode.HALF_UP));
+            choices.sort(preference(objective, mealGoal));
+            // Retain minimum portions even if the best matches leave no room for later meals.
+            List<Option> shortlist = new ArrayList<>(choices.stream().limit(SEARCH_WIDTH).toList());
+            choices.stream().skip(SEARCH_WIDTH).filter(o -> o.items().size() == 1
+                && o.items().get(0).servings().compareTo(MIN_SERVINGS) == 0).forEach(shortlist::add);
+            covered = covered.add(meal.getValue());
+            MealNutrition partialGoal = scale(goal, covered.divide(sum, 10, RoundingMode.HALF_UP));
+            List<Option> next = new ArrayList<>();
+            for (Option plan : plans) {
+                for (Option choice : shortlist) {
+                    Option combined = plan.combine(choice);
+                    if (allowed(combined.total(), goal, objective)) next.add(combined);
+                }
             }
-            out.set(bestIndex, out.get(bestIndex).withServings(bestServings));
+            if (next.isEmpty()) return List.of();
+            next.sort(preference(objective, partialGoal));
+            plans = next.stream().limit(SEARCH_WIDTH).toList();
         }
-        return out;
-    }
-
-    static boolean withinTolerance(BigDecimal total, BigDecimal target) {
-        return total.subtract(target).abs().compareTo(target.multiply(TOLERANCE)) <= 0;
-    }
-
-    private static BigDecimal itemKcal(Pick p) {
-        return p.servings().multiply(p.candidate().food().kcal());
-    }
-
-    private static BigDecimal kcal(List<Pick> picks) {
-        BigDecimal sum = BigDecimal.ZERO;
-        for (Pick p : picks) {
-            sum = sum.add(itemKcal(p));
-        }
-        return sum;
+        return plans.get(0).items();
     }
 
     /** Tổng kcal/macro do backend tính từ dữ liệu món (không lấy số của AI). */
@@ -590,9 +724,8 @@ public class MealSuggestionService {
             .map(t -> new SuggestedMeal(t, byMeal.getOrDefault(t, List.of()))).toList();
         var t = total.rounded();
         Macros totals = new Macros(t.kcal(), t.proteinG(), t.carbsG(), t.fatG());
-        Macros target = new Macros(goal.kcal().setScale(1, RoundingMode.HALF_UP),
-            goal.protein().setScale(1, RoundingMode.HALF_UP), goal.carbs().setScale(1, RoundingMode.HALF_UP),
-            goal.fat().setScale(1, RoundingMode.HALF_UP));
+        var limit = goal.rounded();
+        Macros target = new Macros(limit.kcal(), limit.proteinG(), limit.carbsG(), limit.fatG());
         return new MealSuggestion(id, date, rationale, meals, totals, target, false, suggestionsLeft);
     }
 

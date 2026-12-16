@@ -397,7 +397,7 @@ class _FilterRow extends ConsumerWidget {
     ) => list.where((x) => idOf(x) == id).map(nameOf).firstOrNull ?? '…';
 
     return SizedBox(
-      height: 48,
+      height: MediaQuery.textScalerOf(context).scale(48).clamp(48.0, 80.0),
       child: ListView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenH),

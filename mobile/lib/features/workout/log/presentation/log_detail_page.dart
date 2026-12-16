@@ -178,7 +178,9 @@ class LogDetailView extends StatelessWidget {
                                 : scheme.outline,
                           ),
                           const SizedBox(width: 8),
-                          Text('Hiệp ${s.setNumber}: ${_setText(s)}'),
+                          Expanded(
+                            child: Text('Hiệp ${s.setNumber}: ${_setText(s)}'),
+                          ),
                         ],
                       ),
                     ),

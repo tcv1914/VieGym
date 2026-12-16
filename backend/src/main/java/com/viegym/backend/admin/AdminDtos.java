@@ -78,7 +78,7 @@ public final class AdminDtos {
         @Digits(integer = 5, fraction = 2, message = "Tối đa 99999,99, 2 chữ số lẻ")
         BigDecimal proteinGPerServing,
 
-        @NotNull(message = "Vui lòng nhập bột đường")
+        @NotNull(message = "Vui lòng nhập tinh bột")
         @DecimalMin(value = "0", message = "Không được âm")
         @Digits(integer = 5, fraction = 2, message = "Tối đa 99999,99, 2 chữ số lẻ")
         BigDecimal carbsGPerServing,

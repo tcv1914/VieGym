@@ -203,9 +203,16 @@ class _Stat extends StatelessWidget {
   Widget build(BuildContext context) => Expanded(
     child: Column(
       children: [
-        Text(value, style: const TextStyle(fontWeight: FontWeight.w800)),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            value,
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
+        ),
         Text(
           label,
+          textAlign: TextAlign.center,
           style: TextStyle(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
             fontSize: 12,
@@ -277,8 +284,13 @@ class _SplitBar extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text(group.label, style: const TextStyle(fontWeight: FontWeight.w700)),
-            const Spacer(),
+            Flexible(
+              child: Text(
+                group.label,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+            const SizedBox(width: 8),
             Text(
               '${formatVi(share.pct, decimals: 0)}% · ${_kg(share.volumeKg)}',
               style: TextStyle(
@@ -625,7 +637,7 @@ class _PrRow extends StatelessWidget {
       ),
       title: Text(
         record.exerciseName,
-        maxLines: 1,
+        maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontWeight: FontWeight.w700),
       ),
@@ -633,9 +645,13 @@ class _PrRow extends StatelessWidget {
         '${record.type.label} · ${viDate(record.achievedOn)}'
         '${prev == null ? '' : ' · trước ${prValueText(record.type, prev)}'}',
       ),
-      trailing: Text(
-        prValueText(record.type, record.value),
-        style: const TextStyle(fontWeight: FontWeight.w800),
+      trailing: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 110),
+        child: Text(
+          prValueText(record.type, record.value),
+          textAlign: TextAlign.right,
+          style: const TextStyle(fontWeight: FontWeight.w800),
+        ),
       ),
     );
   }

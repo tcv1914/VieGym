@@ -362,7 +362,7 @@ class _DateBar extends ConsumerWidget {
         : '${viWeekday(date)}, ${viDate(date)}';
 
     return Container(
-      height: 42,
+      constraints: const BoxConstraints(minHeight: 42),
       padding: const EdgeInsets.symmetric(horizontal: 4),
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: 0.22),
@@ -530,7 +530,7 @@ class _TotalsCard extends StatelessWidget {
           const SizedBox(height: 6),
           _macro(
             scheme,
-            'Bột đường',
+            'Tinh bột',
             't-carbs',
             t.carbs,
             target?.carbs,
@@ -608,13 +608,17 @@ class _TotalsCard extends StatelessWidget {
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
-            Text(
-              target == null
-                  ? gramText(eaten)
-                  : '${gramText(eaten)} / ${gramText(target)}',
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                color: over ? _overColor : null,
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                target == null
+                    ? gramText(eaten)
+                    : '${gramText(eaten)} / ${gramText(target)}',
+                textAlign: TextAlign.end,
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: over ? _overColor : null,
+                ),
               ),
             ),
           ],
@@ -887,7 +891,7 @@ class _EntryRow extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     '${entryAmountText(e)}\n'
-                    'Đạm ${gramText(e.nutrition.protein)} · Bột đường ${gramText(e.nutrition.carbs)} · '
+                    'Đạm ${gramText(e.nutrition.protein)} · Tinh bột ${gramText(e.nutrition.carbs)} · '
                     'Béo ${gramText(e.nutrition.fat)}',
                     style: TextStyle(
                       color: scheme.onSurfaceVariant,

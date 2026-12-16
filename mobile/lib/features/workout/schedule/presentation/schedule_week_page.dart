@@ -312,12 +312,14 @@ class _DaySection extends StatelessWidget {
           children: [
             Row(
               children: [
-                Text(
-                  '${viWeekday(day)} ${viDayMonth(day)}',
-                  style: TextStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w800,
-                    color: isToday ? GymColors.heroMid : scheme.onSurface,
+                Flexible(
+                  child: Text(
+                    '${viWeekday(day)} ${viDayMonth(day)}',
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w800,
+                      color: isToday ? GymColors.heroMid : scheme.onSurface,
+                    ),
                   ),
                 ),
                 if (isToday) ...[
@@ -379,17 +381,22 @@ class ScheduleTile extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
           ),
           alignment: Alignment.center,
-          child: Text(
-            item.startTime ?? 'Cả ngày',
-            style: const TextStyle(
-              color: GymColors.heroMid,
-              fontWeight: FontWeight.w800,
-              fontSize: 12,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              item.startTime ?? 'Cả ngày',
+              style: const TextStyle(
+                color: GymColors.heroMid,
+                fontWeight: FontWeight.w800,
+                fontSize: 12,
+              ),
             ),
           ),
         ),
         title: Text(
           item.workoutDay.name,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
           style: TextStyle(
             fontWeight: FontWeight.w700,
             fontSize: 14.5,

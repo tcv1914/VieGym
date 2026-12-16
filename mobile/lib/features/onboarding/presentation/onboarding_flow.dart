@@ -561,7 +561,14 @@ class _Summary extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(child: Text(k)),
-                  Text(v, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  const SizedBox(width: 12),
+                  Flexible(
+                    child: Text(
+                      v,
+                      textAlign: TextAlign.end,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
                 ],
               ),
             ),

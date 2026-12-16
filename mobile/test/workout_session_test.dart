@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/format/date_format.dart';
 import 'package:mobile/core/network/api_client.dart';
+import 'package:mobile/core/theme/app_theme.dart';
 import 'package:mobile/features/auth/application/auth_controller.dart';
 import 'package:mobile/features/workout/log/data/log_api.dart';
 import 'package:mobile/features/workout/program/data/program_models.dart';
@@ -88,6 +89,28 @@ Future<void> _openDetail(
 }
 
 void main() {
+  testWidgets('Hiện đồng hồ và hiệp tập ở chiều rộng 360 với giao diện VieGym', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: _overrides(FakeSessionApi(), MemoryDraftStore()),
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: const ScheduleDetailPage(id: 's1'),
+        ),
+      ),
+    );
+    await _p(tester);
+    final start = find.byKey(const Key('schedule-start-log'));
+    await tester.ensureVisible(start);
+    await tester.tap(start);
+    await _p(tester);
+    expect(find.byKey(const Key('session-clock')).hitTestable(), findsOneWidget);
+    expect(find.byKey(const Key('exercises[0].sets[0].done')).hitTestable(), findsOneWidget);
+  });
+
   testWidgets('Bắt đầu → nhập hiệp → nghỉ → tạm dừng/tiếp tục → kết thúc → tổng kết', (
     tester,
   ) async {

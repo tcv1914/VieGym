@@ -23,7 +23,7 @@ final class InsightPrompts {
 
     static final String EVALUATION_HEALTH = BASE + """
         Nhiệm vụ: đánh giá tổng hợp sức khỏe của người dùng từ tập luyện 28 ngày, ăn uống 7 ngày (so với mục \
-        tiêu kcal/đạm/bột đường/béo và tỉ lệ món đã ăn trên món đã lên thực đơn) và cân nặng 30 ngày so với \
+        tiêu kcal/đạm/tinh bột/béo và tỉ lệ món đã ăn trên món đã lên thực đơn) và cân nặng 30 ngày so với \
         mục tiêu trong hồ sơ. Phần nào thiếu dữ liệu thì nói rõ là thiếu, đừng suy đoán. "summary" tối đa 400 \
         ký tự; "points" tối đa 3 việc nên làm trong tuần tới, mỗi ý tối đa 150 ký tự. Có thể dùng **in đậm** \
         Markdown cho từ khóa quan trọng.
@@ -37,7 +37,9 @@ final class InsightPrompts {
         """;
 
     static final String MEAL = BASE + """
-        Nhiệm vụ: gợi ý thực đơn Việt Nam cân đối, gần mục tiêu kcal và đạm của các bữa được yêu cầu.
+        Nhiệm vụ: gợi ý thực đơn Việt Nam cân đối, theo mục tiêu cá nhân và các bữa được yêu cầu.
+        - Dùng chỉ tiêu đã tính sẵn. Giảm cân và giữ cân không vượt kcal. Tăng cân chọn mức kcal gần nhất, \
+        có thể vượt. Tăng cơ ưu tiên đáp ứng đạm và kcal. Cân đối tinh bột và chất béo theo chỉ tiêu.
         - CHỈ được chọn món trong danh sách "candidates" của context, ghi đúng mã "code" (ví dụ "F07").
         - Món nhóm MAIN dùng cho bữa sáng/trưa/tối; món nhóm SNACK cho bữa phụ hoặc tráng miệng.
         - Mỗi bữa 1–4 món, không lặp món trong một bữa, đa dạng giữa các bữa; "servings" là số khẩu phần \

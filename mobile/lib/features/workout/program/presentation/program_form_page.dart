@@ -522,42 +522,84 @@ class _ProgramFormPageState extends ConsumerState<ProgramFormPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ExerciseThumbnail(url: e.thumbnailUrl, size: 42),
+              ExerciseThumbnail(url: e.thumbnailUrl, size: 44),
               const SizedBox(width: 10),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      e.exerciseName,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    if (exerciseError != null)
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        exerciseError,
-                        style: TextStyle(color: scheme.error, fontSize: 12),
+                        e.exerciseName,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 15,
+                          height: 1.25,
+                        ),
                       ),
-                    ..._warnings(day, j, e, path),
-                  ],
+                      const SizedBox(height: 2),
+                      Text(
+                        'Bài ${j + 1}/${day.exercises.length}',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                      if (exerciseError != null)
+                        Text(
+                          exerciseError,
+                          style: TextStyle(color: scheme.error, fontSize: 12),
+                        ),
+                      ..._warnings(day, j, e, path),
+                    ],
+                  ),
                 ),
               ),
-              _MoveButtons(
-                index: j,
-                length: day.exercises.length,
+              _ExerciseMenu(
+                key: Key('$path.menu'),
+                canUp: j > 0,
+                canDown: j < day.exercises.length - 1,
                 onMove: (delta) => _restructure(
                   () => ProgramDraft.move(day.exercises, j, delta),
                 ),
-              ),
-              IconButton(
-                tooltip: 'Bỏ bài',
-                visualDensity: VisualDensity.compact,
-                onPressed: () => _restructure(() => day.exercises.removeAt(j)),
-                icon: const Icon(Icons.close_rounded, size: 20),
+                onRemove: () => _restructure(() => day.exercises.removeAt(j)),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
+          // Cách tính mục tiêu: chọn trước, các ô bên dưới đổi theo.
+          SizedBox(
+            width: double.infinity,
+            child: SegmentedButton<bool>(
+              key: Key('$path.byDuration'),
+              showSelectedIcon: false,
+              style: SegmentedButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              segments: const [
+                ButtonSegment(
+                  value: false,
+                  icon: Icon(Icons.repeat_rounded, size: 18),
+                  label: Text('Số lần'),
+                ),
+                ButtonSegment(
+                  value: true,
+                  icon: Icon(Icons.timer_outlined, size: 18),
+                  label: Text('Thời gian'),
+                ),
+              ],
+              selected: {e.byDuration},
+              onSelectionChanged: (s) =>
+                  _restructure(() => e.byDuration = s.first),
+            ),
+          ),
+          const SizedBox(height: 12),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -568,103 +610,110 @@ class _ProgramFormPageState extends ConsumerState<ProgramFormPage> {
                 e.sets,
                 (v) => e.sets = v,
               ),
-              const SizedBox(width: 8),
-              if (e.byDuration)
-                _number(
-                  '$path.targetDurationSeconds',
-                  'Thời lượng',
-                  'giây',
-                  e.duration,
-                  (v) => e.duration = v,
-                  maxLength: 4,
-                )
-              else ...[
-                _number(
-                  '$path.targetRepsMin',
-                  'Lần tối thiểu',
-                  'lần',
-                  e.reps,
-                  (v) => e.reps = v,
-                ),
-                const SizedBox(width: 8),
-                _number(
-                  '$path.targetRepsMax',
-                  'Tối đa',
-                  'lần',
-                  e.repsMax,
-                  (v) => e.repsMax = v,
-                  hint: 'Tùy chọn',
-                ),
-              ],
-              const SizedBox(width: 8),
+              const SizedBox(width: 10),
               _number(
                 '$path.restSeconds',
-                'Nghỉ',
+                'Nghỉ giữa hiệp',
                 'giây',
                 e.rest,
                 (v) => e.rest = v,
               ),
-              const SizedBox(width: 8),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (!e.byDuration) ...[
+              if (e.byDuration)
+                _number(
+                  '$path.targetDurationSeconds',
+                  'Thời lượng mỗi hiệp',
+                  'giây',
+                  e.duration,
+                  (v) => e.duration = v,
+                  maxLength: 4,
+                  hint: 'VD: 30',
+                )
+              else ...[
+                _number(
+                  '$path.targetRepsMin',
+                  'Số lần',
+                  'lần',
+                  e.reps,
+                  (v) => e.reps = v,
+                  hint: 'VD: 10',
+                ),
+                const SizedBox(width: 10),
+                _number(
+                  '$path.targetRepsMax',
+                  'Đến (tùy chọn)',
+                  'lần',
+                  e.repsMax,
+                  (v) => e.repsMax = v,
+                  hint: 'VD: 12',
+                ),
+              ],
+            ],
+          ),
+          if (!e.byDuration) ...[
+            const SizedBox(height: 10),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 _number(
                   '$path.targetWeightKg',
-                  'Tạ',
+                  'Mức tạ (tùy chọn)',
                   'kg',
                   e.weight,
                   (v) => e.weight = v,
                   decimal: true,
-                  hint: 'Tùy chọn',
+                  hint: 'VD: 20',
                 ),
-                const SizedBox(width: 8),
               ],
-              Expanded(
-                flex: 2,
-                child: TextFormField(
-                  key: Key('$path.note'),
-                  initialValue: e.note,
-                  maxLength: ProgramLimits.noteMax,
-                  decoration: gymInputDecoration(
-                    context,
-                    labelText: 'Ghi chú bài',
-                  ).copyWith(
-                    isDense: true,
-                    counterText: '',
-                    errorText: _errors['$path.note'],
-                  ),
-                  onChanged: (v) {
-                    e.note = v;
-                    _changed('$path.note');
-                  },
-                ),
-              ),
-            ],
-          ),
-          Row(
-            children: [
-              const Expanded(
-                child: Text(
-                  'Tính theo thời lượng (cardio, giãn cơ)',
-                  style: TextStyle(fontSize: 13),
-                ),
-              ),
-              Switch(
-                key: Key('$path.byDuration'),
-                value: e.byDuration,
-                onChanged: (v) => _restructure(() => e.byDuration = v),
-              ),
-            ],
+            ),
+          ],
+          const SizedBox(height: 10),
+          _fieldLabel('Ghi chú'),
+          TextFormField(
+            key: Key('$path.note'),
+            initialValue: e.note,
+            maxLength: ProgramLimits.noteMax,
+            minLines: 1,
+            maxLines: 3,
+            decoration: gymInputDecoration(
+              context,
+              hintText: 'VD: giữ lưng thẳng, hạ chậm',
+            ).copyWith(
+              isDense: true,
+              counterText: '',
+              errorText: _errors['$path.note'],
+              errorMaxLines: 2,
+            ),
+            onChanged: (v) {
+              e.note = v;
+              _changed('$path.note');
+            },
           ),
         ],
       ),
     );
   }
 
+  Widget _fieldLabel(String text) => Padding(
+    padding: const EdgeInsets.only(left: 2, bottom: 6),
+    child: Text(
+      text,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontSize: 12.5,
+        fontWeight: FontWeight.w600,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
+    ),
+  );
+
+  /// Ô số: nhãn nằm trên ô (không nổi trong ô) để không bị cắt khi ô hẹp; số to, đơn vị nhỏ bên phải.
   Widget _number(
     String path,
     String label,
@@ -675,41 +724,114 @@ class _ProgramFormPageState extends ConsumerState<ProgramFormPage> {
     String? hint,
     int maxLength = 3,
   }) => Expanded(
-    child: TextFormField(
-      key: Key(path),
-      initialValue: value,
-      keyboardType: decimal
-          ? const TextInputType.numberWithOptions(decimal: true)
-          : TextInputType.number,
-      inputFormatters: decimal
-          ? [
-              FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-              LengthLimitingTextInputFormatter(6),
-            ]
-          : [
-              FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(maxLength),
-            ],
-      decoration:
-          gymInputDecoration(
-            context,
-            labelText: label,
-            suffixText: unit,
-            hintText: hint,
-          ).copyWith(
-            isDense: true,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 10,
-              vertical: 12,
-            ),
-            errorText: _errors[path],
-            errorMaxLines: 2,
-          ),
-      onChanged: (v) {
-        onChanged(v);
-        _changed(path);
-      },
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _fieldLabel(label),
+        TextFormField(
+          key: Key(path),
+          initialValue: value,
+          keyboardType: decimal
+              ? const TextInputType.numberWithOptions(decimal: true)
+              : TextInputType.number,
+          inputFormatters: decimal
+              ? [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                  LengthLimitingTextInputFormatter(6),
+                ]
+              : [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(maxLength),
+                ],
+          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+          decoration:
+              gymInputDecoration(
+                context,
+                hintText: hint,
+              ).copyWith(
+                isDense: true,
+                suffixText: unit,
+                suffixStyle: TextStyle(
+                  fontSize: 13,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+                hintStyle: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w400,
+                  color: Theme.of(context).colorScheme.outline,
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 12,
+                ),
+                errorText: _errors[path],
+                errorMaxLines: 3,
+              ),
+          onChanged: (v) {
+            onChanged(v);
+            _changed(path);
+          },
+        ),
+      ],
     ),
+  );
+}
+
+/// Lên / xuống / bỏ bài gom vào một menu để dành chỗ cho tên bài.
+class _ExerciseMenu extends StatelessWidget {
+  const _ExerciseMenu({
+    super.key,
+    required this.canUp,
+    required this.canDown,
+    required this.onMove,
+    required this.onRemove,
+  });
+
+  final bool canUp;
+  final bool canDown;
+  final ValueChanged<int> onMove;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) => PopupMenuButton<String>(
+    tooltip: 'Tùy chọn bài',
+    icon: const Icon(Icons.more_vert_rounded),
+    onSelected: (v) => switch (v) {
+      'up' => onMove(-1),
+      'down' => onMove(1),
+      _ => onRemove(),
+    },
+    itemBuilder: (_) => [
+      PopupMenuItem(
+        value: 'up',
+        enabled: canUp,
+        child: const ListTile(
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          leading: Icon(Icons.arrow_upward_rounded),
+          title: Text('Chuyển lên'),
+        ),
+      ),
+      PopupMenuItem(
+        value: 'down',
+        enabled: canDown,
+        child: const ListTile(
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          leading: Icon(Icons.arrow_downward_rounded),
+          title: Text('Chuyển xuống'),
+        ),
+      ),
+      const PopupMenuItem(
+        value: 'remove',
+        child: ListTile(
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          leading: Icon(Icons.delete_outline_rounded),
+          title: Text('Bỏ bài khỏi buổi'),
+        ),
+      ),
+    ],
   );
 }
 

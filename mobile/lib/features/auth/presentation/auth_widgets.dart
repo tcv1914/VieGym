@@ -102,7 +102,8 @@ class AuthGymHeader extends StatelessWidget {
                         ),
                         const SizedBox(width: 10),
                       ],
-                      Container(
+                      Flexible(
+                        child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 10,
                           vertical: 5,
@@ -125,17 +126,21 @@ class AuthGymHeader extends StatelessWidget {
                               color: AuthGymColors.accentLime,
                             ),
                             const SizedBox(width: 4),
-                            Text(
+                            Flexible(
+                              child: Text(
                               badgeText,
+                              maxLines: 2,
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 0.6,
                               ),
+                              ),
                             ),
                           ],
                         ),
+                      ),
                       ),
                       const Spacer(),
                       ?trailing,
@@ -421,7 +426,7 @@ class AuthPrimaryButton extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(label),
+                Flexible(child: Text(label, textAlign: TextAlign.center)),
                 if (icon != null) ...[
                   const SizedBox(width: 8),
                   Icon(icon, size: 20),

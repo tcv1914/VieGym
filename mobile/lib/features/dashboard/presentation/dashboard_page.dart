@@ -259,11 +259,20 @@ class _Number extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: Theme.of(context).textTheme.bodySmall),
         Text(
-          value,
-          key: Key(keyName),
-          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            value,
+            key: Key(keyName),
+            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+          ),
         ),
       ],
     ),

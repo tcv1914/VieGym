@@ -1,5 +1,7 @@
 package com.viegym.backend.meal;
 
+import com.viegym.backend.media.CatalogMedia;
+
 import com.viegym.backend.auth.entity.User;
 import com.viegym.backend.auth.repository.UserRepository;
 import com.viegym.backend.common.exception.ApiException;
@@ -38,6 +40,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.Set;
+import java.util.EnumSet;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -69,11 +73,20 @@ public class MealPlanService {
     private final MealEntryRepository entryRepository;
     private final FoodRepository foodRepository;
     private final NutritionTargetRepository targetRepository;
+    private final CatalogMedia media;
     private final Clock clock;
+
+    private Map<UUID, String> foodImages(List<UUID> ids) {
+        var images = new HashMap<>(media.foodImages(ids));
+        foodRepository.findAllById(ids.stream().filter(id -> !images.containsKey(id)).toList())
+            .forEach(f -> images.put(f.getId(), f.getImageUrl()));
+        return images;
+    }
 
     public MealPlanService(UserRepository userRepository, MealPlanRepository planRepository,
                            MealEntryRepository entryRepository, FoodRepository foodRepository,
-                           NutritionTargetRepository targetRepository, Clock clock) {
+                           NutritionTargetRepository targetRepository, Clock clock, CatalogMedia media) {
+        this.media = media;
         this.userRepository = userRepository;
         this.planRepository = planRepository;
         this.entryRepository = entryRepository;
@@ -300,9 +313,7 @@ public class MealPlanService {
         MealPlan plan = planRepository.findByUserIdAndPlanDate(userId, day).orElse(null);
         List<MealEntry> entries = plan == null ? List.of() : entryRepository.findByPlan(plan.getId());
 
-        Map<UUID, String> images = new HashMap<>();
-        foodRepository.findAllById(entries.stream().map(MealEntry::getFoodId).distinct().toList())
-            .forEach(f -> images.put(f.getId(), f.getImageUrl()));
+        var images = foodImages(entries.stream().map(MealEntry::getFoodId).distinct().toList());
 
         Map<SectionKey, List<EntryDetail>> grouped = new TreeMap<>();
         Map<SectionKey, MealNutrition> sums = new HashMap<>();
@@ -362,6 +373,22 @@ public class MealPlanService {
         return view(userId, day, entries);
     }
 
+    public record PlannedNutrition(MealNutrition total, Set<MealType> meals) {}
+
+    @Transactional(readOnly = true)
+    public PlannedNutrition plannedNutrition(UUID userId, LocalDate day) {
+        List<MealEntry> entries = planRepository.findByUserIdAndPlanDate(userId, day)
+            .map(plan -> entryRepository.findByPlan(plan.getId())).orElse(List.of());
+        Set<MealType> meals = EnumSet.noneOf(MealType.class);
+        MealNutrition total = MealNutrition.ZERO;
+        for (MealEntry e : entries) {
+            meals.add(e.getMealType());
+            total = total.plus(MealNutrition.of(e.getServingMultiplier(), e.getKcalPerServing(),
+                e.getProteinPerServing(), e.getCarbsPerServing(), e.getFatPerServing()));
+        }
+        return new PlannedNutrition(total, meals);
+    }
+
     /** Một gợi ý AI được ghi trọn gói. Món bị ẩn sau khi gợi ý được tạo phải báo FOOD_INACTIVE. */
     @Transactional
     public MealPlanResponse applySuggestion(UUID userId, LocalDate date, List<AddEntryRequest> entries) {
@@ -388,9 +415,7 @@ public class MealPlanService {
         }
         MealNutrition total = MealNutrition.ZERO;
         MealNutrition eatenTotal = MealNutrition.ZERO;
-        Map<UUID, String> images = new HashMap<>();
-        foodRepository.findAllById(entries.stream().map(MealEntry::getFoodId).distinct().toList())
-            .forEach(f -> images.put(f.getId(), f.getImageUrl()));
+        var images = foodImages(entries.stream().map(MealEntry::getFoodId).distinct().toList());
         for (MealEntry e : entries) {
             MealNutrition n = MealNutrition.of(e.getServingMultiplier(), e.getKcalPerServing(),
                 e.getProteinPerServing(), e.getCarbsPerServing(), e.getFatPerServing());

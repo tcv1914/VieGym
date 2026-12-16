@@ -111,12 +111,16 @@ class _Stat extends StatelessWidget {
       children: [
         Text(label, style: Theme.of(context).textTheme.labelMedium),
         const SizedBox(height: 4),
-        Text(
-          value == null ? '—' : formatVi(value!, decimals: decimals),
-          key: Key('stat-$label'),
-          style: Theme.of(
-            context,
-          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            value == null ? '—' : formatVi(value!, decimals: decimals),
+            key: Key('stat-$label'),
+            maxLines: 1,
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+          ),
         ),
         if (unit != null && value != null)
           Text(unit!, style: Theme.of(context).textTheme.bodySmall),

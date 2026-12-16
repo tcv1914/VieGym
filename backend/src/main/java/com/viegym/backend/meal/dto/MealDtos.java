@@ -118,7 +118,7 @@ public final class MealDtos {
         Boolean eaten) {
     }
 
-    /** kcal và gram đạm/bột đường/béo, làm tròn 2 chữ số khi trả về (NUT-BR07). */
+    /** kcal và gram đạm/tinh bột/béo, làm tròn 2 chữ số khi trả về (NUT-BR07). */
     public record Nutrients(BigDecimal kcal, BigDecimal proteinG, BigDecimal carbsG, BigDecimal fatG) {
     }
 

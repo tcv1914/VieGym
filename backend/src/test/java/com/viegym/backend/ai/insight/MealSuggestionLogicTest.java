@@ -7,7 +7,12 @@ import com.viegym.backend.ai.insight.MealSuggestionService.FoodRow;
 import com.viegym.backend.ai.insight.MealSuggestionService.Pick;
 import com.viegym.backend.meal.entity.MealType;
 import java.math.BigDecimal;
+import com.viegym.backend.meal.MealNutrition;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import com.viegym.backend.health.entity.FitnessGoal;
+import com.viegym.backend.meal.MealPlanService.PlannedNutrition;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
@@ -57,25 +62,70 @@ class MealSuggestionLogicTest {
         assertThat(MealSuggestionService.roundServings(new BigDecimal("7"))).isEqualByComparingTo("3");
     }
 
+    private static final Map<MealType, BigDecimal> LUNCH = Map.of(MealType.LUNCH, BigDecimal.ONE);
+
     @Test
-    void mainDishesAreScaledToWithin15Percent() {
-        Candidate rice = new Candidate("F1", food("Cơm gà", "COM_CAC_LOAI", "400"));
-        Candidate pho = new Candidate("F2", food("Phở bò", "BANH_DA_BUN_PHO", "450"));
-        Candidate fruit = new Candidate("F3", food("Chuối", "CAC_LOAI_TRAI_CAY", "100"));
-        List<Pick> picks = List.of(new Pick(MealType.LUNCH, rice, BigDecimal.ONE),
-            new Pick(MealType.DINNER, pho, BigDecimal.ONE), new Pick(MealType.DINNER, fruit, BigDecimal.ONE));
-        BigDecimal target = new BigDecimal("2000");
-        List<Pick> out = MealSuggestionService.adjustServings(picks, target);
-        BigDecimal total = out.stream().map(p -> p.servings().multiply(p.candidate().food().kcal()))
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-        assertThat(MealSuggestionService.withinTolerance(total, target)).isTrue();
-        // Món phụ giữ nguyên; món chính là bội 0,5 trong [0,5; 3].
-        assertThat(out.get(2).servings()).isEqualByComparingTo("1");
-        assertThat(out.subList(0, 2)).allSatisfy(p -> {
-            assertThat(p.servings().remainder(new BigDecimal("0.5"))).isEqualByComparingTo("0");
-            assertThat(p.servings()).isBetween(new BigDecimal("0.5"), new BigDecimal("3"));
-        });
-        // Đã trong ngưỡng thì không đổi.
-        assertThat(MealSuggestionService.adjustServings(picks, new BigDecimal("950"))).isEqualTo(picks);
+    void differentMacroTargetsChangeChoicesEvenWithIdenticalCalories() {
+        var lean = new Candidate("F1", new FoodRow(UUID.randomUUID(), "A", "a", "COM", "1",
+            new BigDecimal("200"), new BigDecimal("30"), new BigDecimal("20"), BigDecimal.ZERO, null));
+        var rice = new Candidate("F2", new FoodRow(UUID.randomUUID(), "B", "b", "COM", "1",
+            new BigDecimal("200"), new BigDecimal("10"), new BigDecimal("40"), BigDecimal.ZERO, null));
+        var picks = List.of(new Pick(MealType.LUNCH, rice, BigDecimal.ONE),
+            new Pick(MealType.LUNCH, lean, BigDecimal.ONE));
+        var highProtein = MealSuggestionService.fitServings(picks, nutrition("400","60","40","0"), LUNCH, FitnessGoal.MAINTAIN_WEIGHT);
+        var higherCarbs = MealSuggestionService.fitServings(picks, nutrition("400","20","80","0"), LUNCH, FitnessGoal.MAINTAIN_WEIGHT);
+        assertThat(highProtein).containsExactly(new Pick(MealType.LUNCH, lean, new BigDecimal("2.0")));
+        assertThat(higherCarbs).containsExactly(new Pick(MealType.LUNCH, rice, new BigDecimal("2.0")));
+    }
+
+    @Test
+    void balancedChoiceBeatsCalorieOnlyMatch() {
+        var goal = nutrition("500", "30", "60", "15");
+        assertThat(MealSuggestionService.distance(nutrition("480", "29", "57", "14"), goal))
+            .isLessThan(MealSuggestionService.distance(nutrition("500", "10", "60", "15"), goal));
+    }
+
+    private static MealNutrition nutrition(String k, String p, String c, String f) {
+        return new MealNutrition(new BigDecimal(k), new BigDecimal(p), new BigDecimal(c), new BigDecimal(f));
+    }
+
+    private static BigDecimal servings(FitnessGoal objective, String kcal, String protein) {
+        var pick = new Pick(MealType.LUNCH, new Candidate("F1", food("Cơm", "COM", "100")), BigDecimal.ONE);
+        return MealSuggestionService.fitServings(List.of(pick), nutrition(kcal, protein, "15", "1.5"),
+            LUNCH, objective).get(0).servings();
+    }
+
+    @Test
+    void gainWeightUsesNearestServingAndBreaksTiesUpward() {
+        assertThat(servings(FitnessGoal.GAIN_WEIGHT, "190", "15")).isEqualByComparingTo("2");
+        assertThat(servings(FitnessGoal.GAIN_WEIGHT, "175", "15")).isEqualByComparingTo("2");
+        assertThat(servings(FitnessGoal.GAIN_WEIGHT, "160", "15")).isEqualByComparingTo("1.5");
+    }
+
+    @Test
+    void lossAndMaintenanceNeverCrossCalorieTarget() {
+        for (var objective : List.of(FitnessGoal.LOSE_WEIGHT, FitnessGoal.MAINTAIN_WEIGHT)) {
+            assertThat(servings(objective, "199", "20")).isEqualByComparingTo("1.5");
+            assertThat(servings(objective, "200", "20")).isEqualByComparingTo("2");
+        }
+    }
+
+    @Test
+    void musclePrioritizesProteinAndEnergyEvenWhenCarbsAndFatAlreadyMatch() {
+        assertThat(servings(FitnessGoal.GAIN_MUSCLE, "175", "20")).isEqualByComparingTo("2");
+        assertThat(servings(FitnessGoal.GAIN_MUSCLE, "175", "15")).isEqualByComparingTo("1.5");
+    }
+
+    @Test
+    void finalMealsCoverRemainingDayWhileIndividualMealKeepsItsShare() {
+        var daily = nutrition("2000", "100", "250", "60");
+        var planned = new PlannedNutrition(nutrition("200", "10", "30", "12"), Set.of(MealType.BREAKFAST));
+        var lunchOnly = MealSuggestionService.budget(daily, List.of(MealType.LUNCH), false, planned);
+        assertThat(lunchOnly.kcal()).isEqualByComparingTo("750");
+        var rest = MealSuggestionService.budget(daily, List.of(MealType.LUNCH, MealType.DINNER), false, planned);
+        assertThat(rest.kcal()).isEqualByComparingTo("1800");
+        assertThat(rest.protein()).isEqualByComparingTo("90");
+        assertThat(rest.carbs()).isEqualByComparingTo("220");
+        assertThat(rest.fat()).isEqualByComparingTo("48");
     }
 }
