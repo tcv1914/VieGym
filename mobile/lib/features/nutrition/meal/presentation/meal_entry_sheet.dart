@@ -243,7 +243,7 @@ class _MealEntrySheetState extends State<MealEntrySheet> {
                         '1 khẩu phần = ${widget.servingLabel}: '
                         '${kcalText(widget.perServing.kcal)} · '
                         'Đạm ${gramText(widget.perServing.protein)} · '
-                        'Bột đường ${gramText(widget.perServing.carbs)} · '
+                        'Tinh bột ${gramText(widget.perServing.carbs)} · '
                         'Béo ${gramText(widget.perServing.fat)}',
                         key: const Key('meal-per-serving'),
                         style: TextStyle(

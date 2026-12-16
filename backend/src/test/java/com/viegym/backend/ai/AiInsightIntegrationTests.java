@@ -528,7 +528,6 @@ class AiInsightIntegrationTests {
             .andExpect(jsonPath("$.data.suggestionsLeft").value(2)));
         JsonNode root = JSON.readTree(result).get("data");
         BigDecimal sum = BigDecimal.ZERO;
-        BigDecimal maxReachable = BigDecimal.ZERO;
         boolean scaled = false;
         for (JsonNode meal : root.get("meals")) {
             for (JsonNode item : meal.get("items")) {
@@ -538,18 +537,14 @@ class AiInsightIntegrationTests {
                 assertThat(item.get("kcal").decimalValue())
                     .isEqualByComparingTo(servings.multiply(perServing).setScale(2, RoundingMode.HALF_UP));
                 sum = sum.add(servings.multiply(perServing));
-                maxReachable = maxReachable.add(perServing.multiply(BigDecimal.valueOf(3)));
                 scaled |= servings.compareTo(new BigDecimal("0.5")) != 0;
             }
         }
         BigDecimal total = root.get("totals").get("kcal").decimalValue();
-        BigDecimal target = root.get("target").get("kcal").decimalValue();
         assertThat(total).isEqualByComparingTo(sum.setScale(2, RoundingMode.HALF_UP));
         assertThat(total).isNotEqualByComparingTo("1");
         assertThat(scaled).isTrue();
-        if (maxReachable.compareTo(target.multiply(new BigDecimal("0.85"))) >= 0) {
-            assertThat(total.subtract(target).abs()).isLessThanOrEqualTo(target.multiply(new BigDecimal("0.15")));
-        }
+        assertThat(total).isLessThanOrEqualTo(root.get("target").get("kcal").decimalValue());
     }
 
     @Test
@@ -567,6 +562,30 @@ class AiInsightIntegrationTests {
             assertThat(name.contains(" tom ") || name.contains(" muc ")).isTrue();
         });
         assertThat(ai.generateCalls.get(0).task()).contains("không ăn");
+    }
+
+    @Test
+    void changingFitnessGoalUpdatesLimitsAndInvalidatesPendingPlan() throws Exception {
+        String token = userWithProfile();
+        UUID key = UUID.randomUUID();
+        var first = mealRequest(key, null, null);
+        JsonNode old = JSON.readTree(body(call(post(MEALS), token, first)
+            .andExpect(status().isOk()))).get("data");
+        call(put(TestHealth.PROFILE), token, TestHealth.update(today().minusYears(25), "GAIN_MUSCLE"))
+            .andExpect(status().isOk());
+        call(post(MEALS + "/" + old.get("id").asString() + "/apply"), token, null)
+            .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("MEAL_TARGET_CHANGED"));
+        call(post(MEALS), token, first).andExpect(status().isConflict())
+            .andExpect(jsonPath("$.code").value("MEAL_TARGET_CHANGED"));
+        call(get("/api/v1/meal-plans?date=" + today()), token, null)
+            .andExpect(status().isOk()).andExpect(jsonPath("$.data.entryCount").value(0));
+        JsonNode updated = JSON.readTree(body(call(post(MEALS), token, mealRequest(UUID.randomUUID(), null, null))
+            .andExpect(status().isOk()))).get("data");
+        for (String metric : List.of("kcal", "protein", "carbs", "fat")) {
+            BigDecimal limit = updated.get("target").get(metric).decimalValue();
+            assertThat(limit).isNotEqualByComparingTo(old.get("target").get(metric).decimalValue());
+            assertThat(updated.get("totals").get(metric).decimalValue()).isPositive();
+        }
     }
 
     @Test

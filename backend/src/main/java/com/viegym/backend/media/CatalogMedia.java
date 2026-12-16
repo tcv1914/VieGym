@@ -123,6 +123,15 @@ public class CatalogMedia {
             Collectors.mapping(r -> item(r, admin), Collectors.toList())));
     }
 
+    public Map<UUID, String> foodImages(List<UUID> ids) {
+        Map<UUID, String> images = new HashMap<>();
+        page("FOOD", ids, false).forEach((id, files) -> {
+            String url = image(files, null);
+            if (url != null) images.put(id, url);
+        });
+        return images;
+    }
+
     public static String image(List<Item> items, String fallback) {
         return items.stream().filter(i -> i.mediaType.equals("IMAGE")).map(Item::accessUrl).findFirst().orElse(fallback);
     }

@@ -296,7 +296,7 @@ export function FoodForm({
               onChange={(e) => set('proteinGPerServing', e.target.value)}
             />
           </Field>
-          <Field label="Bột đường / Carbs (g) *" error={fe.carbsGPerServing}>
+          <Field label="Tinh bột / Carbs (g) *" error={fe.carbsGPerServing}>
             <input
               inputMode="decimal"
               value={form.carbsGPerServing}
@@ -314,7 +314,7 @@ export function FoodForm({
         {estimated !== null && kcal !== null && !Number.isNaN(kcal) && (
           <div className={`atwater-box ${atwaterOk ? 'atwater-ok' : 'atwater-warn'}`}>
             <span>
-              Đối chiếu Atwater (4×Đạm + 4×Bột đường + 9×Béo):{' '}
+              Đối chiếu Atwater (4×Đạm + 4×Tinh bột + 9×Béo):{' '}
               <strong>{estimated.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} kcal</strong>
             </span>
             {diffPct !== null && (

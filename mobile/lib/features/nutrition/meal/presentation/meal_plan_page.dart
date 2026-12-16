@@ -530,7 +530,7 @@ class _TotalsCard extends StatelessWidget {
           const SizedBox(height: 6),
           _macro(
             scheme,
-            'Bột đường',
+            'Tinh bột',
             't-carbs',
             t.carbs,
             target?.carbs,
@@ -887,7 +887,7 @@ class _EntryRow extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     '${entryAmountText(e)}\n'
-                    'Đạm ${gramText(e.nutrition.protein)} · Bột đường ${gramText(e.nutrition.carbs)} · '
+                    'Đạm ${gramText(e.nutrition.protein)} · Tinh bột ${gramText(e.nutrition.carbs)} · '
                     'Béo ${gramText(e.nutrition.fat)}',
                     style: TextStyle(
                       color: scheme.onSurfaceVariant,

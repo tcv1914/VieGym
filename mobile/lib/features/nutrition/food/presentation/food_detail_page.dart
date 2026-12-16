@@ -176,7 +176,7 @@ class _FoodDetailView extends StatelessWidget {
                 const Divider(height: AppSpacing.lg),
                 _macroRow(
                   context,
-                  'Chất bột đường (carb)',
+                  'Tinh bột (carb)',
                   f.carbs,
                   AppColors.nutritionCarbs,
                 ),

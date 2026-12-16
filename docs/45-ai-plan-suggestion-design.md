@@ -63,7 +63,12 @@ Lỗi: 409 `PROFILE_REQUIRED` (chưa có hồ sơ), 429 `AI_RATE_LIMITED`, 503 `
   - Bài tập (1 327 bài): lọc theo dụng cụ (GYM = tất cả; DUMBBELL_HOME = NONE/DUMBBELL/BAND; BODYWEIGHT = NONE); độ khó ≤ mức suy ra từ lịch sử (chưa tập/ít → BEGINNER+INTERMEDIATE); mỗi nhóm cơ lấy ≤ 8 bài, ưu tiên bài có ảnh và bài người dùng đã từng tập → ~60–70 ứng viên.
   - Món ăn (912 món): bỏ món người dùng ghi "không ăn" (so khớp `name_search`), chia nhóm bữa chính (cơm/bún/phở/xôi/món khác) và bữa phụ (bánh, trái cây, sữa, chè); trong mỗi nhóm lấy ngẫu nhiên có trọng số theo độ gần kcal mục tiêu của bữa → ~60 ứng viên.
 - **Backend kiểm kết quả**: mã phải nằm trong danh sách ứng viên; số buổi = `daysPerWeek`; số bài mỗi buổi theo thời lượng (30 phút: 3–4, 45: 4–5, 60: 5–6, 90: 6–8); sets 1–10, reps 1–50, nghỉ 30–300 s; khẩu phần 0,5–3. Sai → gọi lại 1 lần kèm lý do; vẫn sai → 422.
-- Tổng kcal/macro của thực đơn gợi ý **do backend tính** từ dữ liệu món, không lấy số AI. Nếu lệch mục tiêu > 15 % thì backend chỉnh khẩu phần món chính theo tỉ lệ (làm tròn 0,5), rồi mới trả.
+- Backend tính kcal, đạm, tinh bột và chất béo từ dữ liệu món. Mục tiêu cá nhân lấy từ hồ sơ hiện tại. Khi chọn hết các bữa còn lại, phần cần đạt bằng mục tiêu ngày trừ các món đã ghi. Nếu chỉ chọn một số bữa, mục tiêu còn được giới hạn theo tỷ lệ của các bữa đó.
+- Backend xét khẩu phần từ 0,5 đến 3 theo bước 0,5 và giữ tối đa 64 phương án sau mỗi bữa. Các bữa có thể bù trừ cho nhau. Quy tắc áp dụng cho tổng các bữa được yêu cầu.
+  - Giảm cân và giữ cân không vượt kcal. Khi xếp hạng, kcal có trọng số bằng ba chất cộng lại.
+  - Tăng cân ưu tiên độ lệch kcal nhỏ nhất. Nếu hai phương án lệch bằng nhau thì chọn mức đủ hoặc cao hơn. Độ cân đối các chất phân định các phương án cùng kcal.
+  - Tăng cơ ưu tiên giảm sai lệch tương đối của đạm và kcal. Cùng tỷ lệ lệch, thiếu được tính điểm phạt gấp đôi vượt. Các chất còn lại phân định các phương án bằng điểm.
+- Nếu mục tiêu của các bữa đã thay đổi khi mở lại hoặc áp dụng, backend trả 409 `MEAL_TARGET_CHANGED` và yêu cầu tạo lại. Gợi ý đã áp dụng vẫn giữ kết quả cũ.
 
 ## 6. Hạn mức (Gemini free tier: 20 request/ngày/project)
 

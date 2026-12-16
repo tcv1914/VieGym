@@ -78,7 +78,7 @@ class MealWarning {
     return switch (code) {
       'CALORIES_OVER' => 'Vượt calo $amount kcal',
       'PROTEIN_OVER' => 'Vượt đạm $amount g',
-      'CARBS_OVER' => 'Vượt bột đường $amount g',
+      'CARBS_OVER' => 'Vượt tinh bột $amount g',
       'FAT_OVER' => 'Vượt chất béo $amount g',
       _ => 'Vượt mục tiêu $amount',
     };

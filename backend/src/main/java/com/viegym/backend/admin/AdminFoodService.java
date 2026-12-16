@@ -210,7 +210,7 @@ public class AdminFoodService {
             BigDecimal deviation = kcal.subtract(atwater).abs().divide(kcal, 6, RoundingMode.HALF_UP);
             inconsistent = deviation.compareTo(ATWATER_TOLERANCE) > 0;
         }
-        return inconsistent ? List.of("kcal lệch hơn 15% so với 4×đạm + 4×bột đường + 9×béo "
+        return inconsistent ? List.of("kcal lệch hơn 15% so với 4×đạm + 4×tinh bột + 9×béo "
             + "(" + atwater.stripTrailingZeros().toPlainString() + " kcal); kiểm tra lại số liệu") : List.of();
     }
 

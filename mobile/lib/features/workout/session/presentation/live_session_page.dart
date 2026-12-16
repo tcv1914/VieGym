@@ -321,6 +321,7 @@ class _LiveHeaderState extends ConsumerState<_LiveHeader> {
                       : Icons.pause_rounded,
                 ),
                 label: Text(session.isPaused ? 'Tiếp tục' : 'Tạm dừng'),
+                style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
               ),
             ],
           ),

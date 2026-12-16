@@ -83,9 +83,9 @@ String servingText(FoodSummary f) {
   return '$desc (${formatViCompact(size)} ${f.servingUnit})';
 }
 
-/// "Đạm 25 g · Bột đường 55 g · Béo 12 g"
+/// "Đạm 25 g · Tinh bột 55 g · Béo 12 g"
 String macroLine(FoodSummary f) =>
-    'Đạm ${gramText(f.protein)} · Bột đường ${gramText(f.carbs)} · Béo ${gramText(f.fat)}';
+    'Đạm ${gramText(f.protein)} · Tinh bột ${gramText(f.carbs)} · Béo ${gramText(f.fat)}';
 
 /// Nhãn "Giá trị tham khảo" khi `estimated` (API_specs §5).
 class EstimatedBadge extends StatelessWidget {
@@ -160,7 +160,7 @@ class MacroValue extends StatelessWidget {
   }
 }
 
-/// Đạm / Bột đường / Béo một dòng.
+/// Đạm / Tinh bột / Béo một dòng.
 class MacroRow extends StatelessWidget {
   const MacroRow({super.key, required this.food});
 
@@ -177,7 +177,7 @@ class MacroRow extends StatelessWidget {
         color: AppColors.nutritionProtein,
       ),
       MacroValue(
-        label: 'Bột đường',
+        label: 'Tinh bột',
         grams: food.carbs,
         color: AppColors.nutritionCarbs,
       ),

@@ -521,9 +521,9 @@ void main() {
       );
       expect(find.byKey(const Key('meal-warning-banner')), findsOneWidget);
       expect(find.text('Vượt calo 200 kcal'), findsOneWidget);
-      expect(find.text('Vượt bột đường 100 g'), findsOneWidget);
+      expect(find.text('Vượt tinh bột 100 g'), findsOneWidget);
       expect(find.text('Vượt 200 kcal so với mục tiêu'), findsOneWidget);
-      expect(find.text('Vượt 100 g'), findsOneWidget); // bột đường 300/200
+      expect(find.text('Vượt 100 g'), findsOneWidget); // tinh bột 300/200
       expect(find.text('Theo mục tiêu đã lưu của ngày này.'), findsOneWidget);
     });
 
