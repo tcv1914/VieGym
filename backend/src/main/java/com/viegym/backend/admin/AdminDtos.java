@@ -200,6 +200,9 @@ public final class AdminDtos {
         @Size(max = 30, message = "Tối đa 30 dụng cụ")
         List<EquipmentRef> equipment,
 
+        @Size(max = 2048, message = "Liên kết YouTube quá dài")
+        String youtubeUrl,
+
         Integer revision
     ) {
         public ExerciseRequest {
@@ -239,7 +242,7 @@ public final class AdminDtos {
                                       Difficulty difficulty, String description, List<String> instructionSteps,
                                       List<String> commonMistakes, List<String> safetyNotes, String visibility,
                                       String movementPattern, List<MuscleGroupLine> muscleGroups,
-                                      List<EquipmentLine> equipment, boolean deleted, int revision) {
+                                      List<EquipmentLine> equipment, boolean deleted, int revision, String youtubeUrl) {
     }
 
     // ---------- Người dùng ----------

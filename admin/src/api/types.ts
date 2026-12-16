@@ -156,6 +156,7 @@ export interface EquipmentLine {
 }
 
 export interface AdminExerciseDetail {
+  youtubeUrl?: string | null;
   id: string;
   code: string;
   name: string;
@@ -175,6 +176,7 @@ export interface AdminExerciseDetail {
 }
 
 export interface ExerciseRequest {
+  youtubeUrl?: string;
   name: string;
   nameVi: string | null;
   slug: string | null;

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/format/date_format.dart';
 import 'package:mobile/core/theme/app_colors.dart';
+import 'package:mobile/core/theme/app_theme.dart';
 import 'package:mobile/features/auth/application/auth_controller.dart';
 import 'package:mobile/features/profile/presentation/profile_page.dart';
 
@@ -30,8 +31,9 @@ Map<String, dynamic> _progress() {
 Future<({FakeHealthApi health, FakeWeightApi weight})> _pump(
   WidgetTester tester, {
   bool sufficient = true,
+  Size size = const Size(1080, 4800),
 }) async {
-  tester.view.physicalSize = const Size(1080, 4800);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final health = FakeHealthApi();
@@ -48,7 +50,7 @@ Future<({FakeHealthApi health, FakeWeightApi weight})> _pump(
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: const MaterialApp(home: ProfilePage()),
+      child: MaterialApp(theme: AppTheme.light(), home: const ProfilePage()),
     ),
   );
   await tester.pumpAndSettle();
@@ -63,6 +65,22 @@ Color? _barColor(WidgetTester tester, DateTime date) {
 }
 
 void main() {
+  testWidgets('Cuộn qua lịch sử cân nặng rồi trở về đầu hồ sơ', (tester) async {
+    await _pump(tester, sufficient: false, size: const Size(360, 720));
+    final list = find.byKey(const Key('profile-list'));
+    final name = find.byKey(const Key('profile-name'));
+    final security = find.byKey(const Key('settings-security'));
+    expect(name.hitTestable(), findsOneWidget);
+    for (final direction in [-1, 1]) {
+      final target = direction < 0 ? security : name;
+      for (var i = 0; i < 10 && target.hitTestable().evaluate().isEmpty; i++) {
+        await tester.drag(list, Offset(0, direction * 300.0));
+        await tester.pumpAndSettle();
+      }
+      expect(target.hitTestable(), findsOneWidget);
+    }
+  });
+
   testWidgets('Hiển thị chỉ số cơ thể, chuỗi và tổng tuần từ backend', (
     tester,
   ) async {

@@ -78,6 +78,7 @@ class MealEntrySheet extends StatefulWidget {
 
 class _MealEntrySheetState extends State<MealEntrySheet> {
   bool get _gramSupported => (widget.gramsPerServing ?? 0) > 0;
+  final _portionWeight = TextEditingController();
 
   late bool _gramMode = _gramSupported && widget.initial.inputAmount != null;
   late final _servings = TextEditingController(
@@ -96,6 +97,7 @@ class _MealEntrySheetState extends State<MealEntrySheet> {
   void dispose() {
     _servings.dispose();
     _grams.dispose();
+    _portionWeight.dispose();
     super.dispose();
   }
 
@@ -119,7 +121,14 @@ class _MealEntrySheetState extends State<MealEntrySheet> {
   EntryAmount? get _amount {
     if (_gramMode) {
       final g = parseGrams(_grams.text);
-      return g == null ? null : EntryAmount.grams(g);
+      if (g == null) return null;
+      if (_gramSupported) return EntryAmount.grams(g);
+      final portion = parseGrams(_portionWeight.text);
+      if (portion == null || g > 20 * portion) return null;
+      // Không thay đổi khẩu phần chuẩn hoặc gửi gram chưa xác minh lên API.
+      final hundredths = ((g * 100).round() * 100 / (portion * 100).round())
+          .round();
+      return hundredths == 0 ? null : EntryAmount.servings(hundredths / 100);
     }
     final s = parseServings(_servings.text);
     return s == null ? null : EntryAmount.servings(s);
@@ -170,7 +179,10 @@ class _MealEntrySheetState extends State<MealEntrySheet> {
         value: false,
         label: Text('Phần', key: Key('meal-tab-servings')),
       ),
-      ButtonSegment(value: true, label: Text('Gram', key: Key('meal-tab-gram'))),
+      ButtonSegment(
+        value: true,
+        label: Text('Gram', key: Key('meal-tab-gram')),
+      ),
     ],
     selected: {_gramMode},
     onSelectionChanged: _busy
@@ -193,7 +205,7 @@ class _MealEntrySheetState extends State<MealEntrySheet> {
           20 + MediaQuery.of(context).viewInsets.bottom,
         ),
         child: ListenableBuilder(
-          listenable: Listenable.merge([_servings, _grams]),
+          listenable: Listenable.merge([_servings, _grams, _portionWeight]),
           builder: (context, _) {
             final amount = _amount;
             final multiplier = _previewMultiplier;
@@ -247,6 +259,46 @@ class _MealEntrySheetState extends State<MealEntrySheet> {
                 if (_gramSupported) ...[
                   _modeSwitch(),
                   const SizedBox(height: 12),
+                ] else ...[
+                  SwitchListTile(
+                    key: const Key('meal-weigh'),
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Quy đổi từ khối lượng đã cân'),
+                    value: _gramMode,
+                    onChanged: _busy
+                        ? null
+                        : (v) => setState(() {
+                            _gramMode = v;
+                            _error = null;
+                          }),
+                  ),
+                  if (_gramMode) ...[
+                    const Text(
+                      'Cân một phần chuẩn của món và lượng bạn ăn, trừ bì. Kết quả ước tính được lưu theo phần, làm tròn đến 0,01 phần.',
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      key: const Key('meal-portion-weight'),
+                      controller: _portionWeight,
+                      enabled: !_busy,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration:
+                          gymInputDecoration(
+                            context,
+                            labelText: 'Khối lượng một phần (g)',
+                            prefixIcon: Icons.scale_rounded,
+                          ).copyWith(
+                            errorText:
+                                _portionWeight.text.isNotEmpty &&
+                                    parseGrams(_portionWeight.text) == null
+                                ? 'Nhập 0,1–5000 g, tối đa 2 chữ số lẻ'
+                                : null,
+                          ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                 ],
                 if (_gramMode)
                   TextField(
@@ -256,16 +308,21 @@ class _MealEntrySheetState extends State<MealEntrySheet> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    decoration: gymInputDecoration(
-                      context,
-                      labelText: 'Khối lượng (gram)',
-                      helperText: 'Từ 0,1 đến 5000 g',
-                      prefixIcon: Icons.scale_rounded,
-                    ).copyWith(
-                      errorText: amount == null && _grams.text.isNotEmpty
-                          ? 'Nhập từ 0,1 đến 5000 g, tối đa 2 chữ số lẻ'
-                          : null,
-                    ),
+                    decoration:
+                        gymInputDecoration(
+                          context,
+                          labelText: _gramSupported
+                              ? 'Khối lượng (gram)'
+                              : 'Lượng bạn ăn (g)',
+                          helperText: 'Từ 0,1 đến 5000 g',
+                          prefixIcon: Icons.scale_rounded,
+                        ).copyWith(
+                          errorText:
+                              parseGrams(_grams.text) == null &&
+                                  _grams.text.isNotEmpty
+                              ? 'Nhập từ 0,1 đến 5000 g, tối đa 2 chữ số lẻ'
+                              : null,
+                        ),
                   )
                 else
                   TextField(
@@ -275,16 +332,26 @@ class _MealEntrySheetState extends State<MealEntrySheet> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    decoration: gymInputDecoration(
-                      context,
-                      labelText: 'Số khẩu phần',
-                      helperText: 'Ví dụ 0,5 hoặc 1,5 (tối đa 20)',
-                      prefixIcon: Icons.onetwothree_rounded,
-                    ).copyWith(
-                      errorText: amount == null && _servings.text.isNotEmpty
-                          ? 'Nhập số lớn hơn 0, tối đa 20, tối đa 2 chữ số lẻ'
-                          : null,
-                    ),
+                    decoration:
+                        gymInputDecoration(
+                          context,
+                          labelText: 'Số khẩu phần',
+                          helperText: 'Ví dụ 0,5 hoặc 1,5 (tối đa 20)',
+                          prefixIcon: Icons.onetwothree_rounded,
+                        ).copyWith(
+                          errorText: amount == null && _servings.text.isNotEmpty
+                              ? 'Nhập số lớn hơn 0, tối đa 20, tối đa 2 chữ số lẻ'
+                              : null,
+                        ),
+                  ),
+                if (_gramMode &&
+                    !_gramSupported &&
+                    parseGrams(_grams.text) != null &&
+                    parseGrams(_portionWeight.text) != null)
+                  Text(
+                    multiplier == null
+                        ? 'Lượng ăn phải quy đổi được từ 0,01 đến 20 phần.'
+                        : 'Sẽ lưu ${formatViCompact(multiplier)} phần',
                   ),
                 if (_gramMode && multiplier != null && multiplier > 20)
                   Padding(
@@ -376,7 +443,8 @@ class _MealEntrySheetState extends State<MealEntrySheet> {
                         ),
                         textStyle: const TextStyle(fontWeight: FontWeight.w700),
                       ),
-                      onPressed: _busy || amount == null || (multiplier ?? 0) > 20
+                      onPressed:
+                          _busy || amount == null || (multiplier ?? 0) > 20
                           ? null
                           : _submit,
                       icon: _busy

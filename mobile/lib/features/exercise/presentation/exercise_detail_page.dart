@@ -1,6 +1,8 @@
 import '../../../core/ui/catalog_media.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -73,6 +75,33 @@ class _Content extends StatelessWidget {
         if (detail.summary.thumbnailUrl?.isNotEmpty == true &&
             !detail.media.any((asset) => !asset.video))
           CatalogViewer(CatalogAsset(detail.summary.thumbnailUrl!, false)),
+        if (detail.youtubeUrl case final link?) ...[
+          gap,
+          OutlinedButton.icon(
+            key: const Key('exercise-youtube'),
+            icon: const Icon(Icons.play_circle_fill, color: Color(0xFFC62828)),
+            label: const Text('Xem hướng dẫn trên YouTube'),
+            onPressed: () async {
+              try {
+                if (await launchUrl(
+                  Uri.parse(link),
+                  mode: LaunchMode.externalApplication,
+                )) {
+                  return;
+                }
+              } on Exception {
+                // The device may not have a browser or YouTube installed.
+              }
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Không mở được liên kết YouTube.'),
+                  ),
+                );
+              }
+            },
+          ),
+        ],
         for (final asset in detail.media) CatalogViewer(asset),
         if (detail.description != null) ...[
           gap,

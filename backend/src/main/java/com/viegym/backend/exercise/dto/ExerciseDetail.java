@@ -18,7 +18,7 @@ public record ExerciseDetail(UUID id, String name, String nameVi, String slug, D
                              List<ExerciseSummary.EquipmentRef> equipment, boolean favorite, List<Object> media,
                              MuscleGroup muscleGroup, Equipment legacyEquipment, String thumbnailUrl,
                              String instructions, String commonMistakesText, MediaType mediaType, String mediaUrl,
-                             String contentSource, String mediaLicense) {
+                             String contentSource, String mediaLicense, String youtubeUrl) {
     public record MuscleDetail(UUID id, String code, String name, String role) {
     }
 }

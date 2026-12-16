@@ -262,8 +262,13 @@ class ExercisePage {
 }
 
 class ExerciseDetail {
+  static final _youtube = RegExp(
+    r'^https://www\.youtube\.com/watch\?v=[A-Za-z0-9_-]{11}$',
+  );
+
   const ExerciseDetail({
     this.media = const [],
+    this.youtubeUrl,
     required this.summary,
     this.description,
     this.steps = const [],
@@ -275,7 +280,9 @@ class ExerciseDetail {
 
   factory ExerciseDetail.fromJson(Map<String, dynamic> json) {
     final description = (json['description'] as String?)?.trim();
+    final link = json['youtubeUrl'];
     return ExerciseDetail(
+      youtubeUrl: link is String && _youtube.hasMatch(link) ? link : null,
       media: CatalogAsset.parse(json['media']),
       summary: ExerciseSummary.fromJson(json),
       description: description == null || description.isEmpty
@@ -290,6 +297,7 @@ class ExerciseDetail {
   }
 
   final List<CatalogAsset> media;
+  final String? youtubeUrl;
   final ExerciseSummary summary;
   final String? description;
   final List<String> steps;
@@ -310,6 +318,7 @@ class ExerciseDetail {
       allMuscles.where((m) => !m.isPrimary).toList();
 
   ExerciseDetail copyWith({bool? favorite}) => ExerciseDetail(
+    youtubeUrl: youtubeUrl,
     summary: summary.copyWith(favorite: favorite),
     description: description,
     steps: steps,

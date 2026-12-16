@@ -25,11 +25,15 @@ Future<void> main() async {
         if (node.widget is T) result = node.widget as T;
         node.visitChildren(visit);
       }
-      key.currentContext!.visitChildElements(visit);
+      key.currentContext?.visitChildElements(visit);
       return result;
     }
-    await Future<void>.delayed(const Duration(seconds: 1));
-    find<OutlinedButton>()!.onPressed!();
+    for (var i = 0; i < 100 && find<OutlinedButton>()?.onPressed == null; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    }
+    final play = find<OutlinedButton>()?.onPressed;
+    if (play == null) throw StateError('No play button for ${files.length} assets');
+    play();
     for (var i = 0; i < 60; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 300));
       final player = find<VideoPlayer>()?.controller;
@@ -46,8 +50,8 @@ Future<void> main() async {
       }
     }
     await report('timeout');
-  } catch (e) {
-    debugPrint('Media smoke: $e');
+  } catch (e, stack) {
+    debugPrint('Media smoke: $e\n$stack');
     await report('fail');
   }
 }

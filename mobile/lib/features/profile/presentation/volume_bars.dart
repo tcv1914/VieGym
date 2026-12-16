@@ -46,14 +46,18 @@ class VolumeBars extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text(
-                      d.isToday ? 'Nay' : viDayMonth(d.date),
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: d.isToday ? FontWeight.w800 : FontWeight.w500,
-                        color: d.isToday
-                            ? AppColors.primaryPressed
-                            : AppColors.textTertiary,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        d.isToday ? 'Nay' : viDayMonth(d.date),
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: d.isToday ? FontWeight.w800 : FontWeight.w500,
+                          color: d.isToday
+                              ? AppColors.primaryPressed
+                              : AppColors.textTertiary,
+                        ),
                       ),
                     ),
                   ],

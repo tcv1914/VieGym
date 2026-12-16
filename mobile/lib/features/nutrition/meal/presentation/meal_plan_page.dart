@@ -770,6 +770,8 @@ class _MealSection extends StatelessWidget {
               FilledButton.tonalIcon(
                 key: Key('meal-add-${type.code}'),
                 style: FilledButton.styleFrom(
+                  minimumSize: const Size(0, 48),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
                   backgroundColor: GymColors.vibrantGreen.withValues(
                     alpha: 0.14,
                   ),
