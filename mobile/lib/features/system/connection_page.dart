@@ -21,7 +21,8 @@ class ConnectionPage extends ConsumerWidget {
       body: Padding(
         padding: const EdgeInsets.all(24),
         child: Center(
-          child: result.when(
+          child: SingleChildScrollView(
+            child: result.when(
             skipLoadingOnRefresh: false,
             loading: () => const CircularProgressIndicator(),
             data: (message) => GymCard(
@@ -122,6 +123,7 @@ class ConnectionPage extends ConsumerWidget {
                 ],
               ),
             ),
+          ),
           ),
         ),
       ),

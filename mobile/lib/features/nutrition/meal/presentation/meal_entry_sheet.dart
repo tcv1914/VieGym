@@ -397,15 +397,17 @@ class _MealEntrySheetState extends State<MealEntrySheet> {
                         color: GymColors.flameOrange,
                       ),
                       const SizedBox(width: 8),
-                      Text(
-                        multiplier == null
-                            ? 'Xem trước: —'
-                            : 'Xem trước: '
-                                  '${kcalText(previewKcal(multiplier, widget.perServing.kcal))}',
-                        key: const Key('meal-preview'),
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w800,
-                          color: GymColors.flameOrange,
+                      Expanded(
+                        child: Text(
+                          multiplier == null
+                              ? 'Xem trước: —'
+                              : 'Xem trước: '
+                                    '${kcalText(previewKcal(multiplier, widget.perServing.kcal))}',
+                          key: const Key('meal-preview'),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w800,
+                            color: GymColors.flameOrange,
+                          ),
                         ),
                       ),
                     ],
@@ -422,7 +424,8 @@ class _MealEntrySheetState extends State<MealEntrySheet> {
                 Row(
                   children: [
                     if (widget.onDelete != null)
-                      TextButton.icon(
+                      Flexible(
+                        child: TextButton.icon(
                         key: const Key('meal-delete'),
                         style: TextButton.styleFrom(
                           foregroundColor: scheme.error,
@@ -430,9 +433,11 @@ class _MealEntrySheetState extends State<MealEntrySheet> {
                         onPressed: _busy ? null : _delete,
                         icon: const Icon(Icons.delete_outline_rounded),
                         label: const Text('Xóa'),
+                        ),
                       ),
                     const Spacer(),
-                    FilledButton.icon(
+                    Flexible(
+                      child: FilledButton.icon(
                       key: const Key('meal-submit'),
                       style: FilledButton.styleFrom(
                         backgroundColor: GymColors.vibrantGreen,
@@ -457,6 +462,7 @@ class _MealEntrySheetState extends State<MealEntrySheet> {
                             )
                           : const Icon(Icons.check_rounded),
                       label: Text(widget.submitLabel),
+                      ),
                     ),
                   ],
                 ),

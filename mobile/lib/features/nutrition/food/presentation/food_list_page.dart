@@ -360,8 +360,10 @@ class _CategoryChips extends ConsumerWidget {
         ),
       );
     }
-    return SizedBox(
-      height: 48,
+    return ConstrainedBox(
+      constraints: BoxConstraints.tightFor(
+        height: MediaQuery.textScalerOf(context).scale(48).clamp(48.0, 84.0),
+      ),
       child: ListView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenH),

@@ -209,8 +209,9 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                             onPressed: _submit,
                           ),
                           const SizedBox(height: 16),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               Text(
                                 'Đã có tài khoản?',

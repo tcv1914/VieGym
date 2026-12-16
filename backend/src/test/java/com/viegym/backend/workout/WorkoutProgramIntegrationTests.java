@@ -78,14 +78,14 @@ class WorkoutProgramIntegrationTests extends WorkoutTestSupport {
     }
 
     @Test
-    void durationExerciseRequiresDuration() throws Exception {
+    void cardioExerciseAcceptsRepsOrDuration() throws Exception {
         String token = newUser();
         jdbc.update("update exercises set movement_pattern = 'CARDIO' where id = ?::uuid", GLUTE_BRIDGE);
         try {
-            Map<String, Object> repsOnly = Map.of("name", "Cardio", "days", List.of(day("A",
-                exercise(GLUTE_BRIDGE, 1, 10, 0))));
-            postJson(token, PROGRAMS, repsOnly).andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors[0].field").value("days[0].exercises[0].targetDurationSeconds"));
+            // Burpee, leo núi tại chỗ: CARDIO nhưng đếm theo lần.
+            String repsOnly = createProgram(token, Map.of("name", "Cardio reps", "days", List.of(day("A",
+                exercise(GLUTE_BRIDGE, 1, 10, 0)))));
+            assertThat((Integer) JsonPath.read(repsOnly, "$.data.days[0].exercises[0].targetRepsMin")).isEqualTo(10);
             Map<String, Object> e = new LinkedHashMap<>(Map.of("exerciseId", GLUTE_BRIDGE, "targetSets", 1,
                 "targetDurationSeconds", 600, "restSeconds", 0, "note", "Đều nhịp"));
             String created = createProgram(token, Map.of("name", "Cardio", "days", List.of(day("A", e))));

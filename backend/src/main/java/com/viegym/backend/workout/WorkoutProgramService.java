@@ -55,7 +55,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class WorkoutProgramService {
     public static final int MAX_PROGRAMS_PER_USER = 20;
     static final int MAX_PAGE_SIZE = 50;
-    private static final Set<String> DURATION_PATTERNS = Set.of("CARDIO", "MOBILITY");
     // Lớn hơn mọi thứ tự thật: thứ tự tạm không đụng UNIQUE khi đánh lại.
     private static final int ORDER_OFFSET = 100;
 
@@ -433,7 +432,7 @@ public class WorkoutProgramService {
                     unusable.put(base + ".exerciseId", "Bài tập không tồn tại hoặc đã ngừng sử dụng");
                     continue;
                 }
-                targets.put(base, target(base, e, exercise));
+                targets.put(base, target(base, e));
             }
         }
         if (!unusable.isEmpty()) {
@@ -445,8 +444,11 @@ public class WorkoutProgramService {
     }
 
 
-    /** D3: bài theo reps phải có reps (min ≤ max); bài CARDIO/MOBILITY phải có thời lượng. */
-    private static ExerciseTarget target(String base, ExerciseRequest e, Exercise exercise) {
+    /**
+     * D3: mỗi bài phải có số lần (min ≤ max) hoặc thời lượng. Bài CARDIO/MOBILITY được tính theo cả hai cách
+     * (Burpee, leo núi tại chỗ đếm theo lần): trước đây bắt buộc thời lượng làm giáo án cũ không sửa được tên.
+     */
+    private static ExerciseTarget target(String base, ExerciseRequest e) {
         Integer min = e.targetRepsMin();
         Integer max = e.targetRepsMax();
         if (min == null && max == null && e.targetReps() != null) {
@@ -459,11 +461,6 @@ public class WorkoutProgramService {
         }
         if (min != null && min > max) {
             throw ApiException.validation(base + ".targetRepsMax", "Số lần tối đa phải lớn hơn hoặc bằng tối thiểu");
-        }
-        boolean durationBased = exercise.getMovementPattern() != null
-            && DURATION_PATTERNS.contains(exercise.getMovementPattern());
-        if (durationBased && e.targetDurationSeconds() == null) {
-            throw ApiException.validation(base + ".targetDurationSeconds", "Bài theo thời lượng cần thời lượng mục tiêu");
         }
         if (min == null && e.targetDurationSeconds() == null) {
             throw ApiException.validation(base + ".targetRepsMin", "Vui lòng nhập số lần hoặc thời lượng");

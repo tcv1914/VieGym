@@ -78,11 +78,13 @@ class WeightTrendCard extends ConsumerWidget {
         children: [
           Icon(icon, size: 20),
           const SizedBox(width: 8),
-          Text(
-            '${change > 0 ? '+' : ''}${formatViCompact(change, maxDecimals: 1)} kg '
-            'so với đầu kỳ',
-            key: const Key('weight-trend-change'),
-            style: const TextStyle(fontWeight: FontWeight.w700),
+          Expanded(
+            child: Text(
+              '${change > 0 ? '+' : ''}${formatViCompact(change, maxDecimals: 1)} kg '
+              'so với đầu kỳ',
+              key: const Key('weight-trend-change'),
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
           ),
         ],
       ),

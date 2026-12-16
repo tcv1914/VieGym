@@ -176,6 +176,8 @@ class ProgramTile extends StatelessWidget {
               children: [
                 Text(
                   p.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 16,

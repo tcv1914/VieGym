@@ -132,10 +132,14 @@ class _AccountSecurityPageState extends ConsumerState<AccountSecurityPage> {
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.login_rounded),
                   title: const Text('Đăng nhập bằng'),
-                  trailing: Text(
-                    provider,
-                    key: const Key('security-provider-value'),
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  trailing: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 140),
+                    child: Text(
+                      provider,
+                      key: const Key('security-provider-value'),
+                      textAlign: TextAlign.end,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
                   ),
                 ),
                 const ListTile(

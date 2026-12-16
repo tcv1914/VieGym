@@ -343,7 +343,7 @@ class _DayCell extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         onTap: () => onTap(date),
         child: Container(
-          height: 42,
+          constraints: const BoxConstraints(minHeight: 42),
           decoration: BoxDecoration(
             color: trained ? GymColors.vibrantGreen : null,
             borderRadius: BorderRadius.circular(12),

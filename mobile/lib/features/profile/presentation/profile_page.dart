@@ -305,10 +305,15 @@ class _Figure extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label, style: Theme.of(context).textTheme.bodySmall),
-        Text(
-          value,
-          key: valueKey == null ? null : Key(valueKey!),
-          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            value,
+            key: valueKey == null ? null : Key(valueKey!),
+            maxLines: 1,
+            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+          ),
         ),
       ],
     ),

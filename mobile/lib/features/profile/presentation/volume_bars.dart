@@ -19,7 +19,7 @@ class VolumeBars extends StatelessWidget {
     return Semantics(
       label: 'Biểu đồ khối lượng tập 7 ngày gần nhất',
       child: SizedBox(
-        height: _plot + 34,
+        height: _plot + 20 + MediaQuery.textScalerOf(context).scale(14),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [

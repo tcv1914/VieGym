@@ -295,12 +295,19 @@ class _LiveHeaderState extends ConsumerState<_LiveHeader> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      clockText(session.elapsedSeconds(now)),
-                      key: const Key('session-clock'),
-                      style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        clockText(session.elapsedSeconds(now)),
+                        key: const Key('session-clock'),
+                        style: Theme.of(context).textTheme.displaySmall
+                            ?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
                       ),
                     ),
                     Text(
@@ -314,6 +321,7 @@ class _LiveHeaderState extends ConsumerState<_LiveHeader> {
               ),
               FilledButton.tonalIcon(
                 key: const Key('session-pause-resume'),
+                style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
                 onPressed: widget.busy ? null : widget.onPauseResume,
                 icon: Icon(
                   session.isPaused
@@ -321,7 +329,6 @@ class _LiveHeaderState extends ConsumerState<_LiveHeader> {
                       : Icons.pause_rounded,
                 ),
                 label: Text(session.isPaused ? 'Tiếp tục' : 'Tạm dừng'),
-                style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
               ),
             ],
           ),
@@ -333,28 +340,41 @@ class _LiveHeaderState extends ConsumerState<_LiveHeader> {
               cardKey: const Key('session-rest'),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               borderColor: GymColors.tealAccent,
-              child: Row(
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  const Icon(Icons.timer_outlined, color: GymColors.tealAccent),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Nghỉ ${clockText(rest)}',
-                      key: const Key('session-rest-text'),
-                      style: const TextStyle(fontWeight: FontWeight.w800),
-                    ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.timer_outlined,
+                        color: GymColors.tealAccent,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Nghỉ ${clockText(rest)}',
+                        key: const Key('session-rest-text'),
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                    ],
                   ),
-                  TextButton(
-                    key: const Key('session-rest-plus'),
-                    onPressed: () =>
-                        ref.read(liveSessionProvider.notifier).addRest(15),
-                    child: const Text('+15 giây'),
-                  ),
-                  TextButton(
-                    key: const Key('session-rest-skip'),
-                    onPressed: () =>
-                        ref.read(liveSessionProvider.notifier).skipRest(),
-                    child: const Text('Bỏ qua'),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextButton(
+                        key: const Key('session-rest-plus'),
+                        onPressed: () =>
+                            ref.read(liveSessionProvider.notifier).addRest(15),
+                        child: const Text('+15 giây'),
+                      ),
+                      TextButton(
+                        key: const Key('session-rest-skip'),
+                        onPressed: () =>
+                            ref.read(liveSessionProvider.notifier).skipRest(),
+                        child: const Text('Bỏ qua'),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -426,7 +446,8 @@ class _ExerciseCard extends ConsumerWidget {
               ),
             if (exercise.note != null)
               Text('Ghi chú: ${exercise.note}', style: const TextStyle(fontSize: 12.5)),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
+            _SetHeader(isDuration: exercise.isDuration),
             for (var j = 0; j < entry.sets.length; j++)
               _SetRow(
                 key: ObjectKey(entry.sets[j]),
@@ -510,12 +531,16 @@ class _SetRow extends StatelessWidget {
         ),
         LengthLimitingTextInputFormatter(decimal ? 6 : 4),
       ],
+      textAlign: TextAlign.center,
+      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+      // Nhãn nằm ở hàng tiêu đề (_SetHeader): ô chỉ còn số, không bị cắt chữ khi hẹp.
       decoration: InputDecoration(
         isDense: true,
-        labelText: label,
-        suffixText: unit,
+        hintText: '–',
+        hintStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w400),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
         errorText: error,
-        errorMaxLines: 2,
+        errorMaxLines: 3,
       ),
       onChanged: (v) {
         onText(v);
@@ -526,14 +551,21 @@ class _SetRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    final scheme = Theme.of(context).colorScheme;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      margin: const EdgeInsets.symmetric(vertical: 3),
       padding: const EdgeInsets.symmetric(vertical: 4),
+      decoration: BoxDecoration(
+        color: set.done ? scheme.primaryContainer.withValues(alpha: 0.45) : null,
+        borderRadius: BorderRadius.circular(10),
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 28,
-            height: 40,
+            width: _SetHeader.numberWidth,
+            height: 44,
             child: Center(
               child: Text(
                 '$number',
@@ -551,18 +583,72 @@ class _SetRow extends StatelessWidget {
           _field('weightKg', 'Tạ', 'kg', set.weight, (v) => set.weight = v,
               errors['$path.weightKg'],
               decimal: true),
-          Checkbox(
-            key: Key('$path.done'),
-            value: set.done,
-            onChanged: (_) => onToggle(),
-          ),
-          if (onRemove != null)
-            IconButton(
-              tooltip: 'Xóa hiệp',
-              visualDensity: VisualDensity.compact,
-              onPressed: onRemove,
-              icon: const Icon(Icons.close_rounded, size: 18),
+          SizedBox(
+            width: _SetHeader.doneWidth,
+            height: 44,
+            child: Center(
+              child: Checkbox(
+                key: Key('$path.done'),
+                visualDensity: VisualDensity.compact,
+                value: set.done,
+                onChanged: (_) => onToggle(),
+              ),
             ),
+          ),
+          SizedBox(
+            width: _SetHeader.removeWidth,
+            height: 44,
+            child: onRemove == null
+                ? null
+                : IconButton(
+                    tooltip: 'Xóa hiệp',
+                    visualDensity: VisualDensity.compact,
+                    padding: EdgeInsets.zero,
+                    onPressed: onRemove,
+                    icon: const Icon(Icons.close_rounded, size: 18),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Tiêu đề cột cho các hiệp: nhãn ghi một lần, ô nhập chỉ còn số.
+class _SetHeader extends StatelessWidget {
+  const _SetHeader({required this.isDuration});
+
+  static const numberWidth = 32.0;
+  static const doneWidth = 44.0;
+  static const removeWidth = 32.0;
+
+  final bool isDuration;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = TextStyle(
+      fontSize: 12,
+      fontWeight: FontWeight.w600,
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    );
+    Widget cell(String text) => Text(
+      text,
+      textAlign: TextAlign.center,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: style,
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 2),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          SizedBox(width: numberWidth, child: cell('Hiệp')),
+          Expanded(child: cell(isDuration ? 'Thời gian (giây)' : 'Số lần')),
+          const SizedBox(width: 8),
+          Expanded(child: cell('Tạ (kg)')),
+          SizedBox(width: doneWidth, child: cell('Xong')),
+          const SizedBox(width: removeWidth),
         ],
       ),
     );
