@@ -5,7 +5,7 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Component;
 
-/** SMTP theo spring.mail.* — Mailpit khi chạy local, SMTP thật khi đặt biến môi trường. */
+/** SMTP có xác thực qua STARTTLS. */
 @Component
 class SmtpOtpMailer implements OtpMailer {
     private final JavaMailSender mailSender;

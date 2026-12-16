@@ -282,7 +282,7 @@ void main() {
       expect(find.text('AI gợi ý giáo án cho bạn'), findsOneWidget);
     });
 
-    testWidgets('tab Giáo án: banner gợi ý chỉ hiện khi canSuggest', (
+    testWidgets('tab Giáo án: thẻ lớn khi canSuggest, nút gọn khi đã có giáo án', (
       tester,
     ) async {
       Widget banner(FakeInsightApi api) => ProviderScope(
@@ -299,6 +299,20 @@ void main() {
       await tester.pumpWidget(banner(FakeInsightApi()));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('program-ai-suggest-card')), findsNothing);
+      expect(find.byKey(const Key('program-ai-suggest-more')), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(
+        banner(
+          FakeInsightApi()
+            ..training = {
+              ...emptyInsightJson('TRAINING'),
+              'personalizationEnabled': false,
+            },
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('program-ai-suggest-more')), findsNothing);
     });
 
     testWidgets('409 PROFILE_REQUIRED: nhắc điền hồ sơ', (tester) async {

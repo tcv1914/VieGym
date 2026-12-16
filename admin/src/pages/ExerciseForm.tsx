@@ -17,6 +17,7 @@ interface FormState {
   slug: string;
   difficulty: Difficulty | '';
   description: string;
+  youtubeUrl: string;
   instructionSteps: string;
   commonMistakes: string;
   safetyNotes: string;
@@ -32,6 +33,7 @@ const EMPTY: FormState = {
   slug: '',
   difficulty: '',
   description: '',
+  youtubeUrl: '',
   instructionSteps: '',
   commonMistakes: '',
   safetyNotes: '',
@@ -58,6 +60,7 @@ function fromDetail(d: AdminExerciseDetail): FormState {
     slug: d.slug ?? '',
     difficulty: d.difficulty,
     description: d.description ?? '',
+    youtubeUrl: d.youtubeUrl ?? '',
     instructionSteps: (d.instructionSteps ?? []).join('\n'),
     commonMistakes: (d.commonMistakes ?? []).join('\n'),
     safetyNotes: (d.safetyNotes ?? []).join('\n'),
@@ -178,6 +181,7 @@ export function ExerciseForm({
       slug: blankToNull(form.slug),
       difficulty: form.difficulty === '' ? null : form.difficulty,
       description: form.description.trim(),
+      youtubeUrl: form.youtubeUrl.trim(),
       instructionSteps: steps,
       commonMistakes: mistakes,
       safetyNotes: notes,
@@ -276,6 +280,11 @@ export function ExerciseForm({
         </Field>
       </div>
 
+      <Field label="Video hướng dẫn trên YouTube" error={fe.youtubeUrl}
+        hint="Dán link video, Shorts hoặc youtu.be. Xóa đường dẫn rồi lưu để gỡ liên kết.">
+        <input type="url" maxLength={2048} placeholder="https://www.youtube.com/watch?v=…"
+          value={form.youtubeUrl} onChange={(e) => set('youtubeUrl', e.target.value)} />
+      </Field>
       <Field label="Mô tả" error={fe.description}>
         <textarea rows={3} maxLength={4000} value={form.description} onChange={(e) => set('description', e.target.value)} />
       </Field>

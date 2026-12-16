@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/format/date_format.dart';
 import 'package:mobile/core/network/api_client.dart';
+import 'package:mobile/core/theme/app_theme.dart';
 import 'package:mobile/features/ai/insight/data/insight_api.dart';
 import 'package:mobile/features/auth/application/auth_controller.dart';
 import 'package:mobile/features/auth/data/auth_models.dart';
@@ -76,10 +77,8 @@ Map<String, dynamic> _planJson(
   String targetSource = 'CURRENT',
   List<Map<String, dynamic>> warnings = const [],
 }) {
-  num sum(String k) => entries.fold<num>(
-    0,
-    (s, e) => s + ((e['nutrition'] as Map)[k] as num),
-  );
+  num sum(String k) =>
+      entries.fold<num>(0, (s, e) => s + ((e['nutrition'] as Map)[k] as num));
   final consumed = _n(
     sum('caloriesKcal'),
     sum('proteinG'),
@@ -200,7 +199,9 @@ class _FakeMealApi implements MealApi {
     });
     return _plan(
       date,
-      entries: [_entryJson(entryId, servings: amount?.servingMultiplier ?? 1.5)],
+      entries: [
+        _entryJson(entryId, servings: amount?.servingMultiplier ?? 1.5),
+      ],
     );
   }
 
@@ -283,7 +284,7 @@ List<Override> _overrides(_FakeMealApi api, {bool signedIn = true}) => [
 
 Widget _app(_FakeMealApi api) => ProviderScope(
   overrides: _overrides(api),
-  child: const MaterialApp(home: MealPlanPage()),
+  child: MaterialApp(theme: AppTheme.light(), home: const MealPlanPage()),
 );
 
 /// Màn đủ cao để thấy cả bốn bữa (ListView chỉ dựng phần đang hiện).
@@ -553,10 +554,7 @@ void main() {
       );
       await tester.pumpWidget(_app(api));
       await tester.pumpAndSettle();
-      expect(
-        find.text('Tổng 500 kcal / Mục tiêu 1.800 kcal'),
-        findsOneWidget,
-      );
+      expect(find.text('Tổng 500 kcal / Mục tiêu 1.800 kcal'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('meal-eaten-e1')));
       await tester.pumpAndSettle();
@@ -565,10 +563,7 @@ void main() {
         tester.widget<Checkbox>(find.byKey(const Key('meal-eaten-e1'))).value,
         isTrue,
       );
-      expect(
-        find.text('Tổng 500 kcal / Mục tiêu 1.800 kcal'),
-        findsOneWidget,
-      );
+      expect(find.text('Tổng 500 kcal / Mục tiêu 1.800 kcal'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('meal-eaten-e1')));
       await tester.pumpAndSettle();
@@ -679,6 +674,19 @@ void main() {
       expect(find.byKey(const Key('meal-servings')), findsOneWidget);
       expect(find.byKey(const Key('meal-amount-mode')), findsNothing);
       expect(find.byKey(const Key('meal-tab-gram')), findsNothing);
+      await tester.tap(find.byKey(const Key('meal-weigh')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('meal-portion-weight')),
+        '300',
+      );
+      await tester.enterText(find.byKey(const Key('meal-grams')), '125,5');
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('meal-submit')));
+      await tester.tap(find.byKey(const Key('meal-submit')));
+      await tester.pumpAndSettle();
+      expect(api.adds.single['servings'], 0.42);
+      expect(api.adds.single['grams'], isNull);
     });
 
     testWidgets('món có khẩu phần gram: tab Gram gửi inputAmount', (
@@ -816,7 +824,9 @@ void main() {
       final api = _FakeMealApi();
       api.plans[isoDate(today())] = _plan(
         today(),
-        entries: [_entryJson('e1', gram: true, inputAmount: 150, servings: 1.5)],
+        entries: [
+          _entryJson('e1', gram: true, inputAmount: 150, servings: 1.5),
+        ],
       );
       await tester.pumpWidget(_app(api));
       await tester.pumpAndSettle();
@@ -838,7 +848,9 @@ void main() {
       expect(api.updates.single['servings'], isNull);
     });
 
-    testWidgets('xóa mục: xác nhận rồi gọi DELETE đúng ngày/id', (tester) async {
+    testWidgets('xóa mục: xác nhận rồi gọi DELETE đúng ngày/id', (
+      tester,
+    ) async {
       final api = _FakeMealApi();
       api.plans[isoDate(today())] = _plan(today(), entries: [_entryJson('e1')]);
       await tester.pumpWidget(_app(api));
@@ -873,10 +885,6 @@ class _RecordingAuth extends Fake implements AuthRepository {
     bodies.add(body);
     // DELETE 204: không body -> API tải lại bằng GET.
     if (method == 'DELETE') return null;
-    return {
-      'planDate': '2026-11-05',
-      'meals': <Object>[],
-      'consumed': _n(0),
-    };
+    return {'planDate': '2026-11-05', 'meals': <Object>[], 'consumed': _n(0)};
   }
 }

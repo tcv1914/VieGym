@@ -94,10 +94,9 @@ public class ExerciseService {
             p.muscleGroup(), p.equipment(), null);
         boolean needsAllowed = p.compatible() || (userId != null && direction == null);
         Set<UUID> allowed = needsAllowed ? allowedEquipment(userId) : Set.of();
-        // Có JWT và không chọn sort: bài tương thích thiết bị xếp trước (spec §5.4/§5.5).
+        // Khi không chọn sort, ưu tiên thiết bị trong từng nhóm có/không có ảnh.
         boolean compatibleFirst = userId != null && direction == null;
-        var spec = ExerciseSpecifications.listing(filter, allowed, p.compatible(), compatibleFirst,
-            direction == null ? Sort.Direction.ASC : direction);
+        var spec = ExerciseSpecifications.listing(filter, allowed, p.compatible(), compatibleFirst, direction);
         return page(repository.findAll(spec, PageRequest.of(p.page(), p.size())), userId);
     }
 
@@ -106,7 +105,7 @@ public class ExerciseService {
         CatalogParams.checkPage(page, size);
         var filter = new ExerciseSpecifications.Filter(CatalogParams.searchText(q, null), null, null, null, null,
             null, userId);
-        var spec = ExerciseSpecifications.listing(filter, Set.of(), false, false, Sort.Direction.ASC);
+        var spec = ExerciseSpecifications.listing(filter, Set.of(), false, false, null);
         return page(repository.findAll(spec, PageRequest.of(page, size)), userId);
     }
 
@@ -131,7 +130,8 @@ public class ExerciseService {
             e.getSafetyNotes(), muscleGroups, equipmentRefs, favorite, List.copyOf(files), e.getMuscleGroup(),
             e.getEquipment(), com.viegym.backend.media.CatalogMedia.image(files, mediaUrls.resolve(e.getThumbnailUrl())),
             e.getInstructions(), e.getCommonMistakes(),
-            e.getMediaType(), mediaUrls.resolve(e.getMediaUrl()), e.getContentSource(), e.getMediaLicense());
+            e.getMediaType(), mediaUrls.resolve(e.getMediaUrl()), e.getContentSource(), e.getMediaLicense(),
+            e.getYoutubeUrl());
     }
 
     @Transactional(readOnly = true)

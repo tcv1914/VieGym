@@ -152,7 +152,7 @@ public class AdminExerciseService {
     @Transactional
     public AdminExerciseDetail create(UUID actorId, ExerciseRequest request) {
         AdminSupport.checkRevisionPresence(request.revision(), true);
-        Prepared prepared = prepare(request, null, null);
+        Prepared prepared = prepare(request, null, null, null);
         Exercise exercise;
         try {
             exercise = repository.saveAndFlush(new Exercise(AdminSupport.newCode("admin-"), prepared.values,
@@ -176,7 +176,7 @@ public class AdminExerciseService {
         if (request.revision() != exercise.getRevision()) {
             throw AdminSupport.revisionConflict(exercise.getRevision());
         }
-        Prepared prepared = prepare(request, id, exercise.getSlug());
+        Prepared prepared = prepare(request, id, exercise.getSlug(), exercise.getYoutubeUrl());
         List<String> changed = new ArrayList<>(AdminAudit.diff(exercise.values(), prepared.values));
         // Cột enum cũ chỉ là hệ quả của quan hệ nhóm cơ/dụng cụ (được ghi riêng bên dưới).
         changed.removeIf(f -> f.startsWith("legacy"));
@@ -218,7 +218,7 @@ public class AdminExerciseService {
     private record Prepared(ExerciseValues values, List<MuscleGroupRef> muscles, List<EquipmentRef> equipment) {
     }
 
-    private Prepared prepare(ExerciseRequest r, UUID currentId, String currentSlug) {
+    private Prepared prepare(ExerciseRequest r, UUID currentId, String currentSlug, String currentYoutubeUrl) {
         boolean nameTaken = currentId == null ? repository.existsLiveByName(r.name())
             : repository.existsLiveByNameAndIdNot(r.name(), currentId);
         if (nameTaken) {
@@ -304,7 +304,8 @@ public class AdminExerciseService {
             : Equipment.valueOf(ExerciseDatasetWriter.legacyEquipment(legacyCodes));
         ExerciseValues values = new ExerciseValues(r.name(), r.nameVi(), slug, r.difficulty(), r.description(),
             r.instructionSteps(), r.commonMistakes(), r.safetyNotes(), r.movementPattern(), r.visibility(),
-            legacyMuscle, legacyEquipment);
+            legacyMuscle, legacyEquipment,
+            r.youtubeUrl() == null ? currentYoutubeUrl : YouTubeLink.normalize(r.youtubeUrl()));
         return new Prepared(values, r.muscleGroups(), r.equipment());
     }
 
@@ -426,7 +427,7 @@ public class AdminExerciseService {
         return new AdminExerciseDetail(e.getId(), e.getCode(), e.getName(), e.getNameVi(), e.getSlug(),
             e.getDifficulty(), e.getDescription(), e.getInstructionSteps(), e.getCommonMistakeSteps(),
             e.getSafetyNotes(), e.getVisibility(), e.getMovementPattern(), muscleLines, equipmentLines,
-            e.isDeleted(), e.getRevision());
+            e.isDeleted(), e.getRevision(), e.getYoutubeUrl());
     }
 
     private static ApiException nameTaken() {

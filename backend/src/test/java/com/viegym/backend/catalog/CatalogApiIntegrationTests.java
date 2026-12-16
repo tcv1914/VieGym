@@ -163,6 +163,27 @@ class CatalogApiIntegrationTests {
     // ---- exercise list ----
 
     @Test
+    void publicImagesRankFirstBeforePaginationWithoutDuplicateExercises() throws Exception {
+        try {
+            jdbc.update("""
+                insert into media_objects (owner_type, owner_id, media_type, role, sort_order,
+                    original_file_name, mime_type, file_size_bytes, visibility, status, upload_expires_at, uploaded_by)
+                values ('EXERCISE', ?, 'IMAGE', 'GALLERY', 1, 'a.jpg', 'image/jpeg', 100, 'PUBLIC', 'READY', now(), ?),
+                       ('EXERCISE', ?, 'IMAGE', 'GALLERY', 2, 'b.jpg', 'image/jpeg', 100, 'PUBLIC', 'READY', now(), ?),
+                       ('EXERCISE', ?, 'IMAGE', 'THUMBNAIL', 1, 'c.jpg', 'image/jpeg', 100, 'PRIVATE', 'READY', now(), ?),
+                       ('EXERCISE', ?, 'IMAGE', 'THUMBNAIL', 1, 'd.jpg', 'image/jpeg', 100, 'PUBLIC', 'ORPHANED', now(), ?)
+                """, DB_BENCH, userId, DB_BENCH, userId, PLANK, userId, CABLE_FLY, userId);
+            String url = "/api/v1/exercises?q=zqx";
+            assertThat(ids(authed(url + "&size=1"))).containsExactly(DB_BENCH.toString());
+            assertThat(ids(anonymous(url))).containsExactly(DB_BENCH.toString(), CABLE_FLY.toString(),
+                PLANK.toString(), PUSH_UP.toString());
+            assertThat(ids(anonymous(url + "&sort=name,asc&size=1"))).containsExactly(CABLE_FLY.toString());
+        } finally {
+            jdbc.update("delete from media_objects where uploaded_by = ?", userId);
+        }
+    }
+
+    @Test
     void listFiltersByTextMuscleEquipmentAndDifficulty() throws Exception {
         // Chỉ bài PUBLIC chưa xóa; bài HIDDEN (is_active vẫn true) và bài deleted_at không lộ.
         assertThat(names(anonymous("/api/v1/exercises?q=zqx&sort=name,asc")))

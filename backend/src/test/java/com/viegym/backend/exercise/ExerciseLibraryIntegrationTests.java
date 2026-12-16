@@ -5,7 +5,6 @@ import com.viegym.backend.TestAccounts;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -153,7 +152,7 @@ class ExerciseLibraryIntegrationTests {
 
     // EX08 — media Gym Visual đã bỏ (docs/49 D2): detail không còn trả media.
     @Test
-    void detailHasInstructionsAndReachableMedia() throws Exception {
+    void detailHasInstructionsWithoutLegacyMedia() throws Exception {
         String body = detail(PUSH_UP_ID).andExpect(status().isOk())
             .andExpect(jsonPath("$.data.name").value("Hít đất (Push-up)"))
             .andExpect(jsonPath("$.data.muscleGroup").value("CHEST"))
@@ -165,10 +164,6 @@ class ExerciseLibraryIntegrationTests {
         String instructions = JsonPath.read(body, "$.data.instructions");
         assertThat(instructions.split("\n")).hasSize(4);
         assertThat(JsonPath.<String>read(body, "$.data.commonMistakesText").split("\n")).hasSize(3);
-
-        mvc.perform(get("/media/exercises/0662-I4hDWkc.gif")).andExpect(status().isOk())
-            .andExpect(content().contentType("image/gif"));
-        mvc.perform(get("/media/exercises/khong-co.gif")).andExpect(status().isNotFound());
 
         String plankId = jdbc.queryForObject("select id::text from exercises where code = 'plank'", String.class);
         detail(plankId).andExpect(status().isOk())
@@ -316,6 +311,12 @@ class ExerciseLibraryIntegrationTests {
         var request = get("/api/v1/exercises").header(HttpHeaders.AUTHORIZATION, "Bearer " + access);
         params.forEach((k, v) -> request.queryParam(k, String.valueOf(v)));
         return mvc.perform(request);
+    }
+
+    @Test
+    void anonymousRequestsCannotDistinguishExistingAndMissingLegacyMedia() throws Exception {
+        mvc.perform(get("/media/exercises/0662-I4hDWkc.gif")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/media/exercises/khong-co.gif")).andExpect(status().isUnauthorized());
     }
 
     private ResultActions detail(String id) throws Exception {

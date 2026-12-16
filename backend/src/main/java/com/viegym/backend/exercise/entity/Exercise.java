@@ -61,6 +61,13 @@ public class Exercise {
     @Column(name = "thumbnail_url", length = 500)
     private String thumbnailUrl;
 
+    @Column(name = "youtube_url", length = 64)
+    private String youtubeUrl;
+
+    public String getYoutubeUrl() {
+        return youtubeUrl;
+    }
+
     @Enumerated(EnumType.STRING)
     @Column(name = "media_type", length = 10)
     private MediaType mediaType;
@@ -133,7 +140,7 @@ public class Exercise {
     public ExerciseValues values() {
         return new ExerciseValues(name, nameVi, slug, difficulty, description, List.copyOf(instructionSteps),
             List.copyOf(commonMistakes), List.copyOf(safetyNotes), movementPattern, visibility, muscleGroup,
-            equipment);
+            equipment, youtubeUrl);
     }
 
     private void assign(ExerciseValues v) {
@@ -144,6 +151,7 @@ public class Exercise {
         this.slug = v.slug();
         this.difficulty = v.difficulty();
         this.description = v.description();
+        this.youtubeUrl = v.youtubeUrl();
         this.instructionSteps = new ArrayList<>(v.instructionSteps());
         this.commonMistakes = new ArrayList<>(v.commonMistakes());
         this.safetyNotes = new ArrayList<>(v.safetyNotes());

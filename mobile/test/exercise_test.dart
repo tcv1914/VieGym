@@ -138,6 +138,16 @@ Future<http.Response> Function(http.Request) _catalog(
 };
 
 void main() {
+  test('Chỉ mở link YouTube chuẩn và giữ link khi đổi yêu thích', () {
+    const link = 'https://www.youtube.com/watch?v=abc_DEF-123';
+    final data = {..._detail('e1'), 'youtubeUrl': link};
+    final detail = ExerciseDetail.fromJson(data);
+    expect(detail.copyWith(favorite: true).youtubeUrl, link);
+    data['youtubeUrl'] =
+        'https://www.youtube.com.example.com/watch?v=abc_DEF-123';
+    expect(ExerciseDetail.fromJson(data).youtubeUrl, isNull);
+  });
+
   group('Model', () {
     test('Item: equipment là mảng, legacyEquipment giữ enum cũ', () {
       final e = ExerciseSummary.fromJson(_item('e1', favorite: true));
@@ -577,6 +587,7 @@ void main() {
 
       expect(find.byKey(const Key('exercise-name-en')), findsOneWidget);
       expect(find.byKey(const Key('exercise-name-vi')), findsOneWidget);
+      expect(find.byKey(const Key('exercise-youtube')), findsNothing);
       expect(find.text('Đẩy ngang'), findsOneWidget);
       final map = tester.widget<MuscleBodyMap>(
         find.byKey(const Key('exercise-body-map')),
@@ -605,6 +616,32 @@ void main() {
       await tester.pageBack();
       await tester.pumpAndSettle();
       expect(find.text('Bench Press e1'), findsOneWidget);
+    });
+
+    testWidgets('Chi tiết có link YouTube: hiện nút mở video', (tester) async {
+      tall(tester);
+      late ExerciseApi api;
+      final handler = _catalog((request) async {
+        switch (request.url.path) {
+          case '/api/v1/exercises/e1':
+            return ok({
+              ..._detail('e1'),
+              'youtubeUrl': 'https://www.youtube.com/watch?v=abc_DEF-123',
+            });
+          case '/api/v1/exercises/e1/alternatives':
+            return ok([]);
+        }
+        return ok(pageOf([_item('e1')]));
+      });
+      await tester.runAsync(() async => api = await _exerciseApi(handler));
+      await tester.pumpWidget(app(api));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Bench Press e1'));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('exercise-youtube')), findsOneWidget);
+      expect(find.text('Xem hướng dẫn trên YouTube'), findsOneWidget);
     });
 
     testWidgets('Bài đã ẩn khi mở chi tiết: báo không còn khả dụng', (

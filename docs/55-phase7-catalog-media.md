@@ -24,6 +24,15 @@ Dùng /api/v1/admin/media cho phiên cookie quản trị có CSRF. Các thao tá
 - GET {id}/access-url cấp liên kết 10 phút. Khi đọc, backend kiểm tra lại trạng thái tệp và chủ thể. Giữ kín URL xem trước.
 - GET /api/v1/admin/media nhận ownerType và ownerId để liệt kê tệp READY.
 
+## Link video YouTube của bài tập
+
+Bài tập có thể gắn một link YouTube thay cho việc upload video. Flyway V46 thêm cột `exercises.youtube_url` (varchar 64, có ràng buộc CHECK đúng dạng chuẩn).
+
+- Admin nhập ở ô "Video hướng dẫn trên YouTube" trong biểu mẫu bài tập. Nhận link `youtube.com/watch?v=`, `youtu.be/`, `/shorts/`, `/embed/`, `/live/` qua HTTPS; tham số thừa (như `si=`) bị bỏ. Backend chuẩn hóa về `https://www.youtube.com/watch?v=<id 11 ký tự>` và lưu dạng này.
+- Link sai host, sai độ dài ID, có hai tham số `v`, không phải HTTPS hoặc có cổng/userinfo → 400 lỗi trường `youtubeUrl`.
+- `PUT` không gửi `youtubeUrl` thì giữ link cũ; gửi chuỗi rỗng thì gỡ link. Thay đổi được ghi nhật ký quản trị như các trường khác.
+- `GET /api/v1/exercises/{id}` và chi tiết admin trả `youtubeUrl` (null khi chưa gắn). App chỉ hiện nút "Xem hướng dẫn trên YouTube" khi link đúng dạng chuẩn và mở bằng app YouTube hoặc trình duyệt bên ngoài; không nhúng trình phát.
+
 ## Nghiệm thu trên thiết bị
 
 Kiểm tra ảnh danh sách và chi tiết, phát và tua video, mất mạng, URL hết hạn, tệp sai MIME và vượt dung lượng. Kiểm tra tài khoản thường không thể quản trị tệp và URL công khai ngừng dùng được sau khi ẩn bản ghi hoặc gỡ tệp.

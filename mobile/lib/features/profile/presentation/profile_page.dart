@@ -154,6 +154,10 @@ class ProfilePage extends ConsumerWidget {
                 const SizedBox(width: 10),
                 OutlinedButton(
                   key: const Key('profile-weight-history'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 48),
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                  ),
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(builder: (_) => const WeightPage()),
                   ),

@@ -327,6 +327,31 @@ class AdminIntegrationTests {
 
     // AD05 — xóa mềm bài đã có trong giáo án/lịch: lịch cũ vẫn hiển thị, bài không thêm mới được, public 404.
     @Test
+    void exerciseYoutubeLinkIsValidatedPublishedAndRemovable() throws Exception {
+        Account admin = newAdmin();
+        var input = new java.util.HashMap<>(exercise("Video " + UUID.randomUUID(), true));
+        for (String invalid : List.of("https://youtube.com.example.com/watch?v=abcdefghijk",
+                "https://youtu.be/short", "https://www.youtube.com/watch?v=abcdefghijk&v=12345678901")) {
+            input.put("youtubeUrl", invalid);
+            expectFieldError(call(post(EXERCISES), admin.access, input), "youtubeUrl");
+        }
+        input.put("youtubeUrl", "https://youtu.be/abc_DEF-123?si=share");
+        String normalized = "https://www.youtube.com/watch?v=abc_DEF-123";
+        String created = body(call(post(EXERCISES), admin.access, input)
+            .andExpect(status().isCreated()).andExpect(jsonPath("$.data.youtubeUrl").value(normalized)));
+        String id = JsonPath.read(created, "$.data.id");
+        call(get("/api/v1/exercises/" + id), newUser().access, null)
+            .andExpect(jsonPath("$.data.youtubeUrl").value(normalized));
+        input.put("revision", JsonPath.<Integer>read(created, "$.data.revision"));
+        input.remove("youtubeUrl");
+        call(put(EXERCISES + "/" + id), admin.access, input)
+            .andExpect(jsonPath("$.data.youtubeUrl").value(normalized));
+        input.put("youtubeUrl", "");
+        call(put(EXERCISES + "/" + id), admin.access, input)
+            .andExpect(status().isOk()).andExpect(jsonPath("$.data.youtubeUrl").doesNotExist());
+    }
+
+    @Test
     void softDeletedExerciseKeepsWorkoutPrograms() throws Exception {
         Account admin = newAdmin();
         Account user = newUser();

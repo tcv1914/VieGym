@@ -9,5 +9,5 @@ import java.util.List;
 public record ExerciseValues(String name, String nameVi, String slug, Difficulty difficulty, String description,
                              List<String> instructionSteps, List<String> commonMistakes, List<String> safetyNotes,
                              String movementPattern, String visibility, MuscleGroup legacyMuscleGroup,
-                             Equipment legacyEquipment) {
+                             Equipment legacyEquipment, String youtubeUrl) {
 }

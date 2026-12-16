@@ -42,7 +42,7 @@ final class ExerciseSpecifications {
      * @param allowedEquipment tập thiết bị coi như có sẵn (đã gồm BODYWEIGHT)
      * @param compatibleOnly   true = chỉ bài mà mọi thiết bị bắt buộc nằm trong {@code allowedEquipment}
      * @param compatibleFirst  true = bài tương thích xếp trước
-     * @param direction        hướng sắp theo tên
+     * @param direction        null để ưu tiên ảnh, hoặc hướng sắp theo tên do người dùng chọn
      */
     static Specification<Exercise> listing(Filter f, Set<UUID> allowedEquipment, boolean compatibleOnly,
                                            boolean compatibleFirst, Sort.Direction direction) {
@@ -76,6 +76,14 @@ final class ExerciseSpecifications {
             }
             if (!isCount(query)) {
                 List<Order> order = new ArrayList<>();
+                if (direction == null) {
+                    Subquery<Integer> images = query.subquery(Integer.class);
+                    Root<ExerciseImage> image = images.from(ExerciseImage.class);
+                    images.select(cb.literal(1)).where(cb.equal(image.get("ownerId"), root.get("id")));
+                    Predicate hasImage = cb.or(cb.exists(images),
+                        cb.notEqual(cb.trim(root.<String>get("thumbnailUrl")), ""));
+                    order.add(cb.asc(cb.<Integer>selectCase().when(hasImage, 0).otherwise(1)));
+                }
                 if (compatibleFirst) {
                     order.add(cb.asc(incompatibleRank(root, query, cb, allowedEquipment)));
                 }

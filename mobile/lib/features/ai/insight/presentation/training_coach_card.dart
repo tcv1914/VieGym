@@ -37,8 +37,9 @@ Future<void> suggestProgramWithAi(BuildContext context, WidgetRef ref) async {
   ref.invalidate(trainingInsightProvider);
 }
 
-/// Đầu tab Giáo án: chỉ hiện khi chưa có giáo án đang dùng (server trả `canSuggest`).
-/// Nhắc nhở + đánh giá vẫn ở tab Lịch tập; lỗi/đang tải thì ẩn để không làm rối danh sách.
+/// Đầu tab Giáo án. Chưa có giáo án đang dùng (server trả `canSuggest`): thẻ mời AI gợi ý.
+/// Đã có giáo án: một dòng gọn để tạo thêm giáo án bằng AI. Chưa đồng ý dữ liệu, AI tắt,
+/// lỗi hay đang tải thì ẩn để không làm rối danh sách; nhắc nhở ở tab Lịch tập.
 class ProgramSuggestBanner extends ConsumerWidget {
   const ProgramSuggestBanner({super.key});
 
@@ -46,10 +47,20 @@ class ProgramSuggestBanner extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(trainingInsightProvider).value;
     if (data == null ||
-        !data.canSuggest ||
         data.evaluationError == 'AI_DISABLED' ||
         !data.personalizationEnabled) {
       return const SizedBox.shrink();
+    }
+    if (!data.canSuggest) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: OutlinedButton.icon(
+          key: const Key('program-ai-suggest-more'),
+          onPressed: () => suggestProgramWithAi(context, ref),
+          icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+          label: const Text('Tạo thêm giáo án bằng AI'),
+        ),
+      );
     }
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),

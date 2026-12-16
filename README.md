@@ -66,7 +66,6 @@ cd ..
 ```
 
 - PostgreSQL: `127.0.0.1:5432` (database và user `viegym`)
-- Mailpit (xem email quên mật khẩu): http://127.0.0.1:8025
 
 ### 4. ai-service (terminal riêng)
 
@@ -86,8 +85,10 @@ $env:AI_INTERNAL_KEY = '<giống trong ai-service\.env>'
 # Chỉ cần ở lần chạy đầu để tạo tài khoản admin:
 $env:ADMIN_EMAIL = 'admin@viegym.vn'
 $env:ADMIN_PASSWORD = '<mật khẩu admin>'
-.\mvnw.cmd spring-boot:run
+.\start-gmail.ps1
 ```
+
+OTP đăng ký và quên mật khẩu được gửi thật qua Gmail SMTP, cổng 587 với STARTTLS. Trên Windows, lần đầu chạy script hãy nhập địa chỉ Gmail và mật khẩu ứng dụng. Windows mã hóa thông tin đăng nhập tại `%LOCALAPPDATA%\VieGym\smtp.xml`. Đổi khóa bằng `.\start-gmail.ps1 -Configure`. Khi chạy trực tiếp bằng Maven, đặt `MAIL_USERNAME`, `MAIL_PASSWORD` và `SPRING_MAIL_TEST_CONNECTION=true` trong môi trường của tiến trình backend. Không đưa khóa vào Git.
 
 Backend chạy ở http://127.0.0.1:8080. Chạy test: `.\mvnw.cmd test` (dùng Testcontainers, cần Docker Desktop đang chạy).
 

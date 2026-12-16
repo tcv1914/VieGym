@@ -25,6 +25,9 @@ describe('ExerciseForm — payload admin API v2', () => {
     render(<ExerciseForm id={null} catalog={catalog} onSaved={vi.fn()} onCancel={vi.fn()} />);
 
     fireEvent.change(screen.getByPlaceholderText('Ví dụ: Barbell Bench Press'), { target: { value: ' Bench Press ' } });
+    fireEvent.change(screen.getByPlaceholderText('https://www.youtube.com/watch?v=…'), {
+      target: { value: 'https://youtu.be/abc_DEF-123' },
+    });
     fireEvent.change(screen.getByDisplayValue('— Chọn độ khó —'), { target: { value: 'BEGINNER' } });
     fireEvent.click(screen.getByLabelText('Ngực'));
     fireEvent.click(screen.getByLabelText('Tay sau'));
@@ -40,6 +43,7 @@ describe('ExerciseForm — payload admin API v2', () => {
     const [path, body] = post.mock.calls[0] as [string, Record<string, unknown>];
     expect(path).toBe('/api/v1/admin/exercises');
     expect(body.name).toBe('Bench Press');
+    expect(body.youtubeUrl).toBe('https://youtu.be/abc_DEF-123');
     expect(body.difficulty).toBe('BEGINNER');
     expect(body.visibility).toBe('HIDDEN');
     expect(body.muscleGroups).toEqual([
