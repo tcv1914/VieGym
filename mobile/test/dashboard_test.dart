@@ -5,6 +5,7 @@ import 'package:mobile/features/auth/application/auth_controller.dart';
 import 'package:mobile/features/dashboard/data/dashboard_models.dart';
 import 'package:mobile/features/dashboard/presentation/dashboard_page.dart';
 
+import 'insight_fakes.dart';
 import 'phase4_fakes.dart';
 
 Map<String, dynamic> _full({double? rate = 0.67}) => {
@@ -49,12 +50,19 @@ Map<String, dynamic> _full({double? rate = 0.67}) => {
   'generatedAt': '2026-12-15T08:30:00Z',
 };
 
-Future<void> _pump(WidgetTester tester, Map<String, dynamic> json) async {
+Future<void> _pump(
+  WidgetTester tester,
+  Map<String, dynamic> json, {
+  FakeInsightApi? insight,
+}) async {
   tester.view.physicalSize = const Size(1080, 3200);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final container = ProviderContainer(
-    overrides: phase4Overrides(dashboard: FakeDashboardApi(json)),
+    overrides: phase4Overrides(
+      dashboard: FakeDashboardApi(json),
+      insight: insight,
+    ),
   );
   addTearDown(container.dispose);
   await container.read(authControllerProvider.future);
@@ -89,6 +97,26 @@ void main() {
     expect(_text(tester, 'body-bmi'), '23,59');
     expect(find.byKey(const Key('body-trend')), findsOneWidget);
     expect(find.byKey(const Key('dashboard-empty-health')), findsNothing);
+  });
+
+  testWidgets('thẻ đánh giá sức khỏe AI nằm trên Trang chủ', (tester) async {
+    final insight = FakeInsightApi()
+      ..health = {
+        ...emptyInsightJson('HEALTH'),
+        'evaluation': {
+          'summary': 'Bạn tập đều đặn tuần này.',
+          'points': ['Nghỉ đủ giấc'],
+          'generatedAt': '2026-12-06T08:00:00Z',
+        },
+      };
+    await _pump(tester, _full(), insight: insight);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('health-coach-card')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Đánh giá sức khỏe AI'), findsOneWidget);
+    expect(find.textContaining('Nghỉ đủ giấc'), findsOneWidget);
   });
 
   testWidgets('rate null hiển thị "—", không phải 0%', (tester) async {

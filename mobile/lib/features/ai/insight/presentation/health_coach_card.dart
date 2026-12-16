@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../application/insight_providers.dart';
 import 'coach_card.dart';
 
-/// Thẻ "Đánh giá sức khỏe AI" ở tab Sức khỏe: một đánh giá chung dựa trên tập luyện,
+/// Thẻ "Đánh giá sức khỏe AI" ở cuối Trang chủ: một đánh giá chung dựa trên tập luyện,
 /// ăn uống hằng ngày, cân nặng và hồ sơ. Ẩn khi AI tắt.
 class HealthCoachCard extends ConsumerWidget {
   const HealthCoachCard({super.key});

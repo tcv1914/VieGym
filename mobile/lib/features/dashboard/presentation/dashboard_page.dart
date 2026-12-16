@@ -6,6 +6,8 @@ import '../../../core/format/date_format.dart';
 import '../../../core/format/number_format.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/ui/gym_ui.dart';
+import '../../ai/insight/application/insight_providers.dart';
+import '../../ai/insight/presentation/health_coach_card.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../health/application/health_profile_controller.dart';
 import '../../notification/presentation/notification_bell.dart';
@@ -31,6 +33,7 @@ class DashboardPage extends ConsumerWidget {
 
     Future<void> refresh() async {
       ref.invalidate(dashboardProvider(key));
+      ref.invalidate(healthInsightProvider);
       try {
         await ref.read(dashboardProvider(key).future);
       } catch (_) {
@@ -65,6 +68,8 @@ class DashboardPage extends ConsumerWidget {
             _WorkoutCard(data: data),
             const SizedBox(height: 14),
             _BodyCard(data: data),
+            const SizedBox(height: 14),
+            const HealthCoachCard(),
           ],
         ),
       );

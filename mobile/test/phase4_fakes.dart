@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:mobile/core/format/date_format.dart';
+import 'package:mobile/features/ai/insight/data/insight_api.dart';
 import 'package:mobile/features/auth/application/auth_controller.dart';
 import 'package:mobile/features/auth/data/auth_models.dart';
 import 'package:mobile/features/dashboard/data/dashboard_api.dart';
@@ -12,6 +13,8 @@ import 'package:mobile/features/profile/data/progress_api.dart';
 import 'package:mobile/features/profile/data/progress_models.dart';
 import 'package:mobile/features/weight/data/weight_api.dart';
 import 'package:mobile/features/weight/data/weight_models.dart';
+
+import 'insight_fakes.dart';
 
 /// Đã đăng nhập sẵn; [healthDone]/[equipmentDone] là cờ onboarding.
 class FakeAuth extends AuthController {
@@ -188,8 +191,11 @@ List<Override> phase4Overrides({
   FakeWeightApi? weight,
   FakeDashboardApi? dashboard,
   MemoryDraftStore? drafts,
+  FakeInsightApi? insight,
 }) => [
   authControllerProvider.overrideWith(() => auth ?? FakeAuth()),
+  // Trang chủ có thẻ đánh giá AI: luôn dùng fake để test không gọi mạng.
+  insightApiProvider.overrideWithValue(insight ?? FakeInsightApi()),
   if (health != null) healthApiProvider.overrideWithValue(health),
   if (progress != null) progressApiProvider.overrideWithValue(progress),
   if (weight != null) weightApiProvider.overrideWithValue(weight),
