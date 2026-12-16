@@ -3,7 +3,7 @@
 #   và infra/staging/secrets/ (đều bị .gitignore chặn). Mẫu: .env.example.
 # - Thứ tự: postgres healthy → backend (Flyway migrate khi khởi động) healthy → admin.
 #   ai-service healthy trước backend để câu hỏi đầu tiên không gặp lỗi kết nối.
-# - Chỉ backend (18080), admin (15173), mailpit (18025) mở ra 127.0.0.1. PostgreSQL và ai-service
+# - Chỉ backend (18080), admin (15173) mở ra 127.0.0.1. PostgreSQL và ai-service
 #   chỉ nằm trong mạng nội bộ compose, không publish cổng.
 # Chạy: xem docs/34-day-15-integration.md §3.
 name: viegym-staging
@@ -22,12 +22,6 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
-    restart: unless-stopped
-
-  mailpit:
-    image: axllent/mailpit:v1.27
-    ports:
-      - "127.0.0.1:18025:8025"
     restart: unless-stopped
 
   ai-service:
@@ -55,8 +49,6 @@ services:
         condition: service_healthy
       ai-service:
         condition: service_healthy
-      mailpit:
-        condition: service_started
     environment:
       SERVER_ADDRESS: 0.0.0.0
       DB_URL: jdbc:postgresql://postgres:5432/viegym_staging
@@ -66,9 +58,9 @@ services:
       JWT_PUBLIC_KEY_LOCATION: file:/run/secrets/viegym/jwt-public.pem
       AI_SERVICE_URL: http://ai-service:8000
       AI_INTERNAL_KEY: ${AI_INTERNAL_KEY}
-      MAIL_HOST: mailpit
-      MAIL_PORT: "1025"
-      MAIL_FROM: "VieGym Staging <no-reply@staging.viegym.local>"
+      MAIL_USERNAME: ${MAIL_USERNAME:?Set MAIL_USERNAME}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:?Set MAIL_PASSWORD}
+      SPRING_MAIL_TEST_CONNECTION: "true"
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       LOGGING_LEVEL_ROOT: INFO
