@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import { useCurrentUser } from '../auth/AuthContext';
 import { getInitials } from './common';
+import { formatToday } from './datetime';
 import { IconBowl, IconDashboard, IconDumbbell, IconLogOut, IconShield, IconUsers, IconActivity } from './icons';
 
 const NAV_ITEMS = [
@@ -9,7 +11,7 @@ const NAV_ITEMS = [
   { to: '/exercises', label: 'Bài tập', desc: 'Thư viện & Media', icon: IconDumbbell },
   { to: '/foods', label: 'Món ăn Việt', desc: 'Dinh dưỡng & Khẩu phần', icon: IconBowl },
   { to: '/users', label: 'Tài khoản', desc: 'Người dùng & Phiên', icon: IconUsers },
-  { to: '/audit-logs', label: 'Audit Logs', desc: 'Nhật ký kiểm toán', icon: IconActivity },
+  { to: '/audit-logs', label: 'Nhật ký kiểm toán', desc: 'Hành động quản trị', icon: IconActivity },
 ];
 
 function pageBreadcrumb(pathname: string): string {
@@ -26,17 +28,26 @@ export function Layout() {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const [loggingOut, setLoggingOut] = useState(false);
+
   const logout = async () => {
-    await api.logout();
-    navigate('/login', { replace: true });
+    if (loggingOut) return;
+    setLoggingOut(true);
+    const revoked = await api.logout();
+    // Không xác nhận được máy chủ đã thu hồi phiên (mất mạng, lỗi 5xx): báo để người dùng đăng xuất lại khi
+    // có mạng, nhất là trên máy dùng chung.
+    navigate('/login', {
+      replace: true,
+      state: revoked
+        ? undefined
+        : {
+            logoutWarning:
+              'Không liên lạc được máy chủ nên phiên có thể vẫn còn hiệu lực. Khi có mạng, hãy đăng nhập rồi đăng xuất lại (đặc biệt trên máy dùng chung).',
+          },
+    });
   };
 
-  const today = new Date().toLocaleDateString('vi-VN', {
-    weekday: 'long',
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  });
+  const today = formatToday();
 
   return (
     <div className="shell">
@@ -47,7 +58,7 @@ export function Layout() {
           </div>
           <div className="brand-copy">
             <span className="brand-title">VieGym</span>
-            <span className="brand-pill">ADMIN PORTAL</span>
+            <span className="brand-pill">CỔNG QUẢN TRỊ</span>
           </div>
         </div>
 
@@ -80,11 +91,11 @@ export function Layout() {
           </div>
           <div className="sidebar-footer-actions">
             <span className="role-chip">
-              <IconShield size={13} /> ADMIN
+              <IconShield size={13} /> Quản trị
             </span>
-            <button type="button" className="btn-logout" onClick={logout}>
+            <button type="button" className="btn-logout" onClick={logout} disabled={loggingOut}>
               <IconLogOut size={15} />
-              <span>Đăng xuất</span>
+              <span>{loggingOut ? 'Đang đăng xuất…' : 'Đăng xuất'}</span>
             </button>
           </div>
         </div>

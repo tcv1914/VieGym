@@ -33,7 +33,15 @@ class HomeShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final current = ref.watch(homeTabProvider);
-    return Scaffold(
+    // Back ở tab khác Tổng quan thì về Tổng quan; ở Tổng quan mới thoát app.
+    return PopScope(
+      canPop: current == HomeTab.dashboard,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        ref.invalidate(dashboardProvider);
+        ref.read(homeTabProvider.notifier).select(HomeTab.dashboard);
+      },
+      child: Scaffold(
       body: _LazyStack(
         index: current.index,
         builders: [
@@ -65,6 +73,7 @@ class HomeShell extends ConsumerWidget {
             ),
         ],
       ),
+    ),
     );
   }
 }

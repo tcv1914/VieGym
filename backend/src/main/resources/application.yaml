@@ -44,6 +44,9 @@ viegym:
     access-token-ttl: 15m
     refresh-token-ttl: 30d
     session-ttl: 30d
+    # Gửi lại refresh token vừa xoay trong khoảng này (2 tab/2 request refresh cùng lúc) không bị coi là
+    # dùng lại; quá khoảng này mới thu hồi token family (phiên đó).
+    refresh-reuse-grace: 10s
     # Khóa nằm ngoài Git (infra/secrets/, đã ignore). Tạo khóa: docs/09-auth-design.md §6.
     private-key-location: ${JWT_PRIVATE_KEY_LOCATION:file:../infra/secrets/jwt-private.pem}
     public-key-location: ${JWT_PUBLIC_KEY_LOCATION:file:../infra/secrets/jwt-public.pem}

@@ -52,8 +52,8 @@ class WorkoutAnalyticsIntegrationTests extends WorkoutTestSupport {
         LocalDate from = WorkoutScheduleService.weekStart(today);
         // Tuần trước: 200 kg kéo.
         String[] previous = workout(token, done(LAT_PULLDOWN, List.of(set(1, 10, 20.0))));
-        jdbc.update("update workout_logs set workout_date = ? where id = ?::uuid", from.minusDays(1), previous[1]);
-        jdbc.update("update workout_schedules set scheduled_date = ? where id = ?::uuid", from.minusDays(1), previous[0]);
+        jdbc.update("update workout_logs set workout_date = ? where id = ?::uuid", from.minusWeeks(1), previous[1]);
+        jdbc.update("update workout_schedules set scheduled_date = ? where id = ?::uuid", from.minusWeeks(1), previous[0]);
         // Tuần này: 400 chân + 300 kéo + 100 đẩy (+ 1 hiệp không hoàn thành, không tính).
         Map<String, Object> skipped = set(3, 10, 20.0);
         skipped.put("completed", false);
@@ -69,9 +69,10 @@ class WorkoutAnalyticsIntegrationTests extends WorkoutTestSupport {
             .andExpect(jsonPath("$.data.to").value(today.toString()))
             .andExpect(jsonPath("$.data.totals.workouts").value(1))
             .andExpect(jsonPath("$.data.totals.completedSets").value(4))
-            .andExpect(jsonPath("$.data.previous.to").value(from.minusDays(1).toString()))
-            // Kỳ trước cùng độ dài với số ngày đã qua của kỳ này.
-            .andExpect(jsonPath("$.data.previous.from").value(from.minusDays(today.toEpochDay() - from.toEpochDay() + 1).toString()))
+            // Kỳ trước: tuần trước căn từ Thứ Hai, cùng số ngày với phần đã qua của tuần này.
+            .andExpect(jsonPath("$.data.previous.from").value(from.minusWeeks(1).toString()))
+            .andExpect(jsonPath("$.data.previous.to").value(from.minusWeeks(1)
+                .plusDays(today.toEpochDay() - from.toEpochDay()).toString()))
             .andExpect(jsonPath("$.data.split.PUSH.pct").value(12.5))
             .andExpect(jsonPath("$.data.split.PULL.pct").value(37.5))
             .andExpect(jsonPath("$.data.split.LEGS.pct").value(50.0))

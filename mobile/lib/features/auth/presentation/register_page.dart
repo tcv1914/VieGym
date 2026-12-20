@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
+import '../../../core/network/error_text.dart';
+import '../data/auth_models.dart';
 import '../data/auth_api.dart';
 import 'auth_widgets.dart';
 import 'otp_page.dart';
@@ -26,6 +28,23 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   bool _submitting = false;
   String? _error;
   Map<String, String> _fieldErrors = const {};
+  // Lần đăng ký đã gửi mã: bấm Đăng ký lại với cùng thông tin thì quay lại màn nhập mã.
+  OtpChallenge? _sentChallenge;
+  String? _sentSignature;
+
+  String _signature() =>
+      '${_email.text.trim().toLowerCase()}|${_fullName.text.trim()}|${_password.text}';
+
+  bool get _canReuseChallenge {
+    final c = _sentChallenge;
+    if (c == null || _sentSignature != _signature()) return false;
+    final exp = c.expiresAt;
+    return exp == null || exp.isAfter(DateTime.now());
+  }
+
+  Future<void> _openOtp(OtpChallenge challenge) => Navigator.of(context).push(
+    MaterialPageRoute<void>(builder: (_) => OtpPage(challenge: challenge)),
+  );
 
   @override
   void dispose() {
@@ -50,6 +69,11 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
       _error = null;
     });
     final email = _email.text.trim();
+    if (_canReuseChallenge) {
+      setState(() => _submitting = false);
+      await _openOtp(_sentChallenge!);
+      return;
+    }
     try {
       final challenge = await ref
           .read(authApiProvider)
@@ -59,14 +83,22 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             displayName: _fullName.text.trim(),
           );
       if (!mounted) return;
+      _sentChallenge = challenge;
+      _sentSignature = _signature();
       setState(() => _submitting = false);
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => OtpPage(challenge: challenge)),
-      );
+      await _openOtp(challenge);
     } on ApiException catch (e) {
-      _fail(e.fieldErrors.isEmpty ? e.message : null, e.fieldErrors);
-    } on NetworkException catch (e) {
-      _fail(e.toString(), const {});
+      const shown = {'email', 'displayName', 'fullName', 'password'};
+      final extra = e.fieldErrors.entries
+          .where((en) => !shown.contains(en.key))
+          .map((en) => en.value)
+          .toList();
+      final message = e.fieldErrors.isEmpty
+          ? friendlyError(e)
+          : (extra.isEmpty ? null : extra.join('\n'));
+      _fail(message, e.fieldErrors);
+    } catch (e) {
+      _fail(friendlyError(e), const {});
     }
   }
 
@@ -112,6 +144,17 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                         children: [
                           if (_error != null) ...[
                             AuthNoticeBanner(message: _error!),
+                            if (_sentChallenge != null)
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: TextButton(
+                                  key: const Key('register-enter-code'),
+                                  onPressed: _submitting
+                                      ? null
+                                      : () => _openOtp(_sentChallenge!),
+                                  child: const Text('Nhập mã xác thực'),
+                                ),
+                              ),
                             const SizedBox(height: 16),
                           ],
                           TextFormField(

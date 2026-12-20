@@ -57,9 +57,16 @@ public class OtpService {
         }
     }
 
-    /** 0 = được gửi mã mới tới email này từ IP này; > 0 = số giây phải chờ. Không ghi gì. */
+    /**
+     * 0 = được gửi mã mới tới email này từ IP này; > 0 = số giây phải chờ. Không ghi gì, nhưng khóa
+     * (advisory) email + IP tới hết giao dịch: người gọi phải {@link #issue} trong CÙNG giao dịch, để request
+     * song song (đăng ký/quên mật khẩu bắn cùng lúc) phải chờ và thấy lần gửi vừa commit — không lách được
+     * cooldown và giới hạn số lần gửi.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
     public long sendRetryAfter(String email, String ip) {
         String key = SecurityRateLimiter.emailKey(email);
+        limiter.lock(Scope.OTP_SEND, key, ip);
         long wait = Math.max(
             limiter.retryAfterForSubject(Scope.OTP_SEND, key, properties.maxSendsPerDestination(),
                 properties.sendWindow(), false),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_client.dart';
+import '../../../../core/network/error_text.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/ui/gym_ui.dart';
 import '../../../workout/workout_widgets.dart';
@@ -67,7 +68,7 @@ class _ConsentPageState extends ConsumerState<ConsentPage> {
         _error = e.message;
       }
     } catch (e) {
-      _error = e.toString();
+      _error = friendlyError(e);
     } finally {
       if (mounted) setState(() => _saving = false);
     }

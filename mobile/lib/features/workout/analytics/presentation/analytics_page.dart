@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/format/date_format.dart';
 import '../../../../core/format/number_format.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/network/error_text.dart';
 import '../../../../core/ui/gym_ui.dart';
+import '../../log/presentation/log_format.dart';
 import '../../progress/application/progress_providers.dart';
 import '../../progress/data/progress_models.dart';
 import '../../progress/presentation/records_page.dart';
@@ -175,7 +177,7 @@ class _AnalyticsBody extends StatelessWidget {
               Row(
                 children: [
                   _Stat(label: 'Buổi tập', value: '${t.workouts}'),
-                  _Stat(label: 'Thời gian', value: '${t.durationMinutes} phút'),
+                  _Stat(label: 'Thời gian', value: durationText(t.durationMinutes * 60)),
                   _Stat(label: 'Hiệp', value: '${t.completedSets}'),
                 ],
               ),
@@ -330,7 +332,7 @@ class _SeriesCard extends StatelessWidget {
         children: [
           const GymSectionHeader(
             icon: Icons.bar_chart_rounded,
-            title: 'Volume theo thời gian',
+            title: 'Khối lượng theo thời gian',
           ),
           const SizedBox(height: 12),
           if (series.isEmpty || maxV <= 0)
@@ -460,7 +462,7 @@ class _RecoverySection extends ConsumerWidget {
               key: const Key('recovery-error'),
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(e.toString()),
+                Text(friendlyError(e)),
                 TextButton.icon(
                   onPressed: () => ref.invalidate(recoveryProvider),
                   icon: const Icon(Icons.refresh_rounded, size: 18),
@@ -589,7 +591,7 @@ class _RecordsSection extends ConsumerWidget {
               key: const Key('records-error'),
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(e.toString()),
+                Text(friendlyError(e)),
                 TextButton.icon(
                   onPressed: () => ref.invalidate(workoutRecordsProvider),
                   icon: const Icon(Icons.refresh_rounded, size: 18),

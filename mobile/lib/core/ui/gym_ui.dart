@@ -232,7 +232,7 @@ class GymSegmentBar extends StatelessWidget {
     required this.onSelected,
   });
 
-  static const height = 52.0;
+  static const height = 64.0;
 
   final List<GymSegment> segments;
   final int selected;
@@ -243,7 +243,7 @@ class GymSegmentBar extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
       child: Container(
-        height: 42,
+        height: 54, // ô bên trong cao 48dp (vùng chạm tối thiểu)
         padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(
           color: Colors.black.withValues(alpha: 0.22),

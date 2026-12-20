@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/network/error_text.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -43,7 +44,7 @@ class _EquipmentSelectionPageState
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      showSnack(context, e.toString());
+      showSnack(context, friendlyError(e));
     }
   }
 
@@ -59,10 +60,13 @@ class _EquipmentSelectionPageState
         title: 'Thiết bị tập luyện',
         actions: [
           if (widget.onboarding)
-            TextButton(
-              key: const Key('equipment-skip'),
-              onPressed: _saving ? null : () => Navigator.of(context).pop(),
-              child: const Text('Bỏ qua'),
+            GymGlassAction(
+              child: TextButton(
+                key: const Key('equipment-skip'),
+                style: TextButton.styleFrom(foregroundColor: Colors.white),
+                onPressed: _saving ? null : () => Navigator.of(context).pop(),
+                child: const Text('Bỏ qua'),
+              ),
             ),
         ],
       ),

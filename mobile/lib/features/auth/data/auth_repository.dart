@@ -47,6 +47,9 @@ class AuthRepository {
 
   // Chỉ coi là đã đăng nhập sau khi refresh token đã ghi xong.
   Future<void> _startSession(AuthSession session) async {
+    // Phiên mới: không cho request mới nhập vào lần refresh của phiên cũ còn đang bay.
+    _sessionGeneration++;
+    _refreshing = null;
     await _store.saveRefresh(session.refreshToken);
     _accessToken = session.accessToken;
   }
@@ -125,12 +128,25 @@ class AuthRepository {
     return confirmed;
   }
 
-  Future<void> _refreshShared() =>
-      _refreshing ??= _refresh().whenComplete(() => _refreshing = null);
+  Future<void> _refreshShared() {
+    final existing = _refreshing;
+    if (existing != null) return existing;
+    late final Future<void> current;
+    current = _refresh().whenComplete(() {
+      // Chỉ xóa nếu vẫn là lần refresh này (phiên mới có thể đã đặt lại).
+      if (identical(_refreshing, current)) _refreshing = null;
+    });
+    return _refreshing = current;
+  }
+
+  /// Tăng mỗi lần xóa phiên local; refresh đang bay thấy đổi thì bỏ token mới.
+  int _sessionGeneration = 0;
 
   Future<void> _refresh() async {
+    final generation = _sessionGeneration;
     final refresh = await _store.readRefresh();
     if (refresh == null) {
+      if (generation != _sessionGeneration) throw const SessionExpiredException();
       await _expire(const SessionExpiredException());
     }
     final AuthSession pair;
@@ -139,10 +155,16 @@ class AuthRepository {
     } on ApiException catch (e) {
       // 401 token không hợp lệ, 403 tài khoản khóa. 5xx: giữ refresh để thử lại.
       if (e.statusCode == 401 || e.statusCode == 403) {
+        // Phiên đã đổi (đăng xuất/đăng nhập lại) trong lúc chờ: không xóa phiên mới.
+        if (generation != _sessionGeneration) throw const SessionExpiredException();
         await _expire(SessionExpiredException(
             e.statusCode == 403 ? e.message : const SessionExpiredException().message));
       }
       rethrow;
+    }
+    // Đã đăng xuất trong lúc refresh: bỏ token mới, không ghi lại phiên.
+    if (generation != _sessionGeneration) {
+      throw const SessionExpiredException();
     }
     try {
       await _store.saveRefresh(pair.refreshToken);
@@ -150,6 +172,14 @@ class AuthRepository {
       // Token cũ đã bị tiêu thụ ở backend; không thể tiếp tục dùng nó.
       await _expire(const SessionExpiredException(
           'Không lưu được phiên đăng nhập trên máy, vui lòng đăng nhập lại.'));
+    }
+    if (generation != _sessionGeneration) {
+      // Logout xen vào lúc đang ghi: chỉ xóa nếu kho còn đúng token vừa ghi
+      // (không xóa token của lần đăng nhập mới).
+      try {
+        if (await _store.readRefresh() == pair.refreshToken) await _store.clear();
+      } catch (_) {}
+      throw const SessionExpiredException();
     }
     _accessToken = pair.accessToken;
   }
@@ -161,7 +191,9 @@ class AuthRepository {
   }
 
   Future<void> _clearLocal() async {
+    _sessionGeneration++;
     _accessToken = null;
+    _refreshing = null;
     try {
       await _store.clear();
     } catch (_) {

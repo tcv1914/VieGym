@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/number_format.dart';
+import '../../../core/network/error_text.dart';
 import '../../../core/ui/gym_ui.dart';
 import '../application/weight_providers.dart';
 import '../data/weight_models.dart';
@@ -39,7 +40,7 @@ class WeightTrendCard extends ConsumerWidget {
               ),
             ],
             error: (e, _) => [
-              Text(e.toString(), key: const Key('weight-trend-error')),
+              Text(friendlyError(e, fallback: 'Không tải được xu hướng cân nặng.'), key: const Key('weight-trend-error')),
               TextButton.icon(
                 onPressed: () => ref.invalidate(weightTrendProvider(days)),
                 icon: const Icon(Icons.refresh_rounded, size: 18),

@@ -225,6 +225,79 @@ class IdentityIntegrationTests {
         verify(attacker, OtpPurpose.REGISTER, attackerCode).andExpect(status().isBadRequest());
     }
 
+    // ---------- Chống lách giới hạn bằng request song song ----------
+
+    /** Bắn nhiều lần đăng nhập sai cùng lúc: chỉ tối đa 5 lần được so mật khẩu, còn lại 429. */
+    @Test
+    void parallelWrongLoginsCannotExceedFailureLimit() throws Exception {
+        String email = uniqueEmail();
+        TestAccounts.signUp(jdbc, email, PASSWORD, "Song song");
+        List<Integer> statuses = parallel(30, () -> login(email, "SaiMatKhau" + UUID.randomUUID())
+            .andReturn().getResponse().getStatus());
+
+        assertThat(statuses).containsOnly(401, 429);
+        assertThat(statuses.stream().filter(s -> s == 401).count()).isEqualTo(5);
+        assertThat(jdbc.queryForObject("select count(*) from security_rate_limit_events where scope = 'LOGIN' "
+            + "and subject_key_hash = ? and not succeeded", Integer.class, SecurityRateLimiter.emailKey(email)))
+            .isEqualTo(5);
+        // Đang bị chặn thì đúng mật khẩu cũng không lọt.
+        login(email, PASSWORD).andExpect(status().isTooManyRequests());
+    }
+
+    /** Quên mật khẩu bắn song song: cooldown 60 giây vẫn đúng, chỉ gửi đúng một email. */
+    @Test
+    void parallelForgotPasswordSendsOnlyOneEmail() throws Exception {
+        String email = uniqueEmail();
+        TestAccounts.signUp(jdbc, email, PASSWORD, "Song song");
+        parallel(10, () -> forgot(email).andReturn().getResponse().getStatus());
+
+        org.mockito.Mockito.verify(mailer, after(1000).times(1))
+            .send(eq(email), eq(OtpPurpose.PASSWORD_RESET), anyString(), any());
+        assertThat(jdbc.queryForObject("select count(*) from security_rate_limit_events where scope = 'OTP_SEND' "
+            + "and subject_key_hash = ?", Integer.class, SecurityRateLimiter.emailKey(email))).isEqualTo(1);
+    }
+
+    /** Đăng ký cùng email bắn song song: chỉ một challenge thật, một email. */
+    @Test
+    void parallelRegisterSendsOnlyOneEmail() throws Exception {
+        String email = uniqueEmail();
+        List<Integer> statuses = parallel(10, () -> mvc.perform(post("/api/v1/auth/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"displayName\":\"Song song\",\"email\":\"%s\",\"password\":\"%s\"}"
+                    .formatted(email, PASSWORD)))
+            .andReturn().getResponse().getStatus());
+
+        assertThat(statuses.stream().filter(s -> s == 201).count()).isEqualTo(1);
+        assertThat(statuses).containsOnly(201, 429);
+        org.mockito.Mockito.verify(mailer, after(1000).times(1))
+            .send(eq(email), eq(OtpPurpose.REGISTER), anyString(), any());
+        assertThat(jdbc.queryForObject("select count(*) from otp_codes where destination = ?", Integer.class, email))
+            .isEqualTo(1);
+    }
+
+    /** Chạy {@code n} lần {@code call} cùng lúc (cùng xuất phát) và trả kết quả. */
+    private static <T> List<T> parallel(int n, java.util.concurrent.Callable<T> call) throws Exception {
+        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(n);
+        try {
+            java.util.concurrent.CountDownLatch start = new java.util.concurrent.CountDownLatch(1);
+            List<java.util.concurrent.Future<T>> futures = new java.util.ArrayList<>();
+            for (int i = 0; i < n; i++) {
+                futures.add(pool.submit(() -> {
+                    start.await();
+                    return call.call();
+                }));
+            }
+            start.countDown();
+            List<T> results = new java.util.ArrayList<>();
+            for (java.util.concurrent.Future<T> f : futures) {
+                results.add(f.get(60, java.util.concurrent.TimeUnit.SECONDS));
+            }
+            return results;
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
     // ---------- Đăng nhập theo kênh ----------
 
     @Test

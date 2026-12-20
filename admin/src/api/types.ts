@@ -192,7 +192,31 @@ export interface ExerciseRequest {
   revision?: number;
 }
 
-export type UserStatus = 'ACTIVE' | 'LOCKED';
+/** PENDING = đã đăng ký nhưng chưa xác minh email (không được khóa/mở khóa). */
+export type UserStatus = 'PENDING' | 'ACTIVE' | 'LOCKED';
+
+/** Mẫu vận động hợp lệ ở backend (AdminExerciseService.MOVEMENT_PATTERNS). */
+export const MOVEMENT_PATTERN_LABELS: Record<string, string> = {
+  HORIZONTAL_PUSH: 'Đẩy ngang',
+  VERTICAL_PUSH: 'Đẩy dọc',
+  HORIZONTAL_PULL: 'Kéo ngang',
+  VERTICAL_PULL: 'Kéo dọc',
+  SQUAT: 'Squat',
+  HINGE: 'Gập hông',
+  LUNGE: 'Chùng chân',
+  CARRY: 'Mang vác',
+  ROTATION: 'Xoay thân',
+  ANTI_ROTATION: 'Chống xoay thân',
+  ISOLATION_UPPER: 'Cô lập thân trên',
+  ISOLATION_LOWER: 'Cô lập thân dưới',
+  CORE_FLEXION: 'Gập bụng',
+  CARDIO: 'Cardio',
+  MOBILITY: 'Linh hoạt',
+};
+
+export function movementPatternLabel(code: string): string {
+  return MOVEMENT_PATTERN_LABELS[code] ?? code;
+}
 
 export interface AdminUserItem {
   id: string;

@@ -104,20 +104,30 @@ class NotificationsController extends AsyncNotifier<NotificationsState> {
   }
 
   Future<void> delete(String id) async {
-    final current = state.value;
-    if (current == null) return;
+    await deleteRemote(id);
+    forget(id);
+  }
+
+  /// Chỉ gọi API xóa (dùng cho confirmDismiss: xóa thành công mới cho thẻ trượt đi).
+  Future<void> deleteRemote(String id) async {
     await _api.delete(id);
-    final latest = state.value ?? current;
+    await _cancelLocal(id);
+  }
+
+  /// Bỏ thông báo khỏi danh sách trong app (sau khi server đã xóa).
+  void forget(String id) {
+    final latest = state.value;
+    if (latest == null) return;
     final removed = latest.items.where((n) => n.id == id).firstOrNull;
+    if (removed == null) return;
     state = AsyncData(
       NotificationsState(
         items: [for (final n in latest.items) if (n.id != id) n],
-        unreadCount: removed?.status == 'SENT' && latest.unreadCount > 0
+        unreadCount: removed.status == 'SENT' && latest.unreadCount > 0
             ? latest.unreadCount - 1
             : latest.unreadCount,
       ),
     );
-    await _cancelLocal(id);
   }
 
   Future<void> _cancelLocal(String id) async {

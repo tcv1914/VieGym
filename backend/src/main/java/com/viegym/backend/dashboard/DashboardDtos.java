@@ -29,9 +29,9 @@ public final class DashboardDtos {
     }
 
     /**
-     * Mục tiêu và tổng của mọi món lấy cùng nguồn với nhật ký ngày đó. consumed và remaining
-     * null khi ngày đó chưa có thực đơn. {@code remaining} = target − consumed
-     * (âm = vượt), null khi thiếu một trong hai.
+     * Mục tiêu lấy cùng nguồn với nhật ký ngày đó. {@code consumed} = tổng chỉ các món đã tích ăn
+     * (món có trong thực đơn nhưng chưa tích không tính); consumed và remaining null khi ngày đó chưa có
+     * thực đơn. {@code remaining} = target − consumed (âm = vượt), null khi thiếu một trong hai.
      */
     public record Nutrition(Macros target, Macros consumed, Macros remaining, boolean hasMealPlan) {
     }

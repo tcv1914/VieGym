@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/date_format.dart';
+import '../../../core/network/error_text.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/ui/gym_ui.dart';
 import '../../workout/schedule/presentation/schedule_detail_page.dart';
@@ -43,7 +44,7 @@ class NotificationListPage extends ConsumerWidget {
     try {
       await action();
     } catch (e) {
-      if (context.mounted) showSnack(context, e.toString());
+      if (context.mounted) showSnack(context, friendlyError(e));
     }
   }
 
@@ -102,8 +103,16 @@ class NotificationListPage extends ConsumerWidget {
                 ),
                 child: const Icon(Icons.delete_outline, color: Colors.white),
               ),
-              onDismissed: (_) =>
-                  _run(context, () => controller.delete(n.id)),
+              confirmDismiss: (_) async {
+                try {
+                  await controller.deleteRemote(n.id);
+                  return true;
+                } catch (e) {
+                  if (context.mounted) showSnack(context, friendlyError(e));
+                  return false;
+                }
+              },
+              onDismissed: (_) => controller.forget(n.id),
               child: GymCard(
                 cardKey: Key('notification-${n.id}'),
                 padding: EdgeInsets.zero,

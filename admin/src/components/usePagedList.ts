@@ -5,8 +5,9 @@ import type { Page } from '../api/types';
 /**
  * Tải một trang danh sách theo query; bỏ kết quả của request cũ nếu query đã đổi (gõ tìm nhanh).
  * {@code query} là chuỗi tham số không gồm page/size.
+ * {@code hold} = true khi còn ô tìm kiếm đang chờ debounce: chưa gửi request để không tải tổ hợp lọc nửa vời.
  */
-export function usePagedList<T>(basePath: string, query: URLSearchParams, page: number, size = 20) {
+export function usePagedList<T>(basePath: string, query: URLSearchParams, page: number, size = 20, hold = false) {
   const [data, setData] = useState<Page<T> | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -24,25 +25,35 @@ export function usePagedList<T>(basePath: string, query: URLSearchParams, page: 
       const result = await api.get<Page<T>>(`${basePath}?${params}`);
       if (mine === seq.current) setData(result);
     } catch (e) {
-      if (mine === seq.current) setError(describeError(e));
+      if (mine === seq.current) {
+        // Không để bảng dữ liệu cũ nằm cạnh thông báo lỗi (dễ nhầm là kết quả của bộ lọc hiện tại).
+        setData(null);
+        setError(describeError(e));
+      }
     } finally {
       if (mine === seq.current) setLoading(false);
     }
   }, [basePath, queryString, page, size]);
 
   useEffect(() => {
-    void reload();
-  }, [reload]);
+    if (!hold) void reload();
+  }, [reload, hold]);
 
-  return { data, loading, error, reload };
+  return { data, loading: loading || hold, error, reload };
 }
 
 /** Trì hoãn giá trị khi gõ tìm kiếm. */
 export function useDebounced<T>(value: T, delay = 300): T {
   const [debounced, setDebounced] = useState(value);
+  // Ô trống (vd. bấm "Xóa lọc") có hiệu lực ngay, không chờ debounce.
+  const empty = typeof value === 'string' && value === '';
   useEffect(() => {
+    if (empty) {
+      setDebounced(value);
+      return;
+    }
     const id = setTimeout(() => setDebounced(value), delay);
     return () => clearTimeout(id);
-  }, [value, delay]);
-  return debounced;
+  }, [value, delay, empty]);
+  return empty ? value : debounced;
 }

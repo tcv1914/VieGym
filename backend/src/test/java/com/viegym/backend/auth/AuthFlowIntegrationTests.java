@@ -210,11 +210,12 @@ class AuthFlowIntegrationTests {
             .andExpect(jsonPath("$.code").value("FORBIDDEN"));
     }
 
-    // AUTH-11, AUTH-12 (+ BR-A04: dùng lại token cũ thu hồi mọi phiên)
+    // AUTH-11, AUTH-12 (+ BR-A04 v2: dùng lại token cũ sau ân hạn chỉ thu hồi token family = phiên đó)
     @Test
     void refreshRotatesAndReuseRevokesSessions() throws Exception {
         String email = uniqueEmail();
         register(email);
+        String otherDevice = login(email);
         String first = login(email);
         String oldRefresh = JsonPath.read(first, "$.data.refreshToken");
 
@@ -227,25 +228,82 @@ class AuthFlowIntegrationTests {
             select old.status || '/' || old.audience || '/' || (old.replaced_by_token_id = nw.id)
             from refresh_tokens old join refresh_tokens nw on nw.session_id = old.session_id and nw.id <> old.id
             where old.consumed_at is not null and nw.consumed_at is null
-              and old.session_id = (select s.id from auth_sessions s join users u on u.id = s.user_id
-                                    where u.email = ?)""", String.class, email))
+              and old.session_id in (select s.id from auth_sessions s join users u on u.id = s.user_id
+                                     where u.email = ?)""", String.class, email))
             .isEqualTo("REVOKED/MOBILE_USER/true");
         me(newAccess).andExpect(status().isOk());
 
+        // Quá 10 giây ân hạn rồi mới gửi lại token cũ → coi là dùng lại.
+        passReuseGrace();
         refreshRequest(oldRefresh).andExpect(status().isUnauthorized())
             .andExpect(jsonPath("$.code").value("INVALID_REFRESH_TOKEN"));
         refreshRequest(newRefresh).andExpect(status().isUnauthorized());
         me(newAccess).andExpect(status().isUnauthorized());
+        // Thiết bị khác (phiên khác) của cùng user không bị ảnh hưởng.
+        me(JsonPath.read(otherDevice, "$.data.accessToken")).andExpect(status().isOk());
+        refreshRequest(JsonPath.read(otherDevice, "$.data.refreshToken")).andExpect(status().isOk());
+    }
+
+    /** Gửi lại token vừa xoay trong ân hạn (2 request refresh gần như cùng lúc): được token mới, phiên còn. */
+    @Test
+    void reuseWithinGraceKeepsSession() throws Exception {
+        String email = uniqueEmail();
+        register(email);
+        String oldRefresh = JsonPath.read(login(email), "$.data.refreshToken");
+        String second = refreshRequest(oldRefresh).andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsString();
+        String third = refreshRequest(oldRefresh).andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsString();
+
+        // Cả hai token kế nhiệm đều dùng được (không biết response nào tới client sau cùng).
+        me(JsonPath.read(second, "$.data.accessToken")).andExpect(status().isOk());
+        me(JsonPath.read(third, "$.data.accessToken")).andExpect(status().isOk());
+        refreshRequest(JsonPath.read(second, "$.data.refreshToken")).andExpect(status().isOk());
+        refreshRequest(JsonPath.read(third, "$.data.refreshToken")).andExpect(status().isOk());
+        assertThat(jdbc.queryForObject("select count(*) from audit_logs a join users u on u.id = a.actor_id "
+            + "where a.action = 'REFRESH_TOKEN_REUSE' and u.email = ?", Integer.class, email)).isZero();
+    }
+
+    /**
+     * Ân hạn chỉ cho token cũ MỘT lượt cấp lại: gửi lại lần thứ hai (lần dùng thứ ba của token) dù còn trong
+     * 10 giây → coi là dùng lại, thu hồi family (phiên), ghi audit REFRESH_TOKEN_REUSE.
+     */
+    @Test
+    void secondReuseWithinGraceRevokesFamily() throws Exception {
+        String email = uniqueEmail();
+        register(email);
+        String oldRefresh = JsonPath.read(login(email), "$.data.refreshToken");
+        String second = refreshRequest(oldRefresh).andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsString();
+        String third = refreshRequest(oldRefresh).andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsString();
+
+        refreshRequest(oldRefresh).andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.code").value("INVALID_REFRESH_TOKEN"));
+        assertThat(jdbc.queryForObject("select count(*) from audit_logs a join users u on u.id = a.actor_id "
+            + "where a.action = 'REFRESH_TOKEN_REUSE' and u.email = ?", Integer.class, email)).isEqualTo(1);
+        // Cả family bị thu hồi: hai token kế nhiệm và access token của chúng hết hiệu lực.
+        me(JsonPath.read(second, "$.data.accessToken")).andExpect(status().isUnauthorized());
+        me(JsonPath.read(third, "$.data.accessToken")).andExpect(status().isUnauthorized());
+        refreshRequest(JsonPath.read(second, "$.data.refreshToken")).andExpect(status().isUnauthorized());
+        refreshRequest(JsonPath.read(third, "$.data.refreshToken")).andExpect(status().isUnauthorized());
+    }
+
+    /** Đưa mốc xoay của mọi refresh token đã dùng ra ngoài khoảng ân hạn 10 giây (thay cho việc chờ thật). */
+    private void passReuseGrace() {
+        jdbc.update("update refresh_tokens set consumed_at = consumed_at - interval '1 minute' "
+            + "where consumed_at is not null");
     }
 
     // AUTH-13
     @Test
-    void concurrentRefreshWithSameTokenSucceedsOnce() throws Exception {
+    void concurrentRefreshWithSameTokenSucceedsWithinGrace() throws Exception {
         String email = uniqueEmail();
         register(email);
         String refresh = JsonPath.read(login(email), "$.data.refreshToken");
 
-        int threads = 5;
+        // Ân hạn đủ cho 2 request song song (mỗi token một lượt cấp lại); lần thứ ba bị coi là dùng lại.
+        int threads = 2;
         CountDownLatch start = new CountDownLatch(1);
         ExecutorService pool = Executors.newFixedThreadPool(threads);
         try {
@@ -264,7 +322,8 @@ class AuthFlowIntegrationTests {
                     ok++;
                 }
             }
-            assertThat(ok).isEqualTo(1);
+            // Trong ân hạn 10 giây: request chờ khóa dòng token rồi vẫn được cấp token mới, không ai bị đăng xuất.
+            assertThat(ok).isEqualTo(threads);
         } finally {
             pool.shutdownNow();
         }

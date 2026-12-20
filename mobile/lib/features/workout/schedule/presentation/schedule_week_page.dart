@@ -83,19 +83,13 @@ class _ScheduleWeekPageState extends ConsumerState<ScheduleWeekPage> {
         title: 'Lịch tập',
         actions: [
           GymGlassAction(
-            child: TextButton.icon(
+            child: IconButton(
               key: const Key('open-assign'),
-              style: TextButton.styleFrom(
-                foregroundColor: Colors.white,
-                visualDensity: VisualDensity.compact,
-                textStyle: const TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
+              tooltip: 'Xếp theo thứ',
+              color: Colors.white,
+              visualDensity: VisualDensity.compact,
               onPressed: _assign,
               icon: const Icon(Icons.event_repeat_rounded),
-              label: const Text('Xếp theo thứ'),
             ),
           ),
           GymGlassAction(
@@ -431,6 +425,10 @@ class StatusChip extends StatelessWidget {
       ScheduleStatus.completed => ('Đã tập', GymColors.vibrantGreen),
       ScheduleStatus.cancelled => ('Đã hủy', scheme.outline),
       ScheduleStatus.missed => ('Bỏ lỡ', scheme.error),
+      ScheduleStatus.planned when item.activeSessionId != null => (
+        'Đang tập',
+        GymColors.vibrantGreen,
+      ),
       ScheduleStatus.planned => ('Đã xếp', GymColors.bodyBlue),
     };
     return GymPill(label: label, color: color);

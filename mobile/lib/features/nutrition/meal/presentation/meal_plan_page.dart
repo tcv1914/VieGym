@@ -6,6 +6,7 @@ import '../../../../core/format/number_format.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/ui/gym_ui.dart';
 import '../../../ai/insight/presentation/nutrition_coach_card.dart';
+import '../../../../core/network/error_text.dart';
 import '../../../auth/presentation/logout_button.dart';
 import '../../../auth/data/auth_repository.dart';
 import '../../../workout/workout_widgets.dart';
@@ -29,7 +30,7 @@ class MealPlanPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(mealPlanProvider);
     final controller = ref.read(mealPlanProvider.notifier);
-    return GymScaffold(
+    return _DayRollover(child: GymScaffold(
       appBar: GymAppBar(
         sectionTabs: sectionTabs,
         eyebrow: 'NHẬT KÝ DINH DƯỠNG',
@@ -51,7 +52,7 @@ class MealPlanPage extends ConsumerWidget {
           const GymGlassAction(child: LogoutButton()),
         ],
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(48),
+          preferredSize: const Size.fromHeight(60),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: _DateBar(date: state.date),
@@ -59,7 +60,7 @@ class MealPlanPage extends ConsumerWidget {
         ),
       ),
       body: _body(context, ref, state, controller),
-    );
+    ));
   }
 
   Future<void> _template(
@@ -75,30 +76,7 @@ class MealPlanPage extends ConsumerWidget {
       if (action == 'save') {
         final name = await showDialog<String>(
           context: context,
-          builder: (dialog) {
-            var draft = '';
-            return AlertDialog(
-              title: const Text('Lưu thực đơn'),
-              content: TextField(
-                autofocus: true,
-                maxLength: 160,
-                decoration: const InputDecoration(labelText: 'Tên mẫu'),
-                onChanged: (value) => draft = value.trim(),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(dialog),
-                  child: const Text('Hủy'),
-                ),
-                FilledButton(
-                  onPressed: () {
-                    if (draft.isNotEmpty) Navigator.pop(dialog, draft);
-                  },
-                  child: const Text('Lưu'),
-                ),
-              ],
-            );
-          },
+          builder: (_) => const _SaveTemplateDialog(),
         );
         if (name == null || !context.mounted) return;
         await api.authorizedRequest(
@@ -146,8 +124,11 @@ class MealPlanPage extends ConsumerWidget {
           message += ', bỏ qua ${blocked.length} món không còn khả dụng';
         }
       }
-    } catch (_) {
-      message = 'Không thể xử lý mẫu thực đơn. Vui lòng thử lại.';
+    } catch (e) {
+      message = friendlyError(
+        e,
+        fallback: 'Không thể xử lý mẫu thực đơn. Vui lòng thử lại.',
+      );
     }
     if (context.mounted) {
       ScaffoldMessenger.of(context)
@@ -193,7 +174,7 @@ class MealPlanPage extends ConsumerWidget {
                 child: Card(
                   color: Theme.of(context).colorScheme.errorContainer,
                   child: ListTile(
-                    title: Text(state.error.toString()),
+                    title: Text(friendlyError(state.error)),
                     trailing: TextButton(
                       onPressed: controller.refresh,
                       child: const Text('Thử lại'),
@@ -232,10 +213,12 @@ class MealPlanPage extends ConsumerWidget {
                   ),
                   onToggleEntry: (entry, eaten) => _eatenGuard(
                     context,
+                    controller,
                     () => controller.setEntryEaten(entry, eaten),
                   ),
                   onToggleMeal: (eaten) => _eatenGuard(
                     context,
+                    controller,
                     () => controller.setMealEaten(type, eaten),
                   ),
                 ),
@@ -289,7 +272,8 @@ class MealPlanPage extends ConsumerWidget {
     MealEntry entry,
   ) {
     final controller = ref.read(mealPlanProvider.notifier);
-    final original = entry.enteredByGram
+    // Món nhập gram nhưng không còn khẩu phần theo gam: sửa theo phần với hệ số đã lưu.
+    final original = entry.enteredByGram && entry.gramsPerServing != null
         ? EntryAmount.grams(entry.inputAmount!)
         : EntryAmount.servings(entry.servingMultiplier);
     return showMealEntrySheet(
@@ -318,13 +302,29 @@ class MealPlanPage extends ConsumerWidget {
   /// Cập nhật lạc quan đã được trả lại khi lỗi; chỉ cần báo (docs/47 §A4).
   static Future<void> _eatenGuard(
     BuildContext context,
+    MealPlanController controller,
     Future<void> Function() action,
   ) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
       await action();
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(mealErrorText(e))));
+      if (e is NetworkException ||
+          (e is ApiException && e.code == 'NOT_FOUND')) {
+        controller.refresh();
+      }
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            e is ApiException && e.code == 'NOT_FOUND'
+                ? 'Món này không còn trong thực đơn, đã tải lại thực đơn.'
+                : friendlyError(
+                    e,
+                    fallback: 'Chưa cập nhật được trạng thái đã ăn.',
+                  ),
+          ),
+        ),
+      );
     }
   }
 
@@ -374,7 +374,6 @@ class _DateBar extends ConsumerWidget {
           IconButton(
             key: const Key('meal-prev-day'),
             tooltip: 'Ngày trước',
-            visualDensity: VisualDensity.compact,
             onPressed: date.isAfter(firstPlanDate)
                 ? () => controller.setDate(addDays(date, -1))
                 : null,
@@ -422,7 +421,6 @@ class _DateBar extends ConsumerWidget {
           IconButton(
             key: const Key('meal-next-day'),
             tooltip: 'Ngày sau',
-            visualDensity: VisualDensity.compact,
             onPressed: date.isBefore(last)
                 ? () => controller.setDate(addDays(date, 1))
                 : null,
@@ -442,7 +440,7 @@ class _DateBar extends ConsumerWidget {
                   backgroundColor: GymColors.accentLime,
                   foregroundColor: GymColors.heroDark,
                   padding: const EdgeInsets.symmetric(horizontal: 10),
-                  minimumSize: const Size(0, 30),
+                  minimumSize: const Size(0, 36),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -500,6 +498,15 @@ class _TotalsCard extends StatelessWidget {
             key: const Key('meal-total-kcal'),
             style: theme.textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'Đã ăn ${kcalText(plan.eaten.kcal)}',
+            key: const Key('meal-eaten-kcal'),
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              color: GymColors.heroMid,
             ),
           ),
           if (target != null && remaining != null) ...[
@@ -574,7 +581,7 @@ class _TotalsCard extends StatelessWidget {
     borderRadius: BorderRadius.circular(8),
     child: LinearProgressIndicator(
       minHeight: height,
-      value: target <= 0 ? null : (value / target).clamp(0, 1).toDouble(),
+      value: target <= 0 ? 0.0 : (value / target).clamp(0, 1).toDouble(),
       backgroundColor: scheme.outlineVariant.withValues(alpha: 0.4),
       color: target > 0 && value > target ? _overColor : color,
     ),
@@ -780,7 +787,6 @@ class _MealSection extends StatelessWidget {
                     alpha: 0.14,
                   ),
                   foregroundColor: GymColors.heroMid,
-                  visualDensity: VisualDensity.compact,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -802,8 +808,8 @@ class _MealSection extends StatelessWidget {
                 key: Key('meal-eat-all-${type.code}'),
                 style: TextButton.styleFrom(
                   foregroundColor: GymColors.heroMid,
-                  visualDensity: VisualDensity.compact,
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  minimumSize: const Size(48, 48),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
                 ),
                 onPressed: () => onToggleMeal(!allEaten),
                 child: Text(allEaten ? 'Bỏ đánh dấu' : 'Đã ăn cả bữa'),
@@ -871,7 +877,6 @@ class _EntryRow extends StatelessWidget {
                 key: Key('meal-eaten-${e.id}'),
                 value: e.eaten,
                 activeColor: GymColors.vibrantGreen,
-                visualDensity: VisualDensity.compact,
                 onChanged: canEat ? (v) => onToggle(v ?? false) : null,
               ),
             ),
@@ -909,7 +914,6 @@ class _EntryRow extends StatelessWidget {
                 IconButton(
                   key: Key('meal-edit-${e.id}'),
                   tooltip: 'Sửa món',
-                  visualDensity: VisualDensity.compact,
                   icon: const Icon(
                     Icons.edit_outlined,
                     size: 20,
@@ -948,10 +952,105 @@ class MealFoodPickerPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ProviderScope(
-    overrides: [foodListProvider.overrideWith(FoodListController.new)],
+    overrides: [
+      foodListProvider.overrideWith(FoodListController.new),
+      favoriteFoodListProvider.overrideWith(
+        () => FoodListController(favoritesOnly: true),
+      ),
+    ],
     child: FoodListPage(
       title: 'Chọn món',
       onPick: (food) => Navigator.of(context).pop(food),
     ),
   );
+}
+
+/// Hộp thoại đặt tên mẫu thực đơn; nút Lưu chỉ bật khi có tên.
+class _SaveTemplateDialog extends StatefulWidget {
+  const _SaveTemplateDialog();
+
+  @override
+  State<_SaveTemplateDialog> createState() => _SaveTemplateDialogState();
+}
+
+class _SaveTemplateDialogState extends State<_SaveTemplateDialog> {
+  final _name = TextEditingController();
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final value = _name.text.trim();
+    return AlertDialog(
+      title: const Text('Lưu thực đơn'),
+      content: TextField(
+        controller: _name,
+        autofocus: true,
+        maxLength: 160,
+        decoration: const InputDecoration(labelText: 'Tên mẫu'),
+        onChanged: (_) => setState(() {}),
+        onSubmitted: (_) {
+          if (value.isNotEmpty) Navigator.pop(context, value);
+        },
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Hủy'),
+        ),
+        FilledButton(
+          onPressed: value.isEmpty ? null : () => Navigator.pop(context, value),
+          child: const Text('Lưu'),
+        ),
+      ],
+    );
+  }
+}
+
+/// Khi app quay lại mà đã sang ngày mới: "Hôm nay" và thực đơn đang xem cập nhật theo.
+class _DayRollover extends ConsumerStatefulWidget {
+  const _DayRollover({required this.child});
+
+  final Widget child;
+
+  @override
+  ConsumerState<_DayRollover> createState() => _DayRolloverState();
+}
+
+class _DayRolloverState extends ConsumerState<_DayRollover> {
+  late DateTime _day = today();
+  AppLifecycleListener? _listener;
+
+  void _check() {
+    if (!mounted) return;
+    final now = today();
+    if (now == _day) return;
+    final previous = _day;
+    _day = now;
+    final state = ref.read(mealPlanProvider);
+    if (state.date == previous) {
+      ref.read(mealPlanProvider.notifier).setDate(now);
+    } else {
+      setState(() {});
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _listener = AppLifecycleListener(onResume: _check);
+  }
+
+  @override
+  void dispose() {
+    _listener?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

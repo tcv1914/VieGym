@@ -5,7 +5,7 @@ import '../../log/presentation/log_format.dart' show kgText;
 enum PrType {
   maxWeight('MAX_WEIGHT', 'Tạ cao nhất', 'kg'),
   maxReps('MAX_REPS', 'Nhiều lần nhất', 'lần'),
-  maxVolume('MAX_VOLUME', 'Volume một hiệp', 'kg');
+  maxVolume('MAX_VOLUME', 'Khối lượng một hiệp', 'kg');
 
   const PrType(this.code, this.label, this.unit);
   final String code;
@@ -145,7 +145,7 @@ class ExerciseProgress {
 enum ProgressMetric {
   maxWeight('Tạ cao nhất', 'kg'),
   est1Rm('1RM ước tính', 'kg'),
-  volume('Volume', 'kg'),
+  volume('Khối lượng', 'kg'),
   reps('Số lần', 'lần');
 
   const ProgressMetric(this.label, this.unit);

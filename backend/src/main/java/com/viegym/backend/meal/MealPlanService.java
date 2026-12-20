@@ -323,6 +323,7 @@ public class MealPlanService {
             sums.put(k, MealNutrition.ZERO);
         }
         MealNutrition consumed = MealNutrition.ZERO;
+        MealNutrition eaten = MealNutrition.ZERO;
         for (MealEntry e : entries) {
             MealNutrition n = MealNutrition.of(e.getServingMultiplier(), e.getKcalPerServing(),
                 e.getProteinPerServing(), e.getCarbsPerServing(), e.getFatPerServing());
@@ -334,6 +335,9 @@ public class MealPlanService {
                 images.get(e.getFoodId()), e.getCreatedAt()));
             sums.merge(key, n, MealNutrition::plus);
             consumed = consumed.plus(n);
+            if (e.getEatenAt() != null) {
+                eaten = eaten.plus(n);
+            }
         }
         List<MealSection> meals = new ArrayList<>();
         grouped.forEach((k, list) -> meals.add(new MealSection(k.type(), k.sortOrder(),
@@ -357,7 +361,7 @@ public class MealPlanService {
         MacroTotals remaining = target == null ? null : consumed.remainingOf(target).totals();
         List<MealWarning> warnings = target == null ? List.of() : consumed.warningsAgainst(target);
         return new MealPlanResponse(plan == null ? null : plan.getId(), day, source, targetOut, consumed.totals(),
-            remaining, warnings, entries.size(), meals);
+            eaten.totals(), remaining, warnings, entries.size(), meals);
     }
 
     // ------------------------------------------------- dạng cũ (AI, dashboard)

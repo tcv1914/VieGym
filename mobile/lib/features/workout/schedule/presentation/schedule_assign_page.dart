@@ -113,10 +113,18 @@ class _ScheduleAssignPageState extends ConsumerState<ScheduleAssignPage> {
               DropdownButtonFormField<String>(
                 key: const Key('assign-program'),
                 initialValue: id,
+                isExpanded: true,
                 decoration: gymInputDecoration(context, labelText: 'Giáo án'),
                 items: [
                   for (final p in items)
-                    DropdownMenuItem(value: p.id, child: Text(p.name)),
+                    DropdownMenuItem(
+                      value: p.id,
+                      child: Text(
+                        p.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                 ],
                 onChanged: (v) => setState(() => _programId = v),
               ),
@@ -171,7 +179,13 @@ class _ScheduleAssignPageState extends ConsumerState<ScheduleAssignPage> {
                 subtitle: Text(
                   _time == null ? 'Chưa đặt' : hhmm(_time!.hour, _time!.minute),
                 ),
-                trailing: const Icon(Icons.schedule_rounded),
+                trailing: _time == null
+                    ? const Icon(Icons.schedule_rounded)
+                    : TextButton(
+                        key: const Key('assign-clear-time'),
+                        onPressed: () => setState(() => _time = null),
+                        child: const Text('Bỏ giờ'),
+                      ),
                 onTap: _pickTime,
               ),
               const SizedBox(height: 8),

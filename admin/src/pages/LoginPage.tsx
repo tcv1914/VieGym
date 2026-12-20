@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { api, ApiError, describeError } from '../api/client';
-import { useCurrentUser } from '../auth/AuthContext';
+import { useAuthStatus, useCurrentUser } from '../auth/AuthContext';
 import { safeRedirectPath } from '../auth/redirect';
 import { Alert, Field } from '../components/common';
 import { IconBowl, IconDumbbell, IconEye, IconEyeOff, IconShield, IconUsers } from '../components/icons';
@@ -16,6 +16,7 @@ function describeRateLimit(err: ApiError): string {
 
 export function LoginPage() {
   const user = useCurrentUser();
+  const { bootError, retryBootstrap } = useAuthStatus();
   const navigate = useNavigate();
   const location = useLocation();
   const [email, setEmail] = useState('');
@@ -26,8 +27,11 @@ export function LoginPage() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const rawFrom = (location.state as { from?: unknown } | null)?.from;
+  const logoutWarning = (location.state as { logoutWarning?: unknown } | null)?.logoutWarning;
+  const sessionExpired = (location.state as { sessionExpired?: unknown } | null)?.sessionExpired === true;
   const from = rawFrom === undefined || rawFrom === '/' ? '/dashboard' : safeRedirectPath(rawFrom, '/dashboard');
-  if (user) return <Navigate to={from} replace />;
+  // Chỉ ADMIN mới được vào; tài khoản khác (không xảy ra với API admin, nhưng phòng hờ) ở lại đây để tránh vòng lặp chuyển trang.
+  if (user?.role === 'ADMIN') return <Navigate to={from} replace />;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -38,7 +42,11 @@ export function LoginPage() {
       await api.login(email.trim(), password);
       navigate(from, { replace: true });
     } catch (err) {
-      if (err instanceof ApiError && err.code === 'VALIDATION_ERROR') setFieldErrors(err.fieldErrors);
+      if (err instanceof ApiError && err.code === 'VALIDATION_ERROR') {
+        const known = err.fieldErrors.email || err.fieldErrors.password;
+        if (known) setFieldErrors(err.fieldErrors);
+        else setError(err.message || 'Thông tin đăng nhập không hợp lệ');
+      }
       else if (err instanceof ApiError && err.code === 'INVALID_CREDENTIALS') setError('Email hoặc mật khẩu không đúng');
       else if (err instanceof ApiError && err.status === 429) setError(describeRateLimit(err));
       else setError(describeError(err));
@@ -57,7 +65,7 @@ export function LoginPage() {
             </div>
             <div>
               <div className="showcase-title">VieGym</div>
-              <div className="showcase-badge">ADMINISTRATION</div>
+              <div className="showcase-badge">QUẢN TRỊ HỆ THỐNG</div>
             </div>
           </div>
 
@@ -109,7 +117,20 @@ export function LoginPage() {
             <p className="muted">Chỉ dành cho tài khoản có vai trò quản trị (ADMIN).</p>
           </div>
 
+          {user && <Alert kind="error">Tài khoản không có quyền quản trị.</Alert>}
+          {bootError && (
+            <Alert kind="error">
+              Không kết nối được máy chủ nên chưa kiểm tra được phiên đăng nhập ({bootError}).{' '}
+              <button type="button" onClick={retryBootstrap}>
+                Thử lại
+              </button>
+            </Alert>
+          )}
           <Alert kind="error">{error}</Alert>
+          {!error && sessionExpired && (
+            <Alert kind="info">Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.</Alert>
+          )}
+          {!error && typeof logoutWarning === 'string' && <Alert kind="info">{logoutWarning}</Alert>}
 
           <Field label="Email quản trị" error={fieldErrors.email}>
             <input

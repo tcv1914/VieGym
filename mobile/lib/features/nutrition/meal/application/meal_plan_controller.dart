@@ -127,6 +127,13 @@ class MealPlanController extends Notifier<MealPlanState> {
   ) async {
     final before = state.plan;
     final day = state.date;
+    // Trạng thái từng món trước khi đổi, để hoàn tác đúng khi lỗi.
+    final previous = <String, bool>{
+      if (before != null)
+        for (final list in before.meals.values)
+          for (final e in list)
+            if (test(e)) e.id: e.eaten,
+    };
     if (before != null) {
       state = MealPlanState(
         date: day,
@@ -144,7 +151,7 @@ class MealPlanController extends Notifier<MealPlanState> {
       if (current != null && current.date == day) {
         state = MealPlanState(
           date: day,
-          plan: current.withEaten(test, !eaten),
+          plan: current.withEatenStates(previous),
           loading: false,
         );
       }

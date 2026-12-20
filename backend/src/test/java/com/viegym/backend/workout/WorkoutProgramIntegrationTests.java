@@ -257,7 +257,8 @@ class WorkoutProgramIntegrationTests extends WorkoutTestSupport {
         getJson(token, PROGRAMS + "/" + id(created)).andExpect(status().isOk())
             .andExpect(jsonPath("$.data.status").value("ARCHIVED"));
         getJson(token, PROGRAMS).andExpect(jsonPath("$.data.totalElements").value(0));
-        getJson(token, PROGRAMS + "?status=ARCHIVED").andExpect(jsonPath("$.data.totalElements").value(1));
+        // Giáo án đã xóa (deletedAt) không hiện cả khi lọc theo trạng thái; chỉ còn xem được theo id cho lịch sử.
+        getJson(token, PROGRAMS + "?status=ARCHIVED").andExpect(jsonPath("$.data.totalElements").value(0));
         getJson(token, SCHEDULES + "/" + scheduleId).andExpect(jsonPath("$.data.status").value("CANCELLED"));
         call(delete(PROGRAMS + "/" + id(created)), token, null).andExpect(status().isNotFound());
         call(delete(PROGRAMS + "/" + FULL_BODY_TEMPLATE), token, null).andExpect(status().isNotFound());

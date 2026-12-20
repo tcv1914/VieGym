@@ -138,12 +138,16 @@ class _ExercisePickerPageState extends ConsumerState<ExercisePickerPage> {
                 ),
                 leading: ExerciseThumbnail(url: e.thumbnailUrl, size: 52),
                 title: Text(
-                  e.name,
+                  (e.nameVi == null || e.nameVi!.trim().isEmpty)
+                      ? e.name
+                      : e.nameVi!,
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 subtitle: widget.alreadyInDay.contains(e.id)
                     ? const Text('Đã có trong buổi này')
-                    : (e.nameVi == null ? null : Text(e.nameVi!)),
+                    : ((e.nameVi == null || e.nameVi!.trim().isEmpty)
+                          ? null
+                          : Text(e.name)),
                 trailing: widget.alreadyInDay.contains(e.id)
                     ? const Icon(
                         Icons.check_circle_rounded,

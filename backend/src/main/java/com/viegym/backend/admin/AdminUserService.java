@@ -103,6 +103,12 @@ public class AdminUserService {
         if (user.getStatus() == request.status()) {
             return toItem(user);
         }
+        // Chỉ mở khóa tài khoản đang LOCKED. PENDING → ACTIVE không đổi được gì (phải xác minh email), nên
+        // từ chối thay vì trả 200 và ghi audit UNLOCK sai sự thật.
+        if (!lock && user.getStatus() != UserStatus.LOCKED) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "ACCOUNT_NOT_LOCKED",
+                "Tài khoản chưa xác minh email, không có gì để mở khóa");
+        }
         Instant now = clock.instant();
         user.setLocked(lock);
         if (lock) {

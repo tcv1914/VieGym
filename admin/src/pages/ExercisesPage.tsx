@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api, describeError } from '../api/client';
 import {
@@ -9,8 +9,9 @@ import {
   type EquipmentOption,
   type ExerciseCatalog,
   type MuscleGroupOption,
+  movementPatternLabel,
 } from '../api/types';
-import { Alert, Modal, Pagination, StatusBadge } from '../components/common';
+import { Alert, ListError, Modal, Pagination, StatusBadge } from '../components/common';
 import { IconDumbbell, IconEdit, IconPlus, IconSearch } from '../components/icons';
 import { useListParams } from '../components/useListParams';
 import { useDebounced, usePagedList } from '../components/usePagedList';
@@ -44,15 +45,26 @@ export function ExercisesPage() {
     return q;
   }, [debouncedKeyword, muscleGroupId, equipmentId, difficulty, visibility]);
 
-  const { data, loading, error, reload } = usePagedList<AdminExerciseItem>('/api/v1/admin/exercises', query, page);
+  const { data, loading, error, reload } = usePagedList<AdminExerciseItem>(
+    '/api/v1/admin/exercises',
+    query,
+    page,
+    20,
+    keyword !== debouncedKeyword,
+  );
 
-  useEffect(() => {
+  const loadFilters = useCallback(() => {
+    setFiltersError(null);
     // Nhóm cơ và dụng cụ lấy từ API công khai (admin chưa có endpoint options riêng cho bài tập).
     Promise.all([
       api.get<MuscleGroupOption[]>('/api/v1/muscle-groups'),
       api.get<EquipmentOption[]>('/api/v1/equipment'),
     ]).then(([muscleGroups, equipment]) => setFilters({ muscleGroups, equipment }), (e) => setFiltersError(describeError(e)));
   }, []);
+
+  useEffect(() => {
+    loadFilters();
+  }, [loadFilters]);
 
   useEffect(() => {
     if (filters && searchParams.get('new') === '1') {
@@ -104,7 +116,14 @@ export function ExercisesPage() {
       </div>
 
       <Alert kind="success">{notice}</Alert>
-      <Alert kind="error">{filtersError}</Alert>
+      {filtersError && (
+        <Alert kind="error">
+          Không tải được danh mục nhóm cơ và thiết bị: {filtersError}{' '}
+          <button type="button" onClick={loadFilters}>
+            Tải lại
+          </button>
+        </Alert>
+      )}
 
       <div className="toolbar-card">
         <div className="filters">
@@ -120,6 +139,9 @@ export function ExercisesPage() {
           </div>
           <select value={muscleGroupId} onChange={(e) => update({ muscleGroupId: e.target.value })} aria-label="Nhóm cơ">
             <option value="">Mọi nhóm cơ</option>
+            {muscleGroupId && !filters?.muscleGroups.some((o) => o.id === muscleGroupId) && (
+              <option value={muscleGroupId}>{filters ? 'Nhóm cơ không còn tồn tại' : 'Đang tải…'}</option>
+            )}
             {filters?.muscleGroups.map((o) => (
               <option key={o.id} value={o.id}>
                 {o.name}
@@ -128,6 +150,9 @@ export function ExercisesPage() {
           </select>
           <select value={equipmentId} onChange={(e) => update({ equipmentId: e.target.value })} aria-label="Thiết bị">
             <option value="">Mọi thiết bị</option>
+            {equipmentId && !filters?.equipment.some((o) => o.id === equipmentId) && (
+              <option value={equipmentId}>{filters ? 'Thiết bị không còn tồn tại' : 'Đang tải…'}</option>
+            )}
             {filters?.equipment.map((o) => (
               <option key={o.id} value={o.id}>
                 {o.name}
@@ -155,9 +180,9 @@ export function ExercisesPage() {
         </div>
       </div>
 
-      <Alert kind="error">{error}</Alert>
+      <ListError error={error} onRetry={() => void reload()} />
 
-      <div className={`table-wrap${loading ? ' is-loading' : ''}`}>
+      <div className={`table-wrap${loading ? ' is-loading' : ''}${error ? ' is-hidden' : ''}`}>
         <table>
           <thead>
             <tr>
@@ -180,7 +205,9 @@ export function ExercisesPage() {
                   <span className="tag tag-muscle">{x.primaryMuscleGroups.map((m) => m.name).join(', ') || '—'}</span>
                 </td>
                 <td>
-                  <span className="tag tag-neutral">{x.movementPattern ?? '—'}</span>
+                  <span className="tag tag-neutral" title={x.movementPattern ?? undefined}>
+                    {x.movementPattern ? movementPatternLabel(x.movementPattern) : '—'}
+                  </span>
                 </td>
                 <td>
                   <span className={`tag ${difficultyClass(x.difficulty)}`}>{DIFFICULTY_LABELS[x.difficulty] ?? x.difficulty}</span>

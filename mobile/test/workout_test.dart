@@ -417,6 +417,18 @@ void main() {
       e.weight = '0';
       expect(draft.validate(), isEmpty);
       expect(draft.toJson()['days'][0]['exercises'][0]['targetWeightKg'], 0.0);
+
+      // Bài theo thời lượng: bỏ qua và không gửi mức tạ (kể cả khi ô còn chữ sai).
+      e.byDuration = true;
+      e.duration = '60';
+      e.weight = 'abc';
+      expect(draft.validate(), isEmpty);
+      expect(
+        (draft.toJson()['days'][0]['exercises'][0] as Map).containsKey(
+          'targetWeightKg',
+        ),
+        isFalse,
+      );
     });
 
     test('Dòng kế hoạch có tạ khi giáo án đặt mức tạ', () {

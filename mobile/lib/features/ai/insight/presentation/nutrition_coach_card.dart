@@ -16,15 +16,20 @@ class NutritionCoachCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = nutritionInsightProvider(plan.date);
-    // Thêm/sửa/xóa món làm nhắc nhở cũ đi: tải lại (đánh giá AI vẫn lấy từ cache của ngày).
-    ref.listen(mealPlanProvider.select((s) => s.plan?.entryCount), (
-      prev,
-      next,
-    ) {
-      if (prev != null && next != null && prev != next) {
-        ref.invalidate(provider);
-      }
-    });
+    // Thêm/sửa/xóa món (kể cả sửa khẩu phần, số món không đổi) làm nhắc nhở cũ đi: tải lại
+    // (đánh giá AI vẫn lấy từ cache của ngày).
+    ref.listen(
+      mealPlanProvider.select(
+        (s) => s.plan == null
+            ? null
+            : (s.plan!.entryCount, s.plan!.consumed.kcal.round()),
+      ),
+      (prev, next) {
+        if (prev != null && next != null && prev != next) {
+          ref.invalidate(provider);
+        }
+      },
+    );
     return CoachCard(
       insight: ref.watch(provider),
       onRetry: () => ref.invalidate(provider),

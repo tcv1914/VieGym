@@ -98,8 +98,13 @@ public class DashboardService {
     private Nutrition nutrition(UUID userId, LocalDate date) {
         MealPlanResponse plan = mealPlanService.getPlan(userId, date);
         boolean hasMealPlan = plan.entryCount() > 0;
-        return new Nutrition(macros(plan.target()), hasMealPlan ? macros(plan.consumed()) : null,
-            hasMealPlan ? macros(plan.remaining()) : null, hasMealPlan);
+        // "Đã ăn" chỉ cộng các món đã tích ăn; "Tổng" theo thực đơn nằm ở trang Thực đơn.
+        MacroTotals eaten = plan.eaten();
+        MacroTotals target = plan.target();
+        Macros remaining = !hasMealPlan || target == null ? null : new Macros(
+            target.caloriesKcal().subtract(eaten.caloriesKcal()), target.proteinG().subtract(eaten.proteinG()),
+            target.carbsG().subtract(eaten.carbsG()), target.fatG().subtract(eaten.fatG()));
+        return new Nutrition(macros(target), hasMealPlan ? macros(eaten) : null, remaining, hasMealPlan);
     }
 
     private Workout workout(UUID userId, LocalDate date, LocalDate today) {

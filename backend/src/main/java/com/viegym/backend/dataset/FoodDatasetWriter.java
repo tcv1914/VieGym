@@ -49,7 +49,6 @@ final class FoodDatasetWriter {
         Integer maxSort = jdbc.queryForObject("select coalesce(max(sort_order), 0) from food_categories", Integer.class);
         int nextSort = maxSort == null ? 1 : maxSort + 1;
         int categoriesInserted = 0;
-        int categoriesRenamed = 0;
 
         Map<String, String> registry = new HashMap<>();
         Set<UUID> registered = new HashSet<>();
@@ -97,7 +96,7 @@ final class FoodDatasetWriter {
                 UUID existing = byCode.get(externalId);
                 UUID legacyId = null;
                 if (existing != null) {
-                    if (!firstImport || registered.contains(existing)) {
+                    if (registered.contains(existing)) {
                         throw new Fields.Rejected("code " + externalId + " đã tồn tại và không nhận lại được");
                     }
                     legacyId = existing;
@@ -115,12 +114,8 @@ final class FoodDatasetWriter {
                     category = new Category(categoryId, categoryName);
                     categories.put(categoryCode, category);
                     categoriesInserted++;
-                } else if (!category.name().equals(categoryName)) {
-                    jdbc.update("update food_categories set name = ? where id = ?", categoryName, category.id());
-                    category = new Category(category.id(), categoryName);
-                    categories.put(categoryCode, category);
-                    categoriesRenamed++;
                 }
+                // Nhóm món đã có: insert-only, giữ nguyên tên hiện tại (docs/49 §11).
                 values.set(CONTENT.indexOf("category_id"), category.id());
 
                 UUID id;
@@ -146,7 +141,6 @@ final class FoodDatasetWriter {
             }
         }
         report.note("categoriesInserted", categoriesInserted);
-        report.note("categoriesRenamed", categoriesRenamed);
         if (!changedSinceImport.isEmpty()) {
             report.noteList("changedSinceImport", changedSinceImport);
         }

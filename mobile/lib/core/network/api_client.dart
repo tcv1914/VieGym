@@ -50,7 +50,7 @@ class ApiException implements Exception {
       );
     }
     return ApiException(
-      'Backend trả mã $statusCode',
+      'Máy chủ đang gặp sự cố (mã $statusCode), vui lòng thử lại sau.',
       statusCode: statusCode,
       correlationId: correlationId,
       retryAfterSeconds: retryAfterSeconds,
@@ -143,8 +143,19 @@ class ApiClient {
       throw const NetworkException();
     }
 
-    final text = utf8.decode(response.bodyBytes);
-    final Object? json = text.isEmpty ? null : jsonDecode(text);
+    final Object? json;
+    try {
+      final text = utf8.decode(response.bodyBytes);
+      json = text.isEmpty ? null : jsonDecode(text);
+    } on FormatException {
+      // Trang lỗi HTML của nginx/proxy (502/503...) hoặc body hỏng.
+      throw ApiException(
+        'Máy chủ đang bận, vui lòng thử lại sau',
+        statusCode: response.statusCode,
+        correlationId: response.headers['x-correlation-id'],
+        retryAfterSeconds: int.tryParse(response.headers['retry-after'] ?? ''),
+      );
+    }
     if (response.statusCode >= 200 && response.statusCode < 300) {
       // Envelope {success, message, data}: trả riêng `data`; 204/body rỗng → null.
       if (json is Map<String, dynamic> && json['success'] is bool) {

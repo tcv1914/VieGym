@@ -122,8 +122,16 @@ class SessionDraft {
       if (en == null) continue;
       for (var j = 0; j < en.sets.length; j++) {
         final s = en.sets[j];
-        if (!s.done) continue;
         final path = 'exercises[$i].sets[$j]';
+        if (!s.done) {
+          // Hiệp chưa tick vẫn được gửi (completed=false): ô đã nhập thì phải là số hợp lệ, không gửi 0 ngầm.
+          final raw = ex.isDuration ? s.duration.trim() : s.reps.trim();
+          if (raw.isNotEmpty && int.tryParse(raw) == null) {
+            errors['$path.${ex.isDuration ? 'durationSeconds' : 'reps'}'] =
+                'Nhập số hợp lệ';
+          }
+          continue;
+        }
         if (ex.isDuration) {
           final d = int.tryParse(s.duration.trim());
           if (d == null || d < 1) errors['$path.durationSeconds'] = 'Nhập thời lượng';
@@ -215,7 +223,7 @@ class SessionDraft {
         final n = sets.length + 1;
         sets.add({
           'setNumber': n,
-          'reps': ex.isDuration ? null : (int.tryParse(s.reps.trim()) ?? 0),
+          'reps': ex.isDuration ? null : int.tryParse(s.reps.trim()),
           'weightKg': parseViDecimal(s.weight, maxDecimals: 2),
           'durationSeconds': ex.isDuration ? int.tryParse(s.duration.trim()) : null,
           'completed': s.done,

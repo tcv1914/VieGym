@@ -125,7 +125,7 @@ class UserDayBoundaryIntegrationTests {
     }
 
     @Test
-    void quietHoursSuppressRemindersUntilPreferencesChange() throws Exception {
+    void quietHoursDeferRemindersUntilQuietEnds() throws Exception {
         LocalDate day = LocalDate.now(VN).plusDays(1);
         clock.set(day.atTime(9, 0).atZone(VN).toInstant());
         String owner = "Bearer " + newUser();
@@ -137,7 +137,9 @@ class UserDayBoundaryIntegrationTests {
             """;
         mvc.perform(put(path + "/preferences").header(HttpHeaders.AUTHORIZATION, owner)
             .contentType(MediaType.APPLICATION_JSON).content(prefs.formatted("11:00"))).andExpect(status().isOk());
-        mvc.perform(get(path).header(HttpHeaders.AUTHORIZATION, owner)).andExpect(jsonPath("$.data.items").isEmpty());
+        // Rơi vào giờ yên lặng thì dời tới hết giờ yên lặng (11:00), không bỏ.
+        mvc.perform(get(path).header(HttpHeaders.AUTHORIZATION, owner))
+            .andExpect(jsonPath("$.data.items[0].scheduledAt").value(day.atTime(11, 0).atZone(VN).toInstant().toString()));
         mvc.perform(put(path + "/preferences").header(HttpHeaders.AUTHORIZATION, owner)
             .contentType(MediaType.APPLICATION_JSON).content(prefs.formatted("10:00"))).andExpect(status().isOk());
         mvc.perform(get(path).header(HttpHeaders.AUTHORIZATION, owner))
@@ -145,8 +147,43 @@ class UserDayBoundaryIntegrationTests {
         mvc.perform(put(path + "/preferences").header(HttpHeaders.AUTHORIZATION, owner)
             .contentType(MediaType.APPLICATION_JSON).content(prefs.formatted("11:00"))).andExpect(status().isOk());
         clock.set(day.atTime(12, 0).atZone(VN).toInstant());
+        // Hết giờ yên lặng: thông báo đã dời được gửi, chỉ một bản (không trùng).
         mvc.perform(get(path).header(HttpHeaders.AUTHORIZATION, owner))
-            .andExpect(jsonPath("$.data.items").isEmpty()).andExpect(jsonPath("$.data.unreadCount").value(0));
+            .andExpect(jsonPath("$.data.items.length()").value(1))
+            .andExpect(jsonPath("$.data.items[0].status").value("SENT"))
+            .andExpect(jsonPath("$.data.unreadCount").value(1));
+    }
+
+    @Test
+    void reminderDeferredPastMidnightIsKeptAndSentNextMorning() throws Exception {
+        // Chủ nhật sau hôm nay: "Tổng kết tuần" 20:00 rơi vào giờ yên lặng 19:00–07:00 → dời sang 07:00 thứ Hai.
+        LocalDate sunday = LocalDate.now(VN).plusDays(1).with(java.time.temporal.TemporalAdjusters.nextOrSame(java.time.DayOfWeek.SUNDAY));
+        LocalDate monday = sunday.plusDays(1);
+        clock.set(sunday.atTime(19, 30).atZone(VN).toInstant());
+        String owner = "Bearer " + newUser();
+        String path = "/api/v1/notifications";
+        mvc.perform(put(path + "/preferences").header(HttpHeaders.AUTHORIZATION, owner)
+            .contentType(MediaType.APPLICATION_JSON).content("""
+                {"workoutEnabled":false,"mealEnabled":false,"weightEnabled":false,
+                 "recommendationEnabled":false,"weeklyReviewEnabled":true,
+                 "quietHoursStart":"19:00","quietHoursEnd":"07:00","timezone":"Asia/Ho_Chi_Minh"}
+                """)).andExpect(status().isOk());
+        String monday7 = monday.atTime(7, 0).atZone(VN).toInstant().toString();
+        mvc.perform(get(path).header(HttpHeaders.AUTHORIZATION, owner))
+            .andExpect(jsonPath("$.data.items.length()").value(1))
+            .andExpect(jsonPath("$.data.items[0].status").value("SCHEDULED"))
+            .andExpect(jsonPath("$.data.items[0].scheduledAt").value(monday7));
+        // Qua nửa đêm: lần làm mới đầu tiên của thứ Hai không được hủy thông báo của Chủ nhật đã dời sang.
+        clock.set(monday.atTime(6, 0).atZone(VN).toInstant());
+        mvc.perform(get(path).header(HttpHeaders.AUTHORIZATION, owner))
+            .andExpect(jsonPath("$.data.items.length()").value(1))
+            .andExpect(jsonPath("$.data.items[0].status").value("SCHEDULED"));
+        clock.set(monday.atTime(8, 0).atZone(VN).toInstant());
+        mvc.perform(get(path).header(HttpHeaders.AUTHORIZATION, owner))
+            .andExpect(jsonPath("$.data.items.length()").value(1))
+            .andExpect(jsonPath("$.data.items[0].scheduledAt").value(monday7))
+            .andExpect(jsonPath("$.data.items[0].status").value("SENT"))
+            .andExpect(jsonPath("$.data.unreadCount").value(1));
     }
 
     private String newUser() throws Exception {

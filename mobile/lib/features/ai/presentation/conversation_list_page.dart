@@ -44,7 +44,8 @@ class ConversationListPage extends ConsumerWidget {
         children: [
           const _ConsentBanner(),
           Expanded(
-            child: switch (async) {
+            // Đang tải lại mà còn danh sách cũ thì giữ nguyên, chỉ quay spinner khi chưa có dữ liệu.
+            child: switch (async.hasValue ? AsyncData(async.requireValue) : async) {
         AsyncData(:final value) when value.isEmpty => GymStateView(
           icon: Icons.auto_awesome_rounded,
           message:

@@ -6,10 +6,15 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Bộ đếm/cooldown bền vững trên bảng {@code security_rate_limit_events} (database.md §4.4): đúng cả khi
@@ -27,12 +32,74 @@ public class SecurityRateLimiter {
 
     private static final Duration RETENTION = Duration.ofHours(24);
 
+    /** Kết quả {@link #reserveFailure}: được phép thì {@code eventId} là dòng "thất bại" đã giữ chỗ. */
+    public record Reservation(UUID eventId, long retryAfter) {
+        public boolean allowed() {
+            return eventId != null;
+        }
+    }
+
     private final JdbcTemplate jdbc;
     private final Clock clock;
+    private final TransactionTemplate requiresNew;
 
-    public SecurityRateLimiter(JdbcTemplate jdbc, Clock clock) {
+    public SecurityRateLimiter(JdbcTemplate jdbc, Clock clock, PlatformTransactionManager transactionManager) {
         this.jdbc = jdbc;
         this.clock = clock;
+        this.requiresNew = new TransactionTemplate(transactionManager);
+        this.requiresNew.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+    }
+
+    /**
+     * Khóa giao dịch ({@code pg_advisory_xact_lock}) theo chủ thể rồi theo IP — luôn cùng thứ tự nên không
+     * deadlock giữa các request. Khóa giữ tới khi commit/rollback, nên "kiểm giới hạn rồi ghi" trong cùng giao
+     * dịch là nguyên tử với các request song song. Bắt buộc gọi trong giao dịch.
+     */
+    public void lock(Scope scope, String subjectKeyHash, String ip) {
+        if (!TransactionSynchronizationManager.isActualTransactionActive()) {
+            throw new IllegalStateException("SecurityRateLimiter.lock cần giao dịch đang mở");
+        }
+        if (subjectKeyHash != null) {
+            jdbc.queryForObject("select pg_advisory_xact_lock(hashtext(?), hashtext(?))::text", String.class,
+                "rl:" + scope.name() + ":subject", subjectKeyHash);
+        }
+        String normalized = normalizeIp(ip);
+        if (normalized != null) {
+            jdbc.queryForObject("select pg_advisory_xact_lock(hashtext(?), hashtext(?))::text", String.class,
+                "rl:" + scope.name() + ":ip", normalized);
+        }
+    }
+
+    /**
+     * Giữ chỗ một lần thử TRƯỚC khi so mật khẩu: trong giao dịch riêng (commit ngay), khóa chủ thể + IP, kiểm
+     * số lần sai rồi ghi sẵn một dòng thất bại. N request song song chỉ có tối đa {@code max} request được so
+     * mật khẩu. Đúng mật khẩu → {@link #markSucceeded}; không muốn tính lần này → {@link #release}.
+     */
+    public Reservation reserveFailure(Scope scope, String subjectKeyHash, String ip, int maxPerSubject,
+                                      int maxPerIp, Duration window) {
+        return requiresNew.execute(status -> {
+            lock(scope, subjectKeyHash, ip);
+            long wait = Math.max(retryAfterForSubject(scope, subjectKeyHash, maxPerSubject, window, true),
+                retryAfterForIp(scope, ip, maxPerIp, window, true));
+            if (wait > 0) {
+                return new Reservation(null, wait);
+            }
+            UUID id = jdbc.queryForObject("""
+                insert into security_rate_limit_events (scope, subject_key_hash, ip_address, succeeded, created_at)
+                values (?, ?, ?::inet, false, ?) returning id
+                """, UUID.class, scope.name(), subjectKeyHash, normalizeIp(ip), Timestamp.from(clock.instant()));
+            return new Reservation(id, 0);
+        });
+    }
+
+    /** Lần thử đã giữ chỗ là đúng: đổi thành dòng thành công (xóa bộ đếm sai của chủ thể, BR-A09). */
+    public void markSucceeded(Reservation reservation) {
+        jdbc.update("update security_rate_limit_events set succeeded = true where id = ?", reservation.eventId());
+    }
+
+    /** Bỏ lần thử đã giữ chỗ (không tính sai cũng không tính đúng). */
+    public void release(Reservation reservation) {
+        jdbc.update("delete from security_rate_limit_events where id = ?", reservation.eventId());
     }
 
     public static String emailKey(String email) {

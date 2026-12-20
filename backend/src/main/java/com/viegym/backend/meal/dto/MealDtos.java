@@ -95,10 +95,11 @@ public final class MealDtos {
     /**
      * Thực đơn ngày theo contract docs/54 §3 (GET và sau mỗi thay đổi). {@code id} null khi chưa có thực đơn.
      * {@code target}/{@code remaining} null khi user chưa có mục tiêu; {@code remaining} âm = vượt.
-     * {@code consumed} tính mọi mục (đã ăn hay chưa).
+     * {@code consumed} tính mọi mục (đã ăn hay chưa) — "Tổng" theo thực đơn; {@code remaining} và
+     * {@code warnings} tính theo nó. {@code eaten} chỉ cộng các mục đã tích ăn ({@code eatenAt != null}).
      */
     public record MealPlanResponse(UUID id, LocalDate planDate, String targetSource, MacroTotals target,
-                                   MacroTotals consumed, MacroTotals remaining, List<MealWarning> warnings,
+                                   MacroTotals consumed, MacroTotals eaten, MacroTotals remaining, List<MealWarning> warnings,
                                    int entryCount, List<MealSection> meals) {
     }
 

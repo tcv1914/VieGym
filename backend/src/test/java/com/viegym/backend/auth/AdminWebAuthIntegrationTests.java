@@ -183,7 +183,9 @@ class AdminWebAuthIntegrationTests {
                 .contentType(MediaType.APPLICATION_JSON).content(json(food("CSRF mới"))))
             .andExpect(status().isCreated());
 
-        // Dùng lại refresh cũ → 401, xóa cookie, thu hồi cả phiên.
+        // Dùng lại refresh cũ (quá 10 giây ân hạn) → 401, xóa cookie, thu hồi cả phiên.
+        jdbc.update("update refresh_tokens set consumed_at = consumed_at - interval '1 minute' "
+            + "where consumed_at is not null");
         MockHttpServletResponse reuse = perform(post(REFRESH).cookie(first.refreshCookie()))
             .andExpect(status().isUnauthorized())
             .andExpect(jsonPath("$.code").value("INVALID_REFRESH_TOKEN"))

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
-import type { Page } from '../api/types';
+import type { Page, UserStatus } from '../api/types';
 import { IconAlertCircle, IconCheckCircle } from './icons';
 
 /** Các trang cần hiện: đầu, cuối, quanh trang hiện tại; null = dấu "…". */
@@ -20,8 +20,14 @@ export function pageWindow(current: number, total: number, radius = 1): (number 
   return out;
 }
 
-export function Pagination<T>({ page, onPage }: { page: Page<T> | null; onPage: (p: number) => void }) {
-  if (!page) return null;
+export function Pagination<T>({ page, onPage }: { page: Page<T> | null; onPage: (p: number, replace?: boolean) => void }) {
+  // Trang trên URL vượt quá tổng số trang (vd. sau khi lọc hoặc xóa bớt dữ liệu): tự về trang cuối.
+  const outOfRange = !!page && page.totalPages > 0 && page.page >= page.totalPages;
+  const lastPage = page ? page.totalPages - 1 : 0;
+  useEffect(() => {
+    if (outOfRange) onPage(lastPage, true);
+  }, [outOfRange, lastPage, onPage]);
+  if (!page || outOfRange) return null;
   const from = page.totalElements === 0 ? 0 : page.page * page.size + 1;
   const to = Math.min((page.page + 1) * page.size, page.totalElements);
   return (
@@ -92,6 +98,36 @@ export function Alert({ kind, children }: { kind: 'error' | 'success' | 'info'; 
   );
 }
 
+/** Lỗi tải danh sách kèm nút "Thử lại". */
+export function ListError({ error, onRetry }: { error: string | null; onRetry: () => void }) {
+  if (!error) return null;
+  return (
+    <Alert kind="error">
+      {error}{' '}
+      <button type="button" onClick={onRetry}>
+        Thử lại
+      </button>
+    </Alert>
+  );
+}
+
+export const USER_STATUS_LABELS: Record<UserStatus, string> = {
+  PENDING: 'Chờ xác minh',
+  ACTIVE: 'Hoạt động',
+  LOCKED: 'Đã khóa',
+};
+
+/** Huy hiệu trạng thái tài khoản dùng chung cho danh sách tài khoản và tổng quan. */
+export function UserStatusBadge({ status }: { status: UserStatus }) {
+  const cls = status === 'ACTIVE' ? 'badge-on' : status === 'LOCKED' ? 'badge-danger' : 'badge-off';
+  return (
+    <span className={`badge ${cls}`}>
+      <span className="badge-dot" />
+      {USER_STATUS_LABELS[status] ?? status}
+    </span>
+  );
+}
+
 export function StatusBadge({
   active,
   on = 'Hiển thị',
@@ -136,6 +172,9 @@ export function Field({
 
 interface ModalGuard {
   dirtyRef: MutableRefObject<boolean>;
+  busyRef: MutableRefObject<boolean>;
+  /** +1 khi một form con bắt đầu bận, -1 khi xong (nhiều form con có thể bận cùng lúc). */
+  setBusy: (delta: 1 | -1) => void;
   requestClose: () => void;
 }
 
@@ -162,10 +201,23 @@ export function useModalDirty(dirty: boolean): void {
   }, [dirty]);
 }
 
+/** Form trong Modal báo "đang lưu": Modal không cho đóng bằng ×, Esc hay bấm nền cho tới khi xong. */
+export function useModalBusy(busy: boolean): void {
+  const guard = useContext(ModalGuardContext);
+  useEffect(() => {
+    if (!guard || !busy) return;
+    guard.setBusy(1);
+    return () => guard.setBusy(-1);
+  }, [guard, busy]);
+}
+
 /** Hàm đóng có kiểm tra thay đổi chưa lưu; null nếu không nằm trong Modal (form tự gọi onCancel). */
 export function useModalClose(): (() => void) | null {
   return useContext(ModalGuardContext)?.requestClose ?? null;
 }
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /** Hộp thoại tự vẽ (không dùng window.confirm/prompt). */
 export function Modal({
@@ -174,17 +226,23 @@ export function Modal({
   size = 'lg',
   children,
   onClose,
+  busy = false,
 }: {
   title: string;
   subtitle?: string;
   size?: 'md' | 'lg';
   children: ReactNode;
   onClose: () => void;
+  /** Đang lưu: chặn đóng bằng ×, Esc, bấm nền. (Form con cũng có thể báo qua useModalBusy.) */
+  busy?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const dirtyRef = useRef(false);
+  const busyRef = useRef(false);
+  const busyCount = useRef(0);
   const confirmingRef = useRef(false);
   const [confirming, setConfirmingState] = useState(false);
+  const [childBusy, setChildBusy] = useState(false);
   const setConfirming = (v: boolean) => {
     confirmingRef.current = v;
     setConfirmingState(v);
@@ -192,29 +250,70 @@ export function Modal({
   // onClose của trang thường là arrow mới mỗi lần render: giữ qua ref để requestClose ổn định.
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  const propBusyRef = useRef(busy);
+  propBusyRef.current = busy;
   const requestClose = useCallback(() => {
+    if (busyRef.current || propBusyRef.current) return;
     if (dirtyRef.current) {
       confirmingRef.current = true;
       setConfirmingState(true);
     } else onCloseRef.current();
   }, []);
-  // Chỉ đặt focus khi mở; trang cha render lại không giật focus khỏi ô đang gõ.
+  // Chỉ đặt focus khi mở; trang cha render lại không giật focus khỏi ô đang gõ. Đóng thì trả focus cho nút đã mở modal.
   useEffect(() => {
-    ref.current?.querySelector<HTMLElement>('input, textarea, select, button')?.focus();
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const root = ref.current;
+    const first =
+      root?.querySelector<HTMLElement>('.modal-body input:not([disabled]):not([type="hidden"]):not([type="file"]), .modal-body textarea:not([disabled]), .modal-body select:not([disabled])') ??
+      root?.querySelector<HTMLElement>('.modal-body button:not([disabled]), button:not([disabled])');
+    first?.focus();
+    return () => {
+      if (opener && document.contains(opener)) opener.focus();
+    };
   }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      if (confirmingRef.current) {
-        confirmingRef.current = false;
-        setConfirmingState(false);
-      } else requestClose();
+      if (e.key === 'Escape') {
+        if (confirmingRef.current) {
+          confirmingRef.current = false;
+          setConfirmingState(false);
+        } else requestClose();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const root = ref.current;
+      if (!root) return;
+      const items = [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.getClientRects().length > 0 || el === document.activeElement);
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (!root.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      } else if (e.shiftKey && active === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [requestClose]);
-  const guard = useRef<ModalGuard>({ dirtyRef, requestClose });
+  const guard = useRef<ModalGuard>({
+    dirtyRef,
+    busyRef,
+    setBusy: (delta) => {
+      busyCount.current += delta;
+      busyRef.current = busyCount.current > 0;
+      setChildBusy(busyRef.current);
+    },
+    requestClose,
+  });
   guard.current.requestClose = requestClose;
+  const isBusy = busy || childBusy;
   return (
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && requestClose()}>
       <div className={`modal modal-${size}`} role="dialog" aria-modal="true" aria-label={title} ref={ref}>
@@ -223,7 +322,7 @@ export function Modal({
             <h2>{title}</h2>
             {subtitle && <p className="modal-subtitle">{subtitle}</p>}
           </div>
-          <button type="button" className="icon-button" aria-label="Đóng" onClick={requestClose}>
+          <button type="button" className="icon-button" aria-label="Đóng" disabled={isBusy} onClick={requestClose}>
             ×
           </button>
         </div>
@@ -234,7 +333,7 @@ export function Modal({
               <button type="button" autoFocus onClick={() => setConfirming(false)}>
                 Tiếp tục sửa
               </button>
-              <button type="button" className="danger" onClick={onClose}>
+              <button type="button" className="danger" onClick={() => onCloseRef.current()}>
                 Bỏ thay đổi
               </button>
             </div>
@@ -246,6 +345,17 @@ export function Modal({
       </div>
     </div>
   );
+}
+
+/** Bỏ lỗi của các trường (và phần tử con dạng "key[0]") khi người dùng sửa chúng. */
+export function withoutFieldErrors(fe: Record<string, string>, ...keys: string[]): Record<string, string> {
+  const hit = Object.keys(fe).some((k) => keys.some((key) => k === key || k.startsWith(`${key}[`) || k.startsWith(`${key}.`)));
+  if (!hit) return fe;
+  const next: Record<string, string> = {};
+  for (const [k, v] of Object.entries(fe)) {
+    if (!keys.some((key) => k === key || k.startsWith(`${key}[`) || k.startsWith(`${key}.`))) next[k] = v;
+  }
+  return next;
 }
 
 /** Chuỗi rỗng → null; dùng khi gửi các trường không bắt buộc. */

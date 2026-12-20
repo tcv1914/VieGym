@@ -14,8 +14,16 @@ enum MealType {
   final String code;
   final String label;
 
+  /// null khi mã lạ (server thêm loại bữa mới): bỏ qua thay vì làm hỏng cả màn.
+  static MealType? tryFromCode(String? code) {
+    for (final t in values) {
+      if (t.code == code) return t;
+    }
+    return null;
+  }
+
   static MealType fromCode(String code) =>
-      values.firstWhere((t) => t.code == code);
+      tryFromCode(code) ?? MealType.snack;
 }
 
 double _num(Object? v) => (v as num).toDouble();
@@ -203,6 +211,7 @@ class MealPlan {
     this.targetSource = 'CURRENT',
     this.target,
     this.consumed = Nutrients.zero,
+    this.eaten = Nutrients.zero,
     this.remaining,
     this.warnings = const [],
   });
@@ -219,7 +228,8 @@ class MealPlan {
       );
     for (final s in sections) {
       final section = s as Map<String, dynamic>;
-      final type = MealType.fromCode(section['mealType'] as String);
+      final type = MealType.tryFromCode(section['mealType'] as String?);
+      if (type == null) continue;
       final order = section['sortOrder'] as int? ?? 1;
       for (final e in (section['entries'] as List? ?? const [])) {
         grouped[type]!.add(
@@ -231,6 +241,7 @@ class MealPlan {
         );
       }
     }
+    final eatenFromEntries = _sumEaten(grouped);
     return MealPlan(
       id: json['id'] as String?,
       date: parseIsoDate(json['planDate'] as String),
@@ -238,6 +249,7 @@ class MealPlan {
       targetSource: json['targetSource'] as String? ?? 'CURRENT',
       target: Nutrients.fromJsonOrNull(json['target']),
       consumed: Nutrients.fromJsonOrNull(json['consumed']) ?? Nutrients.zero,
+      eaten: Nutrients.fromJsonOrNull(json['eaten']) ?? eatenFromEntries,
       remaining: Nutrients.fromJsonOrNull(json['remaining']),
       warnings: [
         for (final w in (json['warnings'] as List? ?? const []))
@@ -246,23 +258,41 @@ class MealPlan {
     );
   }
 
-  /// Bản sao với các món thỏa [test] đổi cờ đã ăn (cập nhật lạc quan). Tổng `consumed` không đổi.
-  MealPlan withEaten(bool Function(MealEntry) test, bool eaten) => MealPlan(
-    id: id,
-    date: date,
-    meals: {
-      for (final t in MealType.values)
-        t: [
-          for (final e in meals[t] ?? const <MealEntry>[])
-            test(e) ? e.withEaten(eaten) : e,
-        ],
-    },
-    targetSource: targetSource,
-    target: target,
-    consumed: consumed,
-    remaining: remaining,
-    warnings: warnings,
+  static Nutrients _sumEaten(Map<MealType, List<MealEntry>> meals) => meals
+      .values
+      .expand((l) => l)
+      .where((e) => e.eaten)
+      .fold(Nutrients.zero, (sum, e) => sum + e.nutrition);
+
+  /// Bản sao với các món thỏa [test] đổi cờ đã ăn (cập nhật lạc quan). `consumed` không đổi,
+  /// `eaten` tính lại từ các món đã tích.
+  MealPlan withEaten(bool Function(MealEntry) test, bool eaten) =>
+      _withEntries((e) => test(e) ? e.withEaten(eaten) : e);
+
+  /// Khôi phục cờ đã ăn từng món theo [states] (id → đã ăn); món không có trong map giữ nguyên.
+  MealPlan withEatenStates(Map<String, bool> states) => _withEntries(
+    (e) => states.containsKey(e.id) && states[e.id] != e.eaten
+        ? e.withEaten(states[e.id]!)
+        : e,
   );
+
+  MealPlan _withEntries(MealEntry Function(MealEntry) map) {
+    final next = {
+      for (final t in MealType.values)
+        t: [for (final e in meals[t] ?? const <MealEntry>[]) map(e)],
+    };
+    return MealPlan(
+      id: id,
+      date: date,
+      meals: next,
+      targetSource: targetSource,
+      target: target,
+      consumed: consumed,
+      eaten: _sumEaten(next),
+      remaining: remaining,
+      warnings: warnings,
+    );
+  }
 
   /// null khi chưa có plan.
   final String? id;
@@ -277,6 +307,9 @@ class MealPlan {
 
   /// Tổng mọi món (D10).
   final Nutrients consumed;
+
+  /// Tổng chỉ các món đã tích ăn.
+  final Nutrients eaten;
 
   /// Âm = vượt mục tiêu.
   final Nutrients? remaining;

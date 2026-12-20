@@ -16,7 +16,7 @@ enum ScheduleStatus {
   static ScheduleStatus parse(String code) =>
       code == 'SCHEDULED'
       ? planned
-      : values.firstWhere((s) => s.code == code);
+      : values.firstWhere((s) => s.code == code, orElse: () => planned);
 }
 
 class ScheduleDayRef {

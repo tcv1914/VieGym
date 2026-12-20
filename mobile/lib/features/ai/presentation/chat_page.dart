@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/network/error_text.dart';
 import '../../../core/ui/gym_ui.dart';
 import '../../workout/workout_widgets.dart';
 import '../application/chat_controller.dart';
@@ -23,18 +24,26 @@ class ChatPage extends ConsumerStatefulWidget {
   ConsumerState<ChatPage> createState() => _ChatPageState();
 }
 
-class _ChatPageState extends ConsumerState<ChatPage> {
+class _ChatPageState extends ConsumerState<ChatPage>
+    with WidgetsBindingObserver {
   final _input = TextEditingController();
   final _scroll = ScrollController();
+  bool _generalBannerHidden = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _input.addListener(() => setState(() {}));
   }
 
+  /// Bàn phím mở/đóng làm khung tin nhắn đổi cao: cuộn lại xuống cuối.
+  @override
+  void didChangeMetrics() => _scrollToEnd();
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _input.dispose();
     _scroll.dispose();
     super.dispose();
@@ -45,9 +54,14 @@ class _ChatPageState extends ConsumerState<ChatPage> {
 
   void _scrollToEnd() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scroll.hasClients) {
-        _scroll.jumpTo(_scroll.position.maxScrollExtent);
-      }
+      if (!mounted || !_scroll.hasClients) return;
+      final end = _scroll.position.maxScrollExtent;
+      if ((end - _scroll.offset).abs() < 1) return;
+      _scroll.animateTo(
+        end,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+      );
     });
   }
 
@@ -56,13 +70,24 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     if (text.trim().isEmpty) return;
     _input.clear();
     _scrollToEnd();
-    await _controller.send(text);
+    try {
+      await _controller.send(text);
+    } catch (e) {
+      if (mounted) showSnack(context, friendlyError(e));
+    }
     _scrollToEnd();
   }
 
   void _edit() {
     final text = _controller.discardPending();
-    if (text != null) _input.text = text;
+    if (text == null) return;
+    // Không ghi đè nội dung đang soạn: nối xuống dòng mới.
+    final current = _input.text;
+    final next = current.trim().isEmpty ? text : '$current\n$text';
+    _input.value = TextEditingValue(
+      text: next,
+      selection: TextSelection.collapsed(offset: next.length),
+    );
   }
 
   @override
@@ -70,6 +95,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     final state = ref.watch(chatProvider(widget.chatKey));
     ref.listen(
       chatProvider(widget.chatKey).select((s) => s.messages.length),
+      (_, _) => _scrollToEnd(),
+    );
+    ref.listen(
+      chatProvider(widget.chatKey).select((s) => (s.pending != null, s.pending?.error)),
       (_, _) => _scrollToEnd(),
     );
     final theme = Theme.of(context);
@@ -157,11 +186,13 @@ class _ChatPageState extends ConsumerState<ChatPage> {
               ],
             ),
           ),
-          if (state.showModeBanner)
+          if (state.showModeBanner &&
+              !(state.mode == modeGeneral && _generalBannerHidden))
             _ModeBanner(
               key: const Key('ai-mode-banner'),
               general: state.mode == modeGeneral,
               onDismiss: _controller.dismissModeBanner,
+              onHide: () => setState(() => _generalBannerHidden = true),
               onEnable: () async {
                 final enabled = await openConsentPage(context);
                 if (enabled == true) _controller.dismissModeBanner();
@@ -203,6 +234,23 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                         minLines: 1,
                         maxLines: 5,
                         maxLength: maxQuestionLength,
+                        // Chỉ hiện bộ đếm khi gần giới hạn, để nút gửi căn đúng mọi cỡ chữ.
+                        buildCounter:
+                            (
+                              context, {
+                              required currentLength,
+                              required isFocused,
+                              required maxLength,
+                            }) => currentLength >= (maxLength ?? 0) * 0.9
+                            ? Text(
+                                '$currentLength/$maxLength',
+                                style: TextStyle(
+                                  color: currentLength > (maxLength ?? 0)
+                                      ? scheme.error
+                                      : scheme.onSurfaceVariant,
+                                ),
+                              )
+                            : null,
                         textInputAction: TextInputAction.newline,
                         decoration: gymInputDecoration(
                           context,
@@ -212,14 +260,14 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                     ),
                     const SizedBox(width: 8),
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 22),
+                      padding: EdgeInsets.zero,
                       child: IconButton.filled(
                         key: const Key('ai-send'),
                         tooltip: 'Gửi',
                         style: IconButton.styleFrom(
                           backgroundColor: GymColors.vibrantGreen,
                           foregroundColor: Colors.white,
-                          minimumSize: const Size(46, 46),
+                          minimumSize: const Size(48, 48),
                         ),
                         onPressed: canSend ? _send : null,
                         icon: state.sending
@@ -532,11 +580,13 @@ class _ModeBanner extends StatelessWidget {
     required this.general,
     required this.onEnable,
     required this.onDismiss,
+    required this.onHide,
   });
 
   final bool general;
   final VoidCallback onEnable;
   final VoidCallback onDismiss;
+  final VoidCallback onHide;
 
   @override
   Widget build(BuildContext context) => MaterialBanner(
@@ -549,13 +599,18 @@ class _ModeBanner extends StatelessWidget {
           : 'Cá nhân hóa AI đã bật: câu trả lời này dùng dữ liệu của bạn.',
     ),
     actions: [
-      if (general)
+      if (general) ...[
+        TextButton(
+          key: const Key('ai-mode-hide'),
+          onPressed: onHide,
+          child: const Text('Ẩn'),
+        ),
         TextButton(
           key: const Key('ai-mode-enable'),
           onPressed: onEnable,
           child: const Text('Bật cá nhân hóa AI'),
-        )
-      else
+        ),
+      ] else
         TextButton(
           key: const Key('ai-mode-dismiss'),
           onPressed: onDismiss,

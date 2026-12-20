@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/format/date_format.dart';
 import '../../../core/format/number_format.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/network/error_text.dart';
 import '../../../core/ui/gym_ui.dart';
 import '../../workout/workout_widgets.dart';
 import '../../dashboard/application/dashboard_providers.dart';
@@ -25,7 +26,7 @@ class HealthProfileEditPage extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => GymStateView(
           icon: Icons.error_outline_rounded,
-          message: e.toString(),
+          message: friendlyError(e, fallback: 'Không tải được hồ sơ sức khỏe.'),
           action: FilledButton(
             onPressed: () => ref.invalidate(healthProfileProvider),
             child: const Text('Thử lại'),
@@ -81,10 +82,10 @@ class _FormState extends ConsumerState<_Form> {
     final targetText = _target.text.trim();
     final target = targetText.isEmpty ? null : parseViDecimal(targetText);
     if (height == null || height < 100 || height > 250) {
-      return setState(() => _error = 'Chiều cao từ 100 đến 250 cm.');
+      return _fail('Chiều cao từ 100 đến 250 cm.');
     }
     if (targetText.isNotEmpty && (target == null || target < 30 || target > 300)) {
-      return setState(() => _error = 'Cân nặng mục tiêu từ 30 đến 300 kg.');
+      return _fail('Cân nặng mục tiêu từ 30 đến 300 kg.');
     }
     setState(() {
       _saving = true;
@@ -118,16 +119,19 @@ class _FormState extends ConsumerState<_Form> {
       );
       Navigator.of(context).pop();
     } on ApiException catch (e) {
-      setState(() {
-        _saving = false;
-        _error = e.fieldErrors.values.firstOrNull ?? e.message;
-      });
-    } on NetworkException catch (e) {
-      setState(() {
-        _saving = false;
-        _error = e.toString();
-      });
+      _fail(e.fieldErrors.values.firstOrNull ?? friendlyError(e));
+    } catch (e) {
+      _fail(friendlyError(e, fallback: 'Không lưu được hồ sơ, vui lòng thử lại.'));
     }
+  }
+
+  void _fail(String message) {
+    if (!mounted) return;
+    setState(() {
+      _saving = false;
+      _error = message;
+    });
+    showSnack(context, message);
   }
 
   Widget _chips<T>(
@@ -138,6 +142,7 @@ class _FormState extends ConsumerState<_Form> {
     ValueChanged<T> onSelect,
   ) => Wrap(
     spacing: 8,
+    runSpacing: 8,
     children: [
       for (final v in values)
         ChoiceChip(
@@ -203,7 +208,7 @@ class _FormState extends ConsumerState<_Form> {
           context,
           suffixText: 'kg',
           helperText:
-              'Cân nặng hiện tại (${formatVi(widget.initial.currentWeightKg)} kg) '
+              'Cân nặng hiện tại (${formatViCompact(widget.initial.currentWeightKg, maxDecimals: 1)} kg) '
               'đổi ở mục Cập nhật cân nặng.',
         ),
       ),

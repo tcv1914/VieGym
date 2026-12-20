@@ -96,7 +96,8 @@ public class AuthController {
         return ApiEnvelope.ok(null);
     }
 
-    // Backend nghe 127.0.0.1, không sau proxy, nên không đọc X-Forwarded-For (client tự đặt được).
+    // Không tự đọc X-Forwarded-For (client tự đặt được). Sau proxy (staging: nginx), Tomcat RemoteIpValve đã
+    // thay remoteAddr bằng IP thật, chỉ khi request đến từ proxy tin cậy (infra/staging/compose.yaml).
     private static String clientIp(HttpServletRequest http) {
         return http.getRemoteAddr();
     }

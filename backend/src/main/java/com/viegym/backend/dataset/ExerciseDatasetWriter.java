@@ -124,10 +124,13 @@ public final class ExerciseDatasetWriter {
                 }
 
                 UUID legacyId = null;
-                if (firstImport && p.legacyCode != null) {
+                // Không chỉ lần đầu: bản ghi bị loại ở lần đầu (không vào registry) vẫn được nhận lại ở lần sau.
+                if (p.legacyCode != null) {
                     legacyId = byCode.get(p.legacyCode);
                     if (legacyId == null) {
-                        legacyNotFound.add(p.importKey + " → " + p.legacyCode);
+                        if (firstImport) {
+                            legacyNotFound.add(p.importKey + " → " + p.legacyCode);
+                        }
                     } else if (registered.contains(legacyId)) {
                         throw new Fields.Rejected("legacyCode " + p.legacyCode + " đã được nhận bởi bản ghi khác");
                     }

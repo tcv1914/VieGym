@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/format/date_format.dart';
+import '../../../../core/format/number_format.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/ui/gym_ui.dart';
 import '../../../workout/workout_widgets.dart';
@@ -24,6 +25,7 @@ Future<bool?> showMealSuggestionSheet(BuildContext context, MealPlan plan) =>
 enum _Phase { form, loading, preview, error }
 
 String _kcal(double v) => v.round().toString();
+String _g(double v) => '${v.round()} g';
 
 class MealSuggestionSheet extends ConsumerStatefulWidget {
   const MealSuggestionSheet({super.key, required this.plan});
@@ -241,7 +243,8 @@ class _MealSuggestionSheetState extends ConsumerState<MealSuggestionSheet> {
             key: const Key('meal-avoid'),
             controller: _avoid,
             maxLength: 200,
-            decoration: const InputDecoration(
+            decoration: gymInputDecoration(
+              context,
               labelText: 'Món không ăn (tùy chọn)',
               hintText: 'Ví dụ: hải sản, đậu phộng',
             ),
@@ -354,9 +357,9 @@ class _MealSuggestionSheetState extends ConsumerState<MealSuggestionSheet> {
                 child: Text(
                   'Tổng: ${_kcal(t.kcal)}'
                   '${target == null ? '' : ' / ${_kcal(target.kcal)}'} kcal\n'
-                  'Đạm ${_kcal(t.protein)}g · Tinh bột ${_kcal(t.carbs)}g · '
-                  'Béo ${_kcal(t.fat)}g'
-                  '${target == null ? '' : '\nMục tiêu: đạm ${_kcal(target.protein)}g · tinh bột ${_kcal(target.carbs)}g · béo ${_kcal(target.fat)}g'}',
+                  'Đạm ${_g(t.protein)} · Tinh bột ${_g(t.carbs)} · '
+                  'Béo ${_g(t.fat)}'
+                  '${target == null ? '' : '\nMục tiêu: đạm ${_g(target.protein)} · tinh bột ${_g(target.carbs)} · béo ${_g(target.fat)}'}',
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
               ),
@@ -406,8 +409,7 @@ class _MealSuggestionSheetState extends ConsumerState<MealSuggestionSheet> {
   }
 }
 
-String formatServings(double v) =>
-    v == v.roundToDouble() ? v.round().toString() : v.toString();
+String formatServings(double v) => formatViCompact(v);
 
 class _FoodThumb extends StatelessWidget {
   const _FoodThumb({this.url});

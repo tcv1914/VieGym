@@ -1,6 +1,7 @@
 // API client cho trang quản trị (docs/31 §5, docs/51 §6).
 // Phiên admin nằm trong cookie HttpOnly (JS không đọc được); client chỉ giữ csrfToken trong bộ nhớ và
 // gửi header X-CSRF-Token cho request ghi. 401 / 403 CSRF_INVALID → refresh đúng một lần rồi gửi lại.
+// Chỉ đăng xuất ở client khi máy chủ từ chối phiên; lỗi tạm thời (mất mạng, 5xx) giữ phiên và báo lỗi.
 
 export interface ApiErrorBody {
   code?: string;
@@ -57,6 +58,9 @@ interface AuthData {
   csrfToken?: string;
 }
 
+/** Lý do phiên kết thúc: 'expired' = máy chủ từ chối giữa chừng; 'logout' = người dùng chủ động đăng xuất. */
+export type SessionEndReason = 'expired' | 'logout';
+
 type FetchFn = typeof fetch;
 
 const AUTH = '/api/v1/admin/auth';
@@ -68,7 +72,8 @@ export class ApiClient {
   private currentUser: SessionUser | null = null;
   private refreshing: Promise<boolean> | null = null;
   private bootstrapping: Promise<SessionUser | null> | null = null;
-  private readonly listeners = new Set<(user: SessionUser | null) => void>();
+  private loggingOut = false;
+  private readonly listeners = new Set<(user: SessionUser | null, reason?: SessionEndReason) => void>();
 
   constructor(private readonly fetchFn: FetchFn = (...args) => fetch(...args)) {}
 
@@ -76,7 +81,7 @@ export class ApiClient {
     return this.currentUser;
   }
 
-  onSessionChange(listener: (user: SessionUser | null) => void): () => void {
+  onSessionChange(listener: (user: SessionUser | null, reason?: SessionEndReason) => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
   }
@@ -90,7 +95,8 @@ export class ApiClient {
 
   /**
    * Khởi động app: refresh (đọc cookie refresh, lấy lại csrfToken sau khi tải trang) rồi hỏi danh tính.
-   * Không có phiên hợp lệ → null (hiện màn đăng nhập).
+   * Không có phiên hợp lệ → null (hiện màn đăng nhập). Lỗi tạm thời khi refresh (mất mạng, 5xx, 429) thì
+   * ném lỗi ra để UI báo "không kết nối được máy chủ" thay vì nhầm với "chưa đăng nhập".
    */
   bootstrap(): Promise<SessionUser | null> {
     // Dùng chung một lần chạy (StrictMode gắn effect hai lần; refresh token xoay vòng nên không gọi hai lần).
@@ -101,25 +107,48 @@ export class ApiClient {
   }
 
   private async doBootstrap(): Promise<SessionUser | null> {
+    // Lỗi tạm thời (mất mạng, 5xx): chưa biết phiên còn không; ném lỗi, cookie vẫn giữ nguyên.
     if (!(await this.refresh())) return null;
     try {
       const data = await this.send<{ admin: SessionUser }>('GET', `${AUTH}/session`);
       this.setUser(data.admin);
       return data.admin;
-    } catch {
-      this.clear();
-      return null;
+    } catch (e) {
+      // Refresh vừa thành công (đã có admin): lỗi tạm thời thì giữ phiên, chỉ 401/403 mới kết thúc.
+      if (e instanceof ApiError && (e.status === 401 || e.status === 403)) {
+        this.clear();
+        return null;
+      }
+      return this.currentUser;
     }
   }
 
-  /** Luôn xóa trạng thái ở client, kể cả khi máy chủ lỗi hoặc mất mạng. */
-  async logout(): Promise<void> {
+  /**
+   * Đăng xuất thật trên máy chủ. csrfToken lệch (vd. mở admin ở 2 tab, tab kia đã refresh) → 403
+   * CSRF_INVALID: refresh để lấy csrfToken mới rồi gửi lại đúng một lần; refresh thất bại nghĩa là phiên
+   * đã hết/bị thu hồi trên máy chủ (cookie đã bị xóa) nên coi là đăng xuất xong.
+   * Luôn xóa trạng thái ở client. Trả về false nếu KHÔNG xác nhận được phiên trên máy chủ đã bị thu hồi
+   * (mất mạng, 5xx...) để UI có thể cảnh báo người dùng.
+   */
+  async logout(): Promise<boolean> {
+    let revoked = true;
+    this.loggingOut = true;
     try {
       await this.send('POST', `${AUTH}/logout`);
-    } catch {
-      // Logout idempotent; lỗi không chặn việc rời phiên ở client.
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 403 && e.code === 'CSRF_INVALID') {
+        try {
+          if (await this.refresh()) await this.send('POST', `${AUTH}/logout`);
+        } catch {
+          revoked = false;
+        }
+      } else {
+        revoked = false;
+      }
     }
-    this.clear();
+    this.clear('logout');
+    this.loggingOut = false;
+    return revoked;
   }
 
   get<T>(path: string): Promise<T> {
@@ -166,7 +195,11 @@ export class ApiClient {
     }
   }
 
-  /** Nhiều request cùng gặp 401 chỉ refresh một lần (refresh token xoay vòng). */
+  /**
+   * Nhiều request cùng gặp 401 chỉ refresh một lần (refresh token xoay vòng). Máy chủ từ chối phiên
+   * (401/403) → kết thúc phiên ở client, trả false. Lỗi tạm thời (mất mạng, 5xx, 429) → ném lỗi đó ra và
+   * GIỮ phiên, để màn hình báo lỗi thay vì đá về màn đăng nhập.
+   */
   private refresh(): Promise<boolean> {
     if (!this.refreshing) {
       this.refreshing = (async () => {
@@ -175,9 +208,12 @@ export class ApiClient {
           this.csrfToken = data.csrfToken ?? null;
           this.setUser(data.admin);
           return true;
-        } catch {
-          this.clear();
-          return false;
+        } catch (e) {
+          if (e instanceof ApiError && (e.status === 401 || e.status === 403)) {
+            this.clear();
+            return false;
+          }
+          throw e;
         } finally {
           this.refreshing = null;
         }
@@ -227,15 +263,15 @@ export class ApiClient {
     return json as T;
   }
 
-  private clear() {
+  private clear(reason: SessionEndReason = 'expired') {
     this.csrfToken = null;
-    this.setUser(null);
+    this.setUser(null, this.loggingOut ? 'logout' : reason);
   }
 
-  private setUser(user: SessionUser | null) {
+  private setUser(user: SessionUser | null, reason?: SessionEndReason) {
     if (user === null && this.currentUser === null) return;
     this.currentUser = user;
-    for (const listener of this.listeners) listener(user);
+    for (const listener of this.listeners) listener(user, reason);
   }
 }
 

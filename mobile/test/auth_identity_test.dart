@@ -278,7 +278,7 @@ void main() {
     testWidgets('hiện provider, 2FA chưa hỗ trợ; đổi mật khẩu thành công', (tester) async {
       final h2 = await _pumpLoggedIn(tester);
       expect(find.text('Chưa hỗ trợ'), findsOneWidget);
-      expect(find.text('LOCAL'), findsOneWidget);
+      expect(find.text('Email và mật khẩu'), findsOneWidget);
       await tester.enterText(find.byKey(const Key('change-current')), 'Matkhau123');
       await tester.enterText(find.byKey(const Key('change-new')), 'Matkhau456');
       await tester.enterText(find.byKey(const Key('change-confirm')), 'Matkhau456');

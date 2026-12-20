@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/network/error_text.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/ui/gym_ui.dart';
@@ -247,7 +248,7 @@ class _ExerciseListPageState extends ConsumerState<ExerciseListPage> {
       return GymStateView(
         icon: Icons.error_outline_rounded,
         accent: AppColors.error,
-        message: state.firstError.toString(),
+        message: friendlyError(state.firstError),
         action: FilledButton.icon(
           onPressed: _controller.refresh,
           icon: const Icon(Icons.refresh_rounded, size: 18),
@@ -346,7 +347,7 @@ class _ExerciseListPageState extends ConsumerState<ExerciseListPage> {
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           children: [
-            Text(state.moreError.toString(), textAlign: TextAlign.center),
+            Text(friendlyError(state.moreError), textAlign: TextAlign.center),
             TextButton(
               key: const Key('exercise-load-more-retry'),
               onPressed: _controller.loadMore,

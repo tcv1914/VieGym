@@ -51,6 +51,10 @@ services:
         condition: service_healthy
     environment:
       SERVER_ADDRESS: 0.0.0.0
+      # Sau nginx (service admin): Tomcat RemoteIpValve lấy IP thật từ X-Forwarded-For, CHỈ khi request đến
+      # từ proxy tin cậy (mạng nội bộ Docker 172.16.0.0/12); client ngoài gửi header này không có tác dụng.
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+      SERVER_TOMCAT_REMOTEIP_INTERNAL_PROXIES: "172\\.(1[6-9]|2[0-9]|3[0-1])\\.\\d{1,3}\\.\\d{1,3}"
       DB_URL: jdbc:postgresql://postgres:5432/viegym_staging
       DB_USER: viegym_staging
       DB_PASSWORD: ${STAGING_DB_PASSWORD}

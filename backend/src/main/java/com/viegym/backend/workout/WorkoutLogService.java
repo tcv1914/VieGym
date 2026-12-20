@@ -327,7 +327,7 @@ public class WorkoutLogService {
             .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy bài tập"));
         List<ProgressPoint> points = jdbc.query("""
             SELECT l.id, l.workout_date, COALESCE(MAX(s.weight_kg), 0) AS max_weight,
-                   MAX(ROUND(s.weight_kg * (1 + s.reps / 30.0), 2))
+                   MAX(ROUND(CASE WHEN s.reps = 1 THEN s.weight_kg ELSE s.weight_kg * (1 + s.reps / 30.0) END, 2))
                        FILTER (WHERE s.weight_kg > 0 AND s.reps BETWEEN 1 AND 12) AS est_1rm,
                    COALESCE(SUM(s.reps * s.weight_kg), 0) AS volume, COALESCE(SUM(s.reps), 0) AS total_reps,
                    COUNT(*) AS set_count

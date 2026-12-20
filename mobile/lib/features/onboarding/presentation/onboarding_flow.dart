@@ -7,10 +7,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/format/date_format.dart';
 import '../../../core/format/number_format.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/network/error_text.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/ui/gym_ui.dart';
 import '../../../core/ui/ruler_picker.dart';
 import '../../auth/application/auth_controller.dart';
+import '../../auth/presentation/logout_button.dart';
 import '../../exercise/application/equipment_preferences.dart';
 import '../../exercise/presentation/equipment_selection_page.dart';
 import '../../health/data/health_api.dart';
@@ -37,6 +39,7 @@ class _OnboardingFlowState extends ConsumerState<OnboardingFlow> {
   OnboardingDraft? _draft;
   final _name = TextEditingController();
   bool _busy = false;
+  bool _finishing = false;
   String? _error;
   HealthResult? _result;
   late final String _userId;
@@ -106,14 +109,6 @@ class _OnboardingFlowState extends ConsumerState<OnboardingFlow> {
       }
       d.displayName = name;
     }
-    if (d.step == 2 &&
-        d.calculationSex == null &&
-        (d.gender == Gender.male || d.gender == Gender.female)) {
-      // Gợi ý theo lựa chọn vừa rồi; người dùng vẫn đổi được ở bước 4.
-      d.calculationSex = d.gender == Gender.male
-          ? CalculationSex.male
-          : CalculationSex.female;
-    }
     if (d.step == 7) d.targetWeightKg ??= d.weightKg;
     if (d.step == _stepCount - 1) return _submit();
     _change(() => d.step++);
@@ -133,14 +128,14 @@ class _OnboardingFlowState extends ConsumerState<OnboardingFlow> {
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = e.fieldErrors.values.firstOrNull ?? e.message;
+          _error = e.fieldErrors.values.firstOrNull ?? friendlyError(e);
         });
       }
-    } on NetworkException catch (e) {
+    } catch (e) {
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = e.toString();
+          _error = friendlyError(e);
         });
       }
     }
@@ -152,9 +147,9 @@ class _OnboardingFlowState extends ConsumerState<OnboardingFlow> {
     HealthResult? result;
     final ok = await _guard(() async {
       result = await ref.read(healthApiProvider).create(input);
+      await ref.read(onboardingDraftStoreProvider).clear(_userId);
     });
     if (!ok || !mounted) return;
-    await ref.read(onboardingDraftStoreProvider).clear(_userId);
     ref
         .read(authControllerProvider.notifier)
         .updateUser(hasHealthProfile: true);
@@ -162,6 +157,8 @@ class _OnboardingFlowState extends ConsumerState<OnboardingFlow> {
   }
 
   Future<void> _finish() async {
+    if (_finishing) return;
+    _finishing = true;
     final auth = ref.read(authControllerProvider).value;
     final needEquipment = auth is Authenticated && !auth.user.equipmentCompleted;
     if (needEquipment) {
@@ -173,7 +170,10 @@ class _OnboardingFlowState extends ConsumerState<OnboardingFlow> {
         ),
       );
     }
-    if (!mounted) return;
+    if (!mounted) {
+      _finishing = false;
+      return;
+    }
     ref.read(consentPromptedProvider.notifier).mark();
     await Navigator.of(context).push<bool>(
       MaterialPageRoute(
@@ -181,6 +181,7 @@ class _OnboardingFlowState extends ConsumerState<OnboardingFlow> {
       ),
     );
     if (mounted) widget.onFinished();
+    _finishing = false;
   }
 
   @override
@@ -429,6 +430,7 @@ class _Header extends StatelessWidget {
           key: const Key('onb-step-label'),
           style: Theme.of(context).textTheme.labelMedium,
         ),
+        if (step == 0) const LogoutButton(),
       ],
     ),
   );
@@ -540,13 +542,13 @@ class _Summary extends StatelessWidget {
         'Ngày sinh',
         draft.dateOfBirth == null ? '—' : viDate(dateOnly(draft.dateOfBirth!)),
       ),
-      ('Chiều cao', '${formatVi(draft.heightCm)} cm'),
-      ('Cân nặng hiện tại', '${formatVi(draft.weightKg)} kg'),
+      ('Chiều cao', '${formatViCompact(draft.heightCm, maxDecimals: 1)} cm'),
+      ('Cân nặng hiện tại', '${formatViCompact(draft.weightKg, maxDecimals: 1)} kg'),
       (
         'Cân nặng mục tiêu',
         draft.targetWeightKg == null
             ? 'Không đặt'
-            : '${formatVi(draft.targetWeightKg!)} kg',
+            : '${formatViCompact(draft.targetWeightKg!, maxDecimals: 1)} kg',
       ),
       ('Mức hoạt động', draft.activityLevel?.label ?? '—'),
       ('Kinh nghiệm tập', draft.experience?.label ?? '—'),

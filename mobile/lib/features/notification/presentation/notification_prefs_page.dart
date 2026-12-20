@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/network/error_text.dart';
 import '../../../core/ui/gym_ui.dart';
 import '../../workout/workout_widgets.dart';
 import '../application/notification_providers.dart';
@@ -51,7 +52,7 @@ class _NotificationPrefsPageState extends ConsumerState<NotificationPrefsPage> {
       showSnack(context, 'Đã lưu cài đặt nhắc nhở.');
       Navigator.of(context).pop();
     } catch (e) {
-      if (mounted) showSnack(context, e.toString());
+      if (mounted) showSnack(context, friendlyError(e));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -143,7 +144,7 @@ class _NotificationPrefsPageState extends ConsumerState<NotificationPrefsPage> {
                     'Giờ yên lặng',
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  subtitle: Text('Không gửi nhắc trong khoảng này'),
+                  subtitle: Text('Nhắc trong khoảng này sẽ được gửi sau khi hết giờ yên lặng'),
                 ),
                 ListTile(
                   key: const Key('pref-quiet-start'),

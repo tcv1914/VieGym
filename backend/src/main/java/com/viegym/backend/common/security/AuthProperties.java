@@ -17,6 +17,9 @@ public record AuthProperties(
     @NotNull Duration sessionTtl,
     // PEM nằm ngoài Git và ổn định qua restart; sinh mới mỗi lần chạy sẽ vô hiệu mọi JWT cũ.
     @NotNull Resource privateKeyLocation,
-    @NotNull Resource publicKeyLocation
+    @NotNull Resource publicKeyLocation,
+    // Refresh token vừa xoay mà được gửi lại trong khoảng này (2 tab refresh cùng lúc) thì không coi là dùng
+    // lại; để trống = 10 giây.
+    Duration refreshReuseGrace
 ) {
 }

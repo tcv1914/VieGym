@@ -48,7 +48,7 @@ class WeightLogIntegrationTests {
     }
 
     @Test
-    void putLatestDateCreatesThenUpdatesAndRecalculatesMetricsButNotTarget() throws Exception {
+    void putLatestDateCreatesThenUpdatesAndRecalculatesMetricsAndTarget() throws Exception {
         Account a = newAccountWithProfile();
         LocalDate yesterday = today().minusDays(1);
         // Profile onboarding đã ghi log hôm nay (70.2). Ghi đè hôm nay → ngày mới nhất → metric tính lại.
@@ -63,12 +63,12 @@ class WeightLogIntegrationTests {
             .andExpect(jsonPath("$.data.metrics.bmi").value(26.89))
             .andExpect(jsonPath("$.data.metrics.bmrKcal").value(1743.13))
             .andExpect(jsonPath("$.data.metrics.tdeeKcal").value(2701.84))
-            .andExpect(jsonPath("$.data.nutritionTargetChanged").value(false));
+            .andExpect(jsonPath("$.data.nutritionTargetChanged").value(true));
         profile(a).andExpect(jsonPath("$.data.profile.currentWeightKg").value(80.0))
             .andExpect(jsonPath("$.data.metrics.bmi").value(26.89))
-            // Target giữ nguyên giá trị lúc onboarding (70.2 kg).
-            .andExpect(jsonPath("$.data.nutritionTarget.proteinG").value(140.4))
-            .andExpect(jsonPath("$.data.nutritionTarget.caloriesKcal").value(2849.94));
+            // Target tính lại theo cân nặng mới (spec §6.4), không còn giá trị lúc onboarding (70.2 kg).
+            .andExpect(jsonPath("$.data.nutritionTarget.proteinG").value(Matchers.not(140.4)))
+            .andExpect(jsonPath("$.data.nutritionTarget.caloriesKcal").value(Matchers.not(2849.94)));
 
         // Retry cùng payload: 200, không đổi gì (updated_at giữ nguyên).
         Timestamp before = updatedAt(a, today());
@@ -88,6 +88,27 @@ class WeightLogIntegrationTests {
             .andExpect(jsonPath("$.data.metricsUpdated").value(false));
         profile(a).andExpect(jsonPath("$.data.profile.currentWeightKg").value(80.0))
             .andExpect(jsonPath("$.data.metrics.bmi").value(26.89));
+    }
+
+    @Test
+    void weightDropBelowCalorieFloorClearsTargetAndRegainRestoresIt() throws Exception {
+        Account a = newAccount();
+        // Nữ 30 tuổi, 140 cm, ít vận động, giữ cân: 60 kg → 1757 kcal (đủ); 30 kg → 1037 kcal (< 1200).
+        call(post("/api/v1/health/profile"), a.access, """
+            {"dateOfBirth":"%s","gender":"FEMALE","calculationSex":"FEMALE","heightCm":140,"currentWeightKg":60,
+             "activityLevel":"SEDENTARY","fitnessGoal":"MAINTAIN_WEIGHT","trainingExperience":"BEGINNER"}
+            """.formatted(today().minusYears(30))).andExpect(status().isCreated())
+            .andExpect(jsonPath("$.data.nutritionTarget").exists());
+
+        weight(a, today(), "{\"weightKg\":30}").andExpect(status().isOk());
+        profile(a).andExpect(jsonPath("$.data.nutritionTarget").value(Matchers.nullValue()));
+        assertThat(jdbc.queryForObject("select count(*) from nutrition_targets where user_id = ?", Integer.class,
+            a.id)).isZero();
+
+        weight(a, today(), "{\"weightKg\":60}").andExpect(status().isOk());
+        profile(a).andExpect(jsonPath("$.data.nutritionTarget.caloriesKcal").exists());
+        assertThat(jdbc.queryForObject("select count(*) from nutrition_targets where user_id = ?", Integer.class,
+            a.id)).isEqualTo(1);
     }
 
     @Test

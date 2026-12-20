@@ -3,13 +3,22 @@ import { MediaPanel } from './MediaPanel';
 import { api, ApiError, describeError } from '../api/client';
 import {
   DIFFICULTY_LABELS,
+  MOVEMENT_PATTERN_LABELS,
   type AdminExerciseDetail,
   type Difficulty,
   type ExerciseCatalog,
   type ExerciseRequest,
   type MuscleRole,
 } from '../api/types';
-import { Alert, Field, blankToNull, useModalClose, useModalDirty } from '../components/common';
+import {
+  Alert,
+  Field,
+  blankToNull,
+  useModalBusy,
+  useModalClose,
+  useModalDirty,
+  withoutFieldErrors,
+} from '../components/common';
 
 interface FormState {
   name: string;
@@ -121,40 +130,57 @@ export function ExerciseForm({
   }, [load]);
 
   useModalDirty(!loading && JSON.stringify(form) !== JSON.stringify(baseline));
+  useModalBusy(busy);
   const requestClose = useModalClose();
 
-  const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((f) => ({ ...f, [key]: value }));
+  const FIELD_ERROR_KEY: Partial<Record<keyof FormState, string>> = {
+    muscles: 'muscleGroups',
+    visible: 'visibility',
+  };
+  const clearErrors = (...keys: string[]) => setFieldErrors((fe) => withoutFieldErrors(fe, ...keys));
+  const set = <K extends keyof FormState>(key: K, value: FormState[K]) => {
+    setForm((f) => ({ ...f, [key]: value }));
+    clearErrors(FIELD_ERROR_KEY[key] ?? key);
+  };
 
   // Giữ thứ tự theo danh mục để so sánh "chưa lưu" ổn định và chỉ số lỗi từ backend khớp hàng.
   const catalogOrder = (list: { id: string }[], itemId: string) => list.findIndex((o) => o.id === itemId);
 
-  const toggleMuscle = (muscleGroupId: string, on: boolean) =>
+  const toggleMuscle = (muscleGroupId: string, on: boolean) => {
+    clearErrors('muscleGroups');
     setForm((f) => {
       const rest = f.muscles.filter((m) => m.muscleGroupId !== muscleGroupId);
       const next = on ? [...rest, { muscleGroupId, role: 'SECONDARY' as MuscleRole }] : rest;
       next.sort((a, b) => catalogOrder(catalog.muscleGroups, a.muscleGroupId) - catalogOrder(catalog.muscleGroups, b.muscleGroupId));
       return { ...f, muscles: next };
     });
+  };
 
-  const setRole = (muscleGroupId: string, role: MuscleRole) =>
+  const setRole = (muscleGroupId: string, role: MuscleRole) => {
+    clearErrors('muscleGroups');
     setForm((f) => ({
       ...f,
       muscles: f.muscles.map((m) => (m.muscleGroupId === muscleGroupId ? { ...m, role } : m)),
     }));
+  };
 
-  const toggleEquipment = (equipmentId: string, on: boolean) =>
+  const toggleEquipment = (equipmentId: string, on: boolean) => {
+    clearErrors('equipment');
     setForm((f) => {
       const rest = f.equipment.filter((e) => e.equipmentId !== equipmentId);
       const next = on ? [...rest, { equipmentId, required: false }] : rest;
       next.sort((a, b) => catalogOrder(catalog.equipment, a.equipmentId) - catalogOrder(catalog.equipment, b.equipmentId));
       return { ...f, equipment: next };
     });
+  };
 
-  const setRequired = (equipmentId: string, required: boolean) =>
+  const setRequired = (equipmentId: string, required: boolean) => {
+    clearErrors('equipment');
     setForm((f) => ({
       ...f,
       equipment: f.equipment.map((e) => (e.equipmentId === equipmentId ? { ...e, required } : e)),
     }));
+  };
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -261,12 +287,18 @@ export function ExerciseForm({
         <Field label="Slug" error={fe.slug} hint="Chữ thường, số, dấu gạch ngang; bỏ trống để hệ thống tự tạo">
           <input value={form.slug} maxLength={200} onChange={(e) => set('slug', e.target.value)} />
         </Field>
-        <Field label="Mẫu vận động" error={fe.movementPattern} hint="Ví dụ: PUSH, PULL, SQUAT (tối đa 20 ký tự)">
-          <input
-            value={form.movementPattern}
-            maxLength={20}
-            onChange={(e) => set('movementPattern', e.target.value)}
-          />
+        <Field label="Mẫu vận động" error={fe.movementPattern}>
+          <select value={form.movementPattern} onChange={(e) => set('movementPattern', e.target.value)}>
+            <option value="">— Không xác định —</option>
+            {form.movementPattern !== '' && !(form.movementPattern in MOVEMENT_PATTERN_LABELS) && (
+              <option value={form.movementPattern}>{form.movementPattern}</option>
+            )}
+            {Object.entries(MOVEMENT_PATTERN_LABELS).map(([code, label]) => (
+              <option key={code} value={code}>
+                {label}
+              </option>
+            ))}
+          </select>
         </Field>
         <Field label="Độ khó *" error={fe.difficulty}>
           <select value={form.difficulty} onChange={(e) => set('difficulty', e.target.value as Difficulty | '')}>
@@ -382,6 +414,7 @@ export function ExerciseForm({
         <input type="checkbox" disabled={!id} checked={form.visible} onChange={(e) => set('visible', e.target.checked)} />
         <div>
           <strong>Hiển thị trong thư viện bài tập</strong>
+          {!id && <span className="field-hint">Lưu xong mới bật hiển thị được (bài mới được lưu ở trạng thái ẩn).</span>}
           <span className="muted small">
             Bỏ chọn để ẩn khỏi danh sách chọn mới; các giáo án và lịch tập đã lưu bài này vẫn hoạt động bình thường.
           </span>

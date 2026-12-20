@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
+import '../../../core/network/error_text.dart';
 import '../../../core/ui/gym_ui.dart';
 import '../application/auth_controller.dart';
 import '../data/auth_repository.dart';
@@ -61,10 +62,8 @@ class _AccountSecurityPageState extends ConsumerState<AccountSecurityPage> {
       });
     } on ApiException catch (e) {
       _fail(e.fieldErrors.isEmpty ? e.message : null, e.fieldErrors);
-    } on NetworkException catch (e) {
-      _fail(e.toString(), const {});
     } catch (e) {
-      _fail(e.toString(), const {});
+      _fail(friendlyError(e), const {});
     }
   }
 
@@ -104,6 +103,13 @@ class _AccountSecurityPageState extends ConsumerState<AccountSecurityPage> {
         validator: validator,
       );
 
+  static String _providerLabel(String provider) => switch (provider) {
+    'LOCAL' => 'Email và mật khẩu',
+    'GOOGLE' => 'Google',
+    'FACEBOOK' => 'Facebook',
+    _ => provider,
+  };
+
   @override
   Widget build(BuildContext context) {
     final auth = ref.watch(authControllerProvider).value;
@@ -133,9 +139,9 @@ class _AccountSecurityPageState extends ConsumerState<AccountSecurityPage> {
                   leading: const Icon(Icons.login_rounded),
                   title: const Text('Đăng nhập bằng'),
                   trailing: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 140),
+                    constraints: const BoxConstraints(maxWidth: 180),
                     child: Text(
-                      provider,
+                      _providerLabel(provider),
                       key: const Key('security-provider-value'),
                       textAlign: TextAlign.end,
                       style: const TextStyle(fontWeight: FontWeight.w700),

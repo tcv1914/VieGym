@@ -557,6 +557,23 @@ class AdminIntegrationTests {
             .containsExactly("LOCK:Spam:" + admin.id, "UNLOCK:-:" + admin.id);
     }
 
+    /** PENDING → ACTIVE: không đổi được gì nên 422, không ghi audit UNLOCK. */
+    @Test
+    void activatingPendingAccountIsRejectedWithoutAudit() throws Exception {
+        Account admin = newAdmin();
+        String email = "p" + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
+        mvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"email\":\"%s\",\"password\":\"%s\",\"displayName\":\"Chờ\"}".formatted(email, PASSWORD)))
+            .andExpect(status().isCreated());
+        UUID id = jdbc.queryForObject("select id from users where email = ?", UUID.class, email);
+
+        call(put(USERS + "/" + id + "/status"), admin.access, Map.of("status", "ACTIVE"))
+            .andExpect(status().isUnprocessableContent())
+            .andExpect(jsonPath("$.code").value("ACCOUNT_NOT_LOCKED"));
+        assertThat(jdbc.queryForObject("select status from users where id = ?", String.class, id)).isEqualTo("PENDING");
+        assertThat(count("select count(*) from audit_logs where target_type = 'USER' and target_id = ?", id)).isZero();
+    }
+
     // AD09 — admin không tự khóa, không khóa admin khác; không có API đọc dữ liệu sức khỏe của user khác.
     @Test
     void adminCannotLockSelfOrOtherAdmins() throws Exception {

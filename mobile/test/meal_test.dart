@@ -303,6 +303,35 @@ Future<void> _settle(ProviderContainer c) async {
 
 void main() {
   group('Dữ liệu thực đơn', () {
+    test('eaten: đọc từ JSON, thiếu thì cộng từ các món đã tích; mã bữa lạ bị bỏ qua', () {
+      final entries = [
+        _entryJson('e1', eaten: true, servings: 1),
+        _entryJson('e2', servings: 2),
+      ];
+      final json = _planJson(DateTime.utc(2026, 11, 5), entries: entries);
+      expect(MealPlan.fromJson(json).eaten.kcal, 200);
+      json['eaten'] = _n(999, 1, 2, 3);
+      expect(MealPlan.fromJson(json).eaten.kcal, 999);
+      (json['meals'] as List).add({
+        'mealType': 'BRUNCH',
+        'sortOrder': 9,
+        'entries': [_entryJson('e9')],
+      });
+      expect(MealPlan.fromJson(json).entryCount, 2);
+    });
+
+    test('withEaten cập nhật eaten cục bộ, consumed giữ nguyên', () {
+      final plan = _plan(
+        DateTime.utc(2026, 11, 5),
+        entries: [_entryJson('e1', servings: 1), _entryJson('e2', servings: 2)],
+      );
+      expect(plan.eaten.kcal, 0);
+      final next = plan.withEaten((e) => e.id == 'e2', true);
+      expect(next.eaten.kcal, 400);
+      expect(next.consumed.kcal, plan.consumed.kcal);
+      expect(next.withEaten((e) => e.id == 'e2', false).eaten.kcal, 0);
+    });
+
     test('đọc contract: target/consumed/remaining/warnings/entries', () {
       final plan = MealPlan.fromJson(
         _planJson(
@@ -424,6 +453,30 @@ void main() {
       expect(c.read(mealPlanProvider).date, today());
       expect(c.read(mealPlanProvider).plan!.entryCount, 0);
       expect(api.adds.single['date'], isoDate(yesterday));
+    });
+
+    test('"Đã ăn cả bữa" lỗi: hoàn tác đúng trạng thái từng món, không lật tất cả', () async {
+      final api = _FakeMealApi();
+      api.plans[isoDate(today())] = _plan(
+        today(),
+        entries: [
+          _entryJson('e1', eaten: true),
+          _entryJson('e2'),
+        ],
+      );
+      final c = ProviderContainer(overrides: _overrides(api));
+      addTearDown(c.dispose);
+      c.listen(mealPlanProvider, (_, _) {});
+      await _settle(c);
+      api.failEaten = const NetworkException();
+      final controller = c.read(mealPlanProvider.notifier);
+      await expectLater(
+        controller.setMealEaten(MealType.lunch, true),
+        throwsA(isA<NetworkException>()),
+      );
+      final entries = c.read(mealPlanProvider).plan!.meals[MealType.lunch]!;
+      expect(entries.map((e) => e.eaten), [true, false]);
+      expect(c.read(mealPlanProvider).plan!.eaten.kcal, 300);
     });
 
     test('chưa đăng nhập: không gọi API, không có dữ liệu cũ', () async {
@@ -743,6 +796,7 @@ void main() {
     testWidgets('mất mạng khi thêm: giữ form, báo kiểm tra, tải lại thực đơn', (
       tester,
     ) async {
+      _tall(tester);
       final api = _FakeMealApi()..failAdd = const NetworkException();
       await tester.pumpWidget(_app(api));
       await tester.pumpAndSettle();
@@ -782,6 +836,7 @@ void main() {
     });
 
     testWidgets('bấm món mở chi tiết món, không mở sheet sửa', (tester) async {
+      _tall(tester);
       final api = _FakeMealApi();
       api.plans[isoDate(today())] = _plan(today(), entries: [_entryJson('e1')]);
       await tester.pumpWidget(_app(api));
@@ -797,6 +852,7 @@ void main() {
     testWidgets('sửa mục: chỉ gửi số phần đã đổi, ngày trên path', (
       tester,
     ) async {
+      _tall(tester);
       final api = _FakeMealApi();
       api.plans[isoDate(today())] = _plan(today(), entries: [_entryJson('e1')]);
       await tester.pumpWidget(_app(api));
@@ -821,6 +877,7 @@ void main() {
     testWidgets('sửa mục nhập gram: mở sẵn tab Gram với số gam cũ', (
       tester,
     ) async {
+      _tall(tester);
       final api = _FakeMealApi();
       api.plans[isoDate(today())] = _plan(
         today(),
@@ -851,6 +908,7 @@ void main() {
     testWidgets('xóa mục: xác nhận rồi gọi DELETE đúng ngày/id', (
       tester,
     ) async {
+      _tall(tester);
       final api = _FakeMealApi();
       api.plans[isoDate(today())] = _plan(today(), entries: [_entryJson('e1')]);
       await tester.pumpWidget(_app(api));

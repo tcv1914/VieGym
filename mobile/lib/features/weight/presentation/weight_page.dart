@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/date_format.dart';
 import '../../../core/format/number_format.dart';
+import '../../../core/network/error_text.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/ui/gym_ui.dart';
 import '../application/weight_providers.dart';
@@ -52,7 +53,7 @@ class WeightPage extends ConsumerWidget {
                 GymCard(
                   child: Column(
                     children: [
-                      Text(e.toString(), key: const Key('weight-error')),
+                      Text(friendlyError(e, fallback: 'Không tải được nhật ký cân nặng.'), key: const Key('weight-error')),
                       FilledButton.tonalIcon(
                         onPressed: () => ref.invalidate(weightLogsProvider),
                         icon: const Icon(Icons.refresh_rounded, size: 18),
@@ -87,7 +88,7 @@ class WeightPage extends ConsumerWidget {
                               subtitle: Text(
                                 [
                                   '${viWeekday(log.logDate)}, ${viDate(log.logDate)}',
-                                  if (log.note != null) log.note!,
+                                  if (log.note?.trim().isNotEmpty == true) log.note!.trim(),
                                 ].join('\n'),
                               ),
                             ),

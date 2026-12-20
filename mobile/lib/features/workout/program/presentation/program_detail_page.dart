@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/network/error_text.dart';
 import '../../../../core/ui/gym_ui.dart';
 import '../../../ai/insight/application/insight_providers.dart';
 import '../../../dashboard/application/dashboard_providers.dart';
@@ -57,7 +58,7 @@ class _ProgramDetailPageState extends ConsumerState<ProgramDetailPage> {
         showSnack(context, 'Đã đặt "${program.name}" làm giáo án đang dùng');
       }
     } catch (e) {
-      if (mounted) showSnack(context, e.toString());
+      if (mounted) showSnack(context, friendlyError(e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -103,7 +104,7 @@ class _ProgramDetailPageState extends ConsumerState<ProgramDetailPage> {
       showSnack(context, 'Đã xóa "${program.name}"');
       Navigator.of(context).pop();
     } catch (e) {
-      if (mounted) showSnack(context, e.toString());
+      if (mounted) showSnack(context, friendlyError(e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -297,7 +298,7 @@ class ExerciseLine extends StatelessWidget {
       contentPadding: const EdgeInsets.symmetric(vertical: 2),
       leading: ExerciseThumbnail(url: e.thumbnailUrl, size: 50),
       title: Text(
-        e.exerciseName,
+        e.displayName,
         style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
       ),
       subtitle: Padding(

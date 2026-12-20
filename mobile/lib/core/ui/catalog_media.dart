@@ -44,6 +44,15 @@ class _CatalogViewerState extends State<CatalogViewer> {
     }
   }
 
+  Future<void> retry() async {
+    controller?.dispose();
+    setState(() {
+      controller = null;
+      failed = false;
+    });
+    await start();
+  }
+
   @override
   void dispose() {
     controller?.dispose();
@@ -53,6 +62,17 @@ class _CatalogViewerState extends State<CatalogViewer> {
   @override
   Widget build(BuildContext context) {
     const error = Text('Không tải được nội dung. Hãy mở lại trang.');
+    final videoError = Column(
+      children: [
+        error,
+        TextButton.icon(
+          key: const Key('catalog-video-retry'),
+          onPressed: retry,
+          icon: const Icon(Icons.refresh_rounded, size: 18),
+          label: const Text('Thử lại'),
+        ),
+      ],
+    );
     final player = controller;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -64,7 +84,7 @@ class _CatalogViewerState extends State<CatalogViewer> {
               errorBuilder: (_, _, _) => error,
             )
           : failed
-          ? error
+          ? videoError
           : player == null
           ? OutlinedButton.icon(
               onPressed: start,
@@ -74,7 +94,7 @@ class _CatalogViewerState extends State<CatalogViewer> {
           : ValueListenableBuilder<VideoPlayerValue>(
               valueListenable: player,
               builder: (context, state, child) {
-                if (state.hasError) return error;
+                if (state.hasError) return videoError;
                 if (!state.isInitialized) {
                   return const Center(child: CircularProgressIndicator());
                 }
@@ -87,6 +107,7 @@ class _CatalogViewerState extends State<CatalogViewer> {
                     Row(
                       children: [
                         IconButton(
+                          tooltip: state.isPlaying ? 'Tạm dừng' : 'Phát',
                           onPressed: state.isPlaying
                               ? player.pause
                               : player.play,

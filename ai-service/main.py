@@ -8,6 +8,7 @@ import hmac
 import json
 import logging
 import os
+import re
 import time
 from functools import lru_cache
 from pathlib import Path
@@ -138,6 +139,10 @@ def require_internal_key(x_internal_key: Annotated[str | None, Header()] = None)
         raise HTTPException(status_code=401, detail={"code": "UNAUTHORIZED"})
 
 
+# Thẻ đóng </user_data> không phân biệt hoa thường, chịu khoảng trắng ("</ USER_DATA >").
+_CLOSE_USER_DATA = re.compile(r"<\s*/\s*(user_data)\s*>", re.IGNORECASE)
+
+
 def build_turns(body: ChatIn) -> list[Turn]:
     """Lịch sử giữ nguyên vai; lượt cuối = khối dữ liệu có cấu trúc + câu hỏi.
 
@@ -146,7 +151,7 @@ def build_turns(body: ChatIn) -> list[Turn]:
     """
     turns = [Turn("user" if h.role == "USER" else "model", h.content) for h in body.history]
     data = json.dumps(body.context, ensure_ascii=False, separators=(",", ":"), default=str)
-    data = data.replace("</user_data>", "<\\/user_data>")
+    data = _CLOSE_USER_DATA.sub(r"<\\/\1>", data)
     prefix = ""
     if body.knowledge:
         blocks = [
@@ -161,7 +166,7 @@ def build_turns(body: ChatIn) -> list[Turn]:
 def build_generate_turns(body: GenerateIn) -> list[Turn]:
     """Một lượt user: khối dữ liệu (đã vô hiệu hóa thẻ đóng) + yêu cầu."""
     data = json.dumps(body.context, ensure_ascii=False, separators=(",", ":"), default=str)
-    data = data.replace("</user_data>", "<\\/user_data>")
+    data = _CLOSE_USER_DATA.sub(r"<\\/\1>", data)
     return [Turn("user", f"<user_data>\n{data}\n</user_data>\n\nYêu cầu:\n{body.task}")]
 
 

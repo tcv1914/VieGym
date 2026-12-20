@@ -94,9 +94,10 @@ class DatasetImportIntegrationTests {
         var results = service.importDirectory(fixture("v1"), ALL);
 
         assertThat(results).extracting(DatasetImportService.Result::status).containsOnly("SUCCEEDED");
-        assertThat(results.get(0).report().updated()).isEqualTo(1);
+        // Insert-only (docs/49 §11): tên nhóm dụng cụ trong file khác DB nhưng không bị ghi đè.
+        assertThat(results.get(0).report().updated()).isZero();
         assertThat(jdbc.queryForObject("select name from equipment where code = 'BODYWEIGHT'", String.class))
-            .isEqualTo("Trọng lượng cơ thể");
+            .isEqualTo("Tự trọng lượng cơ thể");
 
         var exercises = results.get(2).report();
         assertThat(exercises.total()).isEqualTo(6);

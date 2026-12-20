@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/format/date_format.dart';
+import '../../../../core/network/error_text.dart';
 import '../../../../core/ui/gym_ui.dart';
 import '../../program/application/program_providers.dart';
 import '../../program/data/program_models.dart';
@@ -113,7 +114,7 @@ class _ScheduleFormPageState extends ConsumerState<ScheduleFormPage> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      showSnack(context, _isEdit ? e.toString() : createErrorText(e));
+      showSnack(context, _isEdit ? friendlyError(e) : createErrorText(e));
     }
   }
 

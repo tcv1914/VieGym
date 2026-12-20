@@ -1,5 +1,6 @@
 package com.viegym.backend.auth;
 
+import com.viegym.backend.auth.SecurityRateLimiter.Reservation;
 import com.viegym.backend.auth.SecurityRateLimiter.Scope;
 import com.viegym.backend.auth.SessionService.IssuedSession;
 import com.viegym.backend.auth.dto.AuthSessionResponse;
@@ -101,7 +102,8 @@ public class AuthService {
      */
     public OtpChallengeResponse register(RegisterRequest request, String ip) {
         checkPasswordBytes("password", request.password());
-        long wait = otpService.sendRetryAfter(request.email(), ip);
+        // Kiểm sớm cho đỡ tốn BCrypt; kiểm chính thức (có khóa) nằm trong registerInTx.
+        long wait = tx.execute(s -> otpService.sendRetryAfter(request.email(), ip));
         if (wait > 0) {
             throw OtpService.cooldown(wait);
         }
@@ -115,6 +117,12 @@ public class AuthService {
     }
 
     private OtpChallengeResponse registerInTx(RegisterRequest request, String passwordHash, String ip) {
+        // Khóa email + IP tới hết giao dịch rồi mới kiểm cooldown/giới hạn gửi: request song song phải chờ và
+        // thấy lần gửi vừa commit, nên không gửi thêm email.
+        long wait = otpService.sendRetryAfter(request.email(), ip);
+        if (wait > 0) {
+            throw OtpService.cooldown(wait);
+        }
         User user = userRepository.findByEmail(request.email()).orElse(null);
         // Lần đầu: mật khẩu nằm ở dòng users, challenge không cần mang riêng (và dùng lại được khi login PENDING).
         // Đăng ký lại email PENDING: mật khẩu mới chỉ gắn với challenge mới, không ghi đè dòng users.
@@ -170,26 +178,20 @@ public class AuthService {
      */
     public AuthSessionResponse login(LoginRequest request, String ip) {
         String key = SecurityRateLimiter.emailKey(request.email());
-        // BR-A09: chặn trước khi so mật khẩu, nên đoán đúng trong lúc bị chặn cũng không lọt.
-        long wait = Math.max(
-            limiter.retryAfterForSubject(Scope.LOGIN, key, loginLimit.maxFailuresPerEmail(), loginLimit.window(), true),
-            limiter.retryAfterForIp(Scope.LOGIN, ip, loginLimit.maxFailuresPerIp(), loginLimit.window(), true));
-        if (wait > 0) {
-            throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "RATE_LIMITED",
-                "Bạn đăng nhập sai quá nhiều lần, vui lòng chờ khoảng " + Math.max(1, (wait + 59) / 60)
-                    + " phút rồi thử lại", null, Map.of("retryAfterSeconds", wait));
-        }
+        // BR-A09: chặn trước khi so mật khẩu, nên đoán đúng trong lúc bị chặn cũng không lọt. Giữ chỗ nguyên tử
+        // (khóa + ghi sẵn lần sai) để request song song không lách được giới hạn.
+        Reservation attempt = reserveLoginAttempt(key, ip);
         User user = userRepository.findByEmail(request.email()).orElse(null);
         if (!passwordMatches(request.password(), user)) {
-            limiter.record(Scope.LOGIN, key, ip, false);
-            // BR-A05: không nói rõ sai email hay sai mật khẩu.
+            // Lần sai đã được ghi lúc giữ chỗ. BR-A05: không nói rõ sai email hay sai mật khẩu.
             throw new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "Email hoặc mật khẩu không đúng");
         }
         // Chỉ báo trạng thái khi đã đúng mật khẩu, nên không lộ cho người đoán mò.
         if (user.isLocked()) {
+            limiter.release(attempt);
             throw SessionService.accountLocked();
         }
-        limiter.record(Scope.LOGIN, key, ip, true);
+        limiter.markSucceeded(attempt);
         if (user.getRole() == UserRole.ADMIN) {
             throw new ApiException(HttpStatus.FORBIDDEN, "ADMIN_WEB_ONLY",
                 "Tài khoản quản trị chỉ đăng nhập trên trang quản trị");
@@ -213,23 +215,37 @@ public class AuthService {
     public User authenticateAdminWeb(LoginRequest request, String ip) {
         String key = SecurityRateLimiter.emailKey(request.email());
         User user = userRepository.findByEmail(request.email()).orElse(null);
-        long wait = Math.max(
-            limiter.retryAfterForSubject(Scope.LOGIN, key, loginLimit.maxFailuresPerEmail(), loginLimit.window(), true),
-            limiter.retryAfterForIp(Scope.LOGIN, ip, loginLimit.maxFailuresPerIp(), loginLimit.window(), true));
-        if (wait > 0) {
+        Reservation attempt;
+        try {
+            attempt = reserveLoginAttempt(key, ip);
+        } catch (ApiException rateLimited) {
             auditAdminLoginDenied(user, "RATE_LIMITED");
+            throw rateLimited;
+        }
+        boolean matches = passwordMatches(request.password(), user);
+        if (!matches || user.getRole() != UserRole.ADMIN || !user.isActive()) {
+            // Lần sai đã được ghi lúc giữ chỗ.
+            auditAdminLoginDenied(user, !matches ? "BAD_CREDENTIALS" : "NOT_ACTIVE_ADMIN");
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "Email hoặc mật khẩu không đúng");
+        }
+        limiter.markSucceeded(attempt);
+        return user;
+    }
+
+    /**
+     * Kiểm giới hạn đăng nhập sai (email + IP) và ghi sẵn một lần sai, nguyên tử với request song song
+     * (BR-A09). Vượt giới hạn → 429 RATE_LIMITED. Đúng mật khẩu thì người gọi đổi lần này thành thành công.
+     */
+    private Reservation reserveLoginAttempt(String key, String ip) {
+        Reservation attempt = limiter.reserveFailure(Scope.LOGIN, key, ip, loginLimit.maxFailuresPerEmail(),
+            loginLimit.maxFailuresPerIp(), loginLimit.window());
+        if (!attempt.allowed()) {
+            long wait = attempt.retryAfter();
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "RATE_LIMITED",
                 "Bạn đăng nhập sai quá nhiều lần, vui lòng chờ khoảng " + Math.max(1, (wait + 59) / 60)
                     + " phút rồi thử lại", null, Map.of("retryAfterSeconds", wait));
         }
-        boolean matches = passwordMatches(request.password(), user);
-        if (!matches || user.getRole() != UserRole.ADMIN || !user.isActive()) {
-            limiter.record(Scope.LOGIN, key, ip, false);
-            auditAdminLoginDenied(user, !matches ? "BAD_CREDENTIALS" : "NOT_ACTIVE_ADMIN");
-            throw new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "Email hoặc mật khẩu không đúng");
-        }
-        limiter.record(Scope.LOGIN, key, ip, true);
-        return user;
+        return attempt;
     }
 
     private void auditAdminLoginDenied(User target, String reason) {

@@ -1,4 +1,5 @@
 import '../../../../core/network/api_client.dart';
+import '../../../../core/network/error_text.dart';
 
 /// Thông báo tiếng Việt cho mã lỗi AI (docs/45 §11.2). [code] lấy từ `evaluationError` hoặc
 /// `ApiException.code`.
@@ -38,5 +39,5 @@ String insightErrorText(Object error) {
       _ => error.message,
     };
   }
-  return error.toString();
+  return friendlyError(error, fallback: insightCodeText(null));
 }

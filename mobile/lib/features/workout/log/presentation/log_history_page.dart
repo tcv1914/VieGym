@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/format/date_format.dart';
+import '../../../../core/network/error_text.dart';
 import '../../../../core/ui/gym_ui.dart';
 import '../../progress/presentation/records_page.dart';
 import '../../workout_widgets.dart';
@@ -37,7 +38,7 @@ class _LogHistoryPageState extends ConsumerState<LogHistoryPage> {
     _reload();
   }
 
-  void _reload() {
+  Future<void> _reload() {
     _generation++;
     setState(() {
       _items.clear();
@@ -46,7 +47,7 @@ class _LogHistoryPageState extends ConsumerState<LogHistoryPage> {
       _error = null;
       _loading = false;
     });
-    _loadMore();
+    return _loadMore();
   }
 
   Future<void> _loadMore() async {
@@ -187,7 +188,7 @@ class _LogHistoryPageState extends ConsumerState<LogHistoryPage> {
     }
     return RefreshIndicator(
       color: GymColors.vibrantGreen,
-      onRefresh: () async => _reload(),
+      onRefresh: _reload,
       child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
@@ -204,7 +205,7 @@ class _LogHistoryPageState extends ConsumerState<LogHistoryPage> {
             return GymCard(
               child: Row(
                 children: [
-                  Expanded(child: Text(_error.toString())),
+                  Expanded(child: Text(friendlyError(_error))),
                   TextButton(
                     onPressed: _loadMore,
                     child: const Text('Thử lại'),

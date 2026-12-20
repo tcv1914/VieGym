@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
+import '../../../core/network/error_text.dart';
 import '../application/auth_controller.dart';
 import '../data/auth_api.dart';
 import '../data/auth_models.dart';
@@ -87,7 +88,9 @@ class _OtpPageState extends ConsumerState<OtpPage> {
         _busy = false;
         _error = e is ApiException || e is NetworkException
             ? authErrorMessage(e)
-            : 'Không lưu được phiên đăng nhập trên máy, vui lòng thử lại.';
+            : _isRegister
+            ? 'Không lưu được phiên đăng nhập trên máy, vui lòng thử lại.'
+            : friendlyError(e, fallback: 'Không xác thực được mã, vui lòng thử lại.');
       });
     }
   }
@@ -122,11 +125,11 @@ class _OtpPageState extends ConsumerState<OtpPage> {
           _cooldown = e.retryAfterSeconds ?? fromAt ?? _defaultCooldown;
           _error = 'Vui lòng đợi $_cooldown giây trước khi gửi lại mã.';
         } else {
-          _error = e.message;
+          _error = friendlyError(e);
         }
       });
-    } on NetworkException catch (e) {
-      if (mounted) setState(() => _error = e.toString());
+    } catch (e) {
+      if (mounted) setState(() => _error = friendlyError(e));
     } finally {
       if (mounted) setState(() => _resending = false);
     }

@@ -1,6 +1,7 @@
 import { Fragment, useMemo, useState } from 'react';
 import type { AuditLogItem, AuditResult } from '../api/types';
-import { Alert, Modal, Pagination } from '../components/common';
+import { Alert, ListError, Modal, Pagination } from '../components/common';
+import { dayToInstant, formatDateTime } from '../components/datetime';
 import { IconActivity } from '../components/icons';
 import { useListParams } from '../components/useListParams';
 import { useDebounced, usePagedList } from '../components/usePagedList';
@@ -21,11 +22,58 @@ const RESULT_BADGE: Record<AuditResult, string> = {
 
 const REDACTED = '[REDACTED]';
 
-/** yyyy-mm-dd (ô chọn ngày) → ISO instant theo giờ địa phương; đầu ngày cho "từ", cuối ngày cho "đến". */
-function dayToInstant(value: string, endOfDay: boolean): string | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
-  const d = new Date(`${value}T${endOfDay ? '23:59:59.999' : '00:00:00.000'}`);
-  return Number.isNaN(d.getTime()) ? null : d.toISOString();
+const ACTION_LABELS: Record<string, string> = {
+  CREATE: 'Tạo mới',
+  UPDATE: 'Cập nhật',
+  ACTIVATE: 'Hiển thị',
+  DEACTIVATE: 'Ẩn / xóa',
+  LOCK: 'Khóa tài khoản',
+  UNLOCK: 'Mở khóa tài khoản',
+  ADMIN_LOGIN: 'Đăng nhập quản trị',
+  ADMIN_LOGOUT: 'Đăng xuất quản trị',
+  REFRESH_TOKEN_REUSE: 'Dùng lại token đã thu hồi',
+  PASSWORD_RESET: 'Đặt lại mật khẩu',
+  PASSWORD_CHANGE: 'Đổi mật khẩu',
+};
+
+const TARGET_LABELS: Record<string, string> = {
+  FOOD: 'Món ăn',
+  EXERCISE: 'Bài tập',
+  USER: 'Tài khoản',
+  AUTH_SESSION: 'Phiên đăng nhập',
+};
+
+const ROLE_LABELS: Record<string, string> = { ADMIN: 'Quản trị', USER: 'Người dùng' };
+
+const actionLabel = (code: string) => ACTION_LABELS[code] ?? code;
+const targetLabel = (code: string) => TARGET_LABELS[code] ?? code;
+const roleLabel = (code: string) => ROLE_LABELS[code] ?? code;
+
+/** Select với các giá trị đã biết; giá trị lạ đang nằm trên URL vẫn được giữ làm một lựa chọn. */
+function CodeSelect({
+  value,
+  labels,
+  all,
+  ariaLabel,
+  onChange,
+}: {
+  value: string;
+  labels: Record<string, string>;
+  all: string;
+  ariaLabel: string;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <select value={value} aria-label={ariaLabel} onChange={(e) => onChange(e.target.value)}>
+      <option value="">{all}</option>
+      {value && !(value in labels) && <option value={value}>{value}</option>}
+      {Object.entries(labels).map(([code, label]) => (
+        <option key={code} value={code}>
+          {label}
+        </option>
+      ))}
+    </select>
+  );
 }
 
 /** In JSON đẹp; giá trị "[REDACTED]" do server che được giữ nguyên chữ và tô mờ. */
@@ -53,21 +101,34 @@ export function AuditLogsPage() {
   const correlationId = useDebounced(values.correlationId);
   const actorId = useDebounced(values.actorId);
 
+  const fromInstant = dayToInstant(values.from, false);
+  const toInstant = dayToInstant(values.to, true);
+  const rangeInvalid = fromInstant !== null && toInstant !== null && fromInstant > toInstant;
+
   const query = useMemo(() => {
     const q = new URLSearchParams();
     if (action.trim()) q.set('action', action.trim());
     if (targetType.trim()) q.set('targetType', targetType.trim());
     if (values.result) q.set('result', values.result);
-    const from = dayToInstant(values.from, false);
-    const to = dayToInstant(values.to, true);
-    if (from) q.set('from', from);
-    if (to) q.set('to', to);
+    if (fromInstant) q.set('from', fromInstant);
+    if (toInstant) q.set('to', toInstant);
     if (correlationId.trim()) q.set('correlationId', correlationId.trim());
     if (actorId.trim()) q.set('actorId', actorId.trim());
     return q;
-  }, [action, targetType, values.result, values.from, values.to, correlationId, actorId]);
+  }, [action, targetType, values.result, fromInstant, toInstant, correlationId, actorId]);
 
-  const { data, loading, error } = usePagedList<AuditLogItem>('/api/v1/admin/audit-logs', query, page);
+  const pending =
+    values.action !== action ||
+    values.targetType !== targetType ||
+    values.correlationId !== correlationId ||
+    values.actorId !== actorId;
+  const { data, loading, error, reload } = usePagedList<AuditLogItem>(
+    '/api/v1/admin/audit-logs',
+    query,
+    page,
+    20,
+    pending || rangeInvalid,
+  );
 
   return (
     <section className="page-section">
@@ -78,7 +139,7 @@ export function AuditLogsPage() {
               <IconActivity size={20} />
             </span>
             <div>
-              <h1>Audit Logs</h1>
+              <h1>Nhật ký kiểm toán</h1>
               <p className="page-subtitle">
                 Nhật ký kiểm toán các thao tác quản trị và sự kiện bảo mật. Giá trị nhạy cảm đã được máy chủ che.
               </p>
@@ -92,21 +153,19 @@ export function AuditLogsPage() {
 
       <div className="toolbar-card">
         <div className="filters">
-          <input
-            type="search"
-            placeholder="Hành động (vd. LOCK)"
-            aria-label="Hành động"
+          <CodeSelect
             value={values.action}
-            maxLength={60}
-            onChange={(e) => update({ action: e.target.value })}
+            labels={ACTION_LABELS}
+            all="Mọi hành động"
+            ariaLabel="Hành động"
+            onChange={(v) => update({ action: v })}
           />
-          <input
-            type="search"
-            placeholder="Loại đối tượng (vd. USER)"
-            aria-label="Loại đối tượng"
+          <CodeSelect
             value={values.targetType}
-            maxLength={60}
-            onChange={(e) => update({ targetType: e.target.value })}
+            labels={TARGET_LABELS}
+            all="Mọi đối tượng"
+            ariaLabel="Loại đối tượng"
+            onChange={(v) => update({ targetType: v })}
           />
           <select value={values.result} onChange={(e) => update({ result: e.target.value })} aria-label="Kết quả">
             <option value="">Mọi kết quả</option>
@@ -147,9 +206,10 @@ export function AuditLogsPage() {
         </div>
       </div>
 
-      <Alert kind="error">{error}</Alert>
+      {rangeInvalid && <Alert kind="info">“Từ ngày” đang sau “Đến ngày” nên chưa thể lọc. Hãy chọn lại khoảng ngày.</Alert>}
+      <ListError error={error} onRetry={() => void reload()} />
 
-      <div className={`table-wrap${loading ? ' is-loading' : ''}`}>
+      <div className={`table-wrap${loading ? ' is-loading' : ''}${error || rangeInvalid ? ' is-hidden' : ''}`}>
         <table>
           <thead>
             <tr>
@@ -165,13 +225,15 @@ export function AuditLogsPage() {
           <tbody>
             {data?.content.map((log) => (
               <tr key={log.id}>
-                <td>{new Date(log.createdAt).toLocaleString('vi-VN')}</td>
+                <td>{formatDateTime(log.createdAt)}</td>
                 <td>{log.actorEmail ?? <span className="muted">—</span>}</td>
                 <td>
-                  <span className="tag tag-neutral">{log.action}</span>
+                  <span className="tag tag-neutral" title={log.action}>
+                    {actionLabel(log.action)}
+                  </span>
                 </td>
-                <td>
-                  {log.targetType}
+                <td title={log.targetType}>
+                  {targetLabel(log.targetType)}
                   {log.targetId && <div className="muted small">{log.targetId}</div>}
                 </td>
                 <td>
@@ -205,22 +267,26 @@ export function AuditLogsPage() {
           </tbody>
         </table>
       </div>
-      <Pagination page={data} onPage={setPage} />
+      <Pagination page={rangeInvalid ? null : data} onPage={setPage} />
 
       {selected && (
-        <Modal title="Chi tiết nhật ký" subtitle={`${selected.action} · ${selected.targetType}`} size="md" onClose={() => setSelected(null)}>
+        <Modal title="Chi tiết nhật ký" subtitle={`${actionLabel(selected.action)} · ${targetLabel(selected.targetType)}`} size="md" onClose={() => setSelected(null)}>
           <dl className="audit-detail">
             <dt>Thời gian</dt>
-            <dd>{new Date(selected.createdAt).toLocaleString('vi-VN')}</dd>
+            <dd>{formatDateTime(selected.createdAt)}</dd>
             <dt>Người thực hiện</dt>
             <dd>
-              {selected.actorEmail ?? '—'} {selected.actorRole && <span className="muted">({selected.actorRole})</span>}
+              {selected.actorEmail ?? '—'} {selected.actorRole && (
+                <span className="muted" title={selected.actorRole}>
+                  ({roleLabel(selected.actorRole)})
+                </span>
+              )}
             </dd>
             <dt>Kết quả</dt>
             <dd>{RESULT_LABELS[selected.result] ?? selected.result}</dd>
             <dt>Đối tượng</dt>
-            <dd>
-              {selected.targetType} {selected.targetId}
+            <dd title={selected.targetType}>
+              {targetLabel(selected.targetType)} {selected.targetId}
             </dd>
             <dt>Correlation id</dt>
             <dd>{selected.correlationId ?? '—'}</dd>

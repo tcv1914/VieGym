@@ -29,6 +29,8 @@ import java.math.RoundingMode;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -120,6 +122,12 @@ public class WorkoutSessionService {
                 default -> "Lịch đã bị hủy.";
             });
         }
+        // Log ghi theo ngày của lịch: lịch ngày sau hôm nay sẽ làm chuỗi/thống kê/PR của hôm nay không được tính.
+        LocalDate today = LocalDate.now(clock.withZone(ZoneId.of(user.getTimezone())));
+        if (schedule.getScheduledDate().isAfter(today)) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "SCHEDULE_IN_FUTURE",
+                "Lịch tập này ở ngày sau hôm nay, chưa bắt đầu được. Hãy chuyển lịch sang hôm nay hoặc chờ đến ngày tập.");
+        }
         WorkoutSession session = new WorkoutSession(userId, schedule.getId(), schedule.getTitle(),
             snapshot(schedule.getWorkoutDay()), key, now());
         sessionRepository.saveAndFlush(session);
@@ -199,6 +207,13 @@ public class WorkoutSessionService {
         WorkoutSchedule schedule = scheduleRepository.findOwnedForUpdate(session.getScheduleId(), userId)
             .orElseThrow(WorkoutSessionService::notFound);
         Map<UUID, Exercise> exercises = validate(session, request);
+        // Không tick hiệp nào thì không phải buổi tập hoàn thành (không cộng chuỗi/thống kê); buổi vẫn mở để bỏ hoặc tiếp tục.
+        boolean anySetCompleted = request.exercises().stream().flatMap(e -> e.sets().stream())
+            .anyMatch(s -> s.completed() == null || s.completed());
+        if (!anySetCompleted) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "NO_COMPLETED_SETS",
+                "Bạn chưa hoàn thành hiệp nào. Hãy tick ít nhất một hiệp hoặc bỏ buổi tập này.");
+        }
 
         Instant now = now();
         int durationSeconds = session.activeSecondsAt(now);

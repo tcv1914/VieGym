@@ -26,9 +26,11 @@ public interface WorkoutProgramRepository extends JpaRepository<WorkoutProgram, 
 
     @Query(value = """
         select p from WorkoutProgram p where p.userId = :userId and p.template = false and p.status = :status
+          and p.deletedAt is null
         order by p.createdAt desc, p.id
         """, countQuery = """
         select count(p) from WorkoutProgram p where p.userId = :userId and p.template = false and p.status = :status
+          and p.deletedAt is null
         """)
     Page<WorkoutProgram> findMine(UUID userId, ProgramStatus status, Pageable pageable);
 

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/network/error_text.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/ui/gym_ui.dart';
@@ -279,12 +280,11 @@ class _FoodListPageState extends ConsumerState<FoodListPage> {
                         FoodFavoriteButton(
                           foodId: f.id,
                           favorite: f.favorite,
-                          compact: true,
+                          compact: false,
                         ),
                         IconButton(
                           key: Key('food-info-${f.id}'),
                           tooltip: 'Xem chi tiết',
-                          visualDensity: VisualDensity.compact,
                           icon: const Icon(
                             Icons.info_outline_rounded,
                             color: AppColors.textSecondary,
@@ -312,7 +312,7 @@ class _FoodListPageState extends ConsumerState<FoodListPage> {
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           children: [
-            Text(state.moreError.toString(), textAlign: TextAlign.center),
+            Text(friendlyError(state.moreError), textAlign: TextAlign.center),
             TextButton(
               key: const Key('food-load-more-retry'),
               onPressed: _controller.loadMore,

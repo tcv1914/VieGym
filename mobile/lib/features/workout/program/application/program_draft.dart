@@ -36,6 +36,7 @@ class ProgramDraft {
                 id: e.id,
                 exerciseId: e.exerciseId,
                 exerciseName: e.exerciseName,
+                nameVi: e.nameVi,
                 thumbnailUrl: e.thumbnailUrl,
                 active: e.exerciseActive,
                 sets: '${e.targetSets}',
@@ -177,7 +178,8 @@ class ProgramDraft {
           'Thời gian nghỉ',
           unit: ' giây',
         );
-        if (e.weight.trim().isNotEmpty &&
+        if (!e.byDuration &&
+            e.weight.trim().isNotEmpty &&
             parseViDecimal(e.weight, maxDecimals: 2) == null) {
           errors['$path.targetWeightKg'] = '0–999,99, tối đa 2 số lẻ';
         }
@@ -235,7 +237,7 @@ class ProgramDraft {
     'restSeconds': parseWholeNumber(e.rest),
     'note': e.note.trim().isEmpty ? null : e.note.trim(),
     // Trống = chưa đặt: bỏ khóa, server lưu NULL.
-    'targetWeightKg': ?parseViDecimal(e.weight, maxDecimals: 2),
+    if (!e.byDuration) 'targetWeightKg': ?parseViDecimal(e.weight, maxDecimals: 2),
   };
 }
 
@@ -261,6 +263,7 @@ class DraftExercise {
     this.id,
     required this.exerciseId,
     required this.exerciseName,
+    this.nameVi,
     this.thumbnailUrl,
     this.active = true,
     this.warning,
@@ -281,7 +284,12 @@ class DraftExercise {
   final String? id;
   final String exerciseId;
   final String exerciseName;
+  final String? nameVi;
   final String? thumbnailUrl;
+
+  String get displayName =>
+      (nameVi == null || nameVi!.trim().isEmpty) ? exerciseName : nameVi!;
+
   final bool active;
 
   /// Cảnh báo của server (bài bị ẩn).
@@ -309,6 +317,7 @@ class DraftExercise {
     id: id,
     exerciseId: to.id,
     exerciseName: to.name,
+    nameVi: to.nameVi,
     thumbnailUrl: to.thumbnailUrl,
     equipment: to.equipment,
     byDuration: byDuration,

@@ -419,6 +419,17 @@ class MealPlanIntegrationTests {
         assertThat(count("select max(food_revision) from meal_entries where food_id = ?::uuid", a)).isEqualTo(2);
     }
 
+    // Snapshot phải chứa vừa món admin cho nhập (tên 180 ký tự, đơn vị 30 ký tự), không lỗi 500.
+    @Test
+    void longFoodNameAndUnitFitSnapshot() throws Exception {
+        String token = newUser();
+        String longName = "Đ".repeat(180);
+        String food = fixtureFood(longName, "200", "10", "30", "4");
+        jdbc.update("update foods set serving_unit = ? where id = ?::uuid", "u".repeat(30), food);
+        add(token, today(), entry("LUNCH", food, 1)).andExpect(status().isCreated())
+            .andExpect(jsonPath("$.data.meals[1].entries[0].foodName").value(longName));
+    }
+
     // M07, A4, NUT-BR06 — món bị ẩn: không thêm mới, mục đã ghi vẫn xem/sửa/xóa được.
     @Test
     void inactiveFoodBlocksNewEntriesOnly() throws Exception {
@@ -543,7 +554,8 @@ class MealPlanIntegrationTests {
         String b = foodB();
         String first = body(add(token, today(), entry("LUNCH", a, 1.5)).andExpect(status().isCreated())
             .andExpect(jsonPath("$.data.meals[1].entries[0].eaten").value(false))
-            .andExpect(jsonPath("$.data.consumed.caloriesKcal").value(300.0)));
+            .andExpect(jsonPath("$.data.consumed.caloriesKcal").value(300.0))
+            .andExpect(jsonPath("$.data.eaten.caloriesKcal").value(0.0)));
         String entryA = JsonPath.read(first, "$.data.meals[1].entries[0].id");
         add(token, today(), entry("DINNER", b, 2)).andExpect(status().isCreated());
 
@@ -553,6 +565,9 @@ class MealPlanIntegrationTests {
             .andExpect(jsonPath("$.data.meals[1].totals.caloriesKcal").value(300.0))
             .andExpect(jsonPath("$.data.meals[1].totals.proteinG").value(15.0))
             .andExpect(jsonPath("$.data.consumed.caloriesKcal").value(500.0))
+            // Chỉ món đã tích: món A (1.5 phần = 300 kcal, 15 g đạm); món B chưa tích không tính.
+            .andExpect(jsonPath("$.data.eaten.caloriesKcal").value(300.0))
+            .andExpect(jsonPath("$.data.eaten.proteinG").value(15.0))
             .andExpect(jsonPath("$.data.remaining.caloriesKcal").isNumber());
         String eatenAt = jdbc.queryForObject("select eaten_at::text from meal_entries where id = ?::uuid",
             String.class, entryA);
@@ -565,12 +580,14 @@ class MealPlanIntegrationTests {
         // Sửa số phần giữ eaten, tổng bữa thay đổi theo số phần mới.
         update(token, entryA, Map.of("servingMultiplier", 1)).andExpect(status().isOk())
             .andExpect(jsonPath("$.data.meals[1].entries[0].eaten").value(true))
-            .andExpect(jsonPath("$.data.meals[1].totals.caloriesKcal").value(200.0));
+            .andExpect(jsonPath("$.data.meals[1].totals.caloriesKcal").value(200.0))
+            .andExpect(jsonPath("$.data.eaten.caloriesKcal").value(200.0));
 
         setEaten(token, entryA, false).andExpect(status().isOk())
             .andExpect(jsonPath("$.data.meals[1].entries[0].eaten").value(false))
             .andExpect(jsonPath("$.data.meals[1].entries[0].eatenAt").doesNotExist())
-            .andExpect(jsonPath("$.data.consumed.caloriesKcal").value(400.0));
+            .andExpect(jsonPath("$.data.consumed.caloriesKcal").value(400.0))
+            .andExpect(jsonPath("$.data.eaten.caloriesKcal").value(0.0));
     }
 
     // docs/47 §A2 — cả bữa: chỉ bữa đó, bữa trống không đổi gì, bỏ đánh dấu cả bữa.

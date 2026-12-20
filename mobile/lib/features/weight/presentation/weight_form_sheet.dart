@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/format/date_format.dart';
 import '../../../core/format/number_format.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/network/error_text.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/ui/gym_ui.dart';
 import '../../workout/workout_widgets.dart';
@@ -93,20 +94,29 @@ class _WeightFormSheetState extends ConsumerState<WeightFormSheet> {
           .put(
             date: _date,
             weightKg: parseViDecimal(_weight.text)!,
-            note: _note.text,
+            note: _note.text.trim().isEmpty ? null : _note.text.trim(),
           );
-      if (mounted) Navigator.of(context).pop(result);
+      if (!mounted) return;
+      Navigator.of(context).pop(result);
     } on ApiException catch (e) {
+      if (!mounted) return;
       setState(() {
         _saving = false;
         _fieldErrors = e.fieldErrors;
-        _error = e.fieldErrors['loggedDate'] ?? e.fieldErrors['note'] ?? e.message;
+        _error = e.fieldErrors['loggedDate'] ?? e.fieldErrors['note'] ?? friendlyError(e);
       });
-      _formKey.currentState!.validate();
+      _formKey.currentState?.validate();
     } on NetworkException catch (e) {
+      if (!mounted) return;
       setState(() {
         _saving = false;
-        _error = e.toString();
+        _error = friendlyError(e);
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = 'Không lưu được cân nặng, vui lòng thử lại.';
       });
     }
   }

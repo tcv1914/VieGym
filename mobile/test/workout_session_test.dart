@@ -254,8 +254,33 @@ void main() {
     );
     addTearDown(container.dispose);
     await container.read(authControllerProvider.future);
-    expect(await container.read(liveSessionProvider.notifier).restore(), isFalse);
+    final c = container.read(liveSessionProvider.notifier);
+    expect(await c.restore(), isFalse);
     expect(store.data, isEmpty);
+    expect(c.droppedExpiredDraft, isTrue);
+
+    // Lần sau không còn nháp: không báo nữa.
+    expect(await c.restore(), isFalse);
+    expect(c.droppedExpiredDraft, isFalse);
+  });
+
+  test('Sửa số liệu hoặc tick hiệp: khóa Idempotency-Key kết thúc bị bỏ để gửi lại đúng nội dung', () async {
+    final store = MemoryDraftStore();
+    final session = WorkoutSession.fromJson(sessionJson());
+    final container = ProviderContainer(
+      overrides: _overrides(FakeSessionApi(activeSession: session), store),
+    );
+    addTearDown(container.dispose);
+    await container.read(authControllerProvider.future);
+    final c = container.read(liveSessionProvider.notifier);
+    await c.adopt(session);
+    final draft = container.read(liveSessionProvider)!.draft;
+    draft.finishKey = 'k1';
+    c.edit((d) => d.note = 'x');
+    expect(draft.finishKey, isNull);
+    draft.finishKey = 'k2';
+    c.toggleSet(session.exercises.first.exerciseId, 0);
+    expect(draft.finishKey, isNull);
   });
 
   testWidgets('Bỏ buổi gọi discard và xóa nháp', (tester) async {

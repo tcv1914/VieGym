@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
+import '../../../core/network/error_text.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../auth/data/auth_models.dart';
 import '../data/ai_api.dart';
@@ -226,6 +227,16 @@ class ChatController extends Notifier<ChatState> {
           error:
               'Mất kết nối, chưa rõ câu hỏi đã tới máy chủ chưa. '
               'Bấm "Thử lại" để kiểm tra — không tạo câu hỏi trùng.',
+        ),
+      );
+    } catch (e) {
+      // Lỗi khác (phiên hết hạn, dữ liệu lạ...): không để nút gửi kẹt ở trạng thái đang gửi.
+      if (!_current(generation)) return;
+      state = state.copyWith(
+        pending: PendingQuestion(
+          clientRequestId: question.clientRequestId,
+          content: question.content,
+          error: friendlyError(e),
         ),
       );
     }

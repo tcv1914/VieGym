@@ -6,6 +6,7 @@ import '../../../auth/application/auth_controller.dart';
 import '../application/session_controller.dart';
 import '../data/session_api.dart';
 import '../data/session_models.dart';
+import '../../workout_widgets.dart';
 import 'live_session_page.dart';
 
 /// Buổi đang tập trên server (null nếu không có). Lỗi mạng coi như không có để không
@@ -25,15 +26,45 @@ Future<void> maybeResumeActiveSession(BuildContext context, WidgetRef ref) async
       await Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => const LiveSessionPage()),
       );
+    } else if (!found &&
+        context.mounted &&
+        ref.read(liveSessionProvider.notifier).droppedExpiredDraft) {
+      showSnack(
+        context,
+        'Buổi tập đã hết hạn (quá 4 giờ), số liệu nháp không được lưu.',
+      );
     }
   } catch (_) {}
 }
 
-class ActiveSessionBanner extends ConsumerWidget {
+class ActiveSessionBanner extends ConsumerStatefulWidget {
   const ActiveSessionBanner({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ActiveSessionBanner> createState() =>
+      _ActiveSessionBannerState();
+}
+
+class _ActiveSessionBannerState extends ConsumerState<ActiveSessionBanner> {
+  bool _busy = false;
+
+  Future<void> _resume(WorkoutSession active) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await ref.read(liveSessionProvider.notifier).adopt(active);
+      if (!mounted) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const LiveSessionPage()),
+      );
+      ref.invalidate(activeSessionProvider);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final active = ref.watch(activeSessionProvider).value;
     if (active == null) return const SizedBox.shrink();
     return Padding(
@@ -55,14 +86,7 @@ class ActiveSessionBanner extends ConsumerWidget {
             ),
             FilledButton(
               key: const Key('active-session-resume'),
-              onPressed: () async {
-                await ref.read(liveSessionProvider.notifier).adopt(active);
-                if (!context.mounted) return;
-                await Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const LiveSessionPage()),
-                );
-                ref.invalidate(activeSessionProvider);
-              },
+              onPressed: _busy ? null : () => _resume(active),
               child: const Text('Tiếp tục'),
             ),
           ],

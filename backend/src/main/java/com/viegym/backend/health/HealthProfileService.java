@@ -103,7 +103,7 @@ public class HealthProfileService {
 
     /**
      * Luồng WeightLog mới nhất (API_specs §3 PUT /weight-logs): đồng bộ {@code currentWeightKg} và tính lại
-     * BMI/BMR/TDEE/trạng thái; KHÔNG đổi NutritionTarget. Phải chạy trong giao dịch đã khóa dòng user.
+     * BMI/BMR/TDEE/trạng thái và NutritionTarget (spec §6.4: INCOMPLETE → xóa target, COMPLETE → tính lại). Phải chạy trong giao dịch đã khóa dòng user.
      *
      * @return profile đã cập nhật, hoặc null nếu user chưa có health profile.
      */
@@ -116,8 +116,10 @@ public class HealthProfileService {
         Instant now = now();
         profile.syncCurrentWeight(weightKg, now);
         int age = HealthCalculator.ageOn(profile.getDateOfBirth(), today(lockedUser));
-        profile.applyMetrics(HealthCalculator.calculate(profile.calculationInput(age)), now);
+        HealthCalculator.Result result = HealthCalculator.calculate(profile.calculationInput(age));
+        profile.applyMetrics(result, now);
         profileRepository.saveAndFlush(profile);
+        writeTarget(profile, result, now);
         return profile;
     }
 

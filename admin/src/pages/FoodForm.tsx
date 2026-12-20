@@ -2,7 +2,16 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { MediaPanel } from './MediaPanel';
 import { api, ApiError, describeError } from '../api/client';
 import { type AdminFoodDetail, type FoodOptions, type FoodRequest } from '../api/types';
-import { Alert, Field, blankToNull, parseNumber, useModalClose, useModalDirty } from '../components/common';
+import {
+  Alert,
+  Field,
+  blankToNull,
+  parseNumber,
+  useModalBusy,
+  useModalClose,
+  useModalDirty,
+  withoutFieldErrors,
+} from '../components/common';
 
 interface FormState {
   name: string;
@@ -48,6 +57,15 @@ const NUMBER_FIELDS = [
   'carbsGPerServing',
   'fatGPerServing',
 ] as const;
+
+/** Trường số bắt buộc (gramsPerServing có thể bỏ trống). */
+const REQUIRED_NUMBERS = new Set<string>([
+  'servingAmount',
+  'caloriesPerServing',
+  'proteinGPerServing',
+  'carbsGPerServing',
+  'fatGPerServing',
+]);
 
 function fromDetail(d: AdminFoodDetail): FormState {
   const s = (n: number | null) => (n === null || n === undefined ? '' : String(n));
@@ -122,18 +140,34 @@ export function FoodForm({
   }, [load]);
 
   useModalDirty(!loading && JSON.stringify(form) !== JSON.stringify(baseline));
+  useModalBusy(busy);
   const requestClose = useModalClose();
 
-  const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((f) => ({ ...f, [key]: value }));
+  const set = <K extends keyof FormState>(key: K, value: FormState[K]) => {
+    setForm((f) => ({ ...f, [key]: value }));
+    setFieldErrors((fe) => withoutFieldErrors(fe, key === 'visible' ? 'visibility' : key));
+  };
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     const localErrors: Record<string, string> = {};
+    if (form.name.trim() === '') localErrors.name = 'Vui lòng nhập tên món';
+    if (form.category.trim() === '') localErrors.category = 'Vui lòng nhập nhóm món';
+    if (form.servingUnit === '') localErrors.servingUnit = 'Vui lòng chọn đơn vị';
     for (const key of NUMBER_FIELDS) {
-      if (Number.isNaN(parseNumber(form[key]))) localErrors[key] = 'Không phải số hợp lệ';
+      const raw = form[key].trim();
+      if (raw === '') {
+        if (REQUIRED_NUMBERS.has(key)) localErrors[key] = 'Vui lòng nhập số';
+        continue;
+      }
+      const n = parseNumber(raw);
+      if (n === null || !Number.isFinite(n)) localErrors[key] = 'Không phải số hợp lệ';
+      else if (n < 0) localErrors[key] = 'Không được là số âm';
+      else if (key === 'servingAmount' && n === 0) localErrors[key] = 'Phải lớn hơn 0';
     }
     if (Object.keys(localErrors).length > 0) {
       setFieldErrors(localErrors);
+      setError('Vui lòng sửa các trường được đánh dấu.');
       return;
     }
     const body: FoodRequest = {
@@ -358,6 +392,7 @@ export function FoodForm({
         <input type="checkbox" disabled={!id} checked={form.visible} onChange={(e) => set('visible', e.target.checked)} />
         <div>
           <strong>Hiển thị món ăn trong ứng dụng người dùng</strong>
+          {!id && <span className="field-hint">Lưu xong mới bật hiển thị được (món mới được lưu ở trạng thái ẩn).</span>}
           <span className="muted small">
             Bỏ chọn để ẩn khỏi danh sách tìm kiếm; các bữa ăn lịch sử đã lưu snapshot dinh dưỡng vẫn giữ nguyên.
           </span>

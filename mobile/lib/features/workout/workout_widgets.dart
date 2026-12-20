@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/network/api_client.dart';
+import '../../core/network/error_text.dart';
 import '../../core/ui/gym_ui.dart';
 import 'log/presentation/log_format.dart';
 
@@ -40,7 +41,7 @@ class ErrorRetry extends StatelessWidget {
   Widget build(BuildContext context) => StatusMessage(
     icon: Icons.error_outline_rounded,
     accent: Theme.of(context).colorScheme.error,
-    text: error.toString(),
+    text: friendlyError(error),
     action: FilledButton.tonalIcon(
       onPressed: onRetry,
       icon: const Icon(Icons.refresh_rounded, size: 18),
@@ -53,7 +54,35 @@ class ErrorRetry extends StatelessWidget {
 /// nhắc người dùng tải lại để kiểm tra (chưa có Idempotency-Key, docs/16 §6).
 String createErrorText(Object error) => error is NetworkException
     ? 'Không rõ yêu cầu đã tới máy chủ chưa. Hãy tải lại danh sách để kiểm tra trước khi gửi lại.'
-    : error.toString();
+    : friendlyError(error);
+
+/// Sau khung hình kế tiếp, cuộn tới ô nhập đầu tiên đang hiện lỗi (theo thứ tự trên màn hình).
+void scrollToFirstError(BuildContext context) {
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!context.mounted) return;
+    Element? found;
+    void visit(Element e) {
+      if (found != null) return;
+      final w = e.widget;
+      if (w is InputDecorator && w.decoration.errorText != null) {
+        found = e;
+        return;
+      }
+      e.visitChildren(visit);
+    }
+
+    (context as Element).visitChildren(visit);
+    final target = found;
+    if (target != null && target.mounted) {
+      Scrollable.ensureVisible(
+        target,
+        alignment: 0.2,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    }
+  });
+}
 
 void showSnack(BuildContext context, String text) {
   ScaffoldMessenger.of(context)
@@ -89,6 +118,7 @@ class BusyButton extends StatelessWidget {
     required this.label,
     this.icon,
     this.compact = false,
+    this.minHeight,
   });
 
   final bool busy;
@@ -97,12 +127,17 @@ class BusyButton extends StatelessWidget {
   final IconData? icon;
   final bool compact;
 
+  /// Chiều cao tối thiểu (vd. 48 cho nút trên thanh tiêu đề); mặc định theo [compact].
+  final double? minHeight;
+
   @override
   Widget build(BuildContext context) => FilledButton.icon(
     style: FilledButton.styleFrom(
       backgroundColor: compact ? GymColors.accentLime : GymColors.vibrantGreen,
       foregroundColor: compact ? GymColors.heroDark : Colors.white,
-      minimumSize: compact ? const Size(0, 38) : const Size.fromHeight(50),
+      minimumSize: compact
+          ? Size(0, minHeight ?? 38)
+          : const Size.fromHeight(50),
       padding: compact ? const EdgeInsets.symmetric(horizontal: 14) : null,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(compact ? 12 : 14),

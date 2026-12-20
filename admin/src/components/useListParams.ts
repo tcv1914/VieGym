@@ -37,13 +37,16 @@ export function useListParams<K extends string>(keys: readonly K[]) {
   );
 
   const setPage = useCallback(
-    (p: number) =>
-      setSearchParams((prev) => {
-        const next = new URLSearchParams(prev);
-        if (p > 0) next.set('page', String(p + 1));
-        else next.delete('page');
-        return next;
-      }),
+    (p: number, replace = false) =>
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          if (p > 0) next.set('page', String(p + 1));
+          else next.delete('page');
+          return next;
+        },
+        { replace },
+      ),
     [setSearchParams],
   );
 

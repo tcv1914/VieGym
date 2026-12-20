@@ -32,6 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class SessionService {
     private static final int DEVICE_INFO_MAX = 255;
+    private static final java.time.Duration DEFAULT_REUSE_GRACE = java.time.Duration.ofSeconds(10);
 
     private final AuthSessionRepository sessionRepository;
     private final RefreshTokenRepository refreshTokenRepository;
@@ -91,7 +92,8 @@ public class SessionService {
 
     /**
      * Xoay vòng refresh token của kênh {@code expected}. Token của kênh khác → 403 SESSION_AUDIENCE_INVALID
-     * (không đụng tới token). Token đã xoay mà bị gửi lại → thu hồi mọi phiên cùng kênh của user (BR-A04).
+     * (không đụng tới token). Token đã xoay mà bị gửi lại sau khoảng ân hạn {@code refresh-reuse-grace}
+     * (mặc định 10 giây) → thu hồi token family (phiên này), các phiên khác của user giữ nguyên (BR-A04 v2).
      */
     @Transactional(noRollbackFor = ApiException.class)
     public IssuedSession refresh(String rawToken, SessionAudience expected, String deviceInfo, String ip) {
@@ -104,14 +106,22 @@ public class SessionService {
         AuthSession session = token.getSession();
         User user = session.getUser();
 
-        if (token.isConsumed() && session.getRevokedAt() == null) {
-            revokeAllOfUser(user.getId(), now);
+        // Token vừa xoay trong khoảng ân hạn (2 tab / 2 request refresh cùng lúc; dòng token đã bị khóa nên
+        // request sau luôn thấy kết quả của request trước): cấp thêm token mới cho CÙNG phiên, không coi là
+        // dùng lại. Token kế nhiệm đã cấp vẫn giữ hiệu lực, vì không biết response nào tới client sau cùng.
+        // Chỉ MỘT lượt cấp lại cho mỗi token (đủ cho 2 request song song); lần gửi lại thứ ba trở đi, dù còn
+        // trong ân hạn, coi là dùng lại token → thu hồi family như ngoài ân hạn.
+        boolean inGrace = token.isConsumed() && token.getRevokedAt() == null && token.getConsumedAt() != null
+            && !token.isGraceReissued() && now.isBefore(token.getConsumedAt().plus(reuseGrace()));
+        if (token.isConsumed() && !inGrace && session.getRevokedAt() == null) {
+            // specs.md / API_specs §2: reuse chỉ thu hồi token family = phiên (thiết bị) này; phiên khác giữ nguyên.
+            revokeSession(session.getId(), now);
             // Sự kiện bảo mật: ghi sau khi giao dịch (commit việc thu hồi) kết thúc.
             auditService.recordSecurityEvent(new AuditEvent(user.getId(), user.getRole().name(), "REFRESH_TOKEN_REUSE",
                 "AUTH_SESSION", session.getId(), Result.DENIED, Map.of("audience", expected.name())));
             throw new RefreshTokenReusedException();
         }
-        if (!token.isUsable(now) || !session.isActive(now)) {
+        if ((!inGrace && !token.isUsable(now)) || !session.isActive(now) || !now.isBefore(token.getExpiresAt())) {
             throw invalidRefreshToken();
         }
         if (user.isLocked()) {
@@ -121,8 +131,16 @@ public class SessionService {
             throw invalidRefreshToken();
         }
         IssuedSession issued = issueTokens(session, user, now, deviceInfo, ip);
-        token.rotate(now, issued.refreshTokenRecord().getId());
+        if (inGrace) {
+            token.markGraceReissued(now);
+        } else {
+            token.rotate(now, issued.refreshTokenRecord().getId());
+        }
         return issued;
+    }
+
+    private java.time.Duration reuseGrace() {
+        return properties.refreshReuseGrace() != null ? properties.refreshReuseGrace() : DEFAULT_REUSE_GRACE;
     }
 
     /**

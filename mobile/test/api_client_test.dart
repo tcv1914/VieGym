@@ -38,6 +38,24 @@ void main() {
     expect(await api.requestJson('GET', '/x'), [1, 2]);
   });
 
+  test('502 trả trang HTML → ApiException thân thiện, không FormatException', () async {
+    final api = _client(
+      (_) => http.Response.bytes(
+        utf8.encode('<html><body><h1>502 Bad Gateway</h1></body></html>'),
+        502,
+        headers: {'content-type': 'text/html'},
+      ),
+    );
+    await expectLater(
+      api.request('GET', '/x'),
+      throwsA(
+        isA<ApiException>()
+            .having((e) => e.statusCode, 'statusCode', 502)
+            .having((e) => e.message, 'message', contains('Máy chủ đang bận')),
+      ),
+    );
+  });
+
   test('204: không có body → null', () async {
     final api = _client((_) => _json(204, null));
     expect(await api.request('DELETE', '/x'), isNull);

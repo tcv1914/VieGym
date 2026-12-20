@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_client.dart';
+import '../../../../core/network/error_text.dart';
 import '../../../../core/ui/gym_ui.dart';
 import '../../../exercise/data/exercise_api.dart';
 import '../../../exercise/data/exercise_models.dart';
@@ -54,16 +55,17 @@ class _ProgramFormPageState extends ConsumerState<ProgramFormPage> {
     try {
       final prefs = await api.equipmentPreferences();
       if (!prefs.onboardingCompleted) return;
-      for (final day in _draft.days) {
-        for (final e in day.exercises) {
-          if (e.equipment != null || !e.active || e.warning != null) continue;
-          try {
-            e.equipment = (await api.detail(e.exerciseId)).summary.equipment;
-          } catch (_) {
-            // Không biết thiết bị của bài này thì không cảnh báo.
-          }
-        }
-      }
+      // Tải song song, mỗi bài một lượt (không chờ tuần tự từng bài).
+      await Future.wait([
+        for (final day in _draft.days)
+          for (final e in day.exercises)
+            if (e.equipment == null && e.active && e.warning == null)
+              api.detail(e.exerciseId).then((d) {
+                e.equipment = d.summary.equipment;
+              }).catchError((_) {
+                // Không biết thiết bị của bài này thì không cảnh báo.
+              }),
+      ]);
       if (!mounted) return;
       setState(() => _ownedEquipment = prefs.selectedEquipmentIds);
     } catch (_) {
@@ -128,6 +130,7 @@ class _ProgramFormPageState extends ConsumerState<ProgramFormPage> {
         DraftExercise(
           exerciseId: picked.id,
           exerciseName: picked.name,
+          nameVi: picked.nameVi,
           thumbnailUrl: picked.thumbnailUrl,
           equipment: picked.equipment,
         ),
@@ -141,6 +144,7 @@ class _ProgramFormPageState extends ConsumerState<ProgramFormPage> {
     if (errors.isNotEmpty) {
       setState(() => _errors = errors);
       showSnack(context, _summary(errors));
+      scrollToFirstError(context);
       return;
     }
     setState(() => _saving = true);
@@ -175,7 +179,7 @@ class _ProgramFormPageState extends ConsumerState<ProgramFormPage> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      showSnack(context, _draft.isNew ? createErrorText(e) : e.toString());
+      showSnack(context, _draft.isNew ? createErrorText(e) : friendlyError(e));
     }
   }
 
@@ -248,10 +252,11 @@ class _ProgramFormPageState extends ConsumerState<ProgramFormPage> {
           title: d.isNew ? 'Tạo giáo án' : 'Sửa giáo án',
           actions: [
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
+              padding: const EdgeInsets.symmetric(vertical: 8),
               child: BusyButton(
                 key: const Key('program-save'),
                 compact: true,
+                minHeight: 48,
                 busy: _saving,
                 onPressed: _save,
                 label: 'Lưu',
@@ -533,7 +538,7 @@ class _ProgramFormPageState extends ConsumerState<ProgramFormPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        e.exerciseName,
+                        e.displayName,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'dart:async';
 
 import '../format/number_format.dart';
 import '../theme/app_colors.dart';
@@ -59,9 +61,69 @@ class _RulerPickerState extends State<RulerPicker> {
 
   @override
   void dispose() {
+    _repeat?.cancel();
     _controller.dispose();
     super.dispose();
   }
+
+  Timer? _repeat;
+
+  void _setValue(double v) {
+    final next = _clamp(double.parse(v.toStringAsFixed(2)));
+    if (next == _value) return;
+    setState(() => _value = next);
+    widget.onChanged(next);
+    if (_controller.hasClients) {
+      _controller.jumpTo(((next - widget.min) / widget.step).round() * _tick);
+    }
+  }
+
+  void _nudge(int dir) => _setValue(_value + dir * widget.step);
+
+  void _startRepeat(int dir) {
+    _repeat?.cancel();
+    _repeat = Timer.periodic(
+      const Duration(milliseconds: 90),
+      (_) => _nudge(dir),
+    );
+  }
+
+  void _stopRepeat() {
+    _repeat?.cancel();
+    _repeat = null;
+  }
+
+  Future<void> _editValue() async {
+    final entered = await showDialog<double>(
+      context: context,
+      builder: (_) => _NumberDialog(
+        initial: formatVi(_value, decimals: widget.decimals),
+        min: widget.min,
+        max: widget.max,
+        unit: widget.unit,
+      ),
+    );
+    if (entered == null || !mounted) return;
+    // Làm tròn về vạch gần nhất của thước.
+    final index = ((entered - widget.min) / widget.step).round();
+    _setValue(widget.min + index * widget.step);
+  }
+
+  Widget _stepButton(IconData icon, String tooltip, int dir, Key key) =>
+      Listener(
+        onPointerUp: (_) => _stopRepeat(),
+        onPointerCancel: (_) => _stopRepeat(),
+        child: GestureDetector(
+          onLongPressStart: (_) => _startRepeat(dir),
+          onLongPressEnd: (_) => _stopRepeat(),
+          child: IconButton.filledTonal(
+            key: key,
+            tooltip: tooltip,
+            onPressed: () => _nudge(dir),
+            icon: Icon(icon),
+          ),
+        ),
+      );
 
   bool _onScroll(ScrollNotification n) {
     final v = _valueAt(n.metrics.pixels);
@@ -75,25 +137,64 @@ class _RulerPickerState extends State<RulerPicker> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final shown = formatVi(_value, decimals: widget.decimals);
     return Semantics(
-      label: 'Thước chọn ${widget.unit}, đang chọn ${formatVi(_value, decimals: widget.decimals)}',
+      label: 'Thước chọn ${widget.unit}',
+      value: '$shown ${widget.unit}',
+      increasedValue: formatVi(
+        _clamp(_value + widget.step),
+        decimals: widget.decimals,
+      ),
+      decreasedValue: formatVi(
+        _clamp(_value - widget.step),
+        decimals: widget.decimals,
+      ),
+      onIncrease: () => _nudge(1),
+      onDecrease: () => _nudge(-1),
       child: Column(
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
             children: [
-              Text(
-                formatVi(_value, decimals: widget.decimals),
-                key: const Key('ruler-value'),
-                style: text.displaySmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.primaryPressed,
+              _stepButton(
+                Icons.remove_rounded,
+                'Giảm',
+                -1,
+                const Key('ruler-minus'),
+              ),
+              const SizedBox(width: 8),
+              InkWell(
+                key: const Key('ruler-edit'),
+                borderRadius: BorderRadius.circular(8),
+                onTap: _editValue,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Text(
+                        shown,
+                        key: const Key('ruler-value'),
+                        style: text.displaySmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.primaryPressed,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(widget.unit, style: text.titleMedium),
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(width: 6),
-              Text(widget.unit, style: text.titleMedium),
+              const SizedBox(width: 8),
+              _stepButton(
+                Icons.add_rounded,
+                'Tăng',
+                1,
+                const Key('ruler-plus'),
+              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -230,4 +331,67 @@ class _RulerPainter extends CustomPainter {
   @override
   bool shouldRepaint(_RulerPainter old) =>
       old.min != min || old.step != step || old.count != count || old.pad != pad;
+}
+
+
+/// Hộp nhập số tay; tự giữ và hủy controller để an toàn khi hộp đang đóng dần.
+class _NumberDialog extends StatefulWidget {
+  const _NumberDialog({
+    required this.initial,
+    required this.min,
+    required this.max,
+    required this.unit,
+  });
+
+  final String initial;
+  final double min;
+  final double max;
+  final String unit;
+
+  @override
+  State<_NumberDialog> createState() => _NumberDialogState();
+}
+
+class _NumberDialogState extends State<_NumberDialog> {
+  late final _controller = TextEditingController(text: widget.initial);
+  String? _error;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final v = double.tryParse(_controller.text.trim().replaceAll(',', '.'));
+    if (v == null || v < widget.min || v > widget.max) {
+      setState(
+        () => _error =
+            'Nhập số từ ${formatViCompact(widget.min)} đến ${formatViCompact(widget.max)} ${widget.unit}.',
+      );
+      return;
+    }
+    Navigator.of(context).pop(v);
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text('Nhập số (${widget.unit})'),
+    content: TextField(
+      key: const Key('ruler-input'),
+      controller: _controller,
+      autofocus: true,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+      decoration: InputDecoration(suffixText: widget.unit, errorText: _error),
+      onSubmitted: (_) => _submit(),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: const Text('Hủy'),
+      ),
+      FilledButton(onPressed: _submit, child: const Text('Xong')),
+    ],
+  );
 }

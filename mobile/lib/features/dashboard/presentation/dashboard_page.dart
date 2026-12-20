@@ -4,36 +4,74 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/home_tab.dart';
 import '../../../core/format/date_format.dart';
 import '../../../core/format/number_format.dart';
+import '../../../core/network/error_text.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/ui/gym_ui.dart';
 import '../../ai/insight/application/insight_providers.dart';
 import '../../ai/insight/presentation/health_coach_card.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../health/application/health_profile_controller.dart';
+import '../../notification/application/notification_providers.dart';
 import '../../notification/presentation/notification_bell.dart';
 import '../../onboarding/presentation/onboarding_flow.dart';
 import '../../workout/workout_widgets.dart';
 import '../application/dashboard_providers.dart';
 import '../data/dashboard_models.dart';
 
+/// Cùng màu "vượt mục tiêu" với trang Thực đơn.
+const _overColor = Color(0xFFE5532D);
+
 String _kcal(double v) => '${formatVi(v, decimals: 0)} kcal';
 
 /// Tab "Tổng quan" (UAT 9): lời chào, dinh dưỡng hôm nay, tập luyện, cơ thể. Mọi số do
 /// `GET /dashboard` trả; thiếu dữ liệu → trạng thái trống kèm hành động, không số giả.
-class DashboardPage extends ConsumerWidget {
+class DashboardPage extends ConsumerStatefulWidget {
   const DashboardPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DashboardPage> createState() => _DashboardPageState();
+}
+
+class _DashboardPageState extends ConsumerState<DashboardPage> {
+  late DateTime _day = today();
+  AppLifecycleListener? _listener;
+
+  @override
+  void initState() {
+    super.initState();
+    _listener = AppLifecycleListener(onResume: _onResume);
+  }
+
+  @override
+  void dispose() {
+    _listener?.dispose();
+    super.dispose();
+  }
+
+  /// Quay lại app: sang ngày mới thì đổi ngày (khóa dashboard mới → tải lại); luôn tải lại thông báo.
+  void _onResume() {
+    if (!mounted) return;
+    final now = today();
+    if (now != _day) {
+      setState(() => _day = now);
+    } else {
+      ref.invalidate(dashboardProvider);
+    }
+    ref.read(notificationsProvider.notifier).reload();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final auth = ref.watch(authControllerProvider).value;
     if (auth is! Authenticated) return const SizedBox.shrink();
-    final key = (userId: auth.user.id, date: today());
+    final key = (userId: auth.user.id, date: _day);
     final async = ref.watch(dashboardProvider(key));
     final data = async.value;
 
     Future<void> refresh() async {
       ref.invalidate(dashboardProvider(key));
       ref.invalidate(healthInsightProvider);
+      ref.read(notificationsProvider.notifier).reload();
       try {
         await ref.read(dashboardProvider(key).future);
       } catch (_) {
@@ -57,7 +95,7 @@ class DashboardPage extends ConsumerWidget {
           children: [
             if (async.hasError) ...[
               Text(
-                'Không tải lại được, đang hiển thị dữ liệu cũ. ${async.error}',
+                'Không tải lại được, đang hiển thị dữ liệu cũ. ${friendlyError(async.error, fallback: '')}'.trim(),
                 key: const Key('dashboard-stale'),
                 style: const TextStyle(color: AppColors.warning),
               ),
@@ -77,7 +115,7 @@ class DashboardPage extends ConsumerWidget {
 
     return GymScaffold(
       appBar: GymAppBar(
-        eyebrow: '${viWeekday(today())}, ${viDate(today())}'.toUpperCase(),
+        eyebrow: '${viWeekday(_day)}, ${viDate(_day)}'.toUpperCase(),
         title: 'Xin chào, ${auth.user.fullName}',
         actions: const [GymGlassAction(child: NotificationBell())],
       ),
@@ -295,6 +333,7 @@ class _MacroBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ratio = target <= 0 ? 0.0 : (consumed / target).clamp(0.0, 1.0);
+    final over = target > 0 && consumed > target;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Column(
@@ -306,7 +345,10 @@ class _MacroBar extends StatelessWidget {
               Text(
                 '${formatVi(consumed, decimals: 0)} / ${formatVi(target, decimals: 0)} g',
                 key: Key('$keyName-text'),
-                style: Theme.of(context).textTheme.bodySmall,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: over ? _overColor : null,
+                  fontWeight: over ? FontWeight.w700 : null,
+                ),
               ),
             ],
           ),
@@ -317,7 +359,7 @@ class _MacroBar extends StatelessWidget {
               key: Key(keyName),
               value: ratio,
               minHeight: 7,
-              color: AppColors.primary,
+              color: over ? _overColor : AppColors.primary,
               backgroundColor: AppColors.primarySoft,
             ),
           ),

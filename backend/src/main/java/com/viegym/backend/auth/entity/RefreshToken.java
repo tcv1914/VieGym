@@ -57,6 +57,10 @@ public class RefreshToken {
     @Column(name = "replaced_by_token_id")
     private UUID replacedByTokenId;
 
+    /** Đã dùng lượt cấp lại duy nhất trong khoảng ân hạn sau khi xoay vòng (V48). */
+    @Column(name = "grace_reissued_at")
+    private Instant graceReissuedAt;
+
     @Column(name = "device_info")
     private String deviceInfo;
 
@@ -83,6 +87,14 @@ public class RefreshToken {
         this.ipAddress = ipAddress;
     }
 
+    public Instant getConsumedAt() {
+        return consumedAt;
+    }
+
+    public Instant getRevokedAt() {
+        return revokedAt;
+    }
+
     public boolean isConsumed() {
         return consumedAt != null;
     }
@@ -90,6 +102,15 @@ public class RefreshToken {
     public boolean isUsable(Instant now) {
         return status == RefreshTokenStatus.ACTIVE && consumedAt == null && revokedAt == null
             && now.isBefore(expiresAt);
+    }
+
+    public boolean isGraceReissued() {
+        return graceReissuedAt != null;
+    }
+
+    /** Ghi nhận lượt cấp lại trong ân hạn; mỗi token chỉ có một lượt. */
+    public void markGraceReissued(Instant now) {
+        graceReissuedAt = now;
     }
 
     /** Xoay vòng: token này hết dùng được, trỏ tới token thay thế. */

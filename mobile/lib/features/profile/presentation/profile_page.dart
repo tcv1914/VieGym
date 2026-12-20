@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/number_format.dart';
+import '../../../core/network/error_text.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/ui/gym_ui.dart';
 import '../../auth/application/auth_controller.dart';
@@ -277,7 +278,7 @@ class ProfilePage extends ConsumerWidget {
           ),
           error: (e, _) => Column(
             children: [
-              Text(e.toString()),
+              Text(friendlyError(e, fallback: 'Không tải được dữ liệu.'), textAlign: TextAlign.center),
               TextButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh_rounded, size: 18),

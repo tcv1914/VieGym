@@ -63,13 +63,26 @@ public class NotificationController {
     }
 
     private void refresh(UUID uid, Preferences p) {
-        var now = ZonedDateTime.now(clock.withZone(ZoneId.of(p.timezone)));
+        // Ngày nhắc theo múi giờ tài khoản (users.timezone) như lịch tập; timezone trong cài đặt thông báo chỉ để lưu.
+        var zone = ZoneId.of(db.queryForObject("SELECT timezone FROM users WHERE id=?", String.class, uid));
+        var now = ZonedDateTime.now(clock.withZone(zone));
         var day = now.toLocalDate();
+        var dayStart = day.atStartOfDay(now.getZone()).toOffsetDateTime();
+        // Chỉ hủy để xếp lại những thông báo thuộc lần làm mới này: khóa mang ngày hôm nay
+        // (water:/schedule:/week:<ngày>) hoặc kỷ lục lập hôm nay. Thông báo sinh cho ngày trước mà giờ yên lặng
+        // đã dời sang hôm nay (vd. kỷ lục 22:30, tổng kết tuần Chủ nhật 20:00 → 07:00 hôm sau) giữ nguyên,
+        // vì lần làm mới hôm nay không sinh lại chúng; chỉ hủy khi người dùng đã tắt loại nhắc đó.
         db.update("""
             UPDATE notifications SET status='CANCELLED', updated_at=now()
             WHERE user_id=? AND status='SCHEDULED' AND type IN ('WORKOUT_REMINDER','HYDRATION','PROGRESS')
               AND deleted_at IS NULL AND scheduled_at>=?
-            """, uid,day.atStartOfDay(now.getZone()).toOffsetDateTime());
+              AND (dedupe_key LIKE '%:' || ?
+                OR dedupe_key IN (SELECT 'pr:' || workout_log_id FROM personal_records
+                                  WHERE user_id=? AND achieved_at>=?)
+                OR (NOT ? AND (type='WORKOUT_REMINDER' OR dedupe_key LIKE 'pr:%'))
+                OR (NOT ? AND type='HYDRATION')
+                OR (NOT ? AND dedupe_key LIKE 'week:%'))
+            """, uid,dayStart,day.toString(),uid,dayStart,p.workoutEnabled,p.mealEnabled,p.weeklyReviewEnabled);
         if (p.mealEnabled) {
             schedule(uid,p,"HYDRATION","Đến giờ uống nước","Bạn nhớ uống nước nhé!",
                 day.atTime(10,0).atZone(now.getZone()),"water:"+day,null);
@@ -82,8 +95,9 @@ public class NotificationController {
                 var time = r.getObject("scheduled_time",LocalTime.class);
                 var at = day.atTime(time == null ? LocalTime.of(18,0) : time).atZone(now.getZone()).minusHours(1);
                 if (at.toLocalDate().equals(day) && (time == null || time.isAfter(now.toLocalTime()))) {
+                    // Rơi vào giờ yên lặng thì dời tới hết giờ yên lặng, nhưng không muộn hơn giờ tập.
                     schedule(uid,p,"WORKOUT_REMINDER","Lịch tập hôm nay","Bạn có buổi tập sắp tới.",
-                        at,"schedule:"+id+":"+day,"/workout/schedule/"+id);
+                        at,"schedule:"+id+":"+day,"/workout/schedule/"+id,at.plusHours(1));
                 }
             },uid,day);
         }
@@ -108,7 +122,17 @@ public class NotificationController {
 
     private void schedule(UUID uid, Preferences p, String type, String title, String content,
                           ZonedDateTime at, String key, String route) {
-        if (p.quiet(at.toLocalTime())) return;
+        schedule(uid,p,type,title,content,at,key,route,null);
+    }
+
+    /** Giờ yên lặng: dời tới hết khoảng yên lặng; quá {@code notAfter} (nếu có) thì bỏ. */
+    private void schedule(UUID uid, Preferences p, String type, String title, String content,
+                          ZonedDateTime at, String key, String route, ZonedDateTime notAfter) {
+        if (p.quiet(at.toLocalTime())) {
+            var end = at.with(p.quietHoursEnd);
+            at = end.isAfter(at) ? end : end.plusDays(1);
+            if (notAfter != null && at.isAfter(notAfter)) return;
+        }
         db.update("""
             INSERT INTO notifications(user_id,type,title,content,status,scheduled_at,dedupe_key,payload)
             VALUES(?,?,?,?,'SCHEDULED',?,?,jsonb_strip_nulls(jsonb_build_object('route',?::text)))

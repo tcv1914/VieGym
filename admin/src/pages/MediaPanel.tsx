@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, describeError } from '../api/client';
+import { useModalBusy } from '../components/common';
 
 type Role = 'THUMBNAIL' | 'GALLERY' | 'PRIMARY_VIDEO';
 type Item = { mediaId: string; role: Role; sortOrder: number; accessUrl: string };
@@ -18,6 +19,8 @@ export function MediaPanel({ ownerId, ownerType }: { ownerId: string | null; own
   const [role, setRole] = useState<Role>('THUMBNAIL');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+  const [pendingRemove, setPendingRemove] = useState<string | null>(null);
+  useModalBusy(busy);
   const video = role === 'PRIMARY_VIDEO';
   const occupied = role !== 'GALLERY' && items.some(i => i.role === role);
   useEffect(() => {
@@ -58,7 +61,7 @@ export function MediaPanel({ ownerId, ownerType }: { ownerId: string | null; own
   }
 
   async function remove(item: Item) {
-    if (!window.confirm('Gỡ tệp này khỏi danh mục?')) return;
+    setPendingRemove(null);
     setBusy(true);
     setMessage('');
     try {
@@ -79,7 +82,13 @@ export function MediaPanel({ ownerId, ownerType }: { ownerId: string | null; own
         ? <video controls preload="metadata" width="180" src={item.accessUrl} />
         : <img width="86" height="72" style={{ objectFit: 'cover', borderRadius: 8 }} src={item.accessUrl} alt={labels[item.role]} />}
       <span>{labels[item.role]} {item.sortOrder}</span>
-      <button type="button" onClick={() => void remove(item)}>Gỡ</button>
+      {pendingRemove === item.mediaId
+        ? <span role="alert" style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+            <span>Gỡ tệp này khỏi danh mục? Việc gỡ có hiệu lực ngay, không cần bấm Lưu.</span>
+            <button type="button" className="danger" autoFocus onClick={() => void remove(item)}>Gỡ tệp</button>
+            <button type="button" onClick={() => setPendingRemove(null)}>Giữ lại</button>
+          </span>
+        : <button type="button" onClick={() => setPendingRemove(item.mediaId)}>Gỡ</button>}
     </div>)}
     <div className="grid-2">
       <select aria-label="Vị trí tệp" value={role} onChange={e => setRole(e.target.value as Role)}>

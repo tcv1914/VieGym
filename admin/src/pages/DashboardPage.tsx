@@ -11,7 +11,7 @@ import {
   type Page,
 } from '../api/types';
 import { useCurrentUser } from '../auth/AuthContext';
-import { Alert, StatusBadge, getInitials } from '../components/common';
+import { Alert, StatusBadge, UserStatusBadge, getInitials } from '../components/common';
 import {
   IconActivity,
   IconBowl,
@@ -35,26 +35,40 @@ interface BreakdownItem {
   count: number;
 }
 
+/** Số liệu từng phần có thể null khi request tương ứng lỗi (hiện "—" thay vì 0 giả). */
 interface DashboardStats {
-  totalUsers: number;
-  activeUsers: number;
-  lockedUsers: number;
-  recentUsers: AdminUserItem[];
+  totalUsers: number | null;
+  activeUsers: number | null;
+  lockedUsers: number | null;
+  pendingUsers: number | null;
+  recentUsers: AdminUserItem[] | null;
 
-  totalExercises: number;
-  activeExercises: number;
-  hiddenExercises: number;
-  sampleExercises: AdminExerciseItem[];
-  muscleBreakdown: BreakdownItem[];
+  totalExercises: number | null;
+  activeExercises: number | null;
+  hiddenExercises: number | null;
+  sampleExercises: AdminExerciseItem[] | null;
+  muscleBreakdown: BreakdownItem[] | null;
 
-  totalFoods: number;
-  activeFoods: number;
-  hiddenFoods: number;
-  categoryBreakdown: BreakdownItem[];
-  qualityBreakdown: { sourced: number; estimated: number };
-  avgKcal: number;
+  totalFoods: number | null;
+  activeFoods: number | null;
+  hiddenFoods: number | null;
+  categoryBreakdown: BreakdownItem[] | null;
+  qualityBreakdown: { sourced: number; estimated: number } | null;
+  avgKcal: number | null;
+  /** Số món thực sự dùng để tính avgKcal / qualityBreakdown (chỉ lấy 100 món đầu). */
+  foodSampleSize: number;
 
   health: SystemHealth | null;
+  /** Tên các phần không tải được. */
+  failed: string[];
+}
+
+const fmt = (v: number | null | undefined): string => (v === null || v === undefined ? '—' : v.toLocaleString('vi-VN'));
+const pct = (part: number | null, total: number | null): number | null =>
+  part === null || total === null ? null : total > 0 ? Math.round((part / total) * 100) : 0;
+
+function settledValue<T>(r: PromiseSettledResult<T>): T | null {
+  return r.status === 'fulfilled' ? r.value : null;
 }
 
 const DONUT_COLORS = ['#16a34a', '#0ea5e9', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6', '#64748b'];
@@ -69,109 +83,143 @@ export function DashboardPage() {
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
-    try {
-      const [
-        usersPage,
-        activeUsersPage,
-        lockedUsersPage,
-        exPage,
-        activeExPage,
-        hiddenExPage,
-        muscleGroups,
-        foodsPage,
-        activeFoodsPage,
-        hiddenFoodsPage,
-        foodOptions,
-        health,
-      ] = await Promise.all([
-        api.get<Page<AdminUserItem>>('/api/v1/admin/users?page=0&size=6'),
-        api.get<Page<AdminUserItem>>('/api/v1/admin/users?status=ACTIVE&page=0&size=1'),
-        api.get<Page<AdminUserItem>>('/api/v1/admin/users?status=LOCKED&page=0&size=1'),
-        api.get<Page<AdminExerciseItem>>('/api/v1/admin/exercises?page=0&size=6'),
-        api.get<Page<AdminExerciseItem>>('/api/v1/admin/exercises?visibility=PUBLIC&page=0&size=1'),
-        api.get<Page<AdminExerciseItem>>('/api/v1/admin/exercises?visibility=HIDDEN&page=0&size=1'),
-        api.get<MuscleGroupOption[]>('/api/v1/muscle-groups'),
-        api.get<Page<AdminFoodItem>>('/api/v1/admin/foods?page=0&size=100'),
-        api.get<Page<AdminFoodItem>>('/api/v1/admin/foods?visibility=PUBLIC&page=0&size=1'),
-        api.get<Page<AdminFoodItem>>('/api/v1/admin/foods?visibility=HIDDEN&page=0&size=1'),
-        api.get<FoodOptions>('/api/v1/admin/food-options'),
-        api.get<SystemHealth>('/api/v1/system/health').catch(() => null),
-      ]);
+    const get = <T,>(path: string) => api.get<T>(path);
+    const [
+      usersPage,
+      activeUsersPage,
+      lockedUsersPage,
+      pendingUsersPage,
+      exPage,
+      activeExPage,
+      hiddenExPage,
+      muscleGroups,
+      foodsPage,
+      activeFoodsPage,
+      hiddenFoodsPage,
+      foodOptions,
+      health,
+    ] = await Promise.allSettled([
+      get<Page<AdminUserItem>>('/api/v1/admin/users?page=0&size=6'),
+      get<Page<AdminUserItem>>('/api/v1/admin/users?status=ACTIVE&page=0&size=1'),
+      get<Page<AdminUserItem>>('/api/v1/admin/users?status=LOCKED&page=0&size=1'),
+      get<Page<AdminUserItem>>('/api/v1/admin/users?status=PENDING&page=0&size=1'),
+      get<Page<AdminExerciseItem>>('/api/v1/admin/exercises?page=0&size=6'),
+      get<Page<AdminExerciseItem>>('/api/v1/admin/exercises?visibility=PUBLIC&page=0&size=1'),
+      get<Page<AdminExerciseItem>>('/api/v1/admin/exercises?visibility=HIDDEN&page=0&size=1'),
+      get<MuscleGroupOption[]>('/api/v1/muscle-groups'),
+      get<Page<AdminFoodItem>>('/api/v1/admin/foods?page=0&size=100'),
+      get<Page<AdminFoodItem>>('/api/v1/admin/foods?visibility=PUBLIC&page=0&size=1'),
+      get<Page<AdminFoodItem>>('/api/v1/admin/foods?visibility=HIDDEN&page=0&size=1'),
+      get<FoodOptions>('/api/v1/admin/food-options'),
+      get<SystemHealth>('/api/v1/system/health'),
+    ]);
 
-      const [muscleCounts, categoryCounts] = await Promise.all([
-        Promise.all(
-          muscleGroups.map(async (mg) => {
-            const res = await api.get<Page<AdminExerciseItem>>(
-              `/api/v1/admin/exercises?muscleGroupId=${encodeURIComponent(mg.id)}&page=0&size=1`,
-            );
-            return { code: mg.id, name: mg.name, count: res.totalElements };
-          }),
-        ),
-        Promise.all(
-          foodOptions.categories.map(async (cat) => {
-            const res = await api.get<Page<AdminFoodItem>>(
-              `/api/v1/admin/foods?category=${encodeURIComponent(cat.name)}&page=0&size=1`,
-            );
-            return { code: cat.name, name: cat.name, count: res.totalElements };
-          }),
-        ),
-      ]);
+    const groups = settledValue(muscleGroups);
+    const options = settledValue(foodOptions);
+    const [muscleCounts, categoryCounts] = await Promise.all([
+      groups
+        ? Promise.all(
+            groups.map(async (mg) => {
+              const res = await get<Page<AdminExerciseItem>>(
+                `/api/v1/admin/exercises?muscleGroupId=${encodeURIComponent(mg.id)}&page=0&size=1`,
+              );
+              return { code: mg.id, name: mg.name, count: res.totalElements };
+            }),
+          ).catch(() => null)
+        : null,
+      options
+        ? Promise.all(
+            options.categories.map(async (cat) => {
+              const res = await get<Page<AdminFoodItem>>(
+                `/api/v1/admin/foods?category=${encodeURIComponent(cat.name)}&page=0&size=1`,
+              );
+              return { code: cat.name, name: cat.name, count: res.totalElements };
+            }),
+          ).catch(() => null)
+        : null,
+    ]);
 
-      const qualityBreakdown = { sourced: 0, estimated: 0 };
+    const foods = settledValue(foodsPage);
+    let qualityBreakdown: DashboardStats['qualityBreakdown'] = null;
+    let avgKcal: number | null = null;
+    if (foods) {
+      qualityBreakdown = { sourced: 0, estimated: 0 };
       let kcalSum = 0;
-      for (const item of foodsPage.content) {
+      for (const item of foods.content) {
         if (item.estimated) qualityBreakdown.estimated += 1;
         else qualityBreakdown.sourced += 1;
         kcalSum += item.caloriesPerServing;
       }
-      const avgKcal = foodsPage.content.length > 0 ? Math.round(kcalSum / foodsPage.content.length) : 0;
+      avgKcal = foods.content.length > 0 ? Math.round(kcalSum / foods.content.length) : null;
+    }
 
+    const users = settledValue(usersPage);
+    const exercises = settledValue(exPage);
+    const total = (p: Page<unknown> | null) => (p ? p.totalElements : null);
+    const failed: string[] = [];
+    if (!users || !settledValue(activeUsersPage) || !settledValue(lockedUsersPage) || !settledValue(pendingUsersPage)) {
+      failed.push('tài khoản');
+    }
+    if (!exercises || !settledValue(activeExPage) || !settledValue(hiddenExPage)) failed.push('bài tập');
+    if (!groups || !muscleCounts) failed.push('nhóm cơ');
+    if (!foods || !settledValue(activeFoodsPage) || !settledValue(hiddenFoodsPage)) failed.push('món ăn');
+    if (!options || !categoryCounts) failed.push('danh mục món');
+
+    if (failed.length >= 5) {
+      const firstError = [usersPage, exPage, foodsPage].find((r) => r.status === 'rejected') as
+        | PromiseRejectedResult
+        | undefined;
+      setError(`Không tải được số liệu tổng quan${firstError ? `: ${describeError(firstError.reason)}` : ''}`);
+      setStats(null);
+    } else {
       setStats({
-        totalUsers: usersPage.totalElements,
-        activeUsers: activeUsersPage.totalElements,
-        lockedUsers: lockedUsersPage.totalElements,
-        recentUsers: usersPage.content,
+        totalUsers: total(users),
+        activeUsers: total(settledValue(activeUsersPage)),
+        lockedUsers: total(settledValue(lockedUsersPage)),
+        pendingUsers: total(settledValue(pendingUsersPage)),
+        recentUsers: users ? users.content : null,
 
-        totalExercises: exPage.totalElements,
-        activeExercises: activeExPage.totalElements,
-        hiddenExercises: hiddenExPage.totalElements,
-        sampleExercises: exPage.content,
-        muscleBreakdown: [...muscleCounts].sort((a, b) => b.count - a.count),
+        totalExercises: total(exercises),
+        activeExercises: total(settledValue(activeExPage)),
+        hiddenExercises: total(settledValue(hiddenExPage)),
+        sampleExercises: exercises ? exercises.content : null,
+        muscleBreakdown: muscleCounts ? [...muscleCounts].sort((a, b) => b.count - a.count) : null,
 
-        totalFoods: foodsPage.totalElements,
-        activeFoods: activeFoodsPage.totalElements,
-        hiddenFoods: hiddenFoodsPage.totalElements,
-        categoryBreakdown: [...categoryCounts].sort((a, b) => b.count - a.count),
+        totalFoods: total(foods),
+        activeFoods: total(settledValue(activeFoodsPage)),
+        hiddenFoods: total(settledValue(hiddenFoodsPage)),
+        categoryBreakdown: categoryCounts ? [...categoryCounts].sort((a, b) => b.count - a.count) : null,
         qualityBreakdown,
         avgKcal,
+        foodSampleSize: foods ? foods.content.length : 0,
 
-        health,
+        health: settledValue(health),
+        failed,
       });
-    } catch (e) {
-      setError(describeError(e));
-    } finally {
-      setLoading(false);
     }
+    setLoading(false);
   }, []);
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  const totalCatalog = (stats?.totalExercises ?? 0) + (stats?.totalFoods ?? 0);
-  const activeCatalog = (stats?.activeExercises ?? 0) + (stats?.activeFoods ?? 0);
-  const visibilityPct = totalCatalog > 0 ? Math.round((activeCatalog / totalCatalog) * 100) : 100;
-  const exActivePct = stats && stats.totalExercises > 0
-    ? Math.round((stats.activeExercises / stats.totalExercises) * 100)
-    : 0;
-  const foodActivePct = stats && stats.totalFoods > 0
-    ? Math.round((stats.activeFoods / stats.totalFoods) * 100)
-    : 0;
-  const userActivePct = stats && stats.totalUsers > 0
-    ? Math.round((stats.activeUsers / stats.totalUsers) * 100)
-    : 0;
+  const catalogReady =
+    stats !== null &&
+    stats.totalExercises !== null &&
+    stats.activeExercises !== null &&
+    stats.totalFoods !== null &&
+    stats.activeFoods !== null;
+  const visibilityPct = catalogReady
+    ? stats.totalExercises! + stats.totalFoods! === 0
+      ? 100
+      : pct(stats.activeExercises! + stats.activeFoods!, stats.totalExercises! + stats.totalFoods!)
+    : null;
+  const exActivePct = pct(stats?.activeExercises ?? null, stats?.totalExercises ?? null) ?? 0;
+  const foodActivePct = pct(stats?.activeFoods ?? null, stats?.totalFoods ?? null) ?? 0;
+  const userActivePct = pct(stats?.activeUsers ?? null, stats?.totalUsers ?? null) ?? 0;
 
-  const maxMuscle = Math.max(1, ...(stats?.muscleBreakdown.map((m) => m.count) ?? [1]));
+  const maxMuscle = Math.max(1, ...(stats?.muscleBreakdown?.map((m) => m.count) ?? [1]));
 
   return (
     <section className="dashboard-section">
@@ -210,6 +258,11 @@ export function DashboardPage() {
       </div>
 
       <Alert kind="error">{error}</Alert>
+      {stats && stats.failed.length > 0 && (
+        <Alert kind="info">
+          Chưa tải được số liệu: {stats.failed.join(', ')}. Các phần còn lại vẫn hiển thị; bấm “Làm mới” để thử lại.
+        </Alert>
+      )}
 
       <div className={`kpi-grid${loading && !stats ? ' is-loading' : ''}`}>
         <Link to="/exercises" className="kpi-card kpi-emerald">
@@ -219,11 +272,11 @@ export function DashboardPage() {
               <IconDumbbell size={20} />
             </span>
           </div>
-          <div className="kpi-value">{stats ? stats.totalExercises.toLocaleString('vi-VN') : '—'}</div>
+          <div className="kpi-value">{fmt(stats?.totalExercises)}</div>
           <div className="kpi-sub">
-            <span className="text-ok">{stats?.activeExercises.toLocaleString('vi-VN') ?? 0} hiển thị</span>
+            <span className="text-ok">{fmt(stats?.activeExercises)} hiển thị</span>
             <span>·</span>
-            <span>{stats?.hiddenExercises.toLocaleString('vi-VN') ?? 0} đã ẩn</span>
+            <span>{fmt(stats?.hiddenExercises)} đã ẩn</span>
           </div>
           <div className="kpi-progress">
             <div className="kpi-progress-bar bg-emerald" style={{ width: `${exActivePct}%` }} />
@@ -237,11 +290,25 @@ export function DashboardPage() {
               <IconBowl size={20} />
             </span>
           </div>
-          <div className="kpi-value">{stats ? stats.totalFoods.toLocaleString('vi-VN') : '—'}</div>
+          <div className="kpi-value">{fmt(stats?.totalFoods)}</div>
           <div className="kpi-sub">
-            <span className="text-ok">{stats?.activeFoods.toLocaleString('vi-VN') ?? 0} hiển thị</span>
+            <span className="text-ok">{fmt(stats?.activeFoods)} hiển thị</span>
             <span>·</span>
-            <span>TB {stats?.avgKcal ?? 0} kcal/khẩu phần</span>
+            <span
+              title={
+                stats && stats.totalFoods !== null && stats.foodSampleSize < stats.totalFoods
+                  ? `Tính trên ${stats.foodSampleSize} món đầu tiên, không phải toàn bộ kho`
+                  : undefined
+              }
+            >
+              {stats?.avgKcal === null || stats === null
+                ? 'TB — kcal'
+                : `TB ${stats.avgKcal} kcal/khẩu phần${
+                    stats.totalFoods !== null && stats.foodSampleSize < stats.totalFoods
+                      ? ` (${stats.foodSampleSize} món đầu)`
+                      : ''
+                  }`}
+            </span>
           </div>
           <div className="kpi-progress">
             <div className="kpi-progress-bar bg-amber" style={{ width: `${foodActivePct}%` }} />
@@ -255,13 +322,15 @@ export function DashboardPage() {
               <IconUsers size={20} />
             </span>
           </div>
-          <div className="kpi-value">{stats ? stats.totalUsers.toLocaleString('vi-VN') : '—'}</div>
+          <div className="kpi-value">{fmt(stats?.totalUsers)}</div>
           <div className="kpi-sub">
-            <span className="text-ok">{stats?.activeUsers.toLocaleString('vi-VN') ?? 0} hoạt động</span>
+            <span className="text-ok">{fmt(stats?.activeUsers)} hoạt động</span>
             <span>·</span>
-            <span className={stats && stats.lockedUsers > 0 ? 'text-danger' : ''}>
-              {stats?.lockedUsers.toLocaleString('vi-VN') ?? 0} đã khóa
+            <span className={stats && (stats.lockedUsers ?? 0) > 0 ? 'text-danger' : ''}>
+              {fmt(stats?.lockedUsers)} đã khóa
             </span>
+            <span>·</span>
+            <span>{fmt(stats?.pendingUsers)} chờ xác minh</span>
           </div>
           <div className="kpi-progress">
             <div className="kpi-progress-bar bg-sky" style={{ width: `${userActivePct}%` }} />
@@ -275,14 +344,14 @@ export function DashboardPage() {
               <IconActivity size={20} />
             </span>
           </div>
-          <div className="kpi-value">{stats ? `${visibilityPct}%` : '—'}</div>
+          <div className="kpi-value">{visibilityPct === null ? '—' : `${visibilityPct}%`}</div>
           <div className="kpi-sub">
-            <span>{stats?.muscleBreakdown.length ?? 0} nhóm cơ</span>
+            <span>{fmt(stats?.muscleBreakdown?.length)} nhóm cơ</span>
             <span>·</span>
-            <span>{stats?.categoryBreakdown.length ?? 0} nhóm món Việt</span>
+            <span>{fmt(stats?.categoryBreakdown?.length)} nhóm món Việt</span>
           </div>
           <div className="kpi-progress">
-            <div className="kpi-progress-bar bg-violet" style={{ width: `${visibilityPct}%` }} />
+            <div className="kpi-progress-bar bg-violet" style={{ width: `${visibilityPct ?? 0}%` }} />
           </div>
         </div>
       </div>
@@ -301,10 +370,11 @@ export function DashboardPage() {
                 </Link>
               </div>
 
+              {stats.muscleBreakdown === null && <p className="muted center">Không tải được số liệu nhóm cơ.</p>}
               <div className="bar-chart">
-                {stats.muscleBreakdown.map((item) => {
+                {stats.muscleBreakdown?.map((item) => {
                   const pctOfMax = Math.max(4, Math.round((item.count / maxMuscle) * 100));
-                  const share = stats.totalExercises > 0
+                  const share = stats.totalExercises !== null && stats.totalExercises > 0
                     ? ((item.count / stats.totalExercises) * 100).toFixed(1)
                     : '0.0';
                   return (
@@ -339,16 +409,22 @@ export function DashboardPage() {
                 </Link>
               </div>
 
-              <FoodDonutChart items={stats.categoryBreakdown} total={stats.totalFoods} onSelect={(code) => navigate(`/foods?category=${encodeURIComponent(code)}`)} />
+              {stats.categoryBreakdown === null || stats.totalFoods === null ? (
+                <p className="muted center">Không tải được số liệu danh mục món ăn.</p>
+              ) : (
+                <FoodDonutChart items={stats.categoryBreakdown} total={stats.totalFoods} onSelect={(code) => navigate(`/foods?category=${encodeURIComponent(code)}`)} />
+              )}
 
               <div className="quality-strip">
-                <div className="quality-strip-title">Độ tin cậy số liệu (mẫu kiểm tra):</div>
+                <div className="quality-strip-title">
+                  Độ tin cậy số liệu (mẫu {stats.foodSampleSize} món đầu tiên):
+                </div>
                 <div className="quality-pills">
                   <span className="tag tag-quality-sourced">
-                    Có nguồn: <strong>{stats.qualityBreakdown.sourced}</strong>
+                    Có nguồn: <strong>{stats.qualityBreakdown ? stats.qualityBreakdown.sourced : '—'}</strong>
                   </span>
                   <span className="tag tag-quality-estimated">
-                    Ước tính: <strong>{stats.qualityBreakdown.estimated}</strong>
+                    Ước tính: <strong>{stats.qualityBreakdown ? stats.qualityBreakdown.estimated : '—'}</strong>
                   </span>
                 </div>
               </div>
@@ -368,7 +444,8 @@ export function DashboardPage() {
               </div>
 
               <div className="mini-list">
-                {stats.recentUsers.map((u) => (
+                {stats.recentUsers === null && <p className="muted center">Không tải được danh sách tài khoản.</p>}
+                {stats.recentUsers?.map((u) => (
                   <div key={u.id} className="mini-row">
                     <div className="user-cell">
                       <span className={`avatar-sm${u.role === 'ADMIN' ? ' avatar-admin' : ''}`}>
@@ -387,11 +464,11 @@ export function DashboardPage() {
                       ) : (
                         <span className="tag tag-neutral">Người dùng</span>
                       )}
-                      <StatusBadge active={u.status === 'ACTIVE'} on="Hoạt động" off="Đã khóa" offDanger />
+                      <UserStatusBadge status={u.status} />
                     </div>
                   </div>
                 ))}
-                {stats.recentUsers.length === 0 && <p className="muted center">Chưa có tài khoản nào.</p>}
+                {stats.recentUsers?.length === 0 && <p className="muted center">Chưa có tài khoản nào.</p>}
               </div>
             </div>
 
@@ -407,7 +484,8 @@ export function DashboardPage() {
               </div>
 
               <div className="mini-list">
-                {stats.sampleExercises.map((ex) => (
+                {stats.sampleExercises === null && <p className="muted center">Không tải được danh sách bài tập.</p>}
+                {stats.sampleExercises?.map((ex) => (
                   <div key={ex.id} className="mini-row">
                     <div className="user-cell">
                       <span className="thumb-sm placeholder">
@@ -424,7 +502,7 @@ export function DashboardPage() {
                     <StatusBadge active={ex.visibility === 'PUBLIC' && !ex.deleted} />
                   </div>
                 ))}
-                {stats.sampleExercises.length === 0 && <p className="muted center">Chưa có bài tập nào.</p>}
+                {stats.sampleExercises?.length === 0 && <p className="muted center">Chưa có bài tập nào.</p>}
               </div>
             </div>
           </div>

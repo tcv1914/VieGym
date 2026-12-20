@@ -95,6 +95,24 @@ describe('ApiClient (cookie + CSRF)', () => {
     expect(seen).toEqual(['a@x.vn', null]);
   });
 
+  it('refresh gặp lỗi tạm thời (500 / mất mạng) thì báo lỗi nhưng giữ phiên', async () => {
+    let down = false;
+    const { api } = client((url) => {
+      if (url.endsWith('/auth/login')) return authData(1);
+      if (url.endsWith('/auth/refresh')) {
+        if (down) throw new TypeError('Failed to fetch');
+        return json(500, { code: 'INTERNAL_ERROR', message: 'Lỗi máy chủ' });
+      }
+      return json(401, { code: 'UNAUTHORIZED' });
+    });
+    await api.login('a@x.vn', 'Matkhau123');
+    await expect(api.get('/api/v1/admin/foods')).rejects.toMatchObject({ status: 500 });
+    expect(api.user).not.toBeNull();
+    down = true;
+    await expect(api.get('/api/v1/admin/foods')).rejects.toMatchObject({ code: 'NETWORK_ERROR' });
+    expect(api.user).not.toBeNull();
+  });
+
   it('403 FORBIDDEN không refresh và không đăng xuất', async () => {
     const { api, calls } = client((url) =>
       url.endsWith('/auth/login') ? authData(1) : json(403, { code: 'FORBIDDEN', message: 'x' }));
@@ -137,7 +155,23 @@ describe('ApiClient (cookie + CSRF)', () => {
 
     await api.login('a@x.vn', 'Matkhau123');
     down = true;
-    await api.logout();
+    expect(await api.logout()).toBe(false);
+    expect(api.user).toBeNull();
+  });
+
+  it('logout với csrf cũ (tab khác đã refresh) → refresh rồi gửi lại logout với csrf mới', async () => {
+    let revoked = false;
+    const { api, calls } = client((url, init) => {
+      if (url.endsWith('/auth/login')) return authData(1);
+      if (url.endsWith('/auth/refresh')) return authData(2);
+      if (header(init, 'X-CSRF-Token') !== 'csrf-2') return json(403, { code: 'CSRF_INVALID' });
+      revoked = true;
+      return ok(null);
+    });
+    await api.login('a@x.vn', 'Matkhau123');
+    expect(await api.logout()).toBe(true);
+    expect(revoked).toBe(true);
+    expect(calls.map((c) => c.url.split('/').pop())).toEqual(['login', 'logout', 'refresh', 'logout']);
     expect(api.user).toBeNull();
   });
 

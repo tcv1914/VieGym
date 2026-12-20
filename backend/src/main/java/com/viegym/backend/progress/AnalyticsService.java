@@ -68,6 +68,28 @@ public class AnalyticsService {
         this.clock = clock;
     }
 
+    /**
+     * Kỳ trước cùng độ dài, căn theo kỳ: tuần này Thứ Hai..hôm nay so với tuần trước Thứ Hai..cùng thứ; tháng này
+     * từ mùng 1..hôm nay so với tháng trước cùng số ngày (cắt ở cuối tháng); quý (90 ngày trượt) liền kề ngay trước.
+     * Trả về {từ, đến}.
+     */
+    static LocalDate[] previousPeriod(Range range, LocalDate from, LocalDate today) {
+        long length = ChronoUnit.DAYS.between(from, today) + 1;
+        return switch (range) {
+            case WEEK -> {
+                LocalDate prevFrom = from.minusWeeks(1);
+                yield new LocalDate[] {prevFrom, prevFrom.plusDays(length - 1)};
+            }
+            case MONTH -> {
+                LocalDate prevFrom = from.minusMonths(1);
+                LocalDate monthEnd = prevFrom.withDayOfMonth(prevFrom.lengthOfMonth());
+                LocalDate prevTo = prevFrom.plusDays(length - 1);
+                yield new LocalDate[] {prevFrom, prevTo.isAfter(monthEnd) ? monthEnd : prevTo};
+            }
+            case QUARTER -> new LocalDate[] {from.minusDays(length), from.minusDays(1)};
+        };
+    }
+
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public AnalyticsView analytics(UUID userId, Range range) {
         User user = user(userId);
@@ -77,9 +99,9 @@ public class AnalyticsService {
             case MONTH -> today.withDayOfMonth(1);
             case QUARTER -> today.minusDays(QUARTER_DAYS - 1L);
         };
-        long length = ChronoUnit.DAYS.between(from, today) + 1;
-        LocalDate prevTo = from.minusDays(1);
-        LocalDate prevFrom = from.minusDays(length);
+        LocalDate[] prev = previousPeriod(range, from, today);
+        LocalDate prevFrom = prev[0];
+        LocalDate prevTo = prev[1];
 
         Map<LocalDate, BigDecimal> byDay = new TreeMap<>();
         int[] counts = new int[2]; // [workouts, seconds]

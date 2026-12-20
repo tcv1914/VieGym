@@ -4,14 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/format/date_format.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/network/error_text.dart';
 import '../../../../core/ui/gym_ui.dart';
-import '../../../dashboard/application/dashboard_providers.dart';
-import '../../calendar/application/calendar_providers.dart';
 import '../../log/application/log_refresh.dart';
 import '../../log/data/log_api.dart';
 import '../../log/presentation/log_format.dart';
-import '../../schedule/application/schedule_providers.dart';
 import '../../workout_widgets.dart';
 import '../application/session_controller.dart';
 import '../application/session_draft.dart';
@@ -37,22 +36,39 @@ class _LiveSessionPageState extends ConsumerState<LiveSessionPage> {
     if (mounted) Navigator.of(context).pop();
   }
 
+  static const _goneText =
+      'Buổi tập đã hết hạn (quá 4 giờ) hoặc đã được đóng. Số liệu chưa gửi không được lưu.';
+
+  static bool _isGone(ApiException e) =>
+      e.statusCode == 404 || e.code == 'INVALID_STATE_TRANSITION';
+
+  /// Buổi không còn trên server: bỏ trạng thái cục bộ, làm mới lịch/trang chủ rồi rời màn.
+  Future<void> _onGone(
+    ProviderContainer container,
+    String? scheduleId, {
+    String message = _goneText,
+  }) async {
+    await container.read(liveSessionProvider.notifier).dropLocal();
+    refreshAfterLogChangeIn(container, scheduleId: scheduleId);
+    if (!mounted) return;
+    showSnack(context, message);
+    _leave();
+  }
+
   Future<void> _run(Future<void> Function() action) async {
+    final container = ProviderScope.containerOf(context);
+    final scheduleId = ref.read(liveSessionProvider)?.session.scheduleId;
     setState(() => _busy = true);
     try {
       await action();
     } on ApiException catch (e) {
-      if (!mounted) return;
-      if (e.statusCode == 404 || e.code == 'INVALID_STATE_TRANSITION') {
-        await _c.dropLocal();
-        if (!mounted) return;
-        showSnack(context, 'Buổi tập này đã kết thúc ở nơi khác.');
-        _leave();
-      } else {
+      if (_isGone(e)) {
+        await _onGone(container, scheduleId);
+      } else if (mounted) {
         showSnack(context, e.message);
       }
     } catch (e) {
-      if (mounted) showSnack(context, e.toString());
+      if (mounted) showSnack(context, friendlyError(e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -65,34 +81,34 @@ class _LiveSessionPageState extends ConsumerState<LiveSessionPage> {
     if (errors.isNotEmpty) {
       setState(() => _errors = errors);
       showSnack(context, errors.values.first);
+      scrollToFirstError(context);
       return;
     }
     if (s.draft.completedSets == 0) {
       showSnack(context, 'Hãy hoàn thành ít nhất một hiệp, hoặc bỏ buổi.');
       return;
     }
+    // Lấy trước khi await: người dùng thoát màn giữa chừng vẫn làm mới được dữ liệu.
+    final container = ProviderScope.containerOf(context);
+    final scheduleId = s.session.scheduleId;
     setState(() {
       _errors = {};
       _busy = true;
     });
     try {
       final log = await _c.finish();
+      refreshAfterLogChangeIn(container, scheduleId: scheduleId);
       if (!mounted) return;
-      refreshAfterLogChange(ref, scheduleId: s.session.scheduleId);
-      ref.invalidate(weekSchedulesProvider);
-      ref.invalidate(dashboardProvider);
-      ref.invalidate(calendarMonthProvider);
       await Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => SessionSummaryPage(log: log)),
       );
     } on ApiException catch (e) {
-      if (!mounted) return;
       final logId = e.details['workoutLogId'];
       if (e.code == 'INVALID_STATE_TRANSITION' && logId is String) {
         // Buổi đã được kết thúc (vd. lần gửi trước mất phản hồi): mở kết quả đã lưu.
-        await _c.dropLocal();
+        await container.read(liveSessionProvider.notifier).dropLocal();
+        refreshAfterLogChangeIn(container, scheduleId: scheduleId);
         if (!mounted) return;
-        refreshAfterLogChange(ref, scheduleId: s.session.scheduleId);
         try {
           final log = await ref.read(logApiProvider).detail(logId);
           if (!mounted) return;
@@ -104,11 +120,10 @@ class _LiveSessionPageState extends ConsumerState<LiveSessionPage> {
           showSnack(context, 'Buổi tập đã được lưu trước đó.');
           _leave();
         }
-      } else if (e.statusCode == 404 || e.code == 'INVALID_STATE_TRANSITION') {
-        await _c.dropLocal();
-        if (!mounted) return;
-        showSnack(context, 'Buổi tập này không còn ở trạng thái đang tập.');
-        _leave();
+      } else if (_isGone(e)) {
+        await _onGone(container, scheduleId);
+      } else if (!mounted) {
+        return;
       } else if (e.code == 'IDEMPOTENCY_KEY_REUSED') {
         // Cùng khóa nhưng nội dung đã đổi: dùng khóa mới cho lần gửi sau.
         s.draft.finishKey = null;
@@ -116,13 +131,14 @@ class _LiveSessionPageState extends ConsumerState<LiveSessionPage> {
       } else {
         setState(() => _errors = s.draft.mapServerErrors(s.session, e.fieldErrors));
         showSnack(context, e.message);
+        scrollToFirstError(context);
       }
     } on NetworkException catch (e) {
       if (mounted) {
         showSnack(context, '$e Số liệu đã lưu trên máy, bạn bấm Kết thúc lại được.');
       }
     } catch (e) {
-      if (mounted) showSnack(context, e.toString());
+      if (mounted) showSnack(context, friendlyError(e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -150,31 +166,70 @@ class _LiveSessionPageState extends ConsumerState<LiveSessionPage> {
       ),
     );
     if (ok != true || !mounted) return;
+    final container = ProviderScope.containerOf(context);
+    final scheduleId = ref.read(liveSessionProvider)?.session.scheduleId;
     await _run(() async {
-      final scheduleId = ref.read(liveSessionProvider)?.session.scheduleId;
       await _c.discard();
-      if (!mounted) return;
-      refreshAfterLogChange(ref, scheduleId: scheduleId);
-      ref.invalidate(weekSchedulesProvider);
-      ref.invalidate(dashboardProvider);
-      ref.invalidate(calendarMonthProvider);
+      refreshAfterLogChangeIn(container, scheduleId: scheduleId);
       _leave();
     });
+  }
+
+  static final _setErrorKey = RegExp(r'^exercises\[(\d+)\]\.sets\[(\d+)\](.*)$');
+
+  /// Người dùng sửa một hiệp: xóa lỗi của đúng hiệp đó.
+  void _onSetEdited(int exIndex, int setIndex) {
+    if (_errors.isEmpty) return;
+    final next = {..._errors}..removeWhere((k, _) {
+      final m = _setErrorKey.firstMatch(k);
+      return m != null &&
+          int.parse(m.group(1)!) == exIndex &&
+          int.parse(m.group(2)!) == setIndex;
+    });
+    if (next.length != _errors.length) setState(() => _errors = next);
+  }
+
+  /// Xóa hiệp [setIndex]: bỏ lỗi của hiệp đó và dời chỉ số lỗi các hiệp sau nó.
+  void _onSetRemoved(int exIndex, int setIndex) {
+    if (_errors.isEmpty) return;
+    final next = <String, String>{};
+    _errors.forEach((k, v) {
+      final m = _setErrorKey.firstMatch(k);
+      if (m == null || int.parse(m.group(1)!) != exIndex) {
+        next[k] = v;
+        return;
+      }
+      final j = int.parse(m.group(2)!);
+      if (j == setIndex) return;
+      final nj = j > setIndex ? j - 1 : j;
+      next['exercises[$exIndex].sets[$nj]${m.group(3)}'] = v;
+    });
+    setState(() => _errors = next);
   }
 
   @override
   Widget build(BuildContext context) {
     final live = ref.watch(liveSessionProvider);
     if (live == null) {
-      return const GymScaffold(
-        appBar: GymAppBar(title: 'Buổi tập'),
-        body: Center(child: CircularProgressIndicator()),
+      return GymScaffold(
+        appBar: const GymAppBar(title: 'Buổi tập'),
+        body: _busy
+            ? const Center(child: CircularProgressIndicator())
+            : StatusMessage(
+                icon: Icons.event_busy_rounded,
+                text: 'Không còn buổi tập đang diễn ra. Có thể buổi đã kết thúc hoặc hết hạn.',
+                action: FilledButton(
+                  key: const Key('session-back'),
+                  onPressed: _leave,
+                  child: const Text('Quay lại'),
+                ),
+              ),
       );
     }
     final session = live.session;
     return PopScope(
       // Rời màn không hủy buổi: buổi vẫn chạy trên server, mở lại từ banner "Tiếp tục tập".
-      canPop: true,
+      canPop: !_busy,
       child: GymScaffold(
         appBar: GymAppBar(
           eyebrow: session.isPaused ? 'TẠM DỪNG' : 'ĐANG TẬP',
@@ -211,6 +266,8 @@ class _LiveSessionPageState extends ConsumerState<LiveSessionPage> {
                 exercise: ex,
                 index: session.exercises.indexOf(ex),
                 errors: _errors,
+                onSetEdited: _onSetEdited,
+                onSetRemoved: _onSetRemoved,
               ),
             const SizedBox(height: 16),
             TextFormField(
@@ -390,11 +447,15 @@ class _ExerciseCard extends ConsumerWidget {
     required this.exercise,
     required this.index,
     required this.errors,
+    required this.onSetEdited,
+    required this.onSetRemoved,
   });
 
   final SessionExercise exercise;
   final int index;
   final Map<String, String> errors;
+  final void Function(int exIndex, int setIndex) onSetEdited;
+  final void Function(int exIndex, int setIndex) onSetRemoved;
 
   String _target() {
     final e = exercise;
@@ -412,10 +473,17 @@ class _ExerciseCard extends ConsumerWidget {
     final p = exercise.lastPerformance;
     if (p == null || p.sets.isEmpty) return null;
     final parts = [
-      for (final s in p.sets)
-        '${s.reps ?? 0}×${s.weightKg == null ? '—' : kgText(s.weightKg!)}',
+      for (final set in p.sets)
+        if (set.reps == null)
+          set.weightKg == null ? 'đã tập' : '${kgText(set.weightKg!)} kg'
+        else
+          '${set.reps}×${set.weightKg == null ? '—' : kgText(set.weightKg!)}',
     ];
-    return 'Lần trước${p.date == null ? '' : ' (${p.date})'}: ${parts.join(', ')}';
+    final parsed = p.date == null ? null : DateTime.tryParse(p.date!);
+    final day = parsed == null
+        ? null
+        : viDayMonth(parsed.isUtc ? parsed.toLocal() : parsed);
+    return 'Lần trước${day == null ? '' : ' ($day)'}: ${parts.join(', ')}';
   }
 
   @override
@@ -457,10 +525,16 @@ class _ExerciseCard extends ConsumerWidget {
                 path: 'exercises[$index].sets[$j]',
                 errors: errors,
                 onToggle: () => c.toggleSet(exercise.exerciseId, j),
-                onChanged: () => c.edit((_) {}),
+                onChanged: () {
+                  onSetEdited(index, j);
+                  c.edit((_) {});
+                },
                 onRemove: entry.sets.length <= 1
                     ? null
-                    : () => c.edit((d) => d.entry(exercise.exerciseId)!.sets.removeAt(j)),
+                    : () {
+                        onSetRemoved(index, j);
+                        c.edit((d) => d.entry(exercise.exerciseId)!.sets.removeAt(j));
+                      },
               ),
             Align(
               alignment: Alignment.centerLeft,
@@ -618,7 +692,7 @@ class _SetRow extends StatelessWidget {
 class _SetHeader extends StatelessWidget {
   const _SetHeader({required this.isDuration});
 
-  static const numberWidth = 32.0;
+  static const numberWidth = 40.0;
   static const doneWidth = 44.0;
   static const removeWidth = 32.0;
 

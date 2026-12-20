@@ -32,7 +32,7 @@ Future<void> suggestProgramWithAi(BuildContext context, WidgetRef ref) async {
   final saved = await Navigator.of(context).push<ProgramDetail>(
     MaterialPageRoute(builder: (_) => ProgramFormPage(initialDraft: draft)),
   );
-  if (saved == null) return;
+  if (saved == null || !context.mounted) return;
   ref.invalidate(myProgramsProvider);
   ref.invalidate(trainingInsightProvider);
 }

@@ -133,7 +133,7 @@ class WorkoutSessionIntegrationTests extends WorkoutTestSupport {
         getJson(token, LOGS + "?sort=name").andExpect(status().isBadRequest());
 
         // Buổi 2: lastPerformance từ buổi 1 (chỉ hiệp completed); bằng kỷ lục cũ không phải PR, hơn hẳn mới là PR.
-        String second = id(createSchedule(token, day, today().plusDays(1), null));
+        String second = id(createSchedule(token, day, today(), null));
         String s2 = id(body(start(token, second, null).andExpect(status().isCreated())
             .andExpect(jsonPath("$.data.exercises[0].lastPerformance.date").value(today().toString()))
             .andExpect(jsonPath("$.data.exercises[0].lastPerformance.sets", hasSize(2)))
@@ -156,7 +156,8 @@ class WorkoutSessionIntegrationTests extends WorkoutTestSupport {
             .andExpect(jsonPath("$.data.content[0].value").value(22.5))
             .andExpect(jsonPath("$.data.content[0].workoutLogId").value(logId));
         getJson(token, "/api/v1/exercises/" + GOBLET_SQUAT + "/progress").andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.points", hasSize(1)));
+            // Hai buổi đều hôm nay (không còn được bắt đầu lịch ngày mai) → 2 điểm.
+            .andExpect(jsonPath("$.data.points", hasSize(2)));
     }
 
     @Test
@@ -184,7 +185,7 @@ class WorkoutSessionIntegrationTests extends WorkoutTestSupport {
         String day = dayId(token);
         List<String> schedules = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
-            schedules.add(id(createSchedule(token, day, today().plusDays(1), null)));
+            schedules.add(id(createSchedule(token, day, today(), null)));
         }
         ExecutorService pool = Executors.newFixedThreadPool(4);
         try {
@@ -274,5 +275,39 @@ class WorkoutSessionIntegrationTests extends WorkoutTestSupport {
         assertThat(count("select count(*) from workout_logs where workout_session_id = ?::uuid", sessionId)).isZero();
         getJson(token, LOGS).andExpect(jsonPath("$.data.totalElements").value(0));
         getJson(token, LOGS + "/" + sessionId).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void startRejectsScheduleInFutureButAllowsToday() throws Exception {
+        String token = newUser();
+        String day = dayId(token);
+        String future = id(createSchedule(token, day, today().plusDays(2), null));
+        start(token, future, null).andExpect(status().isUnprocessableEntity())
+            .andExpect(jsonPath("$.code").value("SCHEDULE_IN_FUTURE"));
+        assertThat(count("select count(*) from workout_sessions where workout_schedule_id = ?::uuid", future)).isZero();
+        String now = id(createSchedule(token, day, today(), null));
+        start(token, now, null).andExpect(status().isCreated());
+    }
+
+    @Test
+    void finishWithoutAnyCompletedSetIsRejectedAndSessionStaysOpen() throws Exception {
+        String token = newUser();
+        String sessionId = startSession(token, id(createSchedule(token, dayId(token), today(), null)));
+        finish(token, sessionId, finishBody(done(PUSH_UP, List.of(set(1, 10, 0.0, false)))), null)
+            .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("NO_COMPLETED_SETS"));
+        assertThat(count("select count(*) from workout_logs where workout_session_id = ?::uuid", sessionId)).isZero();
+        getJson(token, SESSIONS + "/" + sessionId).andExpect(jsonPath("$.data.status").value("IN_PROGRESS"));
+        finish(token, sessionId, finishBody(done(PUSH_UP, List.of(set(1, 10, 0.0, true)))), null)
+            .andExpect(status().isCreated());
+    }
+
+    @Test
+    void estimatedOneRepMaxEqualsWeightForSingleRep() throws Exception {
+        String token = newUser();
+        String sessionId = startSession(token, id(createSchedule(token, dayId(token), today(), null)));
+        finish(token, sessionId, finishBody(done(GOBLET_SQUAT, List.of(set(1, 1, 100.0, true)))), null)
+            .andExpect(status().isCreated());
+        getJson(token, "/api/v1/exercises/" + GOBLET_SQUAT + "/progress").andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.points[0].est1RmKg").value(100.0));
     }
 }

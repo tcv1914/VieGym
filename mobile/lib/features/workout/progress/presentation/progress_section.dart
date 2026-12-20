@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/format/date_format.dart';
+import '../../../../core/network/error_text.dart';
 import '../../../../core/ui/gym_ui.dart';
 import '../../log/presentation/log_detail_page.dart';
 import '../../log/presentation/log_format.dart';
@@ -66,7 +67,7 @@ class _ProgressSectionState extends ConsumerState<ProgressSection> {
             ),
             error: (e, _) => Column(
               children: [
-                Text(e.toString(), key: const Key('progress-error')),
+                Text(friendlyError(e), key: const Key('progress-error')),
                 TextButton.icon(
                   onPressed: () =>
                       ref.invalidate(exerciseProgressProvider(query)),

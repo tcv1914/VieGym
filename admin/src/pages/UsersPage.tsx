@@ -2,7 +2,8 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { api, ApiError, describeError } from '../api/client';
 import type { AdminUserItem, UserStatus } from '../api/types';
 import { useCurrentUser } from '../auth/AuthContext';
-import { Alert, Field, Modal, Pagination, StatusBadge, getInitials } from '../components/common';
+import { Alert, Field, ListError, Modal, Pagination, UserStatusBadge, getInitials } from '../components/common';
+import { formatDate } from '../components/datetime';
 import { IconLock, IconSearch, IconShield, IconUnlock, IconUsers } from '../components/icons';
 import { useListParams } from '../components/useListParams';
 import { useDebounced, usePagedList } from '../components/usePagedList';
@@ -24,7 +25,13 @@ export function UsersPage() {
     return q;
   }, [debouncedKeyword, status]);
 
-  const { data, loading, error, reload } = usePagedList<AdminUserItem>('/api/v1/admin/users', query, page);
+  const { data, loading, error, reload } = usePagedList<AdminUserItem>(
+    '/api/v1/admin/users',
+    query,
+    page,
+    20,
+    keyword !== debouncedKeyword,
+  );
 
   const done = (user: AdminUserItem) => {
     setTarget(null);
@@ -75,6 +82,7 @@ export function UsersPage() {
           </div>
           <select value={status} onChange={(e) => update({ status: e.target.value })} aria-label="Trạng thái">
             <option value="">Mọi trạng thái</option>
+            <option value="PENDING">Chờ xác minh</option>
             <option value="ACTIVE">Hoạt động</option>
             <option value="LOCKED">Đã khóa</option>
           </select>
@@ -90,9 +98,9 @@ export function UsersPage() {
         </div>
       </div>
 
-      <Alert kind="error">{error}</Alert>
+      <ListError error={error} onRetry={() => void reload()} />
 
-      <div className={`table-wrap${loading ? ' is-loading' : ''}`}>
+      <div className={`table-wrap${loading ? ' is-loading' : ''}${error ? ' is-hidden' : ''}`}>
         <table>
           <thead>
             <tr>
@@ -108,7 +116,8 @@ export function UsersPage() {
             {data?.content.map((u) => {
               // Backend vẫn chặn; ở đây chỉ để không mời bấm nút chắc chắn bị từ chối.
               const locked = u.status === 'LOCKED';
-              const manageable = u.role === 'USER' && u.id !== me?.id;
+              // Tài khoản chờ xác minh email không thể mở khóa thành ACTIVE (backend trả ACCOUNT_NOT_LOCKED).
+              const manageable = u.role === 'USER' && u.id !== me?.id && u.status !== 'PENDING';
               return (
                 <tr key={u.id}>
                   <td>
@@ -129,9 +138,9 @@ export function UsersPage() {
                       <span className="tag tag-neutral">Người dùng</span>
                     )}
                   </td>
-                  <td>{new Date(u.createdAt).toLocaleDateString('vi-VN')}</td>
+                  <td>{formatDate(u.createdAt)}</td>
                   <td>
-                    <StatusBadge active={!locked} on="Hoạt động" off="Đã khóa" offDanger />
+                    <UserStatusBadge status={u.status} />
                   </td>
                   <td className="action-col">
                     {manageable ? (
@@ -147,7 +156,9 @@ export function UsersPage() {
                         <span>{locked ? 'Mở khóa' : 'Khóa'}</span>
                       </button>
                     ) : (
-                      <span className="muted small">{u.id === me?.id ? 'Tài khoản của bạn' : 'Được bảo vệ'}</span>
+                      <span className="muted small">
+                        {u.id === me?.id ? 'Tài khoản của bạn' : u.status === 'PENDING' ? 'Chưa xác minh email' : 'Được bảo vệ'}
+                      </span>
                     )}
                   </td>
                 </tr>

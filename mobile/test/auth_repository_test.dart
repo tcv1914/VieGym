@@ -175,4 +175,44 @@ void main() {
     expect(await repo.logout(), isTrue);
     expect(store.refresh, isNull);
   });
+
+  test('Logout giữa lúc refresh đang bay: không ghi lại token mới', () async {
+    final backend = FakeBackend();
+    final store = MemoryTokenStore();
+    final repo = _repository(backend, store);
+    await repo.login('a@example.com', 'Matkhau123');
+    backend.generation++; // access-1 hết hạn → me() kích hoạt refresh.
+    store.refresh = 'refresh-2';
+
+    final me = repo.me().then<Object?>((u) => u, onError: (Object e) => e);
+    await Future<void>.delayed(const Duration(milliseconds: 5)); // refresh đang bay
+    await repo.logout();
+    final result = await me;
+
+    expect(result, isA<SessionExpiredException>());
+    expect(store.refresh, isNull);
+  });
+
+  test('Đăng xuất rồi đăng nhập lại khi refresh cũ còn bay: không xóa phiên mới', () async {
+    final backend = FakeBackend();
+    final store = MemoryTokenStore();
+    final repo = _repository(backend, store);
+    var expiredCalls = 0;
+    repo.onSessionExpired = (_) => expiredCalls++;
+    await repo.login('a@example.com', 'Matkhau123');
+    backend.generation++; // access-1 hết hạn → me() kích hoạt refresh.
+    store.refresh = 'refresh-2';
+
+    final stale = repo.me().then<Object?>((u) => u, onError: (Object e) => e);
+    await Future<void>.delayed(const Duration(milliseconds: 5)); // refresh đang bay
+    await repo.logout();
+    await repo.login('a@example.com', 'Matkhau123'); // phiên mới: refresh-2/access-2
+    backend.refreshStatus = 401; // refresh cũ bị từ chối khi trả về
+    await stale;
+
+    expect(store.refresh, 'refresh-2');
+    expect(expiredCalls, 0);
+    backend.refreshStatus = null;
+    expect((await repo.me()).id, 'u1'); // phiên mới vẫn dùng được
+  });
 }

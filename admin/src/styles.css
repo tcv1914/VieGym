@@ -238,7 +238,12 @@ textarea {
   position: sticky;
   top: 0;
   height: 100vh;
+  overflow-y: auto;
   box-shadow: 4px 0 24px rgba(7, 35, 27, 0.12);
+}
+
+.sidebar > * {
+  flex-shrink: 0;
 }
 
 .sidebar-brand {
@@ -1098,6 +1103,14 @@ button.legend-row:hover {
 
 .table-wrap.is-loading {
   opacity: 0.58;
+}
+
+.table-wrap.is-hidden {
+  display: none;
+}
+
+.alert-body button {
+  margin-left: 6px;
 }
 
 table {

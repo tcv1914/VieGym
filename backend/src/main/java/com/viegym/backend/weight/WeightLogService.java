@@ -90,7 +90,7 @@ public class WeightLogService {
             HealthProfile profile = healthProfileService.syncLatestWeight(user, up.row().weightKg());
             metrics = profile == null ? null : Metrics.of(profile);
         }
-        return new PutResult(new PutWeightLogResponse(WeightLogItem.of(up.row()), metrics != null, metrics, false),
+        return new PutResult(new PutWeightLogResponse(WeightLogItem.of(up.row()), metrics != null, metrics, metrics != null),
             up.created());
     }
 

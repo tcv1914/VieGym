@@ -62,28 +62,28 @@ public class MealEntry {
     @Column(length = 200)
     private String note;
 
-    @Column(name = "food_name_snapshot", nullable = false, updatable = false, length = 150)
+    @Column(name = "food_name_snapshot", nullable = false, updatable = false, length = 180)
     private String foodName;
 
-    @Column(name = "serving_size_snapshot", updatable = false, precision = 7, scale = 2)
+    @Column(name = "serving_size_snapshot", updatable = false, precision = 8, scale = 2)
     private BigDecimal servingSize;
 
-    @Column(name = "serving_unit_snapshot", updatable = false, length = 20)
+    @Column(name = "serving_unit_snapshot", updatable = false, length = 30)
     private String servingUnit;
 
     @Column(name = "serving_description_snapshot", nullable = false, updatable = false, length = 100)
     private String servingDescription;
 
-    @Column(name = "kcal_per_serving_snapshot", nullable = false, updatable = false, precision = 7, scale = 2)
+    @Column(name = "kcal_per_serving_snapshot", nullable = false, updatable = false, precision = 8, scale = 2)
     private BigDecimal kcalPerServing;
 
-    @Column(name = "protein_per_serving_snapshot", nullable = false, updatable = false, precision = 6, scale = 2)
+    @Column(name = "protein_per_serving_snapshot", nullable = false, updatable = false, precision = 7, scale = 2)
     private BigDecimal proteinPerServing;
 
-    @Column(name = "carbs_per_serving_snapshot", nullable = false, updatable = false, precision = 6, scale = 2)
+    @Column(name = "carbs_per_serving_snapshot", nullable = false, updatable = false, precision = 7, scale = 2)
     private BigDecimal carbsPerServing;
 
-    @Column(name = "fat_per_serving_snapshot", nullable = false, updatable = false, precision = 6, scale = 2)
+    @Column(name = "fat_per_serving_snapshot", nullable = false, updatable = false, precision = 7, scale = 2)
     private BigDecimal fatPerServing;
 
     @Enumerated(EnumType.STRING)

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/network/error_text.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/ui/gym_ui.dart';
@@ -33,7 +34,7 @@ class ExerciseDetailPage extends ConsumerWidget {
         error: (error, _) => GymStateView(
           icon: Icons.error_outline_rounded,
           accent: AppColors.error,
-          message: error.toString(),
+          message: friendlyError(error),
           action: FilledButton.icon(
             onPressed: () => ref.invalidate(exerciseDetailProvider(id)),
             icon: const Icon(Icons.refresh_rounded, size: 18),

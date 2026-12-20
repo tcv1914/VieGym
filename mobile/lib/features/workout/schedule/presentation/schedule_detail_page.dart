@@ -10,6 +10,7 @@ import '../../log/presentation/log_detail_page.dart';
 import '../../program/data/program_models.dart';
 import '../../program/presentation/program_detail_page.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/network/error_text.dart';
 import '../../session/application/session_controller.dart';
 import '../../session/presentation/active_session_banner.dart';
 import '../../session/presentation/live_session_page.dart';
@@ -33,6 +34,7 @@ class ScheduleDetailPage extends ConsumerStatefulWidget {
 
 class _ScheduleDetailPageState extends ConsumerState<ScheduleDetailPage> {
   bool _busy = false;
+  bool _cancelling = false;
 
   Future<void> _reschedule(ScheduleDetail detail) async {
     final saved = await Navigator.of(context).push<ScheduleDetail>(
@@ -52,7 +54,20 @@ class _ScheduleDetailPageState extends ConsumerState<ScheduleDetailPage> {
       final c = ref.read(liveSessionProvider.notifier);
       final existing = detail.item.activeSessionId;
       if (existing != null) {
-        await c.restore();
+        final found = await c.restore();
+        if (!mounted) return;
+        if (!found) {
+          ref.invalidate(scheduleDetailProvider(widget.id));
+          ref.invalidate(weekSchedulesProvider);
+          ref.invalidate(activeSessionProvider);
+          showSnack(
+            context,
+            c.droppedExpiredDraft
+                ? 'Buổi tập đã hết hạn (quá 4 giờ), số liệu nháp không được lưu.'
+                : 'Buổi tập đã kết thúc hoặc hết hạn.',
+          );
+          return;
+        }
       } else {
         await c.start(detail.item.id);
       }
@@ -136,7 +151,10 @@ class _ScheduleDetailPageState extends ConsumerState<ScheduleDetailPage> {
       ),
     );
     if (ok != true || !mounted) return;
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _cancelling = true;
+    });
     try {
       await ref.read(scheduleApiProvider).cancel(s.id);
       ref.invalidate(weekSchedulesProvider);
@@ -146,9 +164,14 @@ class _ScheduleDetailPageState extends ConsumerState<ScheduleDetailPage> {
       if (mounted) showSnack(context, 'Đã hủy lịch');
     } catch (e) {
       ref.invalidate(scheduleDetailProvider(widget.id));
-      if (mounted) showSnack(context, e.toString());
+      if (mounted) showSnack(context, friendlyError(e));
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _cancelling = false;
+        });
+      }
     }
   }
 
@@ -345,7 +368,7 @@ class _ScheduleDetailPageState extends ConsumerState<ScheduleDetailPage> {
                           ),
                         ),
                         onPressed: _busy ? null : () => _cancel(d),
-                        icon: _busy
+                        icon: _cancelling
                             ? const SizedBox.square(
                                 dimension: 18,
                                 child: CircularProgressIndicator(

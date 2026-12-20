@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api, describeError } from '../api/client';
 import { type AdminFoodDetail, type AdminFoodItem, type FoodOptions } from '../api/types';
-import { Alert, Modal, Pagination, StatusBadge, formatNumber } from '../components/common';
+import { Alert, ListError, Modal, Pagination, StatusBadge, formatNumber } from '../components/common';
 import { IconBowl, IconEdit, IconPlus, IconSearch } from '../components/icons';
 import { useListParams } from '../components/useListParams';
 import { useDebounced, usePagedList } from '../components/usePagedList';
@@ -28,11 +28,22 @@ export function FoodsPage() {
     return q;
   }, [debouncedKeyword, category, visibility]);
 
-  const { data, loading, error, reload } = usePagedList<AdminFoodItem>('/api/v1/admin/foods', query, page);
+  const { data, loading, error, reload } = usePagedList<AdminFoodItem>(
+    '/api/v1/admin/foods',
+    query,
+    page,
+    20,
+    keyword !== debouncedKeyword,
+  );
 
-  useEffect(() => {
+  const loadOptions = useCallback(() => {
+    setOptionsError(null);
     api.get<FoodOptions>('/api/v1/admin/food-options').then(setOptions, (e) => setOptionsError(describeError(e)));
   }, []);
+
+  useEffect(() => {
+    loadOptions();
+  }, [loadOptions]);
 
   useEffect(() => {
     if (options && searchParams.get('new') === '1') {
@@ -85,7 +96,14 @@ export function FoodsPage() {
       </div>
 
       <Alert kind="success">{notice}</Alert>
-      <Alert kind="error">{optionsError}</Alert>
+      {optionsError && (
+        <Alert kind="error">
+          Không tải được danh mục lọc và đơn vị khẩu phần: {optionsError}{' '}
+          <button type="button" onClick={loadOptions}>
+            Tải lại
+          </button>
+        </Alert>
+      )}
 
       <div className="toolbar-card">
         <div className="filters">
@@ -101,6 +119,9 @@ export function FoodsPage() {
           </div>
           <select value={category} onChange={(e) => update({ category: e.target.value })} aria-label="Danh mục">
             <option value="">Mọi danh mục</option>
+            {category && !options?.categories.some((c) => c.name === category) && (
+              <option value={category}>{category}</option>
+            )}
             {options?.categories.map((c) => (
               <option key={c.code} value={c.name}>
                 {c.name}
@@ -120,9 +141,9 @@ export function FoodsPage() {
         </div>
       </div>
 
-      <Alert kind="error">{error}</Alert>
+      <ListError error={error} onRetry={() => void reload()} />
 
-      <div className={`table-wrap${loading ? ' is-loading' : ''}`}>
+      <div className={`table-wrap${loading ? ' is-loading' : ''}${error ? ' is-hidden' : ''}`}>
         <table>
           <thead>
             <tr>

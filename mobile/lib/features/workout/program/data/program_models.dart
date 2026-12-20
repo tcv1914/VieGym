@@ -57,6 +57,7 @@ class ProgramExercise {
     required this.orderNo,
     required this.exerciseId,
     required this.exerciseName,
+    this.nameVi,
     required this.exerciseActive,
     this.thumbnailUrl,
     required this.targetSets,
@@ -82,6 +83,7 @@ class ProgramExercise {
       orderNo: (json['orderNo'] ?? json['sortOrder']) as int,
       exerciseId: json['exerciseId'] as String,
       exerciseName: (json['exerciseName'] ?? json['name']) as String,
+      nameVi: json['nameVi'] as String?,
       exerciseActive:
           json['exerciseActive'] as bool? ??
           !(json['hidden'] as bool? ?? false),
@@ -102,6 +104,11 @@ class ProgramExercise {
   final int orderNo;
   final String exerciseId;
   final String exerciseName;
+  final String? nameVi;
+
+  /// Tên hiển thị: ưu tiên tiếng Việt.
+  String get displayName =>
+      (nameVi == null || nameVi!.trim().isEmpty) ? exerciseName : nameVi!;
 
   /// false: bài đã bị ẩn khỏi thư viện (hidden), cần thay trước khi lưu hoặc xếp lịch.
   final bool exerciseActive;

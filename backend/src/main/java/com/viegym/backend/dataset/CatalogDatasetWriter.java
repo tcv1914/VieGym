@@ -9,8 +9,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import tools.jackson.databind.JsonNode;
 
 /**
- * Danh mục equipment / muscle_groups: mã đã được V24 seed. Export chỉ được cập nhật tên;
- * mã lạ làm hỏng cả lô (đổi danh mục phải đi qua migration).
+ * Danh mục equipment / muscle_groups: mã đã được V24 seed. Insert-only (docs/49 §11): không ghi đè tên đã có,
+ * chỉ báo cáo chênh lệch; mã lạ làm hỏng cả lô (đổi danh mục phải đi qua migration).
  */
 final class CatalogDatasetWriter {
     private final JdbcTemplate jdbc;
@@ -51,8 +51,9 @@ final class CatalogDatasetWriter {
                     report.unchanged++;
                     continue;
                 }
-                jdbc.update("update " + table + " set name = ?, name_en = ?, updated_at = now() where code = ?", nameVi, nameEn, code);
-                report.updated++;
+                // Insert-only: giữ tên hiện có, chỉ ghi nhận để review.
+                report.note("nameDiffers:" + code, nameVi + " / " + nameEn + " (DB: " + row.get("name") + " / " + row.get("name_en") + ")");
+                report.unchanged++;
             } catch (Fields.Rejected ex) {
                 report.reject(code, ex.getMessage());
             }

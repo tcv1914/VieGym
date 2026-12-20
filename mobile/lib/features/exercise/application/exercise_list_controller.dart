@@ -106,9 +106,13 @@ class ExerciseListController extends Notifier<ExerciseListState> {
 
   /// Kéo để làm mới: tải lại trang đầu của truy vấn hiện tại.
   Future<void> refresh() {
+    // Giữ danh sách cũ trong lúc tải lại (RefreshIndicator đã có vòng quay), không nháy spinner giữa màn.
     final generation = ++_generation;
-    state = ExerciseListState(query: state.query);
-    return _loadFirst(generation);
+    final hadItems = state.items.isNotEmpty;
+    state = hadItems
+        ? state.copyWith(loadingMore: false, loadingFirst: false)
+        : ExerciseListState(query: state.query);
+    return _loadFirst(generation, keepOnError: hadItems);
   }
 
   Future<void> loadMore() async {
@@ -136,7 +140,7 @@ class ExerciseListController extends Notifier<ExerciseListState> {
     }
   }
 
-  Future<void> _loadFirst(int generation) async {
+  Future<void> _loadFirst(int generation, {bool keepOnError = false}) async {
     try {
       final page = await _fetch(state.query, 0);
       if (!_isCurrent(generation)) return;
@@ -146,10 +150,13 @@ class ExerciseListController extends Notifier<ExerciseListState> {
         nextPage: 1,
         hasNext: page.hasNext,
         loadingFirst: false,
+        loadingMore: false,
       );
     } catch (e) {
       if (!_isCurrent(generation)) return;
-      state = state.copyWith(loadingFirst: false, firstError: e);
+      state = keepOnError
+          ? state.copyWith(loadingFirst: false, moreError: e)
+          : state.copyWith(loadingFirst: false, firstError: e);
     }
   }
 

@@ -39,6 +39,9 @@ class LiveSessionController extends Notifier<LiveState?> {
   @override
   LiveState? build() => null;
 
+  /// true nếu lần [restore] gần nhất không thấy buổi trên server và đã xóa một nháp cục bộ.
+  bool droppedExpiredDraft = false;
+
   SessionApi get _api => ref.read(sessionApiProvider);
   SessionDraftStore get _store => ref.read(sessionDraftStoreProvider);
 
@@ -78,10 +81,15 @@ class LiveSessionController extends Notifier<LiveState?> {
 
   /// Mở app: hỏi server có buổi đang tập không. true = đã nạp vào [state].
   Future<bool> restore() async {
+    droppedExpiredDraft = false;
     final session = await _api.active();
     if (session == null) {
       final uid = _userId;
-      if (uid != null) await _store.clear(uid);
+      if (uid != null) {
+        // Có nháp mà server không còn buổi (hết hạn ân hạn 4 giờ hoặc đã đóng): báo cho UI.
+        droppedExpiredDraft = await _store.load(uid) != null;
+        await _store.clear(uid);
+      }
       state = null;
       return false;
     }
@@ -97,6 +105,7 @@ class LiveSessionController extends Notifier<LiveState?> {
     final s = state;
     if (s == null) return;
     change(s.draft);
+    s.draft.finishKey = null;
     state = s.copy();
     _persist();
   }
@@ -109,6 +118,7 @@ class LiveSessionController extends Notifier<LiveState?> {
     if (entry == null || index >= entry.sets.length) return;
     final set = entry.sets[index];
     set.done = !set.done;
+    s.draft.finishKey = null;
     final ex = s.session.exercises.firstWhere((e) => e.exerciseId == exerciseId);
     final lastSet = index == entry.sets.length - 1;
     if (set.done && ex.restSeconds > 0 && !lastSet) {

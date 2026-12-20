@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/format/number_format.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/network/error_text.dart';
 import '../../../../core/ui/gym_ui.dart';
 import '../../../auth/presentation/auth_widgets.dart';
 import '../../food/presentation/food_widgets.dart';
@@ -493,5 +494,5 @@ String mealErrorText(Object error) {
       _ => error.message,
     };
   }
-  return error.toString();
+  return friendlyError(error);
 }
