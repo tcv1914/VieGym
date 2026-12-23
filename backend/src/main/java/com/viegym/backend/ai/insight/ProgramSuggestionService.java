@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -64,11 +65,13 @@ public class ProgramSuggestionService {
     private final MediaUrlResolver mediaUrls;
     private final JdbcTemplate jdbc;
     private final Clock clock;
+    private final com.viegym.backend.media.CatalogMedia media;
 
     public ProgramSuggestionService(AiProperties properties, InsightDataLoader loader, AiInsightStore store,
                                     AiQuota quota, StructuredGenerator generator, InsightJson json,
                                     InsightService insightService, MediaUrlResolver mediaUrls, JdbcTemplate jdbc,
-                                    Clock clock) {
+                                    Clock clock, com.viegym.backend.media.CatalogMedia media) {
+        this.media = media;
         this.properties = properties;
         this.loader = loader;
         this.store = store;
@@ -154,8 +157,8 @@ public class ProgramSuggestionService {
             throw InsightErrors.failure(f.getCode());
         }
         Draft d = result.value();
-        ProgramSuggestion suggestion = new ProgramSuggestion(UUID.randomUUID(), d.name(), d.description(),
-            d.rationale(), d.days(), left == InsightService.UNLIMITED ? left : left - 1);
+        ProgramSuggestion suggestion = withImages(new ProgramSuggestion(UUID.randomUUID(), d.name(),
+            d.description(), d.rationale(), d.days(), left == InsightService.UNLIMITED ? left : left - 1));
         try {
             store.insert(new AiInsightStore.NewRow(suggestion.id(), userId, Domain.TRAINING, today,
                 Kind.PROGRAM_SUGGESTION, requestJson, json.write(suggestion), AiInsightStore.SUCCEEDED, null,
@@ -180,8 +183,20 @@ public class ProgramSuggestionService {
         if (row.kind() != Kind.PROGRAM_SUGGESTION || !row.succeeded()) {
             throw InsightErrors.requestIdReused();
         }
-        return json.read(row.resultJson(), ProgramSuggestion.class)
-            .withSuggestionsLeft(insightService.suggestionsLeft(userId, Domain.TRAINING, today));
+        return withImages(json.read(row.resultJson(), ProgramSuggestion.class)
+            .withSuggestionsLeft(insightService.suggestionsLeft(userId, Domain.TRAINING, today)));
+    }
+
+    /** Ảnh bài lấy từ media READY (URL ký có hạn nên tính lại mỗi lần trả); không có thì giữ ảnh cũ. */
+    private ProgramSuggestion withImages(ProgramSuggestion s) {
+        Map<UUID, String> ids = new HashMap<>();
+        s.days().forEach(d -> d.exercises().forEach(e -> ids.put(e.exerciseId(), null)));
+        Map<UUID, String> images = media.exerciseImages(ids);
+        List<SuggestedDay> days = s.days().stream().map(d -> new SuggestedDay(d.name(), d.exercises().stream()
+            .map(e -> new SuggestedExercise(e.exerciseId(), e.exerciseName(),
+                images.getOrDefault(e.exerciseId(), e.thumbnailUrl()), e.muscleGroup(), e.targetSets(),
+                e.targetReps(), e.restSeconds())).toList())).toList();
+        return new ProgramSuggestion(s.id(), s.name(), s.description(), s.rationale(), days, s.suggestionsLeft());
     }
 
     static int[] exerciseRange(int minutes) {
@@ -218,14 +233,18 @@ public class ProgramSuggestionService {
         Set<Difficulty> difficulties = allowAdvanced ? Set.of(Difficulty.values())
             : Set.of(Difficulty.BEGINNER, Difficulty.INTERMEDIATE);
         record ExRow(UUID id, String name, MuscleGroup group, Equipment equipment, Difficulty difficulty,
-                     String thumbnail) {
+                     String thumbnail, boolean hasImage) {
         }
         List<ExRow> rows = jdbc.query("""
-            SELECT id, name, muscle_group, equipment, difficulty, thumbnail_url FROM exercises
+            SELECT x.id, x.name, x.muscle_group, x.equipment, x.difficulty, x.thumbnail_url,
+                   (COALESCE(TRIM(x.thumbnail_url), '') <> '' OR EXISTS (SELECT 1 FROM media_objects m
+                       WHERE m.owner_type = 'EXERCISE' AND m.owner_id = x.id AND m.status = 'READY'
+                         AND m.visibility = 'PUBLIC' AND m.media_type = 'IMAGE')) AS has_image
+            FROM exercises x
             WHERE is_active = TRUE AND muscle_group IS NOT NULL AND equipment IS NOT NULL ORDER BY name, id
             """, (rs, n) -> new ExRow(rs.getObject(1, UUID.class), rs.getString(2),
             MuscleGroup.valueOf(rs.getString(3)), Equipment.valueOf(rs.getString(4)),
-            Difficulty.valueOf(rs.getString(5)), rs.getString(6)));
+            Difficulty.valueOf(rs.getString(5)), rs.getString(6), rs.getBoolean(7)));
         Map<MuscleGroup, List<ExRow>> byGroup = new EnumMap<>(MuscleGroup.class);
         for (ExRow r : rows) {
             if (equipment.contains(r.equipment()) && difficulties.contains(r.difficulty())) {
@@ -238,7 +257,7 @@ public class ProgramSuggestionService {
             List<ExRow> list = new ArrayList<>(e.getValue());
             Collections.shuffle(list, random);
             list.sort(Comparator.comparing((ExRow r) -> !done.contains(r.id()))
-                .thenComparing(r -> r.thumbnail() == null || r.thumbnail().isBlank()));
+                .thenComparing(r -> !r.hasImage()));
             int taken = 0;
             for (ExRow r : list) {
                 if (taken >= PER_MUSCLE_GROUP) {

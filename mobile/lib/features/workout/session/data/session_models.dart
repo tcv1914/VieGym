@@ -47,6 +47,7 @@ class SessionExercise {
     this.note,
     this.movementPattern,
     this.lastPerformance,
+    this.thumbnailUrl,
   });
 
   factory SessionExercise.fromJson(Map<String, dynamic> json) =>
@@ -68,9 +69,11 @@ class SessionExercise {
                 json['lastPerformance'] as Map<String, dynamic>,
               )
             : null,
+        thumbnailUrl: json['thumbnailUrl'] as String?,
       );
 
   final String exerciseId;
+  final String? thumbnailUrl;
   final String name;
   final String? nameVi;
   final int sortOrder;

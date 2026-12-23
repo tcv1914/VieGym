@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/format/date_format.dart';
 import '../../../../core/ui/gym_ui.dart';
+import '../../log/presentation/log_detail_page.dart';
 import '../../workout_widgets.dart';
 import '../application/progress_providers.dart';
 import '../data/progress_models.dart';
 
-/// Kỷ lục cá nhân hiện tại, nhóm theo bài (server đã sắp theo tên bài). Chạm một dòng → mở buổi
-/// đã lập kỷ lục. Kỷ lục tính lúc đọc nên sửa/xóa buổi tập làm danh sách đổi theo.
+/// Kỷ lục cá nhân hiện tại, nhóm theo bài; server sắp mới lập gần nhất trước nên bài có kỷ lục
+/// mới nhất đứng đầu. Kỷ lục lưu sẵn khi kết thúc buổi (bảng personal_records, docs/53 D6).
+/// Chạm một dòng → mở buổi đã lập kỷ lục.
 class RecordsPage extends ConsumerWidget {
   const RecordsPage({super.key});
 
@@ -30,8 +32,7 @@ class RecordsPage extends ConsumerWidget {
             ? StatusMessage(
                 key: const Key('records-empty'),
                 icon: Icons.emoji_events_outlined,
-                text:
-                    'Chưa có kỷ lục nào. Hoàn thành một buổi tập để lập kỷ lục đầu tiên.',
+                text: 'Chưa có kỷ lục nào. Hoàn thành một buổi tập để lập kỷ lục đầu tiên.',
               )
             : RefreshIndicator(
                 color: GymColors.vibrantGreen,
@@ -93,6 +94,7 @@ class _RecordRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final prev = record.previousValue;
+    final logId = record.workoutLogId;
     return ListTile(
       key: Key('records-row-${record.exerciseId}-${record.type.code}'),
       dense: true,
@@ -110,6 +112,12 @@ class _RecordRow extends StatelessWidget {
         '${prev == null ? '' : ' · trước ${prValueText(record.type, prev)}'}',
         style: TextStyle(color: scheme.onSurfaceVariant),
       ),
+      trailing: logId == null ? null : const Icon(Icons.chevron_right_rounded),
+      onTap: logId == null
+          ? null
+          : () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (_) => LogDetailPage(id: logId))),
     );
   }
 }

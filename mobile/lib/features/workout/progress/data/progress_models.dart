@@ -44,7 +44,7 @@ class WorkoutRecord {
     final at = (json['achievedAt'] ?? json['achievedOn']) as String;
     return WorkoutRecord(
       exerciseId: json['exerciseId'].toString(),
-      exerciseName: (json['exerciseName'] as String?) ?? '',
+      exerciseName: _displayName(json),
       type: type,
       value: (json['value'] as num).toDouble(),
       previousValue: (json['previousValue'] as num?)?.toDouble(),
@@ -53,6 +53,13 @@ class WorkoutRecord {
           : parseIsoDate(at),
       workoutLogId: json['workoutLogId']?.toString(),
     );
+  }
+
+  /// Ưu tiên tên tiếng Việt (`nameVi`), giống màn giáo án; trống thì dùng tên gốc.
+  static String _displayName(Map<String, dynamic> json) {
+    final vi = (json['nameVi'] as String?)?.trim();
+    if (vi != null && vi.isNotEmpty) return vi;
+    return (json['exerciseName'] as String?) ?? '';
   }
 
   final String exerciseId;

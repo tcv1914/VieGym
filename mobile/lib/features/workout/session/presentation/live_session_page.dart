@@ -8,6 +8,8 @@ import '../../../../core/format/date_format.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/error_text.dart';
 import '../../../../core/ui/gym_ui.dart';
+import '../../../exercise/presentation/exercise_detail_page.dart';
+import '../../../exercise/presentation/exercise_media.dart';
 import '../../log/application/log_refresh.dart';
 import '../../log/data/log_api.dart';
 import '../../log/presentation/log_format.dart';
@@ -129,13 +131,18 @@ class _LiveSessionPageState extends ConsumerState<LiveSessionPage> {
         s.draft.finishKey = null;
         showSnack(context, 'Số liệu đã thay đổi, hãy bấm Kết thúc lại.');
       } else {
-        setState(() => _errors = s.draft.mapServerErrors(s.session, e.fieldErrors));
+        setState(
+          () => _errors = s.draft.mapServerErrors(s.session, e.fieldErrors),
+        );
         showSnack(context, e.message);
         scrollToFirstError(context);
       }
     } on NetworkException catch (e) {
       if (mounted) {
-        showSnack(context, '$e Số liệu đã lưu trên máy, bạn bấm Kết thúc lại được.');
+        showSnack(
+          context,
+          '$e Số liệu đã lưu trên máy, bạn bấm Kết thúc lại được.',
+        );
       }
     } catch (e) {
       if (mounted) showSnack(context, friendlyError(e));
@@ -175,17 +182,20 @@ class _LiveSessionPageState extends ConsumerState<LiveSessionPage> {
     });
   }
 
-  static final _setErrorKey = RegExp(r'^exercises\[(\d+)\]\.sets\[(\d+)\](.*)$');
+  static final _setErrorKey = RegExp(
+    r'^exercises\[(\d+)\]\.sets\[(\d+)\](.*)$',
+  );
 
   /// Người dùng sửa một hiệp: xóa lỗi của đúng hiệp đó.
   void _onSetEdited(int exIndex, int setIndex) {
     if (_errors.isEmpty) return;
-    final next = {..._errors}..removeWhere((k, _) {
-      final m = _setErrorKey.firstMatch(k);
-      return m != null &&
-          int.parse(m.group(1)!) == exIndex &&
-          int.parse(m.group(2)!) == setIndex;
-    });
+    final next = {..._errors}
+      ..removeWhere((k, _) {
+        final m = _setErrorKey.firstMatch(k);
+        return m != null &&
+            int.parse(m.group(1)!) == exIndex &&
+            int.parse(m.group(2)!) == setIndex;
+      });
     if (next.length != _errors.length) setState(() => _errors = next);
   }
 
@@ -257,9 +267,8 @@ class _LiveSessionPageState extends ConsumerState<LiveSessionPage> {
           children: [
             _LiveHeader(
               busy: _busy,
-              onPauseResume: () => _run(
-                session.isPaused ? _c.resume : _c.pause,
-              ),
+              onPauseResume: () =>
+                  _run(session.isPaused ? _c.resume : _c.pause),
             ),
             for (final ex in session.exercises)
               _ExerciseCard(
@@ -502,18 +511,60 @@ class _ExerciseCard extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              '${exercise.sortOrder}. ${exercise.displayName}',
-              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+            InkWell(
+              key: Key('session-ex-open-${exercise.exerciseId}'),
+              borderRadius: BorderRadius.circular(10),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => ExerciseDetailPage(
+                    id: exercise.exerciseId,
+                    title: exercise.displayName,
+                  ),
+                ),
+              ),
+              child: Row(
+                children: [
+                  ExerciseThumbnail(url: exercise.thumbnailUrl, size: 52),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${exercise.sortOrder}. ${exercise.displayName}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 16,
+                          ),
+                        ),
+                        Text(
+                          _target(),
+                          style: TextStyle(color: scheme.onSurfaceVariant),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(
+                    Icons.info_outline_rounded,
+                    size: 20,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ],
+              ),
             ),
-            Text(_target(), style: TextStyle(color: scheme.onSurfaceVariant)),
             if (last != null)
               Text(
                 last,
-                style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12.5),
+                style: TextStyle(
+                  color: scheme.onSurfaceVariant,
+                  fontSize: 12.5,
+                ),
               ),
             if (exercise.note != null)
-              Text('Ghi chú: ${exercise.note}', style: const TextStyle(fontSize: 12.5)),
+              Text(
+                'Ghi chú: ${exercise.note}',
+                style: const TextStyle(fontSize: 12.5),
+              ),
             const SizedBox(height: 10),
             _SetHeader(isDuration: exercise.isDuration),
             for (var j = 0; j < entry.sets.length; j++)
@@ -533,7 +584,9 @@ class _ExerciseCard extends ConsumerWidget {
                     ? null
                     : () {
                         onSetRemoved(index, j);
-                        c.edit((d) => d.entry(exercise.exerciseId)!.sets.removeAt(j));
+                        c.edit(
+                          (d) => d.entry(exercise.exerciseId)!.sets.removeAt(j),
+                        );
                       },
               ),
             Align(
@@ -631,7 +684,9 @@ class _SetRow extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: 3),
       padding: const EdgeInsets.symmetric(vertical: 4),
       decoration: BoxDecoration(
-        color: set.done ? scheme.primaryContainer.withValues(alpha: 0.45) : null,
+        color: set.done
+            ? scheme.primaryContainer.withValues(alpha: 0.45)
+            : null,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
@@ -648,15 +703,33 @@ class _SetRow extends StatelessWidget {
             ),
           ),
           if (exercise.isDuration)
-            _field('durationSeconds', 'Thời lượng', 'giây', set.duration,
-                (v) => set.duration = v, errors['$path.durationSeconds'])
+            _field(
+              'durationSeconds',
+              'Thời lượng',
+              'giây',
+              set.duration,
+              (v) => set.duration = v,
+              errors['$path.durationSeconds'],
+            )
           else
-            _field('reps', 'Số lần', 'lần', set.reps, (v) => set.reps = v,
-                errors['$path.reps']),
+            _field(
+              'reps',
+              'Số lần',
+              'lần',
+              set.reps,
+              (v) => set.reps = v,
+              errors['$path.reps'],
+            ),
           const SizedBox(width: 8),
-          _field('weightKg', 'Tạ', 'kg', set.weight, (v) => set.weight = v,
-              errors['$path.weightKg'],
-              decimal: true),
+          _field(
+            'weightKg',
+            'Tạ',
+            'kg',
+            set.weight,
+            (v) => set.weight = v,
+            errors['$path.weightKg'],
+            decimal: true,
+          ),
           SizedBox(
             width: _SetHeader.doneWidth,
             height: 44,

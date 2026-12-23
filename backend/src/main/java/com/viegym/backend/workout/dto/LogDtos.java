@@ -25,7 +25,8 @@ public final class LogDtos {
     }
 
     public record LogExercise(UUID exerciseId, String name, String nameVi, int sortOrder, Integer durationSeconds,
-                              BigDecimal exerciseVolumeKg, boolean completed, List<LogSet> sets) {
+                              BigDecimal exerciseVolumeKg, boolean completed, List<LogSet> sets,
+                              String thumbnailUrl) {
     }
 
     public record LogSet(int setNumber, Integer reps, BigDecimal weightKg, Integer durationSeconds, BigDecimal rpe,

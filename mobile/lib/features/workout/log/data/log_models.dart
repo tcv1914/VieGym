@@ -41,6 +41,7 @@ class LogExercise {
     this.exerciseVolumeKg = 0,
     this.completed = true,
     required this.sets,
+    this.thumbnailUrl,
   });
 
   factory LogExercise.fromJson(Map<String, dynamic> json) => LogExercise(
@@ -52,9 +53,11 @@ class LogExercise {
     sets: ((json['sets'] as List?) ?? const [])
         .map((e) => LogSet.fromJson(e as Map<String, dynamic>))
         .toList(),
+    thumbnailUrl: json['thumbnailUrl'] as String?,
   );
 
   final String exerciseId;
+  final String? thumbnailUrl;
 
   /// Tên lúc ghi; không đổi khi bài trong thư viện đổi tên hay bị ẩn.
   final String name;

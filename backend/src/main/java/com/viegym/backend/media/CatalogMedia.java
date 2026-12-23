@@ -123,6 +123,21 @@ public class CatalogMedia {
             Collectors.mapping(r -> item(r, admin), Collectors.toList())));
     }
 
+    /**
+     * exerciseId → URL ảnh: ảnh media READY trước, không có thì {@code thumbnail_url} cũ (đã resolve).
+     * {@code legacyThumbs}: exerciseId → thumbnail_url thô (giá trị null được). Không có ảnh nào thì vắng khóa.
+     */
+    public Map<UUID, String> exerciseImages(Map<UUID, String> legacyThumbs) {
+        Map<UUID, String> images = new HashMap<>();
+        if (legacyThumbs.isEmpty()) return images;
+        var byOwner = page("EXERCISE", new ArrayList<>(legacyThumbs.keySet()), false);
+        legacyThumbs.forEach((id, raw) -> {
+            String url = image(byOwner.getOrDefault(id, List.of()), urls.resolve(raw));
+            if (url != null) images.put(id, url);
+        });
+        return images;
+    }
+
     public Map<UUID, String> foodImages(List<UUID> ids) {
         Map<UUID, String> images = new HashMap<>();
         page("FOOD", ids, false).forEach((id, files) -> {

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/format/date_format.dart';
 import 'package:mobile/features/auth/application/auth_controller.dart';
 import 'package:mobile/features/auth/data/auth_models.dart';
+import 'package:mobile/features/auth/data/auth_repository.dart';
 import 'package:mobile/features/workout/log/data/log_api.dart';
 import 'package:mobile/features/workout/log/data/log_models.dart';
 import 'package:mobile/features/workout/log/presentation/log_detail_page.dart';
@@ -81,6 +82,40 @@ class _FakeLogApi implements LogApi {
   }) => throw UnimplementedError();
 }
 
+/// Giả backend /personal-records: từ chối size > 100 như WorkoutLogService.MAX_PAGE_SIZE.
+class _PagedRecordsAuth implements AuthRepository {
+  _PagedRecordsAuth(this.pages);
+
+  final List<List<Map<String, dynamic>>> pages;
+  final paths = <String>[];
+
+  @override
+  Future<Object?> authorizedRequestJson(
+    String method,
+    String path, {
+    Object? body,
+    Duration timeout = const Duration(seconds: 1),
+    Map<String, String>? headers,
+  }) async {
+    paths.add(path);
+    final q = Uri.parse(path).queryParameters;
+    final size = int.parse(q['size'] ?? '50');
+    if (size < 1 || size > 100) {
+      throw StateError('400 VALIDATION_ERROR size=$size');
+    }
+    final page = int.parse(q['page'] ?? '0');
+    return {
+      'content': page < pages.length ? pages[page] : const [],
+      'page': page,
+      'size': size,
+      'hasNext': page + 1 < pages.length,
+    };
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 class _FakeProgressApi implements ProgressApi {
   _FakeProgressApi({
     this.points = const [],
@@ -142,16 +177,19 @@ void _tall(WidgetTester tester) {
 
 void main() {
   group('Parse response mới (docs/42 §4)', () {
-    test('Log finish: records theo §3, PR chỉ có huy hiệu khi có previousValue', () {
-      final log = LogDetail.fromJson(_logJson());
-      expect(log.title, 'Buổi A');
-      expect(log.records, hasLength(1));
-      final r = log.records.single;
-      expect(r.type, RecordType.maxWeight);
-      expect(r.value, 62.5);
-      expect(r.previousValue, 60.0);
-      expect(r.showBadge, isTrue);
-    });
+    test(
+      'Log finish: records theo §3, PR chỉ có huy hiệu khi có previousValue',
+      () {
+        final log = LogDetail.fromJson(_logJson());
+        expect(log.title, 'Buổi A');
+        expect(log.records, hasLength(1));
+        final r = log.records.single;
+        expect(r.type, RecordType.maxWeight);
+        expect(r.value, 62.5);
+        expect(r.previousValue, 60.0);
+        expect(r.showBadge, isTrue);
+      },
+    );
 
     test('Loại kỷ lục lạ bị bỏ qua, previousValue có thể null', () {
       final log = LogDetail.fromJson(
@@ -177,6 +215,45 @@ void main() {
       expect(log.records.single.previousValue, isNull);
     });
 
+    test('records(): size ≤ 100 và đọc hết mọi trang', () async {
+      Map<String, dynamic> row(String id) => {
+        'exerciseId': id,
+        'exerciseName': 'Ex $id',
+        'type': 'MAX_REPS',
+        'value': 10,
+        'achievedAt': '2026-11-03T10:00:00Z',
+      };
+      final auth = _PagedRecordsAuth([
+        [row('e1'), row('e2')],
+        [row('e3')],
+      ]);
+      final list = await ProgressApi(auth).records();
+      expect(list.map((r) => r.exerciseId), ['e1', 'e2', 'e3']);
+      expect(auth.paths, hasLength(2));
+    });
+
+    test('personal-records: ưu tiên nameVi, trống thì dùng exerciseName', () {
+      final base = {
+        'exerciseId': 'e1',
+        'exerciseName': 'Bench Press',
+        'type': 'MAX_WEIGHT',
+        'value': 60,
+        'achievedAt': '2026-11-03T10:00:00Z',
+      };
+      expect(
+        parseWorkoutRecords([
+          {...base, 'nameVi': 'Đẩy ngực ghế phẳng'},
+        ]).single.exerciseName,
+        'Đẩy ngực ghế phẳng',
+      );
+      expect(
+        parseWorkoutRecords([
+          {...base, 'nameVi': '  '},
+        ]).single.exerciseName,
+        'Bench Press',
+      );
+    });
+
     test('personal-records: mảng trần và dạng bọc đều parse được', () {
       final row = {
         'exerciseId': 'e1',
@@ -192,7 +269,12 @@ void main() {
       expect(bare.single.previousValue, 28.5);
       expect(bare.single.achievedOn, DateTime.utc(2026, 11, 3));
       expect(bare.single.workoutLogId, 'l9');
-      expect(parseWorkoutRecords({'items': [row]}), hasLength(1));
+      expect(
+        parseWorkoutRecords({
+          'items': [row],
+        }),
+        hasLength(1),
+      );
       // Loại lạ bị bỏ qua; MAX_VOLUME hợp lệ, previousValue null.
       final mixed = parseWorkoutRecords([
         {...row, 'type': 'WAT'},
@@ -239,20 +321,21 @@ void main() {
   });
 
   group('Huy hiệu kỷ lục (PR)', () {
-    testWidgets('Chi tiết log: huy hiệu cạnh bài lập kỷ lục kèm giá trị trước', (
-      tester,
-    ) async {
-      _tall(tester);
-      await tester.pumpWidget(
-        _app(const LogDetailPage(id: 'l1'), logApi: _FakeLogApi(_log())),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('log-pr-card')), findsOneWidget);
-      expect(
-        find.textContaining('Tạ cao nhất: 62,5 kg (trước đó 60)'),
-        findsOneWidget,
-      );
-    });
+    testWidgets(
+      'Chi tiết log: huy hiệu cạnh bài lập kỷ lục kèm giá trị trước',
+      (tester) async {
+        _tall(tester);
+        await tester.pumpWidget(
+          _app(const LogDetailPage(id: 'l1'), logApi: _FakeLogApi(_log())),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('log-pr-card')), findsOneWidget);
+        expect(
+          find.textContaining('Tạ cao nhất: 62,5 kg (trước đó 60)'),
+          findsOneWidget,
+        );
+      },
+    );
 
     testWidgets('Không có records thì không có huy hiệu', (tester) async {
       _tall(tester);
@@ -312,8 +395,39 @@ void main() {
       expect(find.text('Bench Press'), findsOneWidget);
       expect(find.text('62,5 kg'), findsOneWidget);
       expect(find.text('500 kg'), findsOneWidget);
-      expect(find.text('Tạ cao nhất · 04/11/2026 · trước 60 kg'), findsOneWidget);
+      expect(
+        find.text('Tạ cao nhất · 04/11/2026 · trước 60 kg'),
+        findsOneWidget,
+      );
+    });
 
+    testWidgets('Màn Kỷ lục cá nhân: chạm dòng mở buổi đã lập kỷ lục', (
+      tester,
+    ) async {
+      _tall(tester);
+      final progress = _FakeProgressApi(
+        recordList: [
+          WorkoutRecord(
+            exerciseId: 'e1',
+            exerciseName: 'Bench Press',
+            type: PrType.maxWeight,
+            value: 62.5,
+            achievedOn: DateTime.utc(2026, 11, 4),
+            workoutLogId: 'l1',
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        _app(
+          const RecordsPage(),
+          progressApi: progress,
+          logApi: _FakeLogApi(_log()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('records-row-e1-MAX_WEIGHT')));
+      await tester.pumpAndSettle();
+      expect(find.byType(LogDetailPage), findsOneWidget);
     });
 
     testWidgets('Màn Kỷ lục cá nhân rỗng', (tester) async {
@@ -329,91 +443,100 @@ void main() {
   group('Biểu đồ tiến bộ', () {
     final fixedToday = DateTime(2026, 11, 10);
 
-    testWidgets('Chưa có dữ liệu: màn trống có nút Tập tự do, không vẽ biểu đồ', (
-      tester,
-    ) async {
-      _tall(tester);
-      final api = _FakeProgressApi();
-      await tester.pumpWidget(
-        _app(
-          Scaffold(
-            body: SingleChildScrollView(
-              child: ProgressSection(exerciseId: 'e1', clock: () => fixedToday),
+    testWidgets(
+      'Chưa có dữ liệu: màn trống có nút Tập tự do, không vẽ biểu đồ',
+      (tester) async {
+        _tall(tester);
+        final api = _FakeProgressApi();
+        await tester.pumpWidget(
+          _app(
+            Scaffold(
+              body: SingleChildScrollView(
+                child: ProgressSection(
+                  exerciseId: 'e1',
+                  clock: () => fixedToday,
+                ),
+              ),
             ),
+            progressApi: api,
           ),
-          progressApi: api,
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('progress-empty')), findsOneWidget);
-      expect(find.byKey(const Key('progress-canvas')), findsNothing);
-      // Mặc định 90 ngày: [to − 89, to].
-      expect(api.queries.single, (
-        DateTime.utc(2026, 8, 13),
-        DateTime.utc(2026, 11, 10),
-      ));
-    });
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('progress-empty')), findsOneWidget);
+        expect(find.byKey(const Key('progress-canvas')), findsNothing);
+        // Mặc định 90 ngày: [to − 89, to].
+        expect(api.queries.single, (
+          DateTime.utc(2026, 8, 13),
+          DateTime.utc(2026, 11, 10),
+        ));
+      },
+    );
 
-    testWidgets('Có dữ liệu: vẽ biểu đồ, đổi chỉ số/khoảng, chạm chấm mở buổi tập', (
-      tester,
-    ) async {
-      _tall(tester);
-      final api = _FakeProgressApi(
-        points: [
-          _point('2026-11-01', 60, oneRm: 80),
-          _point('2026-11-05', 62.5),
-          _point('2026-11-09', 65, oneRm: 86.67),
-        ],
-      );
-      final log = _FakeLogApi(_log());
-      await tester.pumpWidget(
-        _app(
-          Scaffold(
-            body: SingleChildScrollView(
-              child: ProgressSection(exerciseId: 'e1', clock: () => fixedToday),
+    testWidgets(
+      'Có dữ liệu: vẽ biểu đồ, đổi chỉ số/khoảng, chạm chấm mở buổi tập',
+      (tester) async {
+        _tall(tester);
+        final api = _FakeProgressApi(
+          points: [
+            _point('2026-11-01', 60, oneRm: 80),
+            _point('2026-11-05', 62.5),
+            _point('2026-11-09', 65, oneRm: 86.67),
+          ],
+        );
+        final log = _FakeLogApi(_log());
+        await tester.pumpWidget(
+          _app(
+            Scaffold(
+              body: SingleChildScrollView(
+                child: ProgressSection(
+                  exerciseId: 'e1',
+                  clock: () => fixedToday,
+                ),
+              ),
             ),
+            progressApi: api,
+            logApi: log,
           ),
-          progressApi: api,
-          logApi: log,
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('progress-canvas')), findsOneWidget);
-      expect(
-        tester.widget<Text>(find.byKey(const Key('progress-summary'))).data,
-        contains('3 buổi · mới nhất 65 kg · cao nhất 65 kg'),
-      );
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('progress-canvas')), findsOneWidget);
+        expect(
+          tester.widget<Text>(find.byKey(const Key('progress-summary'))).data,
+          contains('3 buổi · mới nhất 65 kg · cao nhất 65 kg'),
+        );
 
-      // 1RM: buổi giữa không có giá trị nên không có chấm, tóm tắt chỉ tính 2 buổi có giá trị.
-      await tester.tap(find.byKey(const Key('progress-metric-est1Rm')));
-      await tester.pumpAndSettle();
-      expect(
-        tester.widget<Text>(find.byKey(const Key('progress-summary'))).data,
-        contains('mới nhất 86,67 kg'),
-      );
+        // 1RM: buổi giữa không có giá trị nên không có chấm, tóm tắt chỉ tính 2 buổi có giá trị.
+        await tester.tap(find.byKey(const Key('progress-metric-est1Rm')));
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<Text>(find.byKey(const Key('progress-summary'))).data,
+          contains('mới nhất 86,67 kg'),
+        );
 
-      await tester.tap(find.byKey(const Key('progress-range-30')));
-      await tester.pumpAndSettle();
-      expect(api.queries.last, (
-        DateTime.utc(2026, 10, 12),
-        DateTime.utc(2026, 11, 10),
-      ));
+        await tester.tap(find.byKey(const Key('progress-range-30')));
+        await tester.pumpAndSettle();
+        expect(api.queries.last, (
+          DateTime.utc(2026, 10, 12),
+          DateTime.utc(2026, 11, 10),
+        ));
 
-      // Chạm giữa canvas không trúng chấm nào → không điều hướng.
-      final canvas = find.byKey(const Key('progress-canvas'));
-      final topLeft = tester.getTopLeft(canvas);
-      await tester.tapAt(topLeft + const Offset(60, 12));
-      await tester.pumpAndSettle();
-      expect(find.byType(LogDetailPage), findsNothing);
+        // Chạm giữa canvas không trúng chấm nào → không điều hướng.
+        final canvas = find.byKey(const Key('progress-canvas'));
+        final topLeft = tester.getTopLeft(canvas);
+        await tester.tapAt(topLeft + const Offset(60, 12));
+        await tester.pumpAndSettle();
+        expect(find.byType(LogDetailPage), findsNothing);
 
-      // Chạm đúng chấm cuối (09/11, 1RM 86,67; 28/29 bề ngang; trục Y 79..88): mở buổi tập.
-      final size = tester.getSize(canvas);
-      final x = 48 + (size.width - 48 - 12) * 28 / 29;
-      final y = (size.height - 24) - (size.height - 24 - 10) * (86.67 - 79) / 9;
-      await tester.tapAt(topLeft + Offset(x, y));
-      await tester.pumpAndSettle();
-      expect(find.byType(LogDetailPage), findsOneWidget);
-    });
+        // Chạm đúng chấm cuối (09/11, 1RM 86,67; 28/29 bề ngang; trục Y 79..88): mở buổi tập.
+        final size = tester.getSize(canvas);
+        final x = 48 + (size.width - 48 - 12) * 28 / 29;
+        final y =
+            (size.height - 24) - (size.height - 24 - 10) * (86.67 - 79) / 9;
+        await tester.tapAt(topLeft + Offset(x, y));
+        await tester.pumpAndSettle();
+        expect(find.byType(LogDetailPage), findsOneWidget);
+      },
+    );
 
     testWidgets('Bài không tạ: chỉ có chỉ số Số lần', (tester) async {
       _tall(tester);

@@ -37,7 +37,7 @@ public final class SessionDtos {
     public record SessionExercise(UUID exerciseId, String name, String nameVi, int sortOrder, int targetSets,
                                   Integer targetRepsMin, Integer targetRepsMax, Integer targetDurationSeconds,
                                   BigDecimal targetWeightKg, int restSeconds, String note, String movementPattern,
-                                  LastPerformance lastPerformance) {
+                                  LastPerformance lastPerformance, String thumbnailUrl) {
     }
 
     public record LastPerformance(LocalDate date, List<PerformedSet> sets) {

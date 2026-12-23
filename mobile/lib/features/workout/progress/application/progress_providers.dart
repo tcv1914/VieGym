@@ -12,7 +12,7 @@ ProgressApi _api(Ref ref) {
   return ref.read(progressApiProvider);
 }
 
-/// Kỷ lục hiện tại của user, sắp theo tên bài (server sắp). Phụ thuộc phiên đăng nhập.
+/// Kỷ lục hiện tại của user, mới lập gần nhất trước (server sắp). Phụ thuộc phiên đăng nhập.
 final workoutRecordsProvider = FutureProvider.autoDispose<List<WorkoutRecord>>(
   (ref) => _api(ref).records(),
   retry: (retryCount, error) => null,

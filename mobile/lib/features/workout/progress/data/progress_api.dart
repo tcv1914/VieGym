@@ -10,9 +10,24 @@ class ProgressApi {
 
   final AuthRepository _auth;
 
-  Future<List<WorkoutRecord>> records() async => parseWorkoutRecords(
-    await _auth.authorizedRequestJson('GET', '/api/v1/personal-records?size=200'),
-  );
+  /// Backend từ chối `size` > 100 (400 VALIDATION_ERROR), nên đọc lần lượt từng trang.
+  static const recordsPageSize = 100;
+
+  /// Giới hạn số trang để không lặp vô hạn nếu server trả `hasNext` sai.
+  static const _maxRecordPages = 20;
+
+  Future<List<WorkoutRecord>> records() async {
+    final all = <WorkoutRecord>[];
+    for (var page = 0; page < _maxRecordPages; page++) {
+      final body = await _auth.authorizedRequestJson(
+        'GET',
+        '/api/v1/personal-records?page=$page&size=$recordsPageSize',
+      );
+      all.addAll(parseWorkoutRecords(body));
+      if (body is! Map<String, dynamic> || body['hasNext'] != true) break;
+    }
+    return all;
+  }
 
   /// Khoảng đóng [from, to] theo ngày tập; tối đa 366 ngày.
   Future<ExerciseProgress> progress(

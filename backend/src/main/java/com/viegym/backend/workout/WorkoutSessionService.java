@@ -65,6 +65,7 @@ public class WorkoutSessionService {
     private final WorkoutHistoryQueries history;
     private final WorkoutLogService logService;
     private final JdbcTemplate jdbc;
+    private final com.viegym.backend.media.CatalogMedia media;
     private final EntityManager entityManager;
     private final Clock clock;
 
@@ -72,7 +73,8 @@ public class WorkoutSessionService {
                                  WorkoutSessionRepository sessionRepository, ExerciseRepository exerciseRepository,
                                  ScheduleStateService states, WorkoutHistoryQueries history,
                                  WorkoutLogService logService, JdbcTemplate jdbc, EntityManager entityManager,
-                                 Clock clock) {
+                                 Clock clock, com.viegym.backend.media.CatalogMedia media) {
+        this.media = media;
         this.userRepository = userRepository;
         this.scheduleRepository = scheduleRepository;
         this.sessionRepository = sessionRepository;
@@ -403,13 +405,18 @@ public class WorkoutSessionService {
             .sorted(Comparator.comparingInt(PlannedExercise::sortOrder)).toList();
         Map<UUID, LastPerformance> last = history.lastPerformance(s.getUserId(),
             planned.stream().map(PlannedExercise::exerciseId).toList());
+        // Ảnh lấy từ thư viện hiện tại (snapshot cũ không lưu ảnh).
+        Map<UUID, String> legacy = new HashMap<>();
+        exerciseRepository.findAllById(planned.stream().map(PlannedExercise::exerciseId).distinct().toList())
+            .forEach(x -> legacy.put(x.getId(), x.getThumbnailUrl()));
+        Map<UUID, String> thumbs = media.exerciseImages(legacy);
         List<SessionExercise> exercises = planned.stream().map(p -> {
             LastPerformance l = last.get(p.exerciseId());
             return new SessionExercise(p.exerciseId(), p.name(), p.nameVi(), p.sortOrder(), p.targetSets(),
                 p.targetRepsMin(), p.targetRepsMax(), p.targetDurationSeconds(), p.targetWeightKg(), p.restSeconds(),
                 p.note(), p.movementPattern(), l == null ? null : new com.viegym.backend.workout.dto.SessionDtos
                 .LastPerformance(l.date(), l.sets().stream().map(x -> new PerformedSet(x.reps(), x.weightKg()))
-                .toList()));
+                .toList()), thumbs.get(p.exerciseId()));
         }).toList();
         UUID logId = s.getStatus() == SessionStatus.COMPLETED ? logIdOf(s.getId()) : null;
         return new SessionView(s.getId(), s.getScheduleId(), s.getStatus(), s.getTitle(), s.getStartedAt(),

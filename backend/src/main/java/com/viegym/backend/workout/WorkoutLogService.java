@@ -65,10 +65,12 @@ public class WorkoutLogService {
     private final ExerciseRepository exerciseRepository;
     private final HealthProfileRepository profileRepository;
     private final Clock clock;
+    private final com.viegym.backend.media.CatalogMedia media;
 
     public WorkoutLogService(NamedParameterJdbcTemplate jdbc, UserRepository userRepository,
                              ExerciseRepository exerciseRepository, HealthProfileRepository profileRepository,
-                             Clock clock) {
+                             Clock clock, com.viegym.backend.media.CatalogMedia media) {
+        this.media = media;
         this.jdbc = jdbc;
         this.userRepository = userRepository;
         this.exerciseRepository = exerciseRepository;
@@ -158,17 +160,17 @@ public class WorkoutLogService {
         Object[] h = headers.get(0);
 
         record ExerciseRow(UUID id, UUID exerciseId, String name, String nameVi, int sortOrder, Integer duration,
-                           BigDecimal volume, boolean completed, String pattern) {
+                           BigDecimal volume, boolean completed, String pattern, String thumbnailUrl) {
         }
         List<ExerciseRow> rows = jdbc.query("""
             SELECT e.id, e.exercise_id, e.exercise_name_snapshot, x.name_vi, e.sort_order, e.duration_seconds,
-                   e.exercise_volume_kg, e.completed, x.movement_pattern
+                   e.exercise_volume_kg, e.completed, x.movement_pattern, x.thumbnail_url
             FROM workout_exercise_logs e JOIN exercises x ON x.id = e.exercise_id
             WHERE e.workout_log_id = :id ORDER BY e.sort_order
             """, params, (rs, n) -> new ExerciseRow(rs.getObject("id", UUID.class),
             rs.getObject("exercise_id", UUID.class), rs.getString("exercise_name_snapshot"), rs.getString("name_vi"),
             rs.getInt("sort_order"), (Integer) rs.getObject("duration_seconds"), rs.getBigDecimal("exercise_volume_kg"),
-            rs.getBoolean("completed"), rs.getString("movement_pattern")));
+            rs.getBoolean("completed"), rs.getString("movement_pattern"), rs.getString("thumbnail_url")));
         Map<UUID, List<LogSet>> sets = new HashMap<>();
         jdbc.query("""
             SELECT s.workout_exercise_log_id, s.set_number, s.reps, s.weight_kg, s.duration_seconds, s.rpe, s.completed
@@ -183,6 +185,9 @@ public class WorkoutLogService {
         int completedSets = 0;
         int allSets = 0;
         int cardioSeconds = 0;
+        Map<UUID, String> legacy = new HashMap<>();
+        rows.forEach(r -> legacy.put(r.exerciseId(), r.thumbnailUrl()));
+        Map<UUID, String> images = media.exerciseImages(legacy);
         List<LogExercise> exercises = new ArrayList<>();
         for (ExerciseRow r : rows) {
             List<LogSet> s = sets.getOrDefault(r.id(), List.of());
@@ -194,7 +199,7 @@ public class WorkoutLogService {
                         : x.durationSeconds()).sum();
             }
             exercises.add(new LogExercise(r.exerciseId(), r.name(), r.nameVi(), r.sortOrder(), r.duration(),
-                r.volume().setScale(2, RoundingMode.HALF_UP), r.completed(), s));
+                r.volume().setScale(2, RoundingMode.HALF_UP), r.completed(), s, images.get(r.exerciseId())));
         }
         List<LogRecord> records = jdbc.query("""
             SELECT p.exercise_id, x.name, p.record_type, p.value, p.previous_value

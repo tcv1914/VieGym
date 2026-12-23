@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/format/date_format.dart';
 import '../../../../core/format/number_format.dart';
 import '../../../../core/ui/gym_ui.dart';
+import '../../../exercise/presentation/exercise_media.dart';
 import '../../workout_widgets.dart';
 import '../application/log_providers.dart';
 import '../data/log_models.dart';
@@ -156,11 +157,19 @@ class LogDetailView extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    '${e.sortOrder}. ${e.name}',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+                  Row(
+                    children: [
+                      ExerciseThumbnail(url: e.thumbnailUrl, size: 48),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          '${e.sortOrder}. ${e.name}',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 8),
                   for (final s in e.sets)

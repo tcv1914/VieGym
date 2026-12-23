@@ -5,6 +5,7 @@ import '../../../../core/network/error_text.dart';
 import '../../../../core/ui/gym_ui.dart';
 import '../../../ai/insight/application/insight_providers.dart';
 import '../../../dashboard/application/dashboard_providers.dart';
+import '../../../exercise/presentation/exercise_detail_page.dart';
 import '../../../exercise/presentation/exercise_media.dart';
 import '../../calendar/application/calendar_providers.dart';
 import '../../schedule/application/schedule_providers.dart';
@@ -295,7 +296,18 @@ class ExerciseLine extends StatelessWidget {
     final e = exercise;
     final scheme = Theme.of(context).colorScheme;
     return ListTile(
+      key: Key('program-ex-${e.exerciseId}'),
       contentPadding: const EdgeInsets.symmetric(vertical: 2),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              ExerciseDetailPage(id: e.exerciseId, title: e.displayName),
+        ),
+      ),
+      trailing: Icon(
+        Icons.chevron_right_rounded,
+        color: scheme.onSurfaceVariant,
+      ),
       leading: ExerciseThumbnail(url: e.thumbnailUrl, size: 50),
       title: Text(
         e.displayName,

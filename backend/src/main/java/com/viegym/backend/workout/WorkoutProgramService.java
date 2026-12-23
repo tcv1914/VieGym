@@ -65,6 +65,7 @@ public class WorkoutProgramService {
     private final ExerciseRepository exerciseRepository;
     private final ScheduleStateService scheduleStates;
     private final MediaUrlResolver mediaUrls;
+    private final com.viegym.backend.media.CatalogMedia media;
     private final EntityManager entityManager;
     private final Clock clock;
 
@@ -72,7 +73,8 @@ public class WorkoutProgramService {
                                  WorkoutScheduleRepository scheduleRepository,
                                  WorkoutSessionRepository sessionRepository, ExerciseRepository exerciseRepository,
                                  ScheduleStateService scheduleStates, MediaUrlResolver mediaUrls,
-                                 EntityManager entityManager, Clock clock) {
+                                 com.viegym.backend.media.CatalogMedia media, EntityManager entityManager, Clock clock) {
+        this.media = media;
         this.userRepository = userRepository;
         this.programRepository = programRepository;
         this.scheduleRepository = scheduleRepository;
@@ -557,11 +559,14 @@ public class WorkoutProgramService {
 
     /** {@code lastWeights}: exerciseId → tạ nặng nhất lần gần nhất (docs/47 B2); thiếu khóa = null. */
     List<ExerciseItem> toExerciseItems(WorkoutDay day, Map<UUID, BigDecimal> lastWeights) {
+        Map<UUID, String> legacy = new HashMap<>();
+        day.sortedExercises().forEach(e -> legacy.put(e.getExercise().getId(), e.getExercise().getThumbnailUrl()));
+        Map<UUID, String> images = media.exerciseImages(legacy);
         return day.sortedExercises().stream().map(e -> {
             Exercise ex = e.getExercise();
             boolean hidden = !ex.isAvailable();
             return new ExerciseItem(e.getId(), e.getId(), e.getSortOrder(), e.getSortOrder(), ex.getId(), ex.getName(),
-                ex.getNameVi(), ex.getMovementPattern(), hidden, !hidden, mediaUrls.resolve(ex.getThumbnailUrl()),
+                ex.getNameVi(), ex.getMovementPattern(), hidden, !hidden, images.get(ex.getId()),
                 e.getTargetSets(), e.getTargetRepsMin(), e.getTargetRepsMax(), e.getTargetRepsMin(),
                 e.getTargetDurationSeconds(), e.getRestSeconds(), e.getTargetWeightKg(), e.getNote(),
                 lastWeights.get(ex.getId()));
