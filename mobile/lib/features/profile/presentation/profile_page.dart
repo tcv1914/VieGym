@@ -14,6 +14,7 @@ import '../../auth/presentation/logout_button.dart';
 import '../../exercise/presentation/equipment_selection_page.dart';
 import '../../health/application/health_profile_controller.dart';
 import '../../health/data/health_models.dart';
+import '../../health/presentation/food_avoid_picker.dart';
 import '../../health/presentation/health_profile_edit_page.dart';
 import '../../health/presentation/health_result_view.dart';
 import '../../weight/presentation/weight_form_sheet.dart';
@@ -176,6 +177,16 @@ class ProfilePage extends ConsumerWidget {
                 MaterialPageRoute<void>(
                   builder: (_) => const HealthProfileEditPage(),
                 ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            _tile(
+              key: 'settings-avoid-foods',
+              icon: Icons.no_food_outlined,
+              title: 'Món không ăn được',
+              subtitle: 'Dị ứng, kiêng; AI thực đơn sẽ tránh các món này',
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const FoodAvoidPage()),
               ),
             ),
             const SizedBox(height: 10),

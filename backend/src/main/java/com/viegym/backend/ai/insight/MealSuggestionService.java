@@ -15,6 +15,8 @@ import com.viegym.backend.ai.insight.InsightDtos.MealSuggestionRequest;
 import com.viegym.backend.ai.insight.InsightDtos.SuggestedFood;
 import com.viegym.backend.ai.insight.InsightDtos.SuggestedMeal;
 import com.viegym.backend.auth.repository.UserRepository;
+import com.viegym.backend.catalog.CatalogDtos.Preferences;
+import com.viegym.backend.catalog.PreferenceService;
 import com.viegym.backend.common.exception.ApiException;
 import com.viegym.backend.exercise.SearchText;
 import com.viegym.backend.health.entity.NutritionTarget;
@@ -101,6 +103,7 @@ public class MealSuggestionService {
     private final JdbcTemplate jdbc;
     private final TransactionTemplate tx;
     private final CatalogMedia media;
+    private final PreferenceService preferenceService;
     private final Clock clock;
 
     public MealSuggestionService(AiProperties properties, InsightDataLoader loader, AiInsightStore store,
@@ -108,7 +111,8 @@ public class MealSuggestionService {
                                  InsightService insightService, MealPlanService mealPlanService,
                                  UserRepository userRepository, JdbcTemplate jdbc,
                                  PlatformTransactionManager transactionManager, Clock clock, AiConsentService consent,
-                                 CatalogMedia media) {
+                                 CatalogMedia media, PreferenceService preferenceService) {
+        this.preferenceService = preferenceService;
         this.media = media;
         this.consent = consent;
         this.properties = properties;
@@ -201,7 +205,7 @@ public class MealSuggestionService {
         MealNutrition goal = budget(daily, mealTypes, fourMeals, mealPlanService.plannedNutrition(userId, date));
         if (goal.kcal().signum() == 0) throw budgetError();
 
-        String avoid = request.avoid() == null || request.avoid().isBlank() ? null : request.avoid().strip();
+        String avoid = avoidList(preferenceService.get(userId), request.avoid());
         List<FoodRow> foods = avoidFilter(loadFoods(), avoid).stream()
             .filter(f -> allowed(portion(f, MIN_SERVINGS), goal, objective)).toList();
         List<Candidate> candidates = candidates(foods, mealTypes, shares, goal, ThreadLocalRandom.current());
@@ -270,6 +274,22 @@ public class MealSuggestionService {
             throw e;
         }
         return withImages(suggestion);
+    }
+
+    /** Món không thích + dị ứng đã lưu trong hồ sơ + "không ăn" của lần gọi này, bỏ trùng (không phân biệt hoa thường). */
+    private static String avoidList(Preferences preferences, String requested) {
+        List<String> items = new ArrayList<>(preferences.dislikedFoods());
+        items.addAll(preferences.allergies());
+        if (requested != null) {
+            items.addAll(List.of(requested.split(",")));
+        }
+        Map<String, String> unique = new LinkedHashMap<>();
+        for (String item : items) {
+            if (!item.isBlank()) {
+                unique.putIfAbsent(item.strip().toLowerCase(Locale.ROOT), item.strip());
+            }
+        }
+        return unique.isEmpty() ? null : String.join(", ", unique.values());
     }
 
     /**

@@ -7,6 +7,7 @@ import com.viegym.backend.health.dto.HealthDtos.CreateHealthProfileRequest;
 import com.viegym.backend.health.dto.HealthDtos.HealthProfileResult;
 import com.viegym.backend.health.dto.HealthDtos.MetricsView;
 import com.viegym.backend.health.dto.HealthDtos.UpdateHealthProfileRequest;
+import com.viegym.backend.health.entity.FitnessGoal;
 import com.viegym.backend.health.entity.HealthProfile;
 import com.viegym.backend.health.entity.NutritionTarget;
 import com.viegym.backend.health.repository.HealthProfileRepository;
@@ -73,6 +74,7 @@ public class HealthProfileService {
         LocalDate today = today(user);
         Instant now = now();
         int age = validAge(r.dateOfBirth(), today);
+        validTarget(r.fitnessGoal(), r.currentWeightKg(), r.targetWeightKg());
 
         HealthProfile profile = new HealthProfile(userId, r.currentWeightKg(), now);
         profile.replaceInputs(r.dateOfBirth(), r.gender(), r.calculationSex(), r.heightCm(), r.targetWeightKg(),
@@ -92,6 +94,7 @@ public class HealthProfileService {
         HealthProfile profile = profileRepository.findByUserId(userId).orElseThrow(HealthProfileService::required);
         Instant now = now();
         int age = validAge(r.dateOfBirth(), today(user));
+        validTarget(r.fitnessGoal(), profile.getCurrentWeightKg(), r.targetWeightKg());
 
         profile.replaceInputs(r.dateOfBirth(), r.gender(), r.calculationSex(), r.heightCm(), r.targetWeightKg(),
             r.activityLevel(), r.fitnessGoal(), r.trainingExperience(), now);
@@ -147,6 +150,20 @@ public class HealthProfileService {
 
     private LocalDate today(User user) {
         return LocalDate.now(clock.withZone(ZoneId.of(user.getTimezone())));
+    }
+
+    /** Giảm cân: mục tiêu phải nhẹ hơn hiện tại; tăng cân: phải nặng hơn. Mục tiêu khác không ràng buộc. */
+    static void validTarget(FitnessGoal goal, BigDecimal current, BigDecimal target) {
+        if (goal == null || current == null || target == null) return;
+        int cmp = target.compareTo(current);
+        if (goal == FitnessGoal.LOSE_WEIGHT && cmp >= 0) {
+            throw ApiException.validation("targetWeightKg",
+                "Mục tiêu giảm cân: cân nặng mục tiêu phải nhỏ hơn cân nặng hiện tại");
+        }
+        if (goal == FitnessGoal.GAIN_WEIGHT && cmp <= 0) {
+            throw ApiException.validation("targetWeightKg",
+                "Mục tiêu tăng cân: cân nặng mục tiêu phải lớn hơn cân nặng hiện tại");
+        }
     }
 
     private static int validAge(LocalDate dateOfBirth, LocalDate today) {

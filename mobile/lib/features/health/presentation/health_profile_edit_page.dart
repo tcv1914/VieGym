@@ -87,6 +87,12 @@ class _FormState extends ConsumerState<_Form> {
     if (targetText.isNotEmpty && (target == null || target < 30 || target > 300)) {
       return _fail('Cân nặng mục tiêu từ 30 đến 300 kg.');
     }
+    final targetError = targetWeightError(
+      _goal,
+      widget.initial.currentWeightKg,
+      target,
+    );
+    if (targetError != null) return _fail(targetError);
     setState(() {
       _saving = true;
       _error = null;

@@ -20,7 +20,8 @@ class OnboardingDraft {
     this.targetWeightKg,
     this.activityLevel,
     this.experience,
-  });
+    List<String>? avoidFoods,
+  }) : avoidFoods = avoidFoods ?? [];
 
   factory OnboardingDraft.fromJson(Map<String, dynamic> j) {
     T? pick<T extends Enum>(List<T> v, String key, String Function(T) of) {
@@ -52,6 +53,7 @@ class OnboardingDraft {
         'experience',
         (e) => e.api,
       ),
+      avoidFoods: [for (final v in (j['avoidFoods'] as List? ?? const [])) '$v'],
     );
   }
 
@@ -67,6 +69,9 @@ class OnboardingDraft {
   ActivityLevel? activityLevel;
   TrainingExperience? experience;
 
+  /// Món không ăn được; lưu vào `/preferences` sau khi tạo hồ sơ.
+  List<String> avoidFoods;
+
   Map<String, Object?> toJson() => {
     'step': step,
     'displayName': displayName,
@@ -79,6 +84,7 @@ class OnboardingDraft {
     'targetWeightKg': targetWeightKg,
     'activityLevel': activityLevel?.api,
     'experience': experience?.api,
+    'avoidFoods': avoidFoods,
   };
 
   /// null nếu còn thiếu trường bắt buộc.

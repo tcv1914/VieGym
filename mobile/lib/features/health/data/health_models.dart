@@ -1,3 +1,16 @@
+/// Kiểm tra cân nặng mục tiêu theo mục tiêu tập (khớp HealthProfileService.validTarget):
+/// giảm cân → nhỏ hơn hiện tại, tăng cân → lớn hơn. Trả null nếu hợp lệ.
+String? targetWeightError(FitnessGoal? goal, double? current, double? target) {
+  if (goal == null || current == null || target == null) return null;
+  if (goal == FitnessGoal.loseWeight && target >= current) {
+    return 'Bạn chọn giảm cân nên cân nặng mục tiêu phải nhỏ hơn cân nặng hiện tại.';
+  }
+  if (goal == FitnessGoal.gainWeight && target <= current) {
+    return 'Bạn chọn tăng cân nên cân nặng mục tiêu phải lớn hơn cân nặng hiện tại.';
+  }
+  return null;
+}
+
 /// Enum khớp specs.md §4.1 (Health/Nutrition) và docs/52 D2.
 enum Gender {
   male('MALE', 'Nam'),

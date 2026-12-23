@@ -111,6 +111,18 @@ class FakeHealthApi implements HealthApi {
   @override
   Future<void> updateDisplayName(String displayName) async =>
       names.add(displayName);
+
+  List<String> avoidFoods = [];
+  final avoidSaves = <List<String>>[];
+
+  @override
+  Future<List<String>> fetchAvoidFoods() async => [...avoidFoods];
+
+  @override
+  Future<List<String>> saveAvoidFoods(List<String> foods) async {
+    avoidSaves.add([...foods]);
+    return avoidFoods = [...foods];
+  }
 }
 
 class FakeProgressApi implements ProgressApi {

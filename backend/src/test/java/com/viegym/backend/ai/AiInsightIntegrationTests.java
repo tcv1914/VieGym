@@ -565,6 +565,29 @@ class AiInsightIntegrationTests {
     }
 
     @Test
+    void storedDislikedFoodsAndAllergiesAreExcluded() throws Exception {
+        String token = userWithProfile();
+        call(put("/api/v1/preferences"), token,
+            Map.of("dislikedFoods", List.of("bò"), "allergies", List.of("tôm", "Bò")))
+            .andExpect(status().isOk());
+        // Ẩn tạm món khác để danh sách ứng viên không phụ thuộc lấy mẫu ngẫu nhiên.
+        List<String> hidden = jdbc.queryForList(
+            "update foods set is_active = false where is_active returning id::text", String.class);
+        try {
+            fixtureFood("Phở bò thử nghiệm");
+            fixtureFood("Tôm hùm nướng thử nghiệm");
+            fixtureFood("Cơm gà thử nghiệm");
+            call(post(MEALS), token, mealRequest(UUID.randomUUID(), null, List.of("DINNER")))
+                .andExpect(status().isOk());
+        } finally {
+            hidden.forEach(id -> jdbc.update("update foods set is_active = true where id = ?::uuid", id));
+        }
+        JsonNode sent = ctx(ai.generateCalls.get(0));
+        assertThat(candidates(sent)).extracting(c -> c.get("name").asString()).containsExactly("Cơm gà thử nghiệm");
+        assertThat(sent.get("avoid").asString()).isEqualTo("bò, tôm");
+    }
+
+    @Test
     void changingFitnessGoalUpdatesLimitsAndInvalidatesPendingPlan() throws Exception {
         String token = userWithProfile();
         UUID key = UUID.randomUUID();

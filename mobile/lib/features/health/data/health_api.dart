@@ -50,6 +50,24 @@ class HealthApi {
         ))!,
       );
 
+  static const _prefs = '/api/v1/preferences';
+
+  /// Món không ăn được (dị ứng, kiêng, không thích): `dislikedFoods` của `/preferences`.
+  Future<List<String>> fetchAvoidFoods() async {
+    final body = await _auth.authorizedRequest('GET', _prefs);
+    return [for (final v in (body?['dislikedFoods'] as List? ?? const [])) '$v'];
+  }
+
+  /// PUT `/preferences` thay cả document nên đọc trước, chỉ đổi `dislikedFoods`.
+  Future<List<String>> saveAvoidFoods(List<String> foods) async {
+    final doc = Map<String, dynamic>.from(
+      await _auth.authorizedRequest('GET', _prefs) ?? const {},
+    );
+    doc['dislikedFoods'] = foods;
+    final body = await _auth.authorizedRequest('PUT', _prefs, body: doc);
+    return [for (final v in (body?['dislikedFoods'] as List? ?? foods)) '$v'];
+  }
+
   Future<void> updateDisplayName(String displayName) => _auth
       .authorizedRequest('PUT', '/api/v1/users/me', body: {'displayName': displayName});
 }

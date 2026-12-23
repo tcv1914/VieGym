@@ -238,6 +238,29 @@ class HealthProfileIntegrationTests {
         assertThat(countRows("weight_logs", a.id)).isZero();
     }
 
+    // Giảm cân: mục tiêu phải nhẹ hơn cân hiện tại; tăng cân: phải nặng hơn (createBody: targetWeightKg 75).
+    @Test
+    void targetWeightMustMatchGoalDirection() throws Exception {
+        Account a = newAccount();
+        LocalDate dob = LocalDate.now(USER_ZONE).minusYears(28);
+        String lose = createBody(dob, "MALE", "70.2").replace("GAIN_MUSCLE", "LOSE_WEIGHT");
+        String gainBelow = createBody(dob, "MALE", "80").replace("GAIN_MUSCLE", "GAIN_WEIGHT");
+        for (String body : List.of(lose, gainBelow)) {
+            call(post(PROFILE), a.access, body).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.errors[?(@.field=='targetWeightKg')]").exists());
+        }
+        assertThat(countRows("health_profiles", a.id)).isZero();
+
+        call(post(PROFILE), a.access, lose.replace("\"targetWeightKg\":75", "\"targetWeightKg\":65"))
+            .andExpect(status().isCreated());
+        String update = updateBody("MALE", "LOSE_WEIGHT").replaceFirst("\\{", "{\"targetWeightKg\":75,");
+        call(put(PROFILE), a.access, update).andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+            .andExpect(jsonPath("$.errors[?(@.field=='targetWeightKg')]").exists());
+        call(get(PROFILE), a.access, null).andExpect(jsonPath("$.data.profile.targetWeightKg").value(65.0));
+    }
+
     @Test
     void concurrentPostsCreateOneProfile() throws Exception {
         Account a = newAccount();

@@ -17,11 +17,12 @@ import '../../exercise/application/equipment_preferences.dart';
 import '../../exercise/presentation/equipment_selection_page.dart';
 import '../../health/data/health_api.dart';
 import '../../health/data/health_models.dart';
+import '../../health/presentation/food_avoid_picker.dart';
 import '../../health/presentation/health_result_view.dart';
 import '../../workout/workout_widgets.dart';
 import '../data/onboarding_draft.dart';
 
-const _stepCount = 11;
+const _stepCount = 12;
 
 /// Onboarding 11 bước (docs/52 D5) chặn sau đăng nhập khi chưa có hồ sơ sức khỏe:
 /// ... → xác nhận → `POST /health/profile` → kết quả → chọn thiết bị (nếu chưa) → [onFinished].
@@ -85,12 +86,16 @@ class _OnboardingFlowState extends ConsumerState<OnboardingFlow> {
       2 => d.gender != null,
       3 => d.calculationSex != null,
       4 => d.dateOfBirth != null,
+      7 => _targetError(d, d.targetWeightKg ?? d.weightKg) == null,
       8 => d.activityLevel != null,
       9 => d.experience != null,
-      10 => d.toInput() != null,
+      11 => d.toInput() != null && _targetError(d, d.targetWeightKg) == null,
       _ => true,
     };
   }
+
+  String? _targetError(OnboardingDraft d, double? target) =>
+      targetWeightError(d.goal, d.weightKg, target);
 
   void _back() {
     if (_draft!.step > 0 && !_busy) _change(() => _draft!.step--);
@@ -149,6 +154,20 @@ class _OnboardingFlowState extends ConsumerState<OnboardingFlow> {
       result = await ref.read(healthApiProvider).create(input);
       await ref.read(onboardingDraftStoreProvider).clear(_userId);
     });
+    final avoid = _draft!.avoidFoods;
+    if (ok && avoid.isNotEmpty) {
+      // Hồ sơ đã tạo: lỗi ở đây không chặn onboarding, người dùng sửa lại trong tab Cá nhân.
+      try {
+        await ref.read(healthApiProvider).saveAvoidFoods(avoid);
+      } catch (_) {
+        if (mounted) {
+          showSnack(
+            context,
+            'Chưa lưu được món không ăn được, bạn thêm lại trong tab Cá nhân nhé.',
+          );
+        }
+      }
+    }
     if (!ok || !mounted) return;
     ref
         .read(authControllerProvider.notifier)
@@ -222,6 +241,12 @@ class _OnboardingFlowState extends ConsumerState<OnboardingFlow> {
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
                 child: Column(
                   children: [
+                    if (draft.step == 10 && draft.avoidFoods.isEmpty)
+                      TextButton(
+                        key: const Key('onb-skip-avoid'),
+                        onPressed: _busy ? null : () => _change(() => draft.step++),
+                        child: const Text('Tôi ăn được mọi món'),
+                      ),
                     if (draft.step == 7)
                       TextButton(
                         key: const Key('onb-skip'),
@@ -343,14 +368,20 @@ class _OnboardingFlowState extends ConsumerState<OnboardingFlow> {
     7 => _Step(
       title: 'Cân nặng mục tiêu',
       subtitle: 'Không bắt buộc, bạn có thể bỏ qua.',
-      child: RulerPicker(
-        key: const ValueKey('ruler-target'),
-        min: 30,
-        max: 300,
-        step: 0.1,
-        value: d.targetWeightKg ?? d.weightKg,
-        unit: 'kg',
-        onChanged: (v) => _change(() => d.targetWeightKg = v),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          RulerPicker(
+            key: const ValueKey('ruler-target'),
+            min: 30,
+            max: 300,
+            step: 0.1,
+            value: d.targetWeightKg ?? d.weightKg,
+            unit: 'kg',
+            onChanged: (v) => _change(() => d.targetWeightKg = v),
+          ),
+          _TargetError(_targetError(d, d.targetWeightKg ?? d.weightKg)),
+        ],
       ),
     ),
     8 => _Step(
@@ -375,7 +406,25 @@ class _OnboardingFlowState extends ConsumerState<OnboardingFlow> {
         onSelect: (v) => _change(() => d.experience = v),
       ),
     ),
-    _ => _Step(title: 'Xác nhận thông tin', child: _Summary(draft: d)),
+    10 => _Step(
+      title: 'Món bạn không ăn được',
+      subtitle:
+          'Dị ứng, kiêng hoặc không thích. AI sẽ không gợi ý các món này. Có thể sửa sau trong tab Cá nhân.',
+      child: FoodAvoidPicker(
+        foods: d.avoidFoods,
+        onChanged: (v) => _change(() => d.avoidFoods = v),
+      ),
+    ),
+    _ => _Step(
+      title: 'Xác nhận thông tin',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _Summary(draft: d),
+          _TargetError(_targetError(d, d.targetWeightKg)),
+        ],
+      ),
+    ),
   };
 
   Future<void> _pickDob(OnboardingDraft d) async {
@@ -434,6 +483,24 @@ class _Header extends StatelessWidget {
       ],
     ),
   );
+}
+
+class _TargetError extends StatelessWidget {
+  const _TargetError(this.message);
+
+  final String? message;
+
+  @override
+  Widget build(BuildContext context) => message == null
+      ? const SizedBox.shrink()
+      : Padding(
+          padding: const EdgeInsets.only(top: 16),
+          child: Text(
+            message!,
+            key: const Key('onb-target-error'),
+            style: const TextStyle(color: AppColors.error),
+          ),
+        );
 }
 
 class _Step extends StatelessWidget {
@@ -552,6 +619,10 @@ class _Summary extends StatelessWidget {
       ),
       ('Mức hoạt động', draft.activityLevel?.label ?? '—'),
       ('Kinh nghiệm tập', draft.experience?.label ?? '—'),
+      (
+        'Món không ăn được',
+        draft.avoidFoods.isEmpty ? 'Không có' : draft.avoidFoods.join(', '),
+      ),
     ];
     return GymCard(
       cardKey: const Key('onb-summary'),
